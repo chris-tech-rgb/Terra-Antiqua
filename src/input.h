@@ -76,6 +76,8 @@ void slider() {
 }
 void browse() {
     Str url;
+    if (panel == Point)
+        url = readingLink;
     if (panel == Site)
         url = records[state.selected].url;
     if (panel == Study)
@@ -125,6 +127,12 @@ void action(int id) {
     if (id != Year && id != Era && id != Find) {
         edit = 0;
         invalid = false;
+    }
+    if (id >= GroupName && id < GroupName + 10) {
+        nameBits ^= 1u << (id - GroupName);
+        if (nameBits)
+            previousNames = nameBits;
+        return;
     }
     if (id >= Marker) {
         showSite(id - Marker, false);
@@ -200,6 +208,18 @@ void action(int id) {
         reading = -1;
         break;
     }
+    case RiverVisibility:
+        gfx.showDrainage = !gfx.showDrainage;
+        break;
+    case NameMenu:
+        toggle(Names);
+        break;
+    case NamesAll:
+        previousNames = nameBits = 1023;
+        break;
+    case NamesNone:
+        nameBits = 0;
+        break;
     case Settings:
         toggle(Options);
         break;
@@ -458,6 +478,10 @@ void key(int k) {
         action(Start);
     if (k == 'C')
         action(Compare);
+    if (k == 'R')
+        action(RiverVisibility);
+    if (k == 'L')
+        nameBits = nameBits ? 0 : previousNames;
     if (k == 'H')
         hidden = !hidden;
     if (k >= '1' && k <= '4')

@@ -253,6 +253,10 @@ void environmentNote() {
                        : id == 27 ? L"Bare ground"
                                   : L"Land ice");
         para(biome + L"    ·    BIOME4    " + to_wstring(3000 - 1000 * k) + L" BP", mint);
+        if (id == 28)
+            para(tr(L"Regional ice signal only. Snow colour follows summer temperature and local relief. The "
+                    L"glacier margin is unknown."),
+                 gold, 13);
         para(tr(L"Nearest model of potential cover at 0.5°. Colour blends adjacent periods. The model cannot "
                 L"locate fields or individual trees."),
              muted, 13);

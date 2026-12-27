@@ -220,6 +220,56 @@ void location() {
     if (int r = activeRegion(gx, gy))
         waterNote(r);
     profile(false);
+    readingLink.clear();
+    const WaterReading* best = nullptr;
+    double nearestStudy = 1e9;
+    for (auto& r : readings) {
+        double km = separation(gx, gy, r.x, r.y) / 1000.;
+        bool applicable = r.start <= state.year && state.year <= r.end;
+        double cost = km / max(1., r.radius) + (applicable ? 0 : 2);
+        if (km <= r.radius && cost < nearestStudy) {
+            best = &r;
+            nearestStudy = cost;
+        }
+    }
+    if (best) {
+        auto& r = *best;
+        tag(chinese ? r.zh : r.en);
+        para(labelYear(r.start) + L"  –  " + labelYear(r.end), mint, 13);
+        if (state.year < r.start || state.year > r.end)
+            para(tr(L"Outside the selected year. Shown for context only."), gold, 13);
+        para(chinese ? r.local : r.note, white, 14);
+        para(tr(L"Nearby study. Its spatial limits may not include this point."), muted, 12);
+        readingLink = r.link;
+        command(URL, tr(L"Open original source  ↗"));
+    }
+    auto editAt = changedGround.find(globalBox.index(gx, gy, 14400, 7200));
+    if (editAt != changedGround.end()) {
+        const wchar_t* changes[] = {L"",
+                                    L"Mapped coastal fill nearby. Water is an estimate before construction. "
+                                    L"The early shoreline and depth are unresolved.",
+                                    L"A modern cut crosses this area. Adjacent relief guides the inferred "
+                                    L"ground. Earlier canals and seasonal wetlands remain possible.",
+                                    L"An unusual height within a mapped mining footprint was moderated using "
+                                    L"the surrounding relief. The former ground is unknown.",
+                                    L"An elevated step inside a screened impoundment was reduced. The original "
+                                    L"channel bed and flood level remain unknown."};
+        tag(tr(L"Nearby engineering adjustment"));
+        para(tr(changes[editAt->second]), gold, 13);
+        para(tr(L"The locator covers a 90 arcsecond cell. The same estimate is shared across the timeline."),
+             muted, 12);
+    }
+    if (gfx.active >= 0 && !gfx.localMap.empty()) {
+        const auto& p = patches[gfx.active];
+        if (p.box.contains(gx, gy) && (gfx.localMap[p.box.index(gx, gy, p.w, p.h)] >> 24) > 12)
+            para(tr(L"Fine modern pond boundaries are unresolved here. The muted wet-ground tint does not "
+                    L"establish ancient water or dry land."),
+                 gold, 13);
+    }
+    if (gfx.deltaRisk(gx, gy))
+        para(tr(L"Mobile delta plain. River branches may have shifted. Only a dated local reconstruction can "
+                L"place them here."),
+             gold, 13);
     environmentNote();
     nearby();
     if (gfx.area && ((gfx.area == 1 ? mobileBox : ravennaBox).contains(gx, gy))) {
@@ -271,6 +321,17 @@ void keyPanel() {
     para(tr(L"Only located samples remain in the evidence layer. Generalised study outlines are hidden. The "
             L"underlying terrain and regional models still estimate the selected period."),
          muted);
+    para(tr(L"Gold hatching near fragmented pools marks an unresolved wet margin, not a surveyed shoreline."),
+         muted, 13);
+    tag(tr(L"River corridors"));
+    command(RiverVisibility, tr(L"Indicative rivers  /  R"), gfx.showDrainage);
+    para(
+        tr(L"Narrow blue strokes follow generalised drainage. They do not measure ancient width or prove a "
+           L"course at this date. Dashes in Evidence indicate this uncertainty. Green banks suggest moisture."),
+        muted, 13);
+    para(tr(L"Screened deltas and reservoirs omit reference strokes. A missing line does not imply a dry "
+            L"river."),
+         muted, 13);
     tag(tr(L"Water view"));
     para(
         tr(L"Blue and orange show lower and higher relative sea level, respectively. Bright cyan and amber "
@@ -332,8 +393,9 @@ void drawer() {
     panelH = H - panelY - 96;
     box(panelX, panelY, panelW, panelH, 15, base, .98f, true);
     hit(panelX, panelY, panelW, panelH, None);
-    const wchar_t* names[] = {L"",        L"Explore",  L"Explore",          L"Research library", L"Settings",
-                              L"Map key", L"Evidence", L"Research library", L"Location",         L"Landscape"};
+    const wchar_t* names[] = {L"",         L"Explore",   L"Explore",         L"Research library",
+                              L"Settings", L"Map key",   L"Evidence",        L"Research library",
+                              L"Location", L"Landscape", L"Geographic names"};
     bool back = panel == Site || panel == Study || panel == Case;
     if (back)
         glyph(Back, left() - 6, panelY + 8, 32, 34, L"\uE72B", tr(L"Back"));
@@ -344,6 +406,8 @@ void drawer() {
         lists();
     else {
         beginClip();
+        if (panel == Names)
+            labelControls();
         if (panel == Options)
             options();
         if (panel == Key)

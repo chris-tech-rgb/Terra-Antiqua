@@ -46,6 +46,12 @@ void loadSources() {
         name = L"sources.tsv";
     if (fs::exists(dataRoot / name))
         rows(name, 7, [](auto& a) { sources.push_back({a[0], a[1], a[2], a[3], a[4], a[5], a[6]}); });
+    auto extra = reconstruction / (chinese ? L"sources.zh.tsv" : L"sources.tsv");
+    if (!fs::exists(extra))
+        extra = reconstruction / L"sources.tsv";
+    if (fs::exists(extra))
+        rows(extra.wstring(), 7,
+             [](auto& a) { sources.push_back({a[0], a[1], a[2], a[3], a[4], a[5], a[6]}); });
 }
 struct UI {
     enum Action {
@@ -91,6 +97,11 @@ struct UI {
         Screen,
         MinimizeApp,
         ExitApp,
+        RiverVisibility,
+        NameMenu,
+        NamesAll,
+        NamesNone,
+        GroupName = 80,
         Layer = 100,
         Tab = 110,
         Tour0 = 200,
@@ -98,7 +109,7 @@ struct UI {
         Paper = 10000,
         Marker = 20000
     };
-    enum Panel { Closed, Tours, Places, Sources, Options, Key, Site, Study, Point, Case };
+    enum Panel { Closed, Tours, Places, Sources, Options, Key, Site, Study, Point, Case, Names };
     struct Button {
         float x, y, w, h;
         int action;
@@ -117,9 +128,27 @@ struct UI {
     int hot = 0, drag = 0, edit = 0, currentSource = 0, currentTour = -1, reading = -1;
     bool moved = false, animating = false, hidden = false, ce = false, filter = false, invalid = false;
     Str query, typed, hint;
+#include "labels.h"
+    struct WaterReading {
+        double x, y, radius;
+        int start, end;
+        Str en, note, zh, local, link;
+    };
+    vector<WaterReading> readings;
+    Str readingLink;
     void load() {
+        auto h = reconstruction / L"hydro-notes.tsv";
+        if (fs::exists(h))
+            rows(h.wstring(), 10, [&](auto& a) {
+                WaterReading item{stod(a[0]), stod(a[1]), stod(a[2]), stoi(a[3]), stoi(a[4]),
+                                  a[5],       a[6],       a[7],       a[8],       a[9]};
+                ensure(item.start && item.end && item.end >= item.start && item.link.starts_with(L"https://"),
+                       "Invalid river or lake reference");
+                readings.push_back(std::move(item));
+            });
         loadSources();
         checkData();
+        loadNames();
     }
     bool enabled(int i) const {
         static const int ids[] = {0, 1, -1, -1, -1, 2, 4, 3, 7, 6, 1, 9, 8};
@@ -263,6 +292,9 @@ struct UI {
             glyph(ExitApp, x + 40, 23, 34, 34, L"\uE8BB", tr(L"Close Terra Antiqua  /  Alt+F4"));
         x = W - 64;
         float y = (H - 281) * .5f;
+        box(x, y - 53, 44, 44, 12, base, .96f, true);
+        button(NameMenu, x + 3, y - 49, 38, 36, L"Aa", panel == Names || nameBits != 0, 16, 600,
+               tr(L"Geographic names  /  L"));
         box(x, y, 44, 268, 13, base, .93f, true);
         glyph(Home, x + 4, y + 4, 36, 36, L"\uE774", tr(L"Globe  /  Home"));
         y -= 37;
@@ -426,6 +458,7 @@ struct UI {
             return;
         if (panel == Point)
             profile(true);
+        paintNames();
         pins();
         info();
         toolbar();

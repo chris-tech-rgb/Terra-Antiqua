@@ -76,6 +76,12 @@ Each of these seven maps represents a 250-year window centred on a calibrated ag
 
 The builder flips latitude and stores `round(percent × 254 / 100)` as one unsigned byte. Zero is a valid estimate of no forest. **255 is missing**. Decode a valid byte as `value / 254` for a fraction. Do not interpolate missing bytes as forest. No padding is applied to this product.
 
+## Ice and atmospheric perspective
+
+The land-ice class in the half-degree biome files describes very broad support. The raw class remains available to the point reader. The shader does not paint those cells as individual snowfields. It estimates the underlying colour from decoded neighbours. Visible snow depends on warm-quarter temperature and the elevation difference between local terrain and the mean positive relief of the corresponding five-arcminute climate cell. The display uses a 5.5 K/km lapse assumption limited to 12 K either way. Slope and small-scale texture modulate that signal. The lapse rate, exposure and saturation thresholds are illustrative. They cannot locate an ancient glacier terminus. The independent Greenland geometry is unaffected.
+
+Unsupported climate samples fall back to a latitude and elevation estimate. Atmospheric scattering is strongest near the horizon. A long line of sight above the atmosphere does not automatically imply thick haze.
+
 ## Conversion checks
 
 | Age BP | Global valid cells | Global colour padding | European valid cells |

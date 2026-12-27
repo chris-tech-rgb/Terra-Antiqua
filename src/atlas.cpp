@@ -129,7 +129,24 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     fs::path base = fs::path(filename).parent_path();
     dataRoot = base / L"Data";
     bool test = Str(command).find(L"--verify") != Str::npos;
+    if (test) {
+        wchar_t path[32768] = {};
+        auto count = GetEnvironmentVariableW(L"TERRA_TEST_DATA", path, 32768);
+        if (count && count < 32768)
+            dataRoot = fs::path(path);
+    }
+    reconstruction = dataRoot / L"engineering";
+    if (test) {
+        wchar_t path[32768] = {};
+        auto count = GetEnvironmentVariableW(L"TERRA_TEST_EDITS", path, 32768);
+        if (count && count < 32768)
+            reconstruction = fs::path(path);
+    }
     try {
+        readEdits(L"scope", 14400 * 7200, [](unsigned i, unsigned v) {
+            ensure(v >= 1 && v <= 4, "Unknown terrain edit");
+            changedGround[i] = v;
+        });
         wchar_t prefs[32768];
         GetEnvironmentVariableW(L"LOCALAPPDATA", prefs, 32768);
         preferences = fs::path(prefs) / L"TerraAntiqua" / L"language.txt";
@@ -139,6 +156,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
             ifstream(preferences) >> value;
             chinese = !test && value == "zh";
         }
+        if (!localeText.empty() && fs::exists(reconstruction / L"language.tsv"))
+            rows((reconstruction / L"language.tsv").wstring(), 2, [](auto& a) { localeText[a[0]] = a[1]; });
         loadCatalog();
         ui.load();
         WNDCLASSW wc{};
@@ -166,7 +185,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         gfx.load();
         ready = true;
         if (test) {
-            verify(base);
+            if (Str(command).find(L"--verify-zoom") != Str::npos)
+                verifyZoom(base / L"Zoom");
+            else
+                verify(base);
             DestroyWindow(hwnd);
             return 0;
         }

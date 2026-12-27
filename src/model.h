@@ -4,7 +4,30 @@ using Microsoft::WRL::ComPtr;
 namespace fs = std::filesystem;
 using Str = wstring;
 constexpr double PI = 3.141592653589793, Rad = PI / 180., Earth = 6371000.;
-fs::path dataRoot, preferences;
+fs::path dataRoot, preferences, reconstruction;
+void ensure(bool, const char*);
+map<unsigned, unsigned> changedGround;
+// Sparse edits in source-grid coordinates are applied before any contours,
+// gradients, terrain samples or GPU textures are derived from a field.
+template <class F> void readEdits(const Str& name, size_t count, F accept) {
+    auto file = reconstruction / (name + L".edit");
+    if (!fs::exists(file))
+        return;
+    ifstream in(file, ios::binary);
+    auto bytes = fs::file_size(file);
+    ensure(in && bytes % 8 == 0 && bytes / 8 <= count, "Invalid terrain correction length");
+    vector<array<unsigned, 2>> changes(bytes / 8);
+    in.read(reinterpret_cast<char*>(changes.data()), streamsize(bytes));
+    ensure(bool(in), "Incomplete terrain corrections");
+    unsigned last = 0;
+    bool first = true;
+    for (auto [index, value] : changes) {
+        ensure(index < count && (first || index > last), "Invalid correction index");
+        first = false;
+        last = index;
+        accept(index, value);
+    }
+}
 void ensure(bool b, const char* why) {
     if (!b)
         throw runtime_error(why);
@@ -44,6 +67,7 @@ template <class T> vector<T> binary(Str name, size_t count) {
     vector<T> pixels(count);
     f.read((char*)pixels.data(), count * sizeof(T));
     ensure(f.good() && f.peek() == EOF, "A terrain file has an invalid size");
+    readEdits(name, count, [&](unsigned i, unsigned v) { pixels[i] = T(v); });
     return pixels;
 }
 template <class Func> void rows(const Str& name, int count, Func fn) {
@@ -330,7 +354,7 @@ struct V4 {
 };
 struct Scene {
     V4 eye, right, up, look, center, grid, dates, region, local, history, ice, environment, window, relief,
-        basin, options, water;
+        basin, options, water, channels;
 };
 struct Camera {
     V3 eye, right, up, look;

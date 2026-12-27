@@ -528,5 +528,119 @@ void verify(fs::path root) {
         click(UI::Paper);
         frame();
     }
+    ui.open(UI::Closed);
+    if (!ui.labels.empty()) {
+        state.material = 0;
+        state.direct = false;
+        state.camera = {25., 36., 3900000, 0, 0};
+        ui.nameBits = 0;
+        frame();
+        auto unlabelled = depth();
+        click(UI::NameMenu);
+        frame();
+        click(UI::NamesAll);
+        frame(root / L"name-controls.png");
+        pass(ui.panel == UI::Names && ui.nameBits == 1023 && ui.labelsDrawn > 0,
+             "The name panel enables visible labels");
+        ui.open(UI::Closed);
+        frame(root / L"all-names.png");
+        if (!localeText.empty()) {
+            ui.changeLanguage(true, false);
+            frame(root / L"all-names-zh.png");
+            ui.changeLanguage(false, false);
+        }
+        ui.open(UI::Names);
+        frame();
+        click(UI::GroupName);
+        pass(ui.nameBits == 1022, "A category toggles independently");
+        ui.open(UI::Closed);
+        frame(root / L"names.png");
+        pass(depth() == unlabelled, "Labels preserve physical terrain");
+        ui.key('L');
+        pass(!ui.nameBits, "The label shortcut hides all names");
+        ui.key('L');
+        pass(ui.nameBits == 1022, "The shortcut restores the selection");
+        if (!localeText.empty()) {
+            ui.changeLanguage(true, false);
+            frame(root / L"names-zh.png");
+            ui.changeLanguage(false, false);
+        }
+        ui.nameBits = 0;
+    }
+    if (!gfx.drainage.empty()) {
+        state.direct = false;
+        state.material = 0;
+        state.camera = {31.1, 27.1, 126000, 17, 0};
+        frame(root / L"river.png");
+        pass(gfx.args.channels.z > gfx.args.channels.x, "Drainage is paged onto near terrain");
+        synchronized();
+        state.direct = true;
+        frame();
+        pass(gfx.args.channels.z == 0, "Direct evidence mode suppresses indicative drainage");
+        state.direct = false;
+    }
+    if (!ui.readings.empty()) {
+        auto& r = ui.readings.front();
+        state.year = r.start;
+        ui.gx = r.x;
+        ui.gy = r.y;
+        state.camera = {r.x, r.y, 325000, 17, 0};
+        ui.open(UI::Point);
+        frame(root / L"reading.png");
+        pass(ui.readingLink == r.link, "A local water study opens at its anchor and date");
+        if (!localeText.empty()) {
+            ui.changeLanguage(true, false);
+            frame(root / L"reading-zh.png");
+            pass(ui.readingLink == r.link, "A localized study keeps its published source");
+            ui.changeLanguage(false, false);
+        }
+    }
     out << "Native verification completed." << endl;
+}
+void verifyZoom(fs::path root) {
+    fs::create_directories(root);
+    ofstream out(root / L"zoom.tsv");
+    out << "Longitude\tLatitude\tDistance\tTilt\tMilliseconds\tMean luma\tLuma deviation\tWhite pixels\n";
+    auto scan = [&](Pose target, Str name) {
+        state.camera = target;
+        double start = timeNow();
+        gfx.resize();
+        gfx.draw(ui.shift());
+        ui.paint();
+        check(gfx.canvas->EndDraw());
+        auto pixels = gfx.readback(false);
+        gfx.capture(root / (name + L".png"));
+        check(gfx.chain->Present(1, 0));
+        double lum = 0, sum = 0, n = 0, whites = 0;
+        for (int j = gfx.height / 5; j < gfx.height * 4 / 5; ++j)
+            for (int i = gfx.width / 5; i < gfx.width * 4 / 5; ++i) {
+                auto c = pixels[j * gfx.width + i];
+                int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+                double l = .2126 * r + .7152 * g + .0722 * b;
+                lum += l;
+                sum += l * l;
+                whites += min({r, g, b}) > 223;
+                n++;
+            }
+        double dev = sqrt(max(0., sum / n - lum * lum / n / n));
+        out << target.x << '\t' << target.y << '\t' << target.dist << '\t' << target.tilt << '\t'
+            << int((timeNow() - start) * 1000) << '\t' << lum / n << '\t' << dev << '\t' << whites << endl;
+        ensure(whites < n * .9, "Pale frame on non-polar test transect");
+    };
+    scan({31.1, 27.1, 126000, 17, 0}, L"river");
+    scan({-135, 57.45, 2700000, 0, 0}, L"pacific");
+    scan({-132, 56.5, 730000, 0, 0}, L"icefields");
+    scan({-118.8, 51.5, 1100000, 0, 0}, L"mountains");
+    for (int m : {8400000, 4500000, 3300000, 3100000, 2300000, 1850000, 1750000, 1200000, 900000, 450000,
+                  290000, 270000, 90000, 35000, 8500})
+        scan({32.315, 30.8995, double(m), 0, 0}, L"range-" + to_wstring(m));
+    scan({32.572, 30.0595, 17000, 37, 327}, L"southern-cut");
+    scan({139.83, 35.55, 90000, 21, 0}, L"bay");
+    scan({139.85, 35.62, 16000, 23, 0}, L"port");
+    scan({4.02, 51.96, 50000, 30, 312}, L"estuary");
+    scan({-112.15, 40.525, 16000, 47, 0}, L"basin");
+    scan({-79.71, 9.1, 150000, 20, 0}, L"divide");
+    scan({151.18, -33.97, 32000, 22, 0}, L"inlet");
+    scan({54.99, 25.01, 55000, 18, 350}, L"gulf");
+    scan({103.72, 1.24, 58000, 22, 0}, L"strait");
 }

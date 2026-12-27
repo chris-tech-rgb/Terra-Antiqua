@@ -8,6 +8,7 @@ struct Mosaic {
     int x = 999, y = 999, seconds = 0, side = 0;
     Box bounds{};
     vector<short> z;
+    vector<unsigned char> support;
     vector<signed char> shore;
     bool includes(double lon, double lat) const { return side && bounds.contains(lon, lat); }
     V4 box() const { return side ? V4{bounds.w, bounds.s, bounds.e, bounds.n} : V4{}; }
@@ -70,6 +71,39 @@ void loadEnvironment() {
             cell = channel(16) | (channel(8) << 8) | (channel(0) << 16) |
                    (id ? unsigned(1 + 254 * leaf) << 24 : 0);
         }
+        // BIOME4 ice cells are large climate-model support areas. Infer a
+        // substrate from adjacent decoded land colours, then let seasonal
+        // temperature and local relief control visible snow independently.
+        vector<int> unknown;
+        for (int j = 0; j < int(values.size()); ++j)
+            if ((biome[i][j] & 255) == 28) {
+                unknown.push_back(j);
+                values[j] = 0;
+            }
+        for (int step = 0; step < 12 && !unknown.empty(); ++step) {
+            auto prev = values;
+            for (int j : unknown) {
+                int rgb[3]{}, count = 0;
+                for (int dy = -1; dy <= 1; ++dy) {
+                    int y = j / 720 + dy;
+                    if (y < 0 || y >= 360)
+                        continue;
+                    for (int dx = -1; dx <= 1; ++dx) {
+                        auto pixel = prev[720 * y + (j % 720 + dx + 720) % 720];
+                        if (!(pixel >> 24))
+                            continue;
+                        for (int c = 0; c < 3; ++c)
+                            rgb[c] += (pixel >> (8 * c)) & 255;
+                        ++count;
+                    }
+                }
+                if (count) {
+                    values[j] = 1u << 24;
+                    for (int c = 0; c < 3; ++c)
+                        values[j] |= (rgb[c] / count) << (8 * c);
+                }
+            }
+        }
         texture(15 + i, DXGI_FORMAT_R8G8B8A8_UNORM, 720, 360, 4, values.data());
     }
     for (int i = 0; i < 7; i++) {
@@ -90,6 +124,21 @@ void loadEnvironment() {
             texture(12 + i, DXGI_FORMAT_R16G16B16A16_SNORM, 4320, 2160, 8, climate[i].data());
         }
         climateCoverage = binary<unsigned char>(L"climate/coverage.u8", 4320 * 2160);
+        // Low-frequency terrain at the climate sample scale. Only the local
+        // height residual is used to adjust climate for the snow appearance.
+        vector<short> background(4320 * 2160 * 2);
+        for (int j = 0; j < 2160; ++j)
+            for (int i = 0; i < 4320; ++i) {
+                int k = j * 4320 + i, total = 0, n = 0;
+                for (int y = (j * 10 + 1) / 3; y < ((j + 1) * 10 + 1) / 3; ++y)
+                    for (int x = (i * 10 + 1) / 3; x < ((i + 1) * 10 + 1) / 3; ++x) {
+                        total += max(0, int(heights[y * 14400 + x]));
+                        ++n;
+                    }
+                background[2 * k] = short(total / n);
+                background[2 * k + 1] = climateCoverage[k] == 15 ? 32767 : 0;
+            }
+        texture(33, DXGI_FORMAT_R16G16_SNORM, 4320, 2160, 4, background.data());
     }
 }
 
@@ -138,6 +187,30 @@ void page(Mosaic& m, int seconds, int id) {
     m.side = side;
     texture(id, DXGI_FORMAT_R16_SNORM, side, side, 2, m.z.data());
     if (seconds == 3) {
+        // Signal missing neighbours independently from their elevation.
+        // Fall back continuously to the parent around the edge of the survey.
+        m.support.assign(m.z.size(), 255);
+        for (int j = 0; j < side; ++j)
+            for (int i = 0; i < side; ++i) {
+                int k = j * side + i;
+                int d = m.z[k] == -32768 ? 0 : 255;
+                if (i)
+                    d = min(d, 9 + m.support[k - 1]);
+                if (j)
+                    d = min(d, 9 + m.support[k - side]);
+                m.support[k] = (unsigned char)d;
+            }
+        for (int j = side - 1; j >= 0; --j)
+            for (int i = side - 1; i >= 0; --i) {
+                int k = j * side + i;
+                int d = m.support[k];
+                if (i < side - 1)
+                    d = min(d, 9 + m.support[k + 1]);
+                if (j < side - 1)
+                    d = min(d, 9 + m.support[k + side]);
+                m.support[k] = (unsigned char)d;
+            }
+        texture(35, DXGI_FORMAT_R8_UNORM, side, side, 1, m.support.data());
         vector<unsigned char> water(side * side);
         for (int i = 0; i < side * side; i++)
             water[i] = m.z[i] == 0 || m.z[i] == -32768;

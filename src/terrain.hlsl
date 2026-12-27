@@ -14,7 +14,7 @@ cbuffer Scene : register(b0) {
     float4 Ice;          // active, model index, multiplier, enabled
     float4 Environment; // climate and forest indices, climate and summer availability
     float4 Window;       // width, height, mesh count, terrain sampling level
-    float4 Relief, Basin, Options, Hydro;
+    float4 Relief, Basin, Options, Hydro, Channels;
 };
 static const float R=6371000;
 static const float deg=57.2957795131;
@@ -46,6 +46,9 @@ Texture2D<float4> bedDepth : register(t29);
 Texture2D<float4> survey : register(t30);
 Texture2D<float2> upland : register(t31);
 Texture2D<float2> plateauTerrain : register(t32);
+Texture2D<float> basinSupport : register(t35);
+Texture2D<float> channelAxis : register(t34);
+Texture2D<float2> climateTerrain : register(t33);
 SamplerState repeatX : register(s0);
 SamplerState bounded : register(s1);
 
@@ -66,7 +69,7 @@ float2 lonLat(float3 q) {
     return float2(a>180?a-360:a< -180?a+360:a,clamp(Center.y+db*deg,-90,90));
 }
 struct Sample {
-    float z,water,change,rsl,kind,delta,shore,bed,flow,caldera;
+    float z,water,change,rsl,kind,delta,shore,bed,flow,caldera,damp;
 };
 float2 tileUV(float2 ll,float4 box){
     float d=ll.x-(box.x+box.z)*.5;
@@ -117,7 +120,7 @@ Sample sampleWorld(float2 ll){
         if(inside(b)){
             float a=basinHeight.SampleLevel(bounded,b,0)*6553.4;
             if(a> -900){
-                float w=boundary(b);
+                float w=boundary(b)*smoothstep(.1,1.,basinSupport.SampleLevel(bounded,b,0));
                 float c=basinEdge.SampleLevel(bounded,b,0)*10.58;
                 if(!lake&&abs(shore)<3.99){
                     // Shore candidates must also be in the coastal corridor.
@@ -137,6 +140,7 @@ Sample sampleWorld(float2 ll){
             shore=lerp(shore,localEdge.SampleLevel(bounded,sub,0)*10.58,boundary(sub));
             o.change=0;
             if(Local.w>0)o.kind=Local.w>1.5?cls.b:cls.g;
+            if(o.kind==0)o.damp=cls.a/255.;
             level=lake&&o.kind==0?z:rsl;
         }
     }
@@ -307,9 +311,13 @@ float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
     float temp=27-.0095*ll.y*ll.y-.0055*max(0,s.z);
     float rain=640,summer=temp+12;
     if(Environment.z>0){
-        temp=timeSample(meanTemp.SampleLevel(repeatX,st,0))*3276.7;
-        rain=timeSample(precip.SampleLevel(repeatX,st,0))*32767;
-        summer=Environment.w>0?timeSample(warmest.SampleLevel(repeatX,st,0))*3276.7:temp+12;
+        float2 climateCell=climateTerrain.SampleLevel(repeatX,st,0);
+        temp=lerp(temp,timeSample(meanTemp.SampleLevel(repeatX,st,0))*3276.7,climateCell.y);
+        rain=lerp(rain,timeSample(precip.SampleLevel(repeatX,st,0))*32767,climateCell.y);
+        if(Environment.w>0){
+            float lapse=clamp((s.z-climateCell.x*32767.)*.0055,-12.,12.);
+            summer=lerp(summer,timeSample(warmest.SampleLevel(repeatX,st,0))*3276.7-lapse,climateCell.y);
+        }else summer=temp+12;
     }
     float moisture=smoothstep(130,1250,rain-8*max(temp,0));
     float dryness=1-smoothstep(40,490,rain);
@@ -331,10 +339,13 @@ float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
     float3 lithology=lerp(float3(.43,.398,.336),float3(.67,.511,.361),dryness);
     if(Local.y>6400&&inside(here(ll,Region)))lithology=float3(.256,.235,.221);
     col=lerp(col,lithology,stone);
-    col=lerp(col,float3(.079,.237,.12),saturate((s.flow-.54)*1.1)*(1-stone));
+    col=lerp(col,float3(.079,.237,.12),saturate((s.flow-.64)*.72)*(1-stone));
     col=floodplain(ll,col,s.z,slope,s.flow,variation);
     if(s.kind==4)col=lerp(col,float3(.20,.335,.16),.68);
+    if(s.kind==5)col=float3(.085,.345,.45);
+    col=lerp(col,float3(.23,.335,.20),s.damp*.38);
     float snow=1-smoothstep(-4,4.2,summer+variation*3.1+6*slope);
+    snow=max(snow,smoothstep(950,2550,s.z)*(1-smoothstep(.4,6.8,summer+variation*2.2+4*slope)));
     if(ll.y< -68&&s.z>350)snow=max(snow,.96);
     if(s.kind==7)snow=max(snow,.93*smoothstep(0,30,abs(s.delta)));
     col*=1+.235*variation;
@@ -360,9 +371,15 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     float ex=metricHeight(ll+unit,uv(ll+unit))-metricHeight(ll-unit,uv(ll-unit));
     float ny=metricHeight(ll+unit.yx,uv(ll+unit.yx))-metricHeight(ll-unit.yx,uv(ll-unit.yx));
     if(Options.y>0&&inside(here(ll,Basin))){
-        h=.00085;float2 b=here(ll,Basin),o=float2(h/4,0);
-        ex=(basinHeight.SampleLevel(bounded,b+o,0)-basinHeight.SampleLevel(bounded,b-o,0))*6553.4;
-        ny=(basinHeight.SampleLevel(bounded,b-o.yx,0)-basinHeight.SampleLevel(bounded,b+o.yx,0))*6553.4;
+        float2 b=here(ll,Basin),o=float2(.00085/4,0);
+        float4 z=float4(basinHeight.SampleLevel(bounded,b+o,0),basinHeight.SampleLevel(bounded,b-o,0),
+            basinHeight.SampleLevel(bounded,b-o.yx,0),basinHeight.SampleLevel(bounded,b+o.yx,0))*6553.4;
+        // The sentinel at the edge of a partial mosaic is not a cliff.
+        if(all(z> -900)) {
+            float w=smoothstep(.1,1.,basinSupport.SampleLevel(bounded,b,0))*boundary(b);
+            ex=lerp(ex,(z.x-z.y)*h/.00085,w);
+            ny=lerp(ny,(z.z-z.w)*h/.00085,w);
+        }
     }
     if(Local.y>0&&inside(here(ll,Region))){
         uint w,H;localZ.GetDimensions(w,H);
@@ -428,6 +445,10 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     if(Dates.w==3){
         col=lerp(col,float3(.235,.293,.29),.43);
         water=lerp(water,float3(.065,.18,.226),.3);
+        if(s.damp>.05) {
+            float h=.5+.5*step(.6,frac((v.pos.x-v.pos.y)/11));
+            col=lerp(col,float3(.70,.65,.36),s.damp*.62*h);
+        }
         if(s.kind>0&&s.kind<6){
             float hatch=.85+.15*smoothstep(.4,.7,frac((v.pos.x+v.pos.y)/9));
             if(s.kind==1)water=float3(.09,.65,.75)*hatch;
@@ -453,11 +474,25 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     float width=clamp(fwidth(s.shore)*.67,.002,1.2);
     float land=smoothstep(-width,width,s.shore);
     float3 lit=lerp(water*macroLight,col*light,land);
+    if(Channels.z>Channels.x && s.kind==0 && land>.01){
+        float2 riverUV=tileUV(ll,Channels);
+        float lod=log2(max(.5,2048*max(length(ddx(riverUV)),length(ddy(riverUV)))));
+        if(inside(riverUV)){
+            float a=channelAxis.SampleLevel(bounded,riverUV,max(0,lod-.5));
+            // Approximate centrelines are line symbols, never inferred banks.
+            float w=saturate(a*1.48)*boundary(riverUV)*(1-smoothstep(2400000,5200000,Grid.w));
+            w*=1-smoothstep(.12,.42,slope);
+            if(Dates.w==3)w*=.28+.72*smoothstep(.27,.43,frac((v.pos.x+v.pos.y)/13));
+            float3 river=Dates.w==2?float3(.18,.69,.91):float3(.095,.39,.535);
+            lit=lerp(lit,river*macroLight,w*.96*land);
+        }
+    }
     float haze=pow(1-saturate(nd),3.3)*(1-nearView);
     lit=lerp(lit,float3(.18,.44,.76),haze*.58);
     lit+=float3(.13,.34,.57)*pow(1-saturate(nd),10)*(1-nearView);
-    float air=(1-exp(-length(Eye.xyz-v.rel)/640000.))*nearView;
-    lit=lerp(lit,float3(.57,.69,.79),air*.65);
+    // Empty space above the atmospheric column must not add a white veil.
+    float air=(1-exp(-length(Eye.xyz-v.rel)/320000.))*nearView;
+    lit=lerp(lit,float3(.41,.57,.71),air*(.075+.25*pow(1-saturate(nd),2)));
     return float4(saturate(lit),1);
 }
 struct SkyVertex {float4 pos:SV_POSITION;float2 xy:TEXCOORD;};

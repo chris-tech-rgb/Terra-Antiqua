@@ -17,7 +17,7 @@ struct Renderer {
     ComPtr<ID3D11VertexShader> vs, skyVs;
     ComPtr<ID3D11PixelShader> ps, skyPs;
     ComPtr<ID3D11Buffer> meshes[2], constants;
-    ComPtr<ID3D11ShaderResourceView> tex[33];
+    ComPtr<ID3D11ShaderResourceView> tex[36];
     ComPtr<ID3D11SamplerState> samplers[2];
     ComPtr<IWICImagingFactory> imaging;
     ComPtr<ID2D1Factory> d2;
@@ -181,6 +181,7 @@ struct Renderer {
     }
 #include "landscape.h"
 #include "hydrology.h"
+#include "drainage.h"
     void load() {
         heights = binary<short>(L"earth.i16", 14400 * 7200);
         texture(0, DXGI_FORMAT_R16_SNORM, 14400, 7200, 2, heights.data());
@@ -213,6 +214,7 @@ struct Renderer {
         }
         loadEnvironment();
         loadHydrology();
+        loadDrainage();
         fineSea = fs::exists(dataRoot / L"relief/15_15_45.i16");
         worldSea = fs::exists(dataRoot / L"relief/30_0_0.i16");
     }
@@ -323,8 +325,10 @@ struct Renderer {
         if (basin.includes(x, y)) {
             int k = basin.bounds.index(x, y, basin.side, basin.side);
             if (basin.z[k] != -32768) {
-                z = basin.z[k] * .2;
-                if (!inland && abs(coast) < 127)
+                double margin = clamp((basin.support[k] / 255. - .1) / .9, 0., 1.);
+                double blend = margin * margin * (3 - 2 * margin) * edge(basin.bounds, x, y);
+                z = lerp(z, basin.z[k] * .2, blend);
+                if (blend > .5 && !inland && abs(coast) < 127)
                     water = basin.shore[k] < 0;
             }
         }
@@ -391,6 +395,7 @@ struct Renderer {
         int lod = t.dist < 1800000 ? 1 : 0;
         unsigned density = lod ? nearGrid : farGrid;
         args = {};
+        pageDrainage();
         args.eye = {camera.eye, max(.2, t.dist * .0002)};
         args.right = {camera.right, camera.aspect};
         args.up = {camera.up, camera.angle};
@@ -427,8 +432,8 @@ struct Renderer {
         ctx->VSSetShader(skyVs.Get(), nullptr, 0);
         ctx->PSSetShader(skyPs.Get(), nullptr, 0);
         ctx->Draw(3, 0);
-        ID3D11ShaderResourceView* views[33];
-        for (int i = 0; i < 33; i++)
+        ID3D11ShaderResourceView* views[36];
+        for (int i = 0; i < 36; i++)
             views[i] = tex[i].Get();
         ID3D11SamplerState* states[] = {samplers[0].Get(), samplers[1].Get()};
         ctx->PSSetSamplers(0, 2, states);
@@ -436,8 +441,8 @@ struct Renderer {
         int first = min(5, int(state.forestFrame()));
         views[18] = tex[18 + first].Get();
         views[19] = tex[19 + first].Get();
-        ctx->VSSetShaderResources(0, 33, views);
-        ctx->PSSetShaderResources(0, 33, views);
+        ctx->VSSetShaderResources(0, 36, views);
+        ctx->PSSetShaderResources(0, 36, views);
         ctx->IASetIndexBuffer(meshes[lod].Get(), DXGI_FORMAT_R32_UINT, 0);
         ctx->VSSetShader(vs.Get(), nullptr, 0);
         ctx->PSSetShader(ps.Get(), nullptr, 0);
