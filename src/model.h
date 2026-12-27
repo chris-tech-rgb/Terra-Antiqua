@@ -183,11 +183,10 @@ struct Patch {
     float unit;
     bool mask;
     int date;
-    Str photo;
 };
 const vector<Patch> patches = {
-    {L"etna2", {14.25, 37.2, 15.45, 38.4}, 4320, 4320, .2f, true, 0, L"etna2.jpg"},
-    {L"aegean", {26.7, 37.2, 27.9, 38.25}, 4320, 3780, .1f, true, -300, L"miletus.jpg"},
+    {L"etna2", {14.25, 37.2, 15.45, 38.4}, 4320, 4320, .2f, true, 0},
+    {L"aegean", {26.7, 37.2, 27.9, 38.25}, 4320, 3780, .1f, true, -300},
     {L"tyre", {35.14, 33.21, 35.26, 33.33}, 1440, 1440, .1f, true, -332},
     {L"pharos", {29.76, 31.12, 29.98, 31.30}, 1320, 1080, .1f, true, -331},
     {L"pearl", {112.9, 21.90, 113.75, 22.65}, 3060, 2700, .1f, true, -550},
@@ -211,23 +210,30 @@ void checkData() {
     hasBay = has(L"mobile-rs") && has(L"mobile-mp") && has(L"mobile-ph") && has(L"mobile-mp_ph");
     hasPlain = has(L"ravenna-modern") && has(L"ravenna-bronze") && has(L"ravenna-roman");
 }
+constexpr double NearDistance=8500.,FarDistance=22000000.;
 struct Pose {
     double x = 29.4, y = 35.2, dist = 15300000, tilt = 0, heading = 0;
     void bound() {
         x = fmod(fmod(x + 180, 360.) + 360., 360.) - 180;
         y = clamp(y, -89.9999, 89.9999);
-        dist = clamp(dist, 750., 22000000.);
+        dist = clamp(dist, NearDistance, FarDistance);
         tilt = clamp(tilt, 0., 80.);
         heading = fmod(heading + 360, 360.);
     }
 };
+// A work envelope inside the caldera, never an interpreted coastline.
+const Box kameniBox={25.366,36.387,25.417,36.421};
+const Box calderaBox={25.309,36.323,25.495,36.495};
 struct State {
     Pose camera;
     int year = -300, material = 0, selected = -1, speed = 2, variant = 0;
-    bool playing = false, modern = false, direct = false;
+    bool playing=false,direct=false;
+    int bookmark=-1000;
+    int bp()const{return 1950-year-(year<0);}
+    double climateFrame()const{return clamp((3000.-bp())/500.,0.,3.);}
+    double forestFrame()const{return clamp((3000.-bp())/250.,0.,6.);}
     float gain = 1;
     double fractions = 0;
-    bool reference() const { return modern || direct; }
     int epoch() const { return clamp(int(round((1950 - year - (year < 0 ? 1 : 0)) / 500.)), 3, 6); }
     int frame() const { return 6 - epoch(); }
     int patch() const {
@@ -259,7 +265,7 @@ struct State {
         if (history() == 1)
             return year <= -350 ? variant % 3 + 1 : 0;
         if (history() == 2)
-            return year == -1000 ? 1 : year == 100 ? 2 : 0;
+            return year<=-451?1:2;
         return 0;
     }
     int rate() const {
@@ -310,7 +316,7 @@ struct V4 {
     V4(V3 v, double d) : V4(v.x, v.y, v.z, d) {}
 };
 struct Scene {
-    V4 eye, right, up, look, center, grid, dates, region, local, history, ice, image, window;
+    V4 eye, right, up, look, center, grid, dates, region, local, history, ice, environment, window, relief, basin, options;
 };
 struct Camera {
     V3 eye, right, up, look;

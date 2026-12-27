@@ -1,13 +1,14 @@
 # Research register
 
-The full desktop edition covers **1000 BCE to 500 CE**. A date selects the available evidence. It does not imply a survey in that year. The [source table](sources.tsv) uses one row per product, mapped interpretation or research lead. The separate [site index](evidence.tsv) identifies local papers, sample positions and basin records. [Catalog notes](catalog.md) describe the dated observations. The [public bootstrap build](bootstrap.md) downloads a smaller set of layers. This register describes the full edition. A citation alone does not load a dataset.
+The full desktop edition covers **1000 BCE to 500 CE**. A date selects the available evidence. It does not imply a survey in that year. The [source table](sources.tsv) uses one row per product, mapped interpretation or research lead. The [site index](evidence.tsv) identifies local papers, sample positions and basin records. [Catalog notes](catalog.md) describe the dated observations. The [public bootstrap build](bootstrap.md) downloads a smaller set of layers. This register describes the full edition. A citation alone does not load a dataset. The optional climate and higher-resolution relief products apply only where installed.
 
 | Status | What changes in the viewer |
 | --- | --- |
 | [Terrain](#terrain) | A study supplies terrain heights or ice-surface differences. Each applies only inside its valid footprint. |
 | [Water](#water) | A model supplies relative sea level or shelf change, or an interpreted outline changes local water and land classes. |
+| [Environment](#environment) | Vegetation, pollen estimates and climate fields inform the rendering of the landscape. They supply no ground elevations. |
 | [Evidence](#evidence) | A record supplies context at a location. The point has no effect on terrain or water. |
-| [Reference](#reference) | Contemporary relief, masks, control surfaces and imagery provide the starting view and fill gaps. |
+| [Reference](#reference) | Contemporary relief, masks and control surfaces fill gaps in the reconstruction. |
 | [Candidate](#candidate) | This particular use is absent from the viewer. Some studies support a site entry, while a proposed conversion into spatial data remains unimplemented. Some datasets are unsuitable for this period. |
 
 ## Reading the data
@@ -15,7 +16,7 @@ The full desktop edition covers **1000 BCE to 500 CE**. A date selects the avail
 - **Time**. BP normally counts years before 1950 CE. The Greenland experiment uses a model endpoint at 2000 CE. The Lake Dali and Ngelewa ridge records separately use 2000 CE as a rounded display reference for elapsed luminescence ages. One ka is a thousand years. Calibrated dates, model times and age estimates retain their own conventions. Screen dates do not improve their precision.
 - **Location**. Positions in regional descriptions locate the study. They need not denote a sample. Printed digit counts and output pixel spacing cannot establish survey accuracy. Area masks stop at the extent of the interpretation. Their cropped edges can cross real land or water.
 - **Vertical reference**. Relative sea level combines changes in water and land. It cannot by itself separate crustal motion, erosion, sedimentation or water depth. Use a matching local datum and time before comparing heights. Apply a sea-level adjustment only once.
-- **Gaps**. Global sea-level calculations use four snapshots. Flooded terrain can show the water surface even when the seabed is unknown. Modern reference pixels remain wherever a historical layer is absent. The local terrain [conversion notes](terrain-history.md) detail sampling, missing values and scenario comparisons. [Imagery notes](imagery.md) describe colour adjustments and modern content.
+- **Gaps**. Global sea-level calculations use four snapshots. Flooded terrain can show the water surface even when the seabed is unknown. Modern relief underlies areas without dated elevation models. The local terrain [conversion notes](terrain-history.md) detail sampling, missing values and scenario comparisons. See the [Etna terrain](imagery.md), [vegetation](vegetation.md), [climate](climate.md) and [waterways](waterways.md) notes for the roles of their inputs.
 - **Reuse**. Source terms apply independently of the application code. The licence column reports a dataset licence where established, or the check still required. Linking a paper does not grant permission to reproduce its figures. For Creative Commons terms see [BY 4.0](https://creativecommons.org/licenses/by/4.0/), [BY 3.0](https://creativecommons.org/licenses/by/3.0/), [BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/), [BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/) and [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
 The [global shelf methods](https://doi.org/10.1111/geb.13573), [Greenland model paper](https://doi.org/10.5194/tc-19-3599-2025), [Ravenna reconstruction methods](https://doi.org/10.5334/joad.148) and [Mobile Bay experiments](https://doi.org/10.1016/j.margeo.2020.106218) explain how the corresponding research products were made.
@@ -23,6 +24,7 @@ The [global shelf methods](https://doi.org/10.1111/geb.13573), [Greenland model 
 ## Checks on versions and potential extensions
 
 - **Sea-level version**. The Figshare manifests for [RSL v1](https://api.figshare.com/v2/articles/20029991/versions/1) and [RSL v2](https://api.figshare.com/v2/articles/20029991/versions/2) list the same mosaic archive, file 35778239 with 292,191,618 bytes. The register lists v1. The public builder links v2 and checks the archive digest.
+- **Climate attribution**. The [centennial product page](https://www.chelsa-climate.org/datasets/chelsa-trace21k-centennial-bioclim) lists CC0. The [source archive description](https://www.envidat.ch/metadata/chelsa_trace) and [structured record](https://api.datacite.org/dois/10.16904/envidat.211) refer to different licences. See [climate provenance](climate.md) before redistributing data.
 - **Swedish coastline**. In the [SGU feature collections](https://api.sgu.se/oppnadata/strandforskjutningsmodell/ogc/features/v1/collections), the two relevant groups encode the ages in years before 1950. The [product description](https://resource.sgu.se/dokument/produkter/strandforskjutningsmodell-beskrivning.pdf) gives the Swedish input grid size. An input spacing of 50 m and an output interval of 100 years do not imply precision at either scale.
 - **Dutch delta**. The [Rhine–Meuse palaeoDEM figure](https://doi.org/10.1016/j.geomorph.2017.07.003) specifies the groundwater reference. The 500 CE maps describe geomorphology only.
 - **China and Kenya**. In the [coastal China workbook](https://github.com/yc-lin-geo/China_rsl/blob/main/Data/Lin_et_al_China_RSL_data.xlsx), selecting central ages from 1450 through 2949 BP in the second sheet gives 39 rows. Their age ranges can extend beyond those bounds. In the [Lake Naivasha archive](https://www.ncei.noaa.gov/pub/data/paleo/paleolimnology/eastafrica/naivasha2019salinity.txt) the field `lake_level` refers to water depth at the core. The [study](https://doi.org/10.1016/j.quascirev.2019.105906) supplies the environmental context.
@@ -62,6 +64,24 @@ The [global shelf methods](https://doi.org/10.1111/geb.13573), [Greenland model 
 | [Northern Nile delta · Stanley & Warne (2007), Fig. 2.9B](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/NileDelta/NileDelta-Stanley2007.pdf#page=11) · Around 100 BCE | Egypt, 30.97° E, 31.20° N. Delta-scale reconstruction matched to coastal landmarks. | Five major channel courses, lagoons and marshes. Omitted branches and shifting outlets prevent interpolation to the Canopic snapshot. | Verify data and figure reuse terms before redistribution. |
 | [Pearl River, Modaomen · Lin et al. (2022), Fig. 7C](https://doi.org/10.3389/fmars.2022.1031456) · About 2500 years ago, c. 550 BCE | Southern delta, 113.31° E, 22.28° N. Estuary mask aligned to the figure graticule. | Water-dominated areas only. Straight boundaries can be map edges. Shoals and tidal channels remain uncertain. | Article under CC BY 4.0. Check separate data terms. |
 
+### Waterways and reservoir screening
+
+| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
+| --- | --- | --- | --- |
+| [Natural Earth river courses](https://github.com/nvkelso/natural-earth-vector/blob/master/10m_physical/ne_10m_rivers_lake_centerlines.README.html) · Contemporary reference | Global 1:10 million river centre lines classified as River. Distances sampled on the 90 arcsecond grid. | The network provides a reference for channels. Migration, discharge and exact widths in antiquity remain unknown. A distance to a line cannot give water depth. | Natural Earth public domain. |
+| [HydroLAKES v1.0 · Messager et al. (2016)](https://www.hydrosheds.org/products/hydrolakes) · Modern lake and reservoir inventory | Worldwide. 38,179 polygons selected from lakes of at least 5 km² plus all other lake types. Raster output 90 arcseconds. | Natural lake outlines approximate areas without dated maps. Some present-day shorelines, drainage changes and missing small lakes remain unresolved. | CC BY 4.0 |
+| [GeoDAR v1.1 · Wang et al. (2022)](https://doi.org/10.5281/zenodo.6163413) · Modern reservoir inventory | Global, 21,515 reservoir polygons. Equal-area coordinates transformed to longitude and latitude for screening. | Identifies modern impoundments during map preparation. A natural lake may also have a dam. Removing a reservoir does not reveal the original valley floor. | CC BY 4.0 |
+
+## Environment
+
+### Modelled vegetation and climate
+
+| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
+| --- | --- | --- | --- |
+| [BIOME4 potential vegetation · Beyer, Krapp & Manica (2020)](https://doi.org/10.6084/m9.figshare.12293345.v3) · 3000, 2000 and 1000 BP. The last is a younger endpoint. | Global land grid north of 60° S, 0.5°. Potential biomes, leaf area and net primary production. Three original NetCDF slices. | A climate-driven estimate that omits clearance and local land use. Two cells of coastal colour padding have no support flag. Never infer water or exact tree lines from this grid. | CC BY 4.0 |
+| [European forest cover · Zanon et al. (2018)](https://doi.org/10.1594/PANGAEA.886656) · 3000–1500 cal BP, seven 250-year windows | 11° W–43° E, 29–71.5° N. Forest percentages from fossil pollen, interpolated to five arcminutes. | Modern pollen and measured forest cover calibrate the analogues. The inferred forest fractions differ from pollen percentages. Uneven sampling limits local interpretation. | CC BY 3.0 |
+| [CHELSA-TraCE21k centennial bioclimate · Karger (2025)](https://www.chelsa-climate.org/datasets/chelsa-trace21k-centennial-bioclim) · 3.0, 2.5, 2.0 and 1.5 ka BP. Each field averages one century. | Global annual and warmest-quarter temperatures and annual precipitation. Thirty arcseconds averaged to five arcminutes. | Downscaled climate simulation. The coverage mask excludes the high northern edge and problematic polar and date-line precipitation. Snow or vegetation inferred from climate remains interpretive. | Product page CC0. Credit the source archive and verify its separate licence terms. |
+
 ## Evidence
 
 ### Dated evidence families
@@ -86,7 +106,7 @@ The [global shelf methods](https://doi.org/10.1111/geb.13573), [Greenland model 
 
 ## Reference
 
-### Modern heights, masks and imagery
+### Modern heights and water masks
 
 | Source and period | Position, reference and scale | Interpretation and limits | Reuse |
 | --- | --- | --- | --- |
@@ -94,9 +114,15 @@ The [global shelf methods](https://doi.org/10.1111/geb.13573), [Greenland model 
 | [Copernicus DEM GLO-30 Public](https://registry.opendata.aws/copernicus-dem/) · Modern, 2021 release on AWS | Selected Mediterranean and Pearl River patches. About 30 m, WGS 84 and EGM2008 heights. | Surface elevations can include buildings and vegetation. Etna, Olympus and Santorini show modern relief. There is no ancient eruption model here. | Copernicus DEM licence. Retain the required modified-data notice. |
 | [LocalDEM+ Ravenna · Abballe (2025)](https://doi.org/10.5281/zenodo.10497762) · Modern comparison surface | Northern Italy, ETRS89 / UTM 32N at about 10 m. Output 0.0005° on the common historical footprint. | Modelled from filtered ground points. Removing modern structures improves comparison but cannot undo later burial. | CC BY 4.0 |
 | [Natural Earth land and inland water](https://github.com/nvkelso/natural-earth-vector/tree/master/10m_physical) · Modern cartographic compilation | Worldwide land polygons and selected lake and reservoir classes. Source scale 1:10 million, rasterised at 90 arcseconds. | Small islands and channels may disappear. Modern reservoirs can persist when no earlier outline is known. | Natural Earth public domain. |
-| [WorldCover v200 water · ESA (2021)](https://doi.org/10.5281/zenodo.7254221) · 2021 annual classification | Selected study areas, nominal 10 m WGS 84. Class 80 identifies permanent water. | Modern water outlines and local imagery gap handling. Tides, seasonal wetlands and narrow inlets can be misclassified. | CC BY 4.0 |
-| [Blue Marble Next Generation · NASA Earth Observatory, Reto Stöckli](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-map/) · August 2004 composite | Global 16,384 × 8,192 texture and Mediterranean crop at 240 pixels per degree, 10–44° E and 20–48° N. | Seasonal MODIS colour can retain snow, cloud and modern surface features. Offshore colour cannot establish depth. | NASA imagery guidelines and Earth Observatory credit. |
-| [Sentinel-2 annual composites · ESA WorldCover](https://esa-worldcover.org/en/data-access) · 2021 median reflectance | Etna, 14.25–15.45° E and 37.2–38.4° N, about 20 m with a smaller 10 m scene. Aegean, 26.7–27.9° E and 37.2–38.25° N, about 20 m. | Display colours are adjusted. Water gaps use local colours and a few Aegean land gaps use NASA imagery. No ancient land cover is inferred. | CC BY 4.0 |
+| [WorldCover v200 water · ESA (2021)](https://doi.org/10.5281/zenodo.7254221) · 2021 annual classification | Selected study areas, nominal 10 m WGS 84. Class 80 identifies permanent water. | Modern permanent-water flags only. Tides, seasonal wetlands and narrow inlets can be misclassified. | CC BY 4.0 |
+
+### Optional high-resolution relief
+
+| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
+| --- | --- | --- | --- |
+| [Copernicus DEM GLO-90 · Eastern Mediterranean](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) · Modern surface, 2021 release on AWS | 18–38° E, 30–43° N. Three arcseconds, about 90 m. WGS 84 coordinates and EGM2008 heights. | Surface heights can include vegetation and buildings. Offshore tiles may be absent. Additional detail cannot date a riverbed or coastal feature. | Copernicus DEM licence. Preserve the modified-data notice for GLO-90. |
+| [ETOPO 2022 regional surface · NOAA NCEI](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/15s/15s_surface_elev_gtif/) · Modern compilation | 0–60° E, 15–60° N. Twelve 15° tiles of 15 arcsecond land and sea-floor relief, in half-metre storage units. | An optional finer reference for regional topography and bathymetry. Modern depths do not account for ancient delta deposition. Encoding precision exceeds survey accuracy in many places. | Cite NOAA NCEI and review source notices. |
+| [ETOPO 2022 global surface · NOAA NCEI](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/30s/30s_surface_elev_gtif/) · Modern compilation | Global 30 arcsecond elevation and bathymetry, divided into 288 tiles of 15° each. Heights stored in half metres. | An optional refinement of the 90 arcsecond reference using the same source family. Ice-covered terrain is represented by the modern ice surface. | Cite NOAA NCEI and review source notices. |
 
 ## Candidate
 

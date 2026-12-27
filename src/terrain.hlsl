@@ -7,28 +7,40 @@ cbuffer Scene : register(b0) {
     float4 Look;         // xyz, horizontal framing
     float4 Center;       // longitude, latitude, sine, cosine
     float4 Grid;         // radial spacing, scale, vertical exaggeration, camera distance
-    float4 Dates;        // atlas year, model index, modern reference, display material
+    float4 Dates;        // atlas year, model index, sample filter, display material
     float4 Region;       // west, south, east, north
     float4 Local;        // is active, elevation multiplier, water atlas, historical mask
     float4 History;      // case 1 mobile, 2 Ravenna, selected surface, valid, raw heights
     float4 Ice;          // active, model index, multiplier, enabled
-    float4 Image;        // base level, regional textures, detail texture, wireframe
+    float4 Environment; // climate and forest indices, climate and summer availability
     float4 Window;       // width, height, mesh count, terrain sampling level
+    float4 Relief, Basin, Options;
 };
 static const float R=6371000;
 static const float deg=57.2957795131;
 Texture2D<float> ground : register(t0);
 Texture2D<uint> mask : register(t1);
-Texture2D<uint> changes : register(t2);
+Texture2D<float4> changes : register(t2);
 Texture2D<float4> sea : register(t3);
-Texture2D<float4> globe : register(t4);
-Texture2D<float4> med : register(t5);
+Texture2D<float> coast : register(t4);
+Texture2D<float> rivers : register(t5);
 Texture2D<float> localZ : register(t6);
 Texture2D<uint4> localFlags : register(t7);
-Texture2D<float4> regionalPhoto : register(t8);
+Texture2D<float> localEdge : register(t8);
 Texture2D<float> surface : register(t9);
 Texture2D<float> control : register(t10);
 Texture2D<float> iceDiff : register(t11);
+Texture2D<float4> meanTemp : register(t12);
+Texture2D<float4> precip : register(t13);
+Texture2D<float4> warmest : register(t14);
+Texture2D<float4> biome30 : register(t15);
+Texture2D<float4> biome20 : register(t16);
+Texture2D<float4> biome10 : register(t17);
+Texture2D<float2> forestA : register(t18);
+Texture2D<float2> forestB : register(t19);
+Texture2D<float> terrainTile : register(t25);
+Texture2D<float> basinHeight : register(t26);
+Texture2D<float> basinEdge : register(t27);
 SamplerState repeatX : register(s0);
 SamplerState bounded : register(s1);
 
@@ -48,77 +60,125 @@ float2 lonLat(float3 q) {
     float a=Center.x+dl*deg;
     return float2(a>180?a-360:a< -180?a+360:a,clamp(Center.y+db*deg,-90,90));
 }
-struct Sample {float z; float water; float change; float rsl; float kind; float delta;};
-Sample sampleWorld(float2 ll) {
+struct Sample {
+    float z,water,change,rsl,kind,delta,shore,bed,flow,caldera;
+};
+float2 tileUV(float2 ll,float4 box){
+    float d=ll.x-(box.x+box.z)*.5;
+    ll.x+=d>180?-360:d< -180?360:0;
+    return here(ll,box);
+}
+float metricHeight(float2 ll,float2 st){
+    float z=ground.SampleLevel(repeatX,st,0)*32767;
+    if(Options.x>0){
+        float2 h=tileUV(ll,Relief);
+        if(inside(h)){
+            float m=terrainTile.SampleLevel(bounded,h,0)*16383.5;
+            if(m> -12000) z=lerp(z,m,boundary(h));
+        }
+    }
+    return z;
+}
+Sample sampleWorld(float2 ll){
     Sample o=(Sample)0;
     float2 st=uv(ll);
-    float z=ground.SampleLevel(repeatX,st,0)*32767;
+    float z=metricHeight(ll,st);
+    o.bed=z;
+    float shore=coast.SampleLevel(repeatX,st,0)*4;
     uint wet=mask.Load(int3(coord(st,14400,7200),0));
     uint period=(uint)Dates.y;
     float rsl=sea.SampleLevel(repeatX,float2(st.x+.5/1800.,(st.y*900.+.5)/901.),0)[period]*327.67;
-    int2 block=int2(st*float2(10800,5400));
-    uint ch=(changes.Load(int3(block,0))>>(period*2))&3;
-    bool past=Dates.z<.5;
-    o.water=wet>0?1:0;
+    bool lake=wet==2;
+    float level=lake?z:rsl;
     o.rsl=rsl;
-    float level=wet==2?z:(past?rsl:0);
-    if(past&&ch>0&&wet!=2) {
-        o.water=ch==1?1:0;
-        o.change=ch==1?1:-1;
+    // The shelf grid gates a local elevation test. Never draw its raster cells.
+    float2 cs=st*float2(10800./10797.,1);
+    float ch=cs.x<1?changes.SampleLevel(bounded,cs,0)[period]:0;
+    if(!lake && abs(shore)<4 && abs(ch)>.005){
+        float signedHeight=clamp((z-rsl)/4.,-1.,1.);
+        float crossing=ch>0?min(shore,signedHeight):max(shore,signedHeight);
+        float w=smoothstep(.045,.75,abs(ch))*(1-smoothstep(2.5,4,abs(shore)));
+        shore=lerp(shore,crossing,w);
+        o.change=ch*w;
     }
-    // A local modern mask supersedes the coarse class transitions.
-    float2 sub=here(ll,Region);
-    if(Local.x>.5&&inside(sub)) {
-        if(Local.y>0)z=lerp(z,localZ.SampleLevel(bounded,sub,0)*Local.y,boundary(sub));
-        if(Local.z>.5){
-            uint w,h;localFlags.GetDimensions(w,h);
-            uint4 cls=localFlags.Load(int3(coord(sub,w,h),0));
-            o.change=0;
-            o.water=cls.r>0?1:0;
-            level=abs(z)>40?z:(past?rsl:0);
-            if(past&&Local.w>0){
-                uint k=Local.w>1.5?cls.b:cls.g;
-                o.kind=k;
-                if(k==1||k==3){o.water=1;level=rsl;}
-                if(k==2||k==4)o.water=0;
+    if(Options.z>0)o.flow=1-rivers.SampleLevel(repeatX,st,0);
+    if(Options.x>0&&!lake&&abs(shore)<3.99&&abs(ll.y)>59){
+        // In deeply incised polar inlets the finer relief constrains the sea edge.
+        float mix=1-smoothstep(3.1,3.99,abs(shore));
+        shore=lerp(shore,clamp((z-rsl)/70.,-2.,2.),mix);
+    }
+    if(Options.y>0){
+        float2 b=here(ll,Basin);
+        if(inside(b)){
+            float a=basinHeight.SampleLevel(bounded,b,0)*6553.4;
+            if(a> -900){
+                float w=boundary(b);
+                float c=basinEdge.SampleLevel(bounded,b,0)*10.58;
+                if(!lake&&abs(shore)<3.99){
+                    // Shore candidates must also be in the coastal corridor.
+                    float detail=c>0?c-min(c*.7,max(0,rsl-a)/5):c;
+                    shore=lerp(shore,detail,w*(1-smoothstep(2.75,3.99,abs(shore))));
+                }
+                if(a>0||shore>0)z=lerp(z,a,w);
             }
-        } else if(Local.y>0&&abs(z)>3)o.water=0;
+        }
+    }
+    float2 sub=here(ll,Region);
+    if(Local.x>.5&&inside(sub)){
+        if(Local.y>0)z=lerp(z,localZ.SampleLevel(bounded,sub,0)*Local.y,boundary(sub));
+        if(Local.z>.5||Local.z<-.5){
+            uint w,h;localFlags.GetDimensions(w,h);
+            uint4 cls=localFlags.Load(int3(coord(sub,max(1,w),max(1,h)),0));
+            shore=lerp(shore,localEdge.SampleLevel(bounded,sub,0)*10.58,boundary(sub));
+            o.change=0;
+            if(Local.w>0)o.kind=Local.w>1.5?cls.b:cls.g;
+            level=lake&&o.kind==0?z:rsl;
+        }
     }
     if(History.x>0){
         float4 area=History.x==1?float4(-88.2205,30.1595,-87.7795,30.4105):float4(11.54,44.11,12.54,44.65);
         float2 hist=here(ll,area);
         if(inside(hist)){
-            uint w,h;control.GetDimensions(w,h);
-            int3 ip=int3(coord(hist,w,h),0);
-            float now=control.Load(ip),old=surface.Load(ip);
-            if(now>-.99999&&old>-.99999) {
-                float v=(past&&History.z>0)?old:now;
-                float modeled=v*327.67;
-                o.delta=(old-now)*327.67;
+            float now=control.SampleLevel(bounded,hist,0)*327.67;
+            float old=surface.SampleLevel(bounded,hist,0)*327.67;
+            if(now> -100&&old> -100){
+                float modeled=History.z>0?old:now;
+                o.delta=old-now;
                 z=lerp(z,modeled,boundary(hist));
                 o.kind=6;
-                if(History.x==1) {
-                    o.water=modeled<0?1:0;
-                    level=0;
-                } else {
-                    // A buried alluvial surface is not a measured sea-level indicator.
-                    o.water=0;
-                }
+                if(History.x==1){
+                    shore=lerp(shore,modeled,boundary(hist));
+                    o.bed=modeled;level=0;
+                }else shore=2;
             }
         }
     }
-    if(Ice.x>.5) {
+    // Suppress younger lava and the corresponding bathymetric colour.
+    // On Palea retain only a schematic high remnant after the eruption window.
+    float2 site=here(ll,float4(25.366,36.387,25.417,36.421));
+    if(inside(site)){
+        float a=1-smoothstep(.419,.5,length(site-.5));
+        bool remnant=Dates.x>47&&ll.x<25.3857&&ll.y<36.4025&&(Local.y>0||Options.y>0);
+        float c=remnant?clamp((z-42)/14,-4,3):-4;
+        shore=lerp(shore,c,a);
+        z=lerp(z,remnant?z*smoothstep(42,76,z):0,a);
+        o.caldera=a;o.change=0;level=rsl;
+    }
+    if(Ice.x>.5){
         float2 g=here(ll,float4(-75,59,-10,84));
         if(inside(g)){
             float dh=iceDiff.SampleLevel(bounded,g,0)*Ice.z;
-            if(abs(dh)>.05&&abs(dh)<Ice.z*.999&&wet==0) {
-                o.delta=dh;
-                if(past)z+=dh;
-                o.kind=7;
+            if(abs(dh)>.05&&abs(dh)<Ice.z*.999&&shore>0){
+                // The ice model cannot locate a calving front. Ease the
+                // anomaly back to zero across low coastal terrain.
+                float weight=smoothstep(0,435,z)*smoothstep(0,3.1,max(0,coast.SampleLevel(repeatX,st,0)*4));
+                o.delta=dh*weight;z+=o.delta;o.kind=7;
             }
         }
     }
-    // The water surface is visible. No unknown historical seafloor is reconstructed.
+    o.shore=shore;o.water=shore<0?1:0;
+    if(!lake&&o.kind!=6&&abs(shore)<1.5)
+        z=lerp(level,max(z,level),smoothstep(-.06,1.5,shore));
     o.z=o.water>.5?level:z;
     return o;
 }
@@ -143,94 +203,171 @@ SurfaceVertex EarthVS(uint id:SV_VertexID) {
     o.rel=rel;o.dir=v;
     return o;
 }
-float3 naturalColor(float2 ll) {
-    float2 st=uv(ll);
-    float3 col=globe.SampleLevel(repeatX,st,Image.x).rgb;
-    float2 nearUV=here(ll,float4(10,20,44,48));
-    if(Image.y>0&&inside(nearUV)) col=lerp(col,med.SampleLevel(bounded,nearUV,max(0,Image.x+2.4)).rgb,boundary(nearUV)*Image.y);
-    float2 tile=here(ll,Region);
-    if(Image.z>0&&inside(tile))col=lerp(col,regionalPhoto.SampleLevel(bounded,tile,0).rgb,smoothstep(0,1,boundary(tile*.2)*boundary((1-tile)*.2))*Image.z);
-    return col;
-}
 float3 ramp(float h) {
     float3 base=lerp(float3(.22,.42,.30),float3(.65,.67,.38),saturate(h/650));
     base=lerp(base,float3(.75,.54,.31),saturate((h-650)/950));
     base=lerp(base,float3(.51,.40,.33),saturate((h-1600)/1500));
     return lerp(base,float3(.94,.92,.86),saturate((h-3100)/1600));
 }
+float hash21(float2 p) {
+    float3 k=frac(float3(p.xyx)*float3(.1031,.103,.0973));
+    k+=dot(k,k.yzx+33.33);
+    return frac((k.x+k.y)*k.z);
+}
+float grain(float2 p){
+    float2 i=floor(p),u=frac(p);u=u*u*(3-2*u);
+    return lerp(lerp(hash21(i),hash21(i+float2(1,0)),u.x),
+                lerp(hash21(i+float2(0,1)),hash21(i+1),u.x),u.y);
+}
+float rockNoise(float2 p){
+    float result=0;
+    float2x2 m=float2x2(1.66,-1.23,1.23,1.66);
+    [unroll]for(int i=0;i<5;i++){result+=(grain(p)-.5)*exp2(-.78*i);p=mul(m,p)+13.5;}
+    return result;
+}
+float timeSample(float4 v){
+    uint k=min(2,(uint)Environment.x);
+    return lerp(v[k],v[k+1],Environment.x-k);
+}
+#include "nile.hlsl"
+float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
+    // The coarse fields set colour and cover. Relief and shallow material
+    // variation provide shading only and never move a shoreline.
+    float4 older=biome30.SampleLevel(repeatX,st,0);
+    float4 middle=biome20.SampleLevel(repeatX,st,0);
+    float4 later=biome10.SampleLevel(repeatX,st,0);
+    float4 biome=lerp(lerp(older,middle,saturate((3000-Options.w)/1000.)),later,saturate((2000-Options.w)/1000.));
+    float3 col=biome.rgb;
+    float temp=27-.0095*ll.y*ll.y-.0055*max(0,s.z);
+    float rain=640,summer=temp+12;
+    if(Environment.z>0){
+        temp=timeSample(meanTemp.SampleLevel(repeatX,st,0))*3276.7;
+        rain=timeSample(precip.SampleLevel(repeatX,st,0))*32767;
+        summer=Environment.w>0?timeSample(warmest.SampleLevel(repeatX,st,0))*3276.7:temp+12;
+    }
+    float moisture=smoothstep(130,1250,rain-8*max(temp,0));
+    float dryness=1-smoothstep(40,490,rain);
+    float3 climate=lerp(float3(.795,.650,.440),float3(.145,.289,.153),moisture);
+    col=lerp(climate,col,biome.a>0?.72:0);
+    float2 f=here(ll,float4(-11,29,43,71.5));
+    if(inside(f)){
+        float2 trees=lerp(forestA.SampleLevel(bounded,f,0),forestB.SampleLevel(bounded,f,0),
+            Environment.y-min(5,floor(Environment.y)));
+        float coverFraction=saturate(trees.r*255/254/max(.001,trees.g));
+        float3 steppe=lerp(float3(.71,.57,.356),float3(.46,.50,.265),moisture);
+        float3 wooded=lerp(float3(.177,.30,.136),float3(.105,.217,.129),saturate((16-temp)/20));
+        float3 local=lerp(steppe,wooded,saturate(coverFraction+variation*.12));
+        col=lerp(col,local,.76*trees.g*boundary(f));
+    }
+    // Above the arid lowlands an exposed slope shows more rock. Climatic
+    // snow is an appearance estimate, never a dated glacier outline.
+    float stone=saturate(slope*2.2+smoothstep(1300,4200,s.z)*.72+variation*.18);
+    float3 lithology=lerp(float3(.43,.398,.336),float3(.67,.511,.361),dryness);
+    if(Local.y>6400&&inside(here(ll,Region)))lithology=float3(.256,.235,.221);
+    col=lerp(col,lithology,stone);
+    col=lerp(col,float3(.079,.237,.12),saturate((s.flow-.54)*1.1)*(1-stone));
+    col=floodplain(ll,col,s.z,slope,s.flow,variation);
+    if(s.kind==4)col=lerp(col,float3(.20,.335,.16),.68);
+    float snow=1-smoothstep(-4,4.2,summer+variation*3.1+6*slope);
+    if(ll.y< -68&&s.z>350)snow=max(snow,.96);
+    if(s.kind==7)snow=max(snow,.93*smoothstep(0,30,abs(s.delta)));
+    col*=1+.235*variation;
+    return lerp(col,float3(.886,.924,.956),snow);
+}
 float4 EarthPS(SurfaceVertex v):SV_TARGET{
-    float3 normal=normalize(cross(ddy(v.rel),ddx(v.rel)));
     float3 dir=normalize(v.dir);
     float3 eyeDir=normalize(Eye.xyz-v.rel);
     float nd=dot(dir,eyeDir);
     if(nd<-.012)discard;
-    if(dot(normal,dir)<0)normal=-normal;
-    float2 ll=lonLat(dir);
+    float2 ll=lonLat(dir),st=uv(ll);
     Sample s=sampleWorld(ll);
-    float3 tex=naturalColor(ll);
     float nearView=1-smoothstep(200000,4500000,Grid.w);
-    float3 sun=normalize(lerp(float3(-.46,.43,.95),float3(-.65,.68,.49),nearView));
-    float lambert=saturate(dot(normal,sun));
-    // Soften faceting on the coarse global grid without moving the surface.
-    if(nearView>0 && Local.y==0 && History.x==0){
-        float dx=.025;
-        float scale=max(.05,cos(ll.y/deg));
-        float ex=ground.SampleLevel(repeatX,uv(ll+float2(dx,0)),0)-ground.SampleLevel(repeatX,uv(ll-float2(dx,0)),0);
-        float ny=ground.SampleLevel(repeatX,uv(ll+float2(0,dx)),0)-ground.SampleLevel(repeatX,uv(ll-float2(0,dx)),0);
-        float3 smoothed=normalize(dir-float3(ex/scale,ny,0)*32767*Grid.z/(2*dx*111195));
-        lambert=lerp(lambert,saturate(dot(smoothed,sun)),.55);
+    float3 sun=normalize(lerp(float3(-.46,.43,.94),float3(-.7,.63,.52),nearView));
+    float3 normal=normalize(cross(ddy(v.rel),ddx(v.rel)));
+    if(dot(normal,dir)<0)normal=-normal;
+    float d=Relief.z>Relief.x?(Relief.z-Relief.x)/max(1,Options.x):.025;
+    float dx=max(.025,min(.24,Grid.w/100000000.));
+    float2 g=tileUV(ll,Relief);
+    if(Options.x>0&&inside(g))dx=max(d,.0009);
+    float h=dx*.74;
+    float2 unit=float2(h,0);
+    float ex=metricHeight(ll+unit,uv(ll+unit))-metricHeight(ll-unit,uv(ll-unit));
+    float ny=metricHeight(ll+unit.yx,uv(ll+unit.yx))-metricHeight(ll-unit.yx,uv(ll-unit.yx));
+    if(Options.y>0&&inside(here(ll,Basin))){
+        h=.00085;float2 b=here(ll,Basin),o=float2(h/4,0);
+        ex=(basinHeight.SampleLevel(bounded,b+o,0)-basinHeight.SampleLevel(bounded,b-o,0))*6553.4;
+        ny=(basinHeight.SampleLevel(bounded,b-o.yx,0)-basinHeight.SampleLevel(bounded,b+o.yx,0))*6553.4;
     }
-    float macroLight=.56+.49*max(dot(dir,sun),0.);
-    float light=lerp(macroLight,.52+.76*lambert,nearView);
-    float3 blue=float3(.017,.092,.202)+float3(.03,.067,.10)*max(0,dot(dir,sun));
-    float3 rgb=tex*float3(1.08,1.075,1.05)+.016;
-    if(s.kind==7)rgb=lerp(rgb,float3(.8,.865,.91),.45*nearView);
-    if(s.water>.5){
-        // NASA's very dark ocean is lifted slightly, without using bathymetry.
-        float3 shallow=clamp(tex*float3(.66,.97,1.08),0,float3(.24,.55,.66));
-        rgb=lerp(blue,max(blue,shallow),.72);
-        if(s.kind==1||s.kind==3||s.change>0)rgb=float3(.045,.23,.31);
-        float alignment=saturate(dot(reflect(-sun,dir),eyeDir));
-        float fresnel=.02+.98*pow(1-saturate(nd),5);
-        rgb=lerp(rgb,float3(.26,.47,.72),.58*fresnel);
-        rgb+=float3(.12,.15,.17)*pow(alignment,145)+float3(.035,.057,.072)*pow(alignment,15);
-        light=macroLight;
-    }else{
-        if(s.kind==2||s.change<0)rgb=float3(.48,.42,.28);
-        if(s.kind==4)rgb=lerp(rgb,float3(.21,.35,.18),.75);
-        if(s.kind==6&&History.x==1)rgb=float3(.56,.50,.32);
+    if(Local.y>0&&inside(here(ll,Region))){
+        uint w,H;localZ.GetDimensions(w,H);
+        h=(Region.z-Region.x)/w;float2 b=here(ll,Region),o=float2(.9/w,0);
+        ex=(localZ.SampleLevel(bounded,b+o,0)-localZ.SampleLevel(bounded,b-o,0))*Local.y;
+        o.y=.9/H;o.x=0;
+        ny=(localZ.SampleLevel(bounded,b-o,0)-localZ.SampleLevel(bounded,b+o,0))*Local.y;
     }
-    if(Dates.w==1) {
-        rgb=s.water>.5?float3(.09,.33,.47):ramp(s.z);
-        light=.53+.76*lambert;
+    float2 gradient=float2(ex/max(.12,cos(ll.y/deg)),ny)/(2*h*111195.);
+    float slope=min(.9,length(gradient));
+    float3 smoothN=normalize(dir-float3(gradient,0)*min(4.,Grid.z));
+    float3 n=normalize(lerp(smoothN,normal,s.kind==6?.76:nearView*.20));
+    float macroLight=.50+.56*saturate(dot(dir,sun));
+    float light=lerp(macroLight,.53+.75*saturate(dot(n,sun)),nearView);
+    light+=clamp(dot(smoothN-dir,sun)*1.26,-.24,.25)*(1-nearView);
+    float2 p=float2(ll.x+180,90-ll.y)*110.9;
+    float textureDetail=rockNoise(p*.078)+.6*rockNoise(p*.008);
+    float fine=1-smoothstep(80000,510000,Grid.w);
+    if(fine>0)textureDetail+=fine*(.56*rockNoise(p*2.25)+.26*rockNoise(p*22.5));
+    float3 col=cover(ll,st,s,slope,textureDetail);
+    float depth=max(0,-s.bed);
+    float shelf=exp(-depth/58.);
+    float3 deep=lerp(float3(.018,.063,.147),float3(.027,.148,.245),exp(-depth/1800.));
+    float3 water=lerp(deep,float3(.081,.36,.42),shelf*.72);
+    // All coastal water uses the same optical model, including interpreted inlets.
+    if(s.water>0&&(s.z>40||s.z< -60))water=float3(.065,.23,.291);
+    water+=float3(.035,.077,.062)*exp(-max(0.,-s.shore)*1.75)*nearView;
+    float glint=saturate(dot(reflect(-sun,dir),eyeDir));
+    float fresnel=.02+.98*pow(1-saturate(nd),5);
+    water=lerp(water,float3(.40,.565,.74),.61*fresnel);
+    water+=float3(.175,.19,.216)*pow(glint,150)+float3(.055,.087,.105)*pow(glint,14);
+    water+=textureDetail*(.012+fine*.018);
+    if(Dates.w==1){
+        col=ramp(s.z);
+        water=lerp(float3(.058,.185,.31),float3(.15,.51,.59),exp(-depth/540.));
     }
     if(Dates.w==2){
-        rgb=s.water>.5?float3(.07,.25,.36):lerp(float3(.27,.32,.34),float3(.60,.60,.53),saturate(s.z/2500));
-        float a=s.change;
-        if(Dates.z<.5){
-            float b=abs(s.delta)>.001?s.delta:s.rsl;
-            float t=saturate(sqrt(abs(b)/12.));
-            rgb=lerp(rgb,b<0?float3(.20,.61,.91):float3(.94,.44,.19),t*.82);
-            if(a!=0)rgb=a>0?float3(.21,.88,.92):float3(1,.66,.21);
-        }
+        float b=abs(s.delta)>.1?s.delta:s.rsl;
+        float t=saturate(sqrt(abs(b)/12.));
+        col=lerp(float3(.29,.36,.337),float3(.655,.622,.50),saturate(s.z/2700));
+        col=lerp(col,b<0?float3(.20,.47,.69):float3(.89,.48,.27),t*.64);
+        water=lerp(float3(.032,.15,.30),float3(.128,.60,.68),exp(-depth/235.));
+        water=lerp(water,b<0?float3(.14,.49,.77):float3(.83,.40,.19),t*.50);
+        water=lerp(water,float3(.24,.84,.82),saturate(s.change));
+        col=lerp(col,float3(.94,.66,.235),saturate(-s.change));
+
+        if(s.kind==5)col=float3(.15,.55,.68);
     }
     if(Dates.w==3){
-        rgb=lerp(rgb,float3(.28,.32,.31),.35);
+        col=lerp(col,float3(.235,.293,.29),.43);
+        water=lerp(water,float3(.065,.18,.226),.3);
         if(s.kind>0&&s.kind<6){
-            if(s.kind==1)rgb=float3(.09,.65,.75);
-            if(s.kind==2)rgb=float3(.85,.68,.43);
-            if(s.kind==3)rgb=float3(.26,.74,.59);
-            if(s.kind==4)rgb=float3(.43,.58,.21);
-            if(s.kind==5)rgb=float3(.08,.52,.75);
-            rgb*=.89+.11*smoothstep(.6,.7,frac((v.pos.x+v.pos.y)/8));
+            float hatch=.85+.15*smoothstep(.4,.7,frac((v.pos.x+v.pos.y)/9));
+            if(s.kind==1)water=float3(.09,.65,.75)*hatch;
+            if(s.kind==2)col=float3(.85,.68,.43)*hatch;
+            if(s.kind==3)water=float3(.26,.74,.59)*hatch;
+            if(s.kind==4)col=float3(.43,.58,.21)*hatch;
+            if(s.kind==5)col=float3(.08,.52,.75)*hatch;
         }
     }
-    float3 lit=rgb*light;
+    // Unknown ancient water depth. Do not reveal a later island as a shoal.
+    float3 unspecified=Dates.w==2?float3(.086,.306,.467):Dates.w==1?float3(.103,.342,.449):float3(.024,.124,.206);
+    water=lerp(water,unspecified+textureDetail*.012,s.caldera);
+    float width=clamp(fwidth(s.shore)*.67,.002,1.2);
+    float land=smoothstep(-width,width,s.shore);
+    float3 lit=lerp(water*macroLight,col*light,land);
     float haze=pow(1-saturate(nd),3.3)*(1-nearView);
     lit=lerp(lit,float3(.18,.44,.76),haze*.58);
     lit+=float3(.13,.34,.57)*pow(1-saturate(nd),10)*(1-nearView);
-    float air=(1-exp(-length(Eye.xyz-v.rel)/500000.))*nearView;
-    lit=lerp(lit,float3(.57,.69,.79),air*.58);
+    float air=(1-exp(-length(Eye.xyz-v.rel)/360000.))*nearView;
+    lit=lerp(lit,float3(.57,.69,.79),air*.65);
     return float4(saturate(lit),1);
 }
 struct SkyVertex {float4 pos:SV_POSITION;float2 xy:TEXCOORD;};

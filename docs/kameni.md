@@ -1,0 +1,7 @@
+# Volcanic islands inside Santorini
+
+The open caldera shown at 300 BCE excludes younger land and hides the matching shoal colours. The earliest historical emergence, around 197 BCE, has no securely mapped surviving outline. The label changes at that approximate date. A water surface remains over the unresolved site. This convention does not establish uninterrupted open water or exclude earlier submarine activity.
+
+[Karstens et al. (2024), figure 5](https://doi.org/10.1038/s41561-024-01392-7) compare seismic profiles and drill cores with the eruptive record. The [Smithsonian Global Volcanism Program](https://volcano.si.edu/volcano.cfm?vn=212040) identifies the high part of Palea Kameni with the eruption of 46–47 CE. [Flow mapping and sampling](https://doi.org/10.1029/2009GC003006) distinguish later additions in 726 CE and the much later formation of Nea Kameni.
+
+From 48 CE the display retains a schematic high core. This transition follows the end of the reported interval. It does not date the formation of individual slopes. Inside a water-bounded work area on the western island, elevations above 42 m in the fine current terrain provide a proxy for that core. A smooth ramp from 42 to 76 m tapers the edge to the water. These cutoffs are rendering choices, without stratigraphic significance. The output supplies neither an ancient elevation survey nor the ancient depth of the caldera. At low detail the remnant can fall below the available grid. The golden profile is the numerical control, including younger volcanic relief.

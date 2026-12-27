@@ -27,7 +27,8 @@ void showSite(int n, bool focus = true) {
     reading = -1;
     auto& r = records[n];
     if (focus) {
-        state.camera = {r.x, r.y, clamp(r.span * 97000., 6500., 2400000.), 25, 0};
+        state.camera = {r.x, r.y, clamp(r.span * 97000., NearDistance, 2400000.), 25, 0};
+        state.camera.bound();
         state.gain = 1;
         if (r.id == L"tyre" || r.id == L"tyre-old")
             state.variant = r.id == L"tyre-old";
@@ -37,8 +38,9 @@ void showSite(int n, bool focus = true) {
 void visit(int i) {
     auto& t = tours[i];
     state.camera = t.pos;
+    state.camera.bound();
     state.gain = t.gain;
-    state.direct = state.modern = false;
+    state.direct = false;
     state.variant = 0;
     state.selected = -1;
     state.playing = false;
@@ -54,7 +56,7 @@ void visit(int i) {
         open(Site);
 }
 void sampleDate(int value) {
-    state.playing = state.direct = state.modern = false;
+    state.playing = state.direct = false;
     state.changeYear(value);
     reading = -1;
 }
@@ -82,6 +84,7 @@ void browse() {
         url = currentTour == 2   ? L"https://zenodo.org/records/15681862"
               : currentTour == 3 ? L"https://doi.org/10.5281/zenodo.14534157"
               : currentTour == 4 ? L"https://doi.org/10.5066/P9WGJO0S"
+               : currentTour == 11 ? L"https://doi.org/10.1038/s41561-024-01392-7"
                                  : L"https://doi.org/10.5270/ESA-c5d3d65";
     if (url.starts_with(L"https://") || url.starts_with(L"http://"))
         ShellExecuteW(gfx.hwnd, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
@@ -182,12 +185,13 @@ void action(int id) {
         drag = 3;
         slider();
         break;
-    case Modern:
-        if (state.direct)
-            state.direct = false;
-        else
-            state.modern = !state.modern;
+    case Compare:{
+        int previous=state.year;
+        state.playing=false;
+        if(state.year==state.bookmark)state.bookmark=state.year==-1000?500:-1000;
+        state.changeYear(state.bookmark);state.bookmark=previous;reading=-1;
         break;
+    }
     case Settings:
         toggle(Options);
         break;
@@ -204,11 +208,6 @@ void action(int id) {
         break;
     case Home:
         state.camera = {};
-        state.gain = 1;
-        open(Closed);
-        break;
-    case East:
-        state.camera = {30, 35, 1900000, 0, 0};
         state.gain = 1;
         open(Closed);
         break;
@@ -244,7 +243,7 @@ void action(int id) {
         state.direct = !state.direct;
         if (state.direct) {
             state.material = 3;
-            state.modern = false;
+
         }
         scroll = 0;
         break;
@@ -443,8 +442,8 @@ void key(int k) {
         action(Home);
     if (k == VK_SPACE)
         action(Start);
-    if (k == 'M')
-        action(Modern);
+    if (k == 'C')
+        action(Compare);
     if (k == 'H')
         hidden = !hidden;
     if (k >= '1' && k <= '4')

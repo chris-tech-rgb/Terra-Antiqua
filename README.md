@@ -1,8 +1,8 @@
 # Terra Antiqua
 
-A native 64-bit Windows globe for examining physical geography from **1000 BCE through 500 CE**. The first view faces the eastern Mediterranean. Modern cloud-free imagery supplies colour. The terrain mesh, dated model fields, field records and interpreted coastlines carry different kinds of information.
+Terra Antiqua is a native 64-bit Windows globe for exploring physical geography from **1000 BCE through 500 CE**. It opens at **300 BCE**, facing the eastern Mediterranean. Zoom from the globe to a coastal plain, select a point for a terrain profile, then press **C** to compare two ancient dates from the same camera.
 
-Drag across a ridge, rotate the view and click the surface. The A–B section samples the underlying grids along a great circle through the selected location. Look at the selected date, the source resolution and the local evidence before interpreting a height. The same camera, triangles, water classification and chronological state drive Natural, Relief, Water and Evidence views.
+Natural view uses modelled vegetation, pollen-based forest estimates, terrain, waterways and optional palaeoclimate to suggest how the landscape may have looked. The renderer generates colour and lighting from these fields. Modern elevation and bathymetry remain the physical reference where no dated surface is available. The evidence catalog links individual places to their sources.
 
 ## Build and run on Windows
 
@@ -15,47 +15,53 @@ git clone https://github.com/chris-tech-rgb/Terra-Antiqua.git
 Set-Location Terra-Antiqua
 .\build.cmd "..\TerraDesktop"
 python -m venv ..\TerraEnv
-..\TerraEnv\Scripts\python.exe -m pip install numpy scipy rasterio pyshp Pillow requests netCDF4
+..\TerraEnv\Scripts\python.exe -m pip install numpy scipy rasterio pyshp requests netCDF4 pyogrio "shapely>=2"
 ..\TerraEnv\Scripts\python.exe tools\bootstrap.py --cache ..\TerraCache --output ..\TerraDesktop\Data
 node tools\catalog.cjs --public ..\TerraDesktop\Data
 Copy-Item -LiteralPath docs\sources.tsv,docs\field.tsv -Destination ..\TerraDesktop\Data
 & "..\TerraDesktop\Terra Antiqua.exe"
 ```
 
-The default bootstrap downloads about 2.32 GB and writes about 553 MB of terrain and imagery. Reserve several GB of space and RAM. See [data preparation](docs/bootstrap.md) for a smaller configuration, cache verification and optional mountains. Once prepared, the application reads its sibling `Data` directory offline. Opening a publication link uses the default browser. A missing or corrupt required grid generates `error.log` next to the executable.
+The default bootstrap downloads about 1.93 GB and writes about 811 MB. Allow several GB of working memory and extra disk space for the cache. The [build guide](docs/bootstrap.md) explains the smaller `--base-only` build, optional mountain grids, network requirements and offline checks. After preparation the executable reads its sibling `Data` directory offline. Source links open in your browser. Startup errors are written to `error.log` beside the executable.
 
-### What is reproducible from this checkout?
+### Add detail
 
-| Component | Availability |
+The following commands are optional. They add the three [climate fields](docs/climate.md), [global and regional relief](docs/relief.md) and finer eastern Mediterranean surface heights. Each command can run separately after the base build. Restart the viewer after changing files.
+
+```powershell
+..\TerraEnv\Scripts\python.exe tools\climate.py --cache ..\TerraCache\climate --output ..\TerraDesktop\Data\climate
+..\TerraEnv\Scripts\python.exe tools\relief.py --cache ..\TerraCache\relief --output ..\TerraDesktop\Data\relief
+..\TerraEnv\Scripts\python.exe tools\basin.py --cache ..\TerraCache\basin --output ..\TerraDesktop\Data\basin
+```
+
+| Available layers | Preparation |
 | --- | --- |
-| Global 3D relief, modern imagery, four relative sea-level and shelf-change fields, Etna detail | Default bootstrap from public archives |
-| Evidence | The public catalog command creates 79 English records. The [bibliographic index](docs/evidence.tsv) lists the full local catalog. Some full series and detailed georeferencing require separately obtained inputs. |
-| Research library | Copy [sources.tsv](docs/sources.tsv) and [field.tsv](docs/field.tsv) as above. Entries describe the extended atlas. Check the installed landscapes to see which optional surfaces are available. |
-| Greenland ice, Ravenna buried surfaces, Mobile Bay scenarios | Optional, reproducible separately from cited public archives. See [Greenland](docs/greenland.md) and [historical surfaces](docs/terrain-history.md). |
-| Interpreted regional coastlines, including two Tyre readings | The renderer and conversion code are included. Digitisations and the older web project are external. Do not assume figure redistribution rights. See [regional inputs](docs/geometry.md). |
-| Other languages | English is the initial language. An optional external matching translation pack enables a language switch in Settings. No translated files or user preferences are tracked. |
-
-The viewer discovers optional files at startup. It hides unavailable guided views. Reopen the program after adding a data pack. Keep the executable and its `Data` directory together when moving the application.
+| Global relief, shelf changes, relative sea level, [vegetation](docs/vegetation.md) and [waterways](docs/waterways.md) | Both bootstrap configurations. The default also includes [Etna heights and a water mask](docs/imagery.md). |
+| Evidence and research library | The public catalog command writes 79 English records. Copy the two tables shown above for source and field notes. The [bibliography](docs/evidence.tsv) also covers studies outside the public catalog. |
+| Greenland ice, buried ground near Ravenna and Mobile Bay experiments | Build separately from the archives in [Greenland](docs/greenland.md) and [local historical surfaces](docs/terrain-history.md). |
+| Interpreted regional coasts, including two readings of Tyre | The [converter](docs/geometry.md#regional-inputs-for-the-extended-installation) needs separately obtained digitisations. The public build works without the earlier web edition. |
+| Languages | The public interface opens in English. An optional matching translation pack enables a language switch in Settings. |
 
 ## Using the globe
 
 Each launch fills the monitor under the pointer, including the taskbar area. **F11** or the upper-right full-screen button switches to a resizable window and back. To move to another display, switch to a window, move it and press F11. The rightmost full-screen controls also minimize or close the application. **Alt+F4** closes the window. **Esc** retains its in-app actions.
 
-- **Drag** to turn the Earth. Use the wheel to zoom. **Right-drag** or **Shift-drag** to orbit and tilt. The right rail provides globe, eastern Mediterranean, zoom, tilt and north-up controls. **Home** restores the initial view.
-- **Explore** opens terrain views and searchable records. The date filter uses individual measurement windows when available. **Sources** opens the research register. The question mark opens the map key. Scroll over a panel to read more.
-- **Click terrain** to sample the visible surface. The profile gives the section direction, length and sampled range. It also identifies nearby records covering the chosen date. Distance is to a study anchor and does not establish spatial coverage. A site record can also open its own profile.
-- **1–4** change rendering materials. The Evidence view distinguishes a sample from a study-area marker, dims records of other dates and hatches interpreted surfaces. Crowded markers are thinned on screen. The record index retains every entry.
-- **Sample sites only** removes modelled geometry and generalised markers across all materials. A located sample can still require interpretation. **M** compares with the reference, including the matched study control where appropriate. The reference sits outside the timeline.
-- **Space** plays, pauses or resumes. Select the rate to cycle through 1, 10, 50, 100 or 250 years per second. At 500 CE playback stops. Play again to restart at 1000 BCE. Drag the time slider or use **Left** and **Right** to step. Select the year number, type a positive integer, select BCE or CE and press Enter. B and C also set the era while editing. The 1,500 positions skip year zero.
-- **H** hides the controls. **Esc** exits an edit or closes a panel. Settings offers true vertical scale as well as exaggeration. The displayed heights and sections always use unexaggerated metres.
+- **Drag** to turn the globe. Use the wheel or **+ / −** to zoom. Camera distance runs from **8.5 to 22,000 km** in every view and location. **Right-drag** or **Shift-drag** to orbit and tilt. The up and down arrows adjust tilt. The **N** button restores an overhead, north-up view. **Home** restores the opening camera and true vertical scale while keeping the date.
+- **Explore** opens guided landscapes and searchable records. **Sources** opens the research register. The question mark opens the map key. Scroll within a panel to read more.
+- **Click terrain** to draw an A–B profile across the selected location. The gold trace shows the reference surface. Nearby records are ranked by distance to their study coordinates. A nearby study may cover only part of the area.
+- **1–4** select Natural, Relief, Water and Evidence. All four share the same terrain and camera. Evidence distinguishes sample sites from wider study areas and hatches interpreted features. **Sample sites only** filters study markers and suppresses local coastline interpretations. Other environmental models remain active.
+- **Space** plays or pauses. Cycle the speed control through 1, 10, 50, 100 and 250 years per second. Playback stops at 500 CE. Starting again returns to 1000 BCE. Drag the slider or step with **Left / Right**. The calendar has 1,500 positions and skips year zero.
+- **Select the year** to type a positive number. Choose BCE or CE using the era button or **B / C** while editing. Press **Enter** to apply.
+- **C** outside text entry pauses playback and swaps the current date with the date shown at the right end of the timeline. The initial comparison year is 1000 BCE. To compare any pair, select the first date, press **C**, select the second date and press **C** again. Subsequent presses alternate between the pair.
+- **H** hides the controls. **Esc** restores hidden controls, cancels an edit or closes a panel. Settings adjusts vertical exaggeration. Numeric heights and profile values stay in unexaggerated metres.
 
-## Scientific scope
+## Reading the reconstruction
 
-One year is the cursor step. The global model has four 500-year snapshots, with 1950 CE as its BP reference. Greenland uses a separate model endpoint at 2000 CE. The time control selects the closest available model step without interpolating between dates. Local interpretive maps and buried ground estimates appear at labelled snapshots. Fast playback can skip a single-year display anchor. Use the guided view or the record's date button for those comparisons.
+The year controls which data the viewer samples. Each source has its own timescale. Shelf and relative sea-level models use the nearest of four 500-year steps. The viewer blends vegetation colours, European forest cover and optional climate fields between their respective time slices. Greenland uses the nearest 50-year model output. Some interpreted coastlines appear at a single labelled date, which fast playback can skip. Use a record's date control to inspect such a case.
 
-A modern forest, settlement, volcanic cone, dam or field in the imagery does not establish its existence in antiquity. In regions with no applicable reconstruction, the globe retains modern relief. Digital surface models can include trees and buildings. An absence of dated evidence leaves the ancient surface unknown. A lake reading, marine indicator or sediment core cannot by itself reconstruct a basin. The program does not simulate political or social history.
+Fine surface texture, snow and riverbank shading are visual estimates. Potential vegetation cannot locate ancient fields, and removing modern reservoirs cannot recover a lost river course. Modern terrain can include recent lava, vegetation and buildings. Where evidence is sparse, ancient local conditions remain unknown. The viewer covers physical geography only.
 
-Consult the [research register](docs/research-register.md), [catalog methods and licensing](docs/catalog.md), [imagery credits](docs/imagery.md) and [geometry notes](docs/geometry.md). Each dataset keeps its own terms. The repository does not grant reuse rights to third-party studies or images.
+See the [geometry and timing notes](docs/geometry.md), [research register](docs/research-register.md) and [catalog methods](docs/catalog.md) for interpretation, attribution and data rights. Each source retains its own terms.
 
 ## Verification
 
@@ -67,4 +73,4 @@ $check.ExitCode
 Get-Content ..\TerraDesktop\verification.txt
 ```
 
-The harness builds a real desktop swap chain, sends input to the window, renders through the same shader pipeline and captures PNGs next to the executable. It checks calendar boundaries, entry errors, play and pause, picking, alignment and installed regional datasets. It compares full-resolution depth buffers bit for bit after each material change. Additional checks run when optional terrain, records and translations are installed. Exit code zero indicates all applicable checks passed. The checks validate implementation behaviour and do not certify the science of a model.
+The harness builds a real desktop swap chain, sends input to the window, renders through the same shader pipeline and captures PNGs next to the executable. It checks full-screen transitions, uniform zoom bounds, calendar boundaries, playback, picking, alignment and installed regional datasets. It compares full-resolution depth buffers bit for bit after each material change. Additional checks run when optional terrain, records and translations are installed. Exit code zero indicates all applicable checks passed. The checks validate implementation behaviour and do not certify the science of a model.

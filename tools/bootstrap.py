@@ -11,17 +11,14 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from io import BytesIO
 from pathlib import Path
 
 import requests
-from PIL import Image, ImageCms, JpegImagePlugin
 
 TOOLS = Path(__file__).resolve().parent
 NOAA = "https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/"
 EARTH = "https://naturalearth.s3.amazonaws.com/10m_physical/"
 FIGSHARE = "https://ndownloader.figshare.com/files/"
-NASA = "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-base/august/"
 
 # Stored name, HTTPS source, bytes, SHA-256 of the original file. Source
 # changes require review because a changed grid can silently shift coastlines.
@@ -55,18 +52,6 @@ SOURCES = (
         FIGSHARE + "35778239",
         292191618,
         "a52ece87e61d9ff8eac9f1bb12bd0b3a608ea8f33d215ac6e3e91f743ecc7640",
-    ),
-    (
-        "world.200408.3x21600x10800_geo.tif",
-        NASA + "world.200408.3x21600x10800_geo.tif",
-        176483200,
-        "37ab2edd75b035b56bf00ef9aae1aed8b92cc3e552bbc51445e43fc306aa6bff",
-    ),
-    (
-        "world.200408.3x21600x21600.C1_geo.tif",
-        NASA + "world.200408.3x21600x21600.C1_geo.tif",
-        682800418,
-        "d85ce0d1bb137f2e7568b80d72d0d33ebbfe383c3e221eb6021772a51bc164d9",
     ),
 )
 
@@ -150,31 +135,25 @@ def verify(output, base_only, mountains):
         "changes.u8": 10797 * 5400,
         "rsl.i16": 1800 * 901 * 4 * 2,
     }
-    jpg = {"natural.jpg": (16384, 8192), "mediterranean.jpg": (8160, 6720)}
+    for age in (3000, 2000, 1000):
+        raw[f"vegetation/biome-{age}.rgba"] = 720 * 360 * 4
+    for age in range(1500, 3001, 250):
+        raw[f"vegetation/forest-{age}.u8"] = 648 * 510
+    for name in ("waterways.u8", "distance.i8", "rivers.u8"):
+        raw[f"waterways/{name}"] = 14400 * 7200
     if not base_only:
         raw["etna2.i16"] = 4320 * 4320 * 2
         raw["etna2.rgba"] = 4320 * 4320 * 4
-        jpg["etna2.jpg"] = (7200, 7200)
     if mountains:
+        raw["etna.i16"] = 1800 * 1800 * 2
         raw["olympus.i16"] = raw["santorini.i16"] = 3600 * 3600 * 2
     for filename, length in raw.items():
-        if (output / filename).stat().st_size != length:
-            raise ValueError(f"Unexpected byte count for {filename}")
-    Image.MAX_IMAGE_PIXELS = 200_000_000
-    for filename, shape in jpg.items():
-        with Image.open(output / filename) as im:
-            if (
-                im.format != "JPEG"
-                or im.size != shape
-                or im.mode != "RGB"
-                or JpegImagePlugin.get_sampling(im) != 0
-            ):
-                raise ValueError(f"Unexpected RGB texture format for {filename}")
-            icc = ImageCms.ImageCmsProfile(BytesIO(im.info["icc_profile"]))
-            if "srgb" not in ImageCms.getProfileName(icc).lower():
-                raise ValueError(f"Expected an sRGB texture for {filename}")
-            im.load()
-    print(f"Verified {len(raw)} grids and {len(jpg)} textures in {output}", flush=True)
+        path = output / filename
+        if not path.is_file() or path.stat().st_size != length:
+            raise ValueError(
+                f"Missing or incorrect length for {filename}, expected {length} bytes"
+            )
+    print(f"Verified {len(raw)} grids in {output}", flush=True)
 
 
 def main():
@@ -186,12 +165,19 @@ def main():
         "--output", type=Path, required=True, help="The application's Data directory"
     )
     parser.add_argument(
-        "--base-only", action="store_true", help="Skip the extended Etna scene"
+        "--base-only",
+        action="store_true",
+        help="Skip the extended Etna height and water grids",
     )
     parser.add_argument(
         "--mountains",
         action="store_true",
-        help="Also build Olympus and Santorini elevations",
+        help="Also build Etna, Olympus and Santorini elevation patches",
+    )
+    parser.add_argument(
+        "--beyer",
+        type=Path,
+        help="Optional complete LateQuaternary_Environment.nc instead of a partial transfer",
     )
     parser.add_argument(
         "--check",
@@ -229,10 +215,20 @@ def main():
             "--only",
             action,
         )
-    textures = ["natural", "mediterranean"]
     if not args.base_only:
-        textures.append("etna2")
-    run_tool("natural.py", "--cache", cache, "--output", output, *textures)
+        run_tool("natural.py", "--cache", cache, "--output", output)
+    extra = ["--beyer", args.beyer.expanduser().resolve()] if args.beyer else []
+    run_tool(
+        "vegetation.py",
+        "--cache",
+        cache / "vegetation",
+        "--output",
+        output / "vegetation",
+        *extra,
+    )
+    run_tool(
+        "waterways.py", "--cache", cache / "waterways", "--output", output / "waterways"
+    )
     verify(output, args.base_only, args.mountains)
 
 

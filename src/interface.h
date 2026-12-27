@@ -10,7 +10,7 @@ struct Tour {
 const vector<Tour> tours{
     {L"Mount Etna", L"Volcanic relief  /  Sicily", {14.996, 37.749, 14600, 64, 338}, 1.5f, 0, {}},
     {L"Latmian Gulf", L"Delta growth  /  300 BCE", {27.32, 37.565, 47500, 47, 325}, 2, -300, L"miletus"},
-    {L"Northeast Greenland", L"Ice surface  /  31 model steps", {-21.65, 80.35, 96000, 61, 252}, 4, -1000, {}},
+    {L"Northeast Greenland", L"Ice surface  /  31 model steps", {-21.65, 80.35, 96000, 61, 252}, 1.5f, -1000, {}},
     {L"Ravenna plain", L"Buried land  /  1000 BCE & 100 CE", {11.95025, 44.39975, 5800, 70, 30}, 30, -1000, {}},
     {L"Mobile Bay",
      L"Three coastal scenarios  /  3500–2300 BP",
@@ -48,13 +48,12 @@ struct UI {
         Prev,
         Next,
         Slider,
-        Modern,
+        Compare,
         Settings,
         Explore,
         Library,
         Legend,
         Home,
-        East,
         In,
         Out,
         TiltUp,
@@ -246,10 +245,10 @@ struct UI {
         if (windowMode.full)
             glyph(ExitApp, x + 40, 23, 34, 34, L"\uE8BB", tr(L"Close Terra Antiqua  /  Alt+F4"));
         x = W - 64;
-        float y = (H - 318) * .5f;
-        box(x, y, 44, 305, 13, base, .93f, true);
+        float y = (H - 281) * .5f;
+        box(x, y, 44, 268, 13, base, .93f, true);
         glyph(Home, x + 4, y + 4, 36, 36, L"\uE774", tr(L"Globe  /  Home"));
-        glyph(East, x + 4, y + 41, 36, 36, L"\uE81D", tr(L"Eastern Mediterranean"));
+        y-=37;
         line(x + 10, y + 82, x + 34, y + 82, stroke);
         glyph(In, x + 4, y + 87, 36, 36, L"\uE710", tr(L"Zoom in"));
         glyph(Out, x + 4, y + 124, 36, 36, L"\uE738", tr(L"Zoom out"));
@@ -292,11 +291,8 @@ struct UI {
         text(labelYear(1), trackX + trackW * 1000 / 1499 - 40, y + 34, 80, 19, 11, muted, 600, true);
         text(labelYear(500), end - 66, y + 34, 86, 19, 11, muted, 600, true);
         hit(trackX - 9, y + 5, trackW + 18, 52, Slider);
-        button(Modern, x + w - 115, y + 13, 102, 36,
-               tr(state.direct   ? L"Sites only"
-                  : state.modern ? L"Modern"
-                                 : L"Past model"),
-               state.modern || state.direct, 13, 600, tr(L"Compare with the reference  /  M"), true);
+        int other=state.bookmark==state.year?(state.year==-1000?500:-1000):state.bookmark;
+        button(Compare,x+w-118,y+13,107,36,L"⇄  "+labelYear(other),false,13,600,tr(L"Swap dates  /  C"),true);
         if (invalid) {
             box(x + 100, y - 42, 268, 34, 7, 0x723829, 1);
             text(tr(L"Enter 1–1000 BCE or 1–500 CE"), x + 100, y - 42, 268, 34, 13, white, 600, true);
@@ -341,13 +337,13 @@ struct UI {
         if (state.material == 0 && state.camera.dist > 3000000 && !state.direct && state.gain == 1)
             return;
         if (panel != Closed) {
-            if (state.reference() || state.camera.dist > 3000000)
+            if (state.camera.dist > 3000000)
                 return;
             Str s = tr(L"Sea model") + L"   " + to_wstring(500 * state.epoch()) + L" BP";
             if (hasIce && iceBox.contains(state.camera.x, state.camera.y))
                 s = tr(L"Ice model") + L"   ·   " + to_wstring(gfx.iceIdx * 50) + tr(L" years before 2000");
             if (state.history() == 2)
-                s = tr(state.historyIndex() ? L"Buried surface model" : L"Modern ground reference");
+                s = tr(L"Buried surface model")+L"  ~"+labelYear(state.historyIndex()==1?-1000:100);
             if (state.history() == 1)
                 s = state.historyIndex() ? tr(L"Mobile Bay  /  scenario") + L"   ·   " + variantName()
                                          : tr(L"Mobile Bay  /  control");
@@ -364,9 +360,7 @@ struct UI {
         hit(x, y, 315, 36 + 22.f * lines, Legend, tr(L"Map key"));
         x += 15;
         y += 8;
-        Str head = state.direct   ? tr(L"Sites only")
-                   : state.modern ? tr(L"Reference surface")
-                                  : tr(L"Sea model") + L"   " + to_wstring(500 * state.epoch()) + L" BP";
+        Str head=state.direct?tr(L"Sites only"):tr(L"Sea model")+L"   "+to_wstring(state.epoch()*500)+L" BP";
         text(head, x, y, 212, 22, 13, gold, 600);
         text(tr(L"Key") + L"  ›", x + 238, y, 53, 22, 13, muted, 600);
         y += 25;
@@ -384,18 +378,18 @@ struct UI {
         }
         if (state.material == 2)
             row(tr(L"Blue • lower    Orange • higher"), mint);
-        if (state.reference())
-            row(tr(L"Modern base or study control"), muted);
-        else if (gfx.maskIndex())
+        if(calderaBox.contains(state.camera.x,state.camera.y)&&state.camera.dist<90000)
+            row(kameniLabel(),mint);
+        else if(gfx.maskIndex())
             row(tr(L"Generalised coast") + L"   ·   " + labelYear(state.year), mint);
         else if (state.history() == 1)
             row(state.historyIndex() ? tr(L"Mobile Bay  /  scenario") : tr(L"Mobile Bay  /  control"), mint);
         else if (state.history() == 2)
-            row(state.historyIndex() ? tr(L"Buried surface model") : tr(L"Modern ground reference"), mint);
+            row(tr(L"Buried surface model")+L"  ~"+labelYear(state.historyIndex()==1?-1000:100),mint);
         else if (hasIce && iceBox.contains(state.camera.x, state.camera.y))
             row(tr(L"Ice model") + L"   ·   " + to_wstring(gfx.iceIdx * 50) + tr(L" years before 2000"), mint);
         else
-            row(tr(L"Modern terrain + modelled sea"), muted);
+            row(tr(L"Estimated land cover and sea"), muted);
         row(coordinate(state.camera.x, state.camera.y) + L"    ·    " + decimal(state.gain, 1) + L"×", muted);
     }
     void paint() {

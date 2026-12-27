@@ -55,9 +55,9 @@ void profile(bool overlay) {
         layer = (gfx.localMap[p.box.index(gx, gy, p.w, p.h)] >> (8 * gfx.maskIndex())) & 255;
     }
     Str meaning = water[mid] ? tr(L"Water surface") : tr(L"Ground");
-    if (!state.reference() && local && gfx.scenario)
+    if (local && gfx.scenario)
         meaning = tr(gfx.area == 2 ? L"Buried surface model" : L"Mobile Bay  /  scenario");
-    else if (!state.reference() && ice)
+    else if (ice)
         meaning = tr(L"Ice model");
     else if (layer) {
         const wchar_t* zones[] = {L"",
@@ -68,8 +68,7 @@ void profile(bool overlay) {
                                   L"Channel trace"};
         meaning = tr(zones[min(layer, 5)]);
     }
-    bool usesPast = !state.reference() &&
-                    (layer || ice || (local && gfx.scenario) || water[mid] == 1 || refWater != water[mid]);
+    bool usesPast = kameniBox.contains(gx,gy)|| (layer || ice || (local && gfx.scenario) || water[mid] == 1 || refWater != water[mid]);
     para(meaning + L"    " + decimal(z[mid]) + L" m   ·   " + (usesPast ? tr(L"Model") : tr(L"Reference")),
          gold, 15, 600);
     if (usesPast) {
@@ -77,23 +76,25 @@ void profile(bool overlay) {
                  decimal(baseZ[mid]) + L" m",
              muted, 13);
     }
-    if (layer)
+    if(kameniBox.contains(gx,gy))
+        para(tr(L"High ground is a proxy for surviving lava. Gold shows the later surface for comparison. No ancient depth or surveyed coastline is implied."),muted,13);
+    else if (layer)
         para(tr(L"The shape is interpreted. Land heights are modern. Water is shown at model level. No ancient "
                 L"depths are known."),
              muted, 13);
-    else if (!state.reference() && ice)
+    else if (ice)
         para(tr(L"Ice model") + L"   ·   " + to_wstring(gfx.iceIdx * 50) + tr(L" years before 2000") +
                  L"   /   10 km",
              mint, 13);
-    else if (!state.reference() && local && gfx.scenario)
+    else if (local && gfx.scenario)
         para(gfx.area == 1 ? variantName() + L"   /   3500–2300 BP"
-                           : tr(L"Buried surface model") + L"   ·   ~" + labelYear(state.year),
+                           : tr(L"Buried surface model") + L"   ·   ~" + labelYear(gfx.scenario==1?-1000:100),
              mint, 13);
     else if (!local) {
-        para(tr(fine ? L"Modern surface  /  Copernicus DSM" : L"Modern grid  /  ETOPO 2022") + L"   ·   " +
-                 (fine ? L"1″" : L"90″"),
-             muted, 13);
-        if (!state.reference() && (water[mid] != refWater || water[mid] == 1))
+        bool high=gfx.basin.includes(gx,gy)&&gfx.basin.z[gfx.basin.bounds.index(gx,gy,gfx.basin.side,gfx.basin.side)]!=-32768;
+        int spacing=fine?1:high?3:gfx.relief.includes(gx,gy)?gfx.relief.seconds:90;
+        para(tr(fine||high?L"Modern surface  /  Copernicus DSM":L"Modern grid  /  ETOPO 2022")+L"   ·   "+to_wstring(spacing)+L"″",muted,13);
+        if ((water[mid] != refWater || water[mid] == 1))
             para(tr(L"Coarse sea model only. No local ancient waterline is established at this cell."), muted,
                  13);
         else
@@ -130,6 +131,52 @@ void profile(bool overlay) {
     else
         para(tr(L"Sampled range") + L"    " + decimal(lo) + L" – " + decimal(hi) + L" m", white, 13);
 }
+Str kameniLabel(){
+    return tr(state.year< -197?L"Caldera before reported emergence":
+              state.year<46?L"Early islet  /  position unresolved":
+              state.year<=47?L"Palea Kameni  /  eruption interval":
+              L"Palea Kameni  /  schematic remnant");
+}
+void kameniNote(){
+    tag(kameniLabel()+L"   ·   "+labelYear(state.year));
+    para(tr(state.year< -197?L"The first reported island appeared around 197 BCE. Earlier submarine eruptions are possible. No earlier island is resolved here.":
+         state.year<46?L"An island was reported between Thera and Therasia around 197 BCE. Its position and lifetime are unclear. The water here leaves that island unmapped.":
+         state.year<=47?L"Lava formed high ground in 46–47 CE. The order of growth within that window is unknown. Its outline is withheld through the interval.":
+         L"Only the high core of Palea Kameni represents the 46–47 CE lava. Later flanks and Nea Kameni are omitted. The outline is illustrative."),mint,13);
+    para(tr(L"Ancient depths are unknown. Compare the Kameni studies in Sources."),muted,13);
+}
+void environmentNote(){
+    tag(tr(L"Environment")+L"   ·   "+labelYear(state.year));
+    if(gx>29.1&&gx<33.7&&gy>24&&gy<31.8)
+        para(tr(L"Near the lower Nile the greener lowlands suggest seasonal water and alluvium. Valley height and river proximity guide colour. Only dated study drawings indicate former channels."),mint,13);
+    int k=clamp(int(round((3000.-state.bp())/1000.)),0,2);
+    unsigned v=gfx.biome[k][globalBox.index(gx,gy,720,360)],id=v&255;
+    if(id&&(v>>24)==255){
+        Str biome=tr(id<=3?L"Tropical forest or woodland":id<=11?L"Temperate or boreal forest":
+             id<=18?L"Savanna, woodland or scrub":id<=20?L"Grassland":id==21?L"Desert":id<=26?L"Tundra":
+             id==27?L"Bare ground":L"Land ice");
+        para(biome+L"    ·    BIOME4    "+to_wstring(3000-1000*k)+L" BP",mint);
+        para(tr(L"Nearest model of potential cover at 0.5°. Colour blends adjacent periods. The model cannot locate fields or individual trees."),muted,13);
+    }else para(tr(L"No local BIOME4 cell. Any land colour here is a visual estimate."),muted,13);
+    Box pollen={-11,29,43,71.5};
+    if(pollen.contains(gx,gy)){
+        int i=pollen.index(gx,gy,648,510),j=clamp(int(round(state.forestFrame())),0,6);
+        int cover=gfx.forest[j][i];
+        if(cover!=255)para(tr(L"Pollen-based forest cover")+L"    ·    "+decimal(cover*100./254.,0)+L"%    /    "+to_wstring(3000-250*j)+L" cal BP    ·    Zanon et al.  5′",mint,13);
+    }
+    int c=globalBox.index(gx,gy,4320,2160);
+    if(gfx.climateReady&&gfx.climateCoverage[c]==15){
+        double position=state.climateFrame();
+        int j=min(2,int(position));
+        auto at=[&](int f){return lerp(double(gfx.climate[f][c*4+j]),double(gfx.climate[f][c*4+j+1]),position-j);};
+        Str age=to_wstring(3000-500*j);
+        if(position==j+1)age=to_wstring(2500-500*j);
+        else if(position>j)age+=L"–"+to_wstring(2500-500*j);
+        para(L"CHELSA-TraCE21k   ·   "+age+L" BP    /    5′",gold,13);
+        para(decimal(at(0)*.1,1)+L" °C     /     "+decimal(at(1),0)+L" mm    ·    "+tr(L"Annual means"),mint);
+        para(tr(L"Temperature and precipitation blend century averages spaced 500 years apart. The last field holds beyond 1500 BP. These are regional estimates, not annual observations."),muted,13);
+    }else para(tr(L"No local climate reading. Colour alone cannot identify an ancient habitat."),muted,13);
+}
 void nearby() {
     vector<pair<double, int>> candidates;
     double radius = clamp(state.camera.dist * .23, 5000., 80000.);
@@ -145,7 +192,7 @@ void nearby() {
     tag(tr(L"Nearby studies") + L"   ·   " + decimal(radius / 1000., 0) + L" km   /   " +
         labelYear(state.year));
     if (candidates.empty())
-        para(tr(L"No indexed record in this radius covers this date. The reference still appears."), muted, 13);
+        para(tr(L"No indexed record in this radius covers this date. Regional estimates may still apply."), muted, 13);
     else {
         para(tr(L"Distance is to the study marker. Its findings may stop short of this location."), muted, 12);
         for (int i = 0; i < min(4, (int)candidates.size()); i++) {

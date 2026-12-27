@@ -163,9 +163,7 @@ void terrain() {
     if (currentTour == 2) {
         para(tr(L"Play the timeline to follow ice growth and retreat. The ice surface moves in 50-year steps. "
                 L"The 10 km PISM simulation uses 2000 CE as its reference."));
-        para(tr(L"Only places with grounded ice in both model states receive a height change. At the edge, a "
-                L"return to the modern reference can produce a sharp step. This is one model run, not a "
-                L"measured ice margin."),
+        para(tr(L"The height difference applies where both simulated surfaces have grounded ice. It fades across coastal lowlands. Neither ice cliffs nor individual glacier fronts are resolved."),
              muted);
         command(URL, tr(L"Lauritzen et al.  /  model archive  ↗"));
     } else if (currentTour == 3) {
@@ -174,8 +172,7 @@ void terrain() {
                 L"relief."));
         command(Older, labelYear(-1000), state.year == -1000);
         command(Younger, labelYear(100), state.year == 100);
-        para(tr(L"Other dates use modern ground. These heights include burial and subsidence. A low surface "
-                L"cannot establish the depth of ancient water."),
+        para(tr(L"Between dates the nearer buried surface persists. The switch has no event date. Compaction and subsidence prevent reading these heights as ancient water depths."),
              muted);
         command(URL, tr(L"Abballe  /  PalaeoDEMs  ↗"));
     } else if (currentTour == 4) {
@@ -187,11 +184,12 @@ void terrain() {
                 L"the study control. Neither is a surveyed ancient waterline."),
              muted);
         command(URL, tr(L"Passeri & Smith  /  USGS  ↗"));
+    } else if(currentTour==11){
+        kameniNote();
+        command(URL,tr(L"Caldera drilling and seismic profiles  ↗"));
     } else {
-        para(tr(L"The mountains are a modern surface reference. Rotate and tilt to see valleys disappear "
-                L"behind ridges. No dated reconstruction of the local volcanic surface is applied."));
-        para(tr(L"Natural colours come from recent Earth observation. The height scale changes the view only."),
-             muted);
+        para(tr(L"Tilt the view to follow the valleys behind the ridges. Recent relief guides their shape. Local changes in the summit and lava flows are unresolved."));
+        para(tr(L"Land colours estimate past cover. The height scale changes only the view."),muted);
         command(URL, tr(L"Copernicus DEM  ↗"));
     }
     tag(tr(L"Vertical scale"));
@@ -204,14 +202,16 @@ Str variantName() {
 }
 void location() {
     para(coordinate(gx, gy), mint, 16, 600);
+    if(calderaBox.contains(gx,gy))kameniNote();
     profile(false);
+    environmentNote();
     nearby();
-    if (!state.direct && gfx.area && ((gfx.area == 1 ? mobileBox : ravennaBox).contains(gx, gy))) {
+    if (gfx.area && ((gfx.area == 1 ? mobileBox : ravennaBox).contains(gx, gy))) {
         int k = gfx.area == 1 ? mobileBox.index(gx, gy, 441, 251) : ravennaBox.index(gx, gy, 2000, 1080);
         if (gfx.datum[k] != -32768 && gfx.old[k] != -32768) {
             tag(tr(gfx.area == 1 ? L"Mobile Bay  /  NAVD88" : L"Ravenna  /  buried ground"));
             para(tr(L"Reference") + L"   " + decimal(gfx.datum[k] * .01, 2) + L" m");
-            if (gfx.scenario && !state.direct)
+            if (gfx.scenario)
                 para(tr(L"Model") + L"   " + decimal(gfx.old[k] * .01, 2) + L" m", mint);
             else
                 para(tr(L"No local surface for this date."), muted);
@@ -220,7 +220,7 @@ void location() {
                  muted);
         }
     }
-    if (!state.direct && !gfx.iceDelta.empty() && iceBox.contains(gx, gy)) {
+    if (!gfx.iceDelta.empty() && iceBox.contains(gx, gy)) {
         auto dh = gfx.iceDelta[iceBox.index(gx, gy, 650, 250)];
         if (dh)
             para(tr(L"Ice model vs 2000 CE") + L"    " + decimal(dh * .1) + L" m", mint);
@@ -231,8 +231,6 @@ void location() {
             L"smoothing and different resolutions can shift the displayed edge."),
          muted);
     command(Focus, tr(L"Centre on this location"));
-    if (state.direct)
-        return;
     tag(tr(L"Regional sea model") + L"   ·   " + to_wstring(500 * state.epoch()) + L" BP");
     para(decimal(gfx.relativeSea(gx, gy), 2) + L" m   ·   " + tr(L"Relative to model present"), mint);
     para(tr(L"The sea model has 0.2° spacing. A value on land describes regional sea-level change. It does not "
@@ -249,24 +247,21 @@ void keyPanel() {
             L"outline here."),
          muted);
     command(Only, tr(L"Sample sites only"), state.direct);
-    para(tr(L"This filter keeps located samples and restores the reference surface. It hides model geometry "
-            L"and regional interpretations across all views."),
+    para(tr(L"Only located samples remain in the evidence layer. Generalised study outlines are hidden. The underlying terrain and regional models still estimate the selected period."),
          muted);
     tag(tr(L"Water view"));
     para(tr(L"Blue and orange show lower and higher relative sea level, respectively. Bright cyan and amber "
-            L"identify coarse cells changing to water or land. Within terrain experiments the colours show "
+            L"mark model support for a shift towards water or land. Within terrain experiments the colours show "
             L"height differences where present."));
     tag(tr(L"Natural and relief views"));
-    para(tr(L"Recent NASA and Sentinel colours cover a 3D terrain mesh. Green, ochre and white indicate "
-            L"increasing elevation in Relief. Water has the same outline in every view."));
+    para(tr(L"Natural colour estimates potential vegetation, moisture and snow from dated models. Local forest estimates use pollen. Relief shades elevation from green through ochre to white. All views share one coast."));
     tag(tr(L"Time and limits"));
     para(tr(L"The year is a search cursor. Sea-level and land–water models use the nearest of four 500-year "
             L"snapshots, in years before 1950. A frame change does not date a local event."));
     para(tr(L"Local coastal drawings appear at their labelled snapshot only. They generalise cores and maps. "
             L"Neither the shape nor the visible water surface establishes ancient depths."),
          muted);
-    para(tr(L"Outside a study area, assume modern terrain with a coarse sea model. Missing evidence never "
-            L"establishes that a place was unchanged."),
+    para(tr(L"Recent relief guides unmeasured slopes. River corridors and screened lake outlines are approximations. Local vegetation, land use and channels may have differed. No evidence of change does not establish stability."),
          gold);
 }
 void options() {
@@ -284,14 +279,13 @@ void options() {
     para(tr(L"Drag to rotate the globe. Scroll to zoom. Right-drag or Shift-drag to tilt and orbit. Click the "
             L"ground to inspect a grid cell."));
     para(tr(L"Space plays or pauses. Left and right step through years. Select the year to type, use the era "
-            L"button and press Enter. M compares the reference. H hides controls. Esc returns."),
+            L"button and press Enter. C swaps dates. F11 toggles full screen. H hides controls. Esc returns."),
          muted);
     tag(tr(L"Rendering device"));
     para(gfx.adapter, muted);
-    tag(tr(L"Image credits"));
-    para(L"NASA Earth Observatory  /  Reto Stöckli, NASA GSFC. © ESA WorldCover project 2021 / Contains "
-         L"modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.",
-         muted, 12);
+    tag(tr(L"Terrain and classification credits"));
+    para(L"© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.",muted,12);
+    para(L"Produced using Copernicus WorldDEM-90 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.",muted,12);
     para(L"Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH "
          L"2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.",
          muted, 12);

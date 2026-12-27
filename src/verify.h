@@ -170,10 +170,10 @@ void verify(fs::path root) {
         ui.open(UI::Closed);
         frame(root / L"gulf.png");
         auto a = depth();
-        click(UI::Modern);
-        frame(root / L"gulf-reference.png");
-        pass(diff(a) > 300, "Latmian Gulf model and modern reference change geometry");
-        click(UI::Modern);
+        click(UI::Compare);
+        frame(root / L"gulf-alternate-date.png");
+        pass(diff(a) > 300, "Latmian Gulf snapshot and alternate period change geometry");
+        click(UI::Compare);
         frame();
         synchronized();
         ui.action(UI::Layer + 3);
@@ -184,7 +184,7 @@ void verify(fs::path root) {
         pass(ui.panel == UI::Point && abs(ui.gx - 27.322) < .001, "Site-linked terrain profile");
         ui.action(UI::Only);
         frame();
-        pass(gfx.maskIndex() == 0 && state.reference(), "Sample-only mode suppresses local coast");
+        pass(gfx.maskIndex() == 0 && state.direct, "Sample-only mode suppresses local coast");
         ui.action(UI::Only);
         ui.action(UI::Layer);
     }
@@ -218,9 +218,7 @@ void verify(fs::path root) {
         out << "Ravenna " << first << ", " << second << " m" << endl;
         pass(abs(first - 4.27) < .01 && abs(second - 10.53) < .01 && diff(a) > 1000,
              "Ravenna two buried horizons");
-        ui.action(UI::Modern);
-        frame();
-        pass(abs(sample() - 14.55) < .01, "Ravenna matched reference");
+        pass(abs(gfx.heightAt(11.95025,44.39975,1)-14.55)<.01,"Ravenna numeric control");
     }
     if (ui.enabled(4)) {
         ui.visit(4);
@@ -277,6 +275,81 @@ void verify(fs::path root) {
         frame();
         fs::remove(preferences);
     }
+    ui.open(UI::Closed);
+    state=State{};
+    // All navigation paths use the same inclusive camera interval.
+    for(auto location:vector<Pose>{{33.63,34.9},{-21.65,80.35},{-88,30.2},{116.75,43.43},{-68.92,-16.33}}){
+        for(int k=0;k<4;k++){
+            state.material=k;state.camera=location;
+            for(int year:{-1000,-1,1,500}){
+                state.changeYear(year);ui.zoom(200);
+                ensure(state.camera.dist==NearDistance,"Nonuniform near limit");
+                ui.key(VK_ADD);ensure(state.camera.dist==NearDistance,"Keyboard near limit");
+                ui.zoom(-200);ensure(state.camera.dist==FarDistance,"Nonuniform far limit");
+            }
+        }
+    }
+    for(int i=0;i<(int)tours.size();++i)if(ui.enabled(i)){
+        ui.visit(i);ensure(state.camera.dist>=NearDistance&&state.camera.dist<=FarDistance,"Tour limit");
+    }
+    for(int i=0;i<(int)records.size();++i){
+        ui.showSite(i);ensure(state.camera.dist>=NearDistance&&state.camera.dist<=FarDistance,"Site limit");
+    }
+    pass(true,"Uniform 8500 m to 22000000 m camera bounds across modes, places, tours and years");
+    ui.open(UI::Closed);state=State{};
+    for(int k=0;k<4;k++){
+        state.material=k;
+        state.camera={33.63,34.90,NearDistance,28,350};
+        frame(root/(L"cyprus-"+to_wstring(k)+L".png"));
+        state.camera={25.426,36.408,16500,42,15};
+        frame(root/(L"caldera-"+to_wstring(k)+L".png"));
+    }
+    if(ui.enabled(11)){
+        int water=0;
+        auto dry=[&](double x,double y){gfx.heightAt(x,y,-1,&water);return !water;};
+        auto before=depth();
+        for(int yr:{-300,-197,46,47,48,500}){
+            state.changeYear(yr);state.material=0;frame();
+            ensure(!dry(25.397,36.404),"Younger Nea Kameni visible");
+            ensure(dry(25.382,36.3967)==(yr>47),"Wrong stage at Palea Kameni");
+            if(yr==500){
+                frame(root/L"caldera-late.png");
+                pass(diff(before)>75,"Kameni remnant changes mesh and transect after the 46-47 CE window");
+                synchronized();
+            }
+        }
+    }
+    state=State{};state.camera={31.15,29.95,660000,23,0};frame(root/L"nile.png");
+    state=State{};
+    state.camera={25.428,36.413,NearDistance,41,15};
+    frame(root/L"island.png");synchronized();
+    state=State{};state.camera={30,35,1900000,0,0};frame(root/L"region.png");
+    state=State{};
+    vector<unsigned> earlier;double prevAge=9999;
+    for(int i=0;i<1500;i++){
+        state.changeYear(fromIndex(i));
+        ensure(state.bp()==prevAge-1||i==0,"BP year gap");
+        prevAge=state.bp();
+    }
+    pass(true,"All 1500 cursor positions map to consecutive model ages");
+    for(int label:{-1000,-550,-1,1,250,500}){
+        state.changeYear(label);frame(root/(L"world-"+to_wstring(label)+L".png"));
+        out<<"Year "<<label<<", age "<<state.bp()<<" BP, sea "<<state.epoch()*500
+           <<" BP, climate position "<<state.climateFrame()<<", forest position "<<state.forestFrame()<<endl;
+        if(label==-1000){
+           gfx.draw(0); earlier=gfx.readback(false);gfx.canvas->EndDraw();
+        }
+        if(label==500){
+           gfx.draw(0); auto late=gfx.readback(false);gfx.canvas->EndDraw();
+           size_t changed=0;
+           for(size_t i=0;i<late.size();i++)changed+=late[i]!=earlier[i];
+           out<<"Different surface pixels without UI: "<<changed<<endl;
+           pass(changed>1000,"Ancient period changes the globe itself");
+        }
+    }
+    state=State{};
+    state.camera={27.32,37.565,47500,47,325};ui.gx=27.32;ui.gy=37.565;
+    ui.open(UI::Point);frame(root/L"field.png");
     ui.open(UI::Sources);
     frame();
     if (!sources.empty()) {
