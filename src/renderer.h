@@ -1,0 +1,451 @@
+#pragma once
+#include "EarthVS.h"
+#include "EarthPS.h"
+#include "SkyVS.h"
+#include "SkyPS.h"
+using namespace D2D1;
+struct Renderer {
+    HWND hwnd{};
+    ComPtr<ID3D11Device> device;
+    ComPtr<ID3D11DeviceContext> ctx;
+    ComPtr<IDXGISwapChain> chain;
+    ComPtr<ID3D11Texture2D> back, depth;
+    ComPtr<ID3D11RenderTargetView> target;
+    ComPtr<ID3D11DepthStencilView> depthView;
+    ComPtr<ID3D11DepthStencilState> depthState;
+    ComPtr<ID3D11RasterizerState> raster;
+    ComPtr<ID3D11VertexShader> vs, skyVs;
+    ComPtr<ID3D11PixelShader> ps, skyPs;
+    ComPtr<ID3D11Buffer> indices, constants;
+    ComPtr<ID3D11ShaderResourceView> tex[12];
+    ComPtr<ID3D11SamplerState> samplers[2];
+    ComPtr<IWICImagingFactory> imaging;
+    ComPtr<ID2D1Factory> d2;
+    ComPtr<ID2D1RenderTarget> canvas;
+    ComPtr<ID2D1SolidColorBrush> brush;
+    ComPtr<IDWriteFactory> write;
+    map<pair<int, int>, ComPtr<IDWriteTextFormat>> fonts;
+    int width = 0, height = 0;
+    int active = -2, area = -2, scenario = -2, iceIdx = -2;
+    bool warp = false;
+    static constexpr unsigned density = 576;
+    vector<short> heights, regional, datum, old, waterLevel, iceDelta;
+    vector<unsigned char> wet, transitions;
+    vector<unsigned> localMap;
+    Camera camera;
+    Scene args;
+    Str adapter;
+    void init(HWND win) {
+        hwnd = win;
+        check(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&imaging)));
+        DXGI_SWAP_CHAIN_DESC sc{};
+        sc.BufferDesc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+        sc.SampleDesc.Count = 1;
+        sc.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+        sc.BufferCount = 2;
+        sc.OutputWindow = win;
+        sc.Windowed = true;
+        sc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+        D3D_FEATURE_LEVEL level = D3D_FEATURE_LEVEL_11_0;
+        auto create = [&](D3D_DRIVER_TYPE driver) {
+            return D3D11CreateDeviceAndSwapChain(nullptr, driver, nullptr, D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+                                                 &level, 1, D3D11_SDK_VERSION, &sc, &chain, &device, nullptr,
+                                                 &ctx);
+        };
+        if (FAILED(create(D3D_DRIVER_TYPE_HARDWARE))) {
+            warp = true;
+            check(create(D3D_DRIVER_TYPE_WARP), "Direct3D 11 unavailable");
+        }
+        ComPtr<IDXGIDevice> dev;
+        ComPtr<IDXGIAdapter> gpu;
+        ComPtr<IDXGIFactory> fx;
+        check(device.As(&dev));
+        check(dev->GetAdapter(&gpu));
+        DXGI_ADAPTER_DESC desc{};
+        gpu->GetDesc(&desc);
+        adapter = desc.Description;
+        gpu->GetParent(IID_PPV_ARGS(&fx));
+        fx->MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER);
+        check(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, d2.GetAddressOf()));
+        check(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory),
+                                  reinterpret_cast<IUnknown**>(write.GetAddressOf())));
+        check(device->CreateVertexShader(EarthVS, sizeof EarthVS, nullptr, &vs));
+        check(device->CreatePixelShader(EarthPS, sizeof EarthPS, nullptr, &ps));
+        check(device->CreateVertexShader(SkyVS, sizeof SkyVS, nullptr, &skyVs));
+        check(device->CreatePixelShader(SkyPS, sizeof SkyPS, nullptr, &skyPs));
+        vector<unsigned> triangles;
+        triangles.reserve(density * density * 6);
+        for (unsigned y = 0; y < density; y++)
+            for (unsigned x = 0; x < density; x++) {
+                unsigned a = y * (density + 1) + x, b = a + density + 1;
+                triangles.insert(triangles.end(), {a, a + 1, b, b, a + 1, b + 1});
+            }
+        D3D11_BUFFER_DESC bd{};
+        bd.ByteWidth = UINT(triangles.size() * 4);
+        bd.BindFlags = D3D11_BIND_INDEX_BUFFER;
+        bd.Usage = D3D11_USAGE_IMMUTABLE;
+        D3D11_SUBRESOURCE_DATA sd{};
+        sd.pSysMem = triangles.data();
+        check(device->CreateBuffer(&bd, &sd, &indices));
+        bd.ByteWidth = sizeof(Scene);
+        bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+        bd.Usage = D3D11_USAGE_DEFAULT;
+        check(device->CreateBuffer(&bd, nullptr, &constants));
+        D3D11_RASTERIZER_DESC rd{};
+        rd.FillMode = D3D11_FILL_SOLID;
+        rd.CullMode = D3D11_CULL_NONE;
+        rd.DepthClipEnable = TRUE;
+        check(device->CreateRasterizerState(&rd, &raster));
+        D3D11_DEPTH_STENCIL_DESC ds{};
+        ds.DepthEnable = TRUE;
+        ds.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+        ds.DepthFunc = D3D11_COMPARISON_GREATER_EQUAL;
+        check(device->CreateDepthStencilState(&ds, &depthState));
+        for (int i = 0; i < 2; i++) {
+            D3D11_SAMPLER_DESC s{};
+            s.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+            s.AddressU = i ? D3D11_TEXTURE_ADDRESS_CLAMP : D3D11_TEXTURE_ADDRESS_WRAP;
+            s.AddressV = s.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+            s.MaxLOD = D3D11_FLOAT32_MAX;
+            check(device->CreateSamplerState(&s, &samplers[i]));
+        }
+        resize();
+    }
+    void resize() {
+        RECT r{};
+        GetClientRect(hwnd, &r);
+        if (!device || r.right <= 0 || r.bottom <= 0 || (r.right == width && r.bottom == height))
+            return;
+        width = r.right;
+        height = r.bottom;
+        ctx->OMSetRenderTargets(0, nullptr, nullptr);
+        brush.Reset();
+        canvas.Reset();
+        back.Reset();
+        target.Reset();
+        depthView.Reset();
+        depth.Reset();
+        check(chain->ResizeBuffers(0, width, height, DXGI_FORMAT_UNKNOWN, 0));
+        check(chain->GetBuffer(0, IID_PPV_ARGS(&back)));
+        check(device->CreateRenderTargetView(back.Get(), nullptr, &target));
+        D3D11_TEXTURE2D_DESC d{};
+        d.Width = width;
+        d.Height = height;
+        d.MipLevels = 1;
+        d.ArraySize = 1;
+        d.SampleDesc.Count = 1;
+        d.Format = DXGI_FORMAT_R32_TYPELESS;
+        d.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+        check(device->CreateTexture2D(&d, nullptr, &depth));
+        D3D11_DEPTH_STENCIL_VIEW_DESC dd{};
+        dd.Format = DXGI_FORMAT_D32_FLOAT;
+        dd.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
+        check(device->CreateDepthStencilView(depth.Get(), &dd, &depthView));
+        ComPtr<IDXGISurface> surf;
+        check(back.As(&surf));
+        check(d2->CreateDxgiSurfaceRenderTarget(
+            surf.Get(),
+            RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_DEFAULT,
+                                   PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_IGNORE), 96, 96),
+            &canvas));
+        check(canvas->CreateSolidColorBrush(ColorF(0xffffff), &brush));
+        canvas->SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
+    }
+    void texture(int id, DXGI_FORMAT format, int w, int h, int bytes, const void* ptr, bool mip = false) {
+        tex[id].Reset();
+        D3D11_TEXTURE2D_DESC d{};
+        d.Width = w;
+        d.Height = h;
+        d.Format = format;
+        d.SampleDesc.Count = 1;
+        d.ArraySize = 1;
+        d.MipLevels = mip ? 0 : 1;
+        d.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+        if (mip) {
+            d.BindFlags |= D3D11_BIND_RENDER_TARGET;
+            d.MiscFlags = D3D11_RESOURCE_MISC_GENERATE_MIPS;
+        }
+        D3D11_SUBRESOURCE_DATA sub{};
+        sub.pSysMem = ptr;
+        sub.SysMemPitch = UINT(w * bytes);
+        ComPtr<ID3D11Texture2D> t;
+        check(device->CreateTexture2D(&d, mip ? nullptr : &sub, &t), "Insufficient texture memory");
+        check(device->CreateShaderResourceView(t.Get(), nullptr, &tex[id]));
+        if (mip) {
+            ctx->UpdateSubresource(t.Get(), 0, nullptr, ptr, w * bytes, 0);
+            ctx->GenerateMips(tex[id].Get());
+        }
+    }
+    void photo(int id, Str name) {
+        ComPtr<IWICBitmapDecoder> dec;
+        ComPtr<IWICBitmapFrameDecode> img;
+        ComPtr<IWICFormatConverter> conv;
+        check(imaging->CreateDecoderFromFilename((dataRoot / name).c_str(), nullptr, GENERIC_READ,
+                                                 WICDecodeMetadataCacheOnDemand, &dec),
+              "Missing natural imagery");
+        check(dec->GetFrame(0, &img));
+        check(imaging->CreateFormatConverter(&conv));
+        check(conv->Initialize(img.Get(), GUID_WICPixelFormat32bppRGBA, WICBitmapDitherTypeNone, nullptr, 0,
+                               WICBitmapPaletteTypeCustom));
+        UINT w, h;
+        conv->GetSize(&w, &h);
+        vector<unsigned> buf(size_t(w) * h);
+        check(conv->CopyPixels(nullptr, w * 4, w * h * 4, (BYTE*)buf.data()));
+        texture(id, DXGI_FORMAT_R8G8B8A8_UNORM, w, h, 4, buf.data(), id != 8);
+    }
+    void load() {
+        heights = binary<short>(L"earth.i16", 14400 * 7200);
+        texture(0, DXGI_FORMAT_R16_SNORM, 14400, 7200, 2, heights.data());
+        wet = binary<unsigned char>(L"earth.u8", 14400 * 7200);
+        texture(1, DXGI_FORMAT_R8_UINT, 14400, 7200, 1, wet.data());
+        transitions = binary<unsigned char>(L"changes.u8", 10797 * 5400);
+        texture(2, DXGI_FORMAT_R8_UINT, 10797, 5400, 1, transitions.data());
+        waterLevel = binary<short>(L"rsl.i16", 1800 * 901 * 4);
+        texture(3, DXGI_FORMAT_R16G16B16A16_SNORM, 1800, 901, 8, waterLevel.data());
+        photo(4, L"natural.jpg");
+        photo(5, L"mediterranean.jpg");
+    }
+    void updateRegion() {
+        auto& t = state.camera;
+        int p = state.patch();
+        if (p != active) {
+            active = p;
+            for (int i = 6; i <= 8; i++)
+                tex[i].Reset();
+            regional.clear();
+            localMap.clear();
+            if (active >= 0) {
+                auto& item = patches[active];
+                if (item.unit > 0) {
+                    regional = binary<short>(item.file + L".i16", item.w * item.h);
+                    texture(6, DXGI_FORMAT_R16_SNORM, item.w, item.h, 2, regional.data());
+                }
+                if (item.mask) {
+                    localMap = binary<unsigned>(item.file + L".rgba", item.w * item.h);
+                    texture(7, DXGI_FORMAT_R8G8B8A8_UINT, item.w, item.h, 4, localMap.data());
+                }
+                if (!item.photo.empty() && fs::exists(dataRoot / item.photo))
+                    photo(8, item.photo);
+            }
+        }
+        int a = state.history(), v = state.historyIndex();
+        if (a != area || v != scenario) {
+            area = a;
+            scenario = v;
+            datum.clear();
+            old.clear();
+            tex[9].Reset();
+            tex[10].Reset();
+            if (area) {
+                int w = a == 1 ? 441 : 2000, h = a == 1 ? 251 : 1080;
+                static Str mobile[] = {L"rs", L"mp", L"ph", L"mp_ph"};
+                static Str plains[] = {L"modern", L"bronze", L"roman"};
+                Str stem = a == 1 ? L"history/mobile-" : L"history/ravenna-";
+                Str* names = a == 1 ? mobile : plains;
+                datum = binary<short>(stem + names[0] + L".i16", w * h);
+                old = v ? binary<short>(stem + names[v] + L".i16", w * h) : datum;
+                texture(9, DXGI_FORMAT_R16_SNORM, w, h, 2, old.data());
+                texture(10, DXGI_FORMAT_R16_SNORM, w, h, 2, datum.data());
+            }
+        }
+        int next = hasIce && (iceBox.contains(t.x, t.y) || t.dist > 2000000)
+                       ? clamp(int(round((2000 - state.year - (state.year < 0 ? 1 : 0)) / 50.)), 30, 60)
+                       : -1;
+        if (next != iceIdx) {
+            iceIdx = next;
+            iceDelta.clear();
+            tex[11].Reset();
+            Str file = L"ice/" + to_wstring(next * 50) + L".i16";
+            if (next >= 0 && fs::exists(dataRoot / file)) {
+                iceDelta = binary<short>(file, 650 * 250);
+                texture(11, DXGI_FORMAT_R16_SNORM, 650, 250, 2, iceDelta.data());
+            }
+        }
+    }
+    int maskIndex() const {
+        if (active < 0 || state.reference() || patches[active].date != state.year)
+            return 0;
+        return patches[active].file == L"tyre" && state.variant % 2 == 1 ? 2 : 1;
+    }
+    double relativeSea(double x, double y) const {
+        double u = (180 + x) * 5, v = (90 - y) * 5;
+        int i = (int)u, j = (int)v;
+        double fx = u - i, fy = v - j;
+        auto at = [&](int a, int b) {
+            return waterLevel[4 * (clamp(b, 0, 900) * 1800 + (a + 1800) % 1800) + state.frame()] * .01;
+        };
+        return lerp(lerp(at(i, j), at(i + 1, j), fx), lerp(at(i, j + 1), at(i + 1, j + 1), fx), fy);
+    }
+    int difference(double x, double y) const {
+        int i = int((180 + x) * 30), j = int((90 - y) * 30);
+        return i < 0 || j < 0 || i >= 10797 || j >= 5400
+                   ? 0
+                   : (transitions[j * 10797 + i] >> (2 * state.frame())) & 3;
+    }
+    double heightAt(double x, double y, int reference = -1, int* surfaceType = nullptr) const {
+        int i = globalBox.index(x, y, 14400, 7200);
+        double z = heights[i];
+        bool modern = reference < 0 ? state.reference() : reference == 1;
+        int water = wet[i], d = difference(x, y);
+        double level = water == 2 ? z : modern ? 0 : relativeSea(x, y);
+        if (!modern && d && water != 2)
+            water = d == 1;
+        if (active >= 0) {
+            auto& p = patches[active];
+            if (p.box.contains(x, y)) {
+                int k = p.box.index(x, y, p.w, p.h);
+                if (!regional.empty())
+                    z = regional[k] * p.unit;
+                if (!localMap.empty()) {
+                    unsigned flags = localMap[k];
+                    water = flags & 255;
+                    level = abs(z) > 40 ? z : modern ? 0 : relativeSea(x, y);
+                    int maskID =
+                        modern || p.date != state.year ? 0 : (p.file == L"tyre" && state.variant % 2 ? 2 : 1);
+                    int kind = maskID ? ((flags >> (8 * maskID)) & 255) : 0;
+                    if (kind == 1 || kind == 3) {
+                        water = 1;
+                        level = relativeSea(x, y);
+                    }
+                    if (kind == 2 || kind == 4)
+                        water = 0;
+                } else if (abs(z) > 3)
+                    water = 0;
+            }
+        }
+        if (area) {
+            Box box = area == 1 ? mobileBox : ravennaBox;
+            if (box.contains(x, y)) {
+                int j = area == 1 ? box.index(x, y, 441, 251) : box.index(x, y, 2000, 1080);
+                if (old[j] != -32768 && datum[j] != -32768) {
+                    z = (modern ? datum : old)[j] * .01;
+                    level = 0;
+                    water = area == 1 && z < 0;
+                }
+            }
+        }
+        if (!modern && !iceDelta.empty() && iceBox.contains(x, y) && !water)
+            z += iceDelta[iceBox.index(x, y, 650, 250)] * .1;
+        if (surfaceType)
+            *surfaceType = water;
+        return water ? level : z;
+    }
+    void draw(double offset) {
+        updateRegion();
+        auto& t = state.camera;
+        // Keep one reference frame through time, except to prevent a very close
+        // observer from going below a rising local surface.
+        double focus = max(heightAt(t.x, t.y, 1) * state.gain,
+                           heightAt(t.x, t.y) * state.gain - t.dist * cos(t.tilt * Rad) * .72);
+        camera.setup(t, focus, width, height, offset);
+        // Close views concentrate vertices near the target while outer rings reach the horizon.
+        double k = clamp(log(2.0 * Earth / t.dist) + 2.3, 1., 14.);
+        double scale = 1.2 / (exp(k) - 1);
+        double lod = clamp(log2((t.dist * camera.angle * 2 / height) / (2 * PI * Earth / 16384)), 0., 6.);
+        args = {};
+        args.eye = {camera.eye, max(.2, t.dist * .0002)};
+        args.right = {camera.right, camera.aspect};
+        args.up = {camera.up, camera.angle};
+        args.look = {camera.look, offset};
+        args.center = {t.x, t.y, sin(t.y * Rad), cos(t.y * Rad)};
+        args.grid = {k, scale, state.gain, t.dist};
+        args.dates = {double(state.year), double(state.frame()), double(state.reference()),
+                      double(state.material)};
+        args.region = {-180, -90, 180, 90};
+        if (active >= 0) {
+            auto& a = patches[active];
+            auto& b = a.box;
+            args.region = {b.w, b.s, b.e, b.n};
+            args.local = {1, a.unit * 32767., double(a.mask), double(maskIndex())};
+        }
+        args.history = {double(area), double(scenario), double(scenario > 0), 0};
+        args.ice = {double(!iceDelta.empty()), double(iceIdx), 3276.7, 0};
+        args.image = {lod, clamp((3500000. - t.dist) / 2000000., 0., 1.), double(tex[8] != nullptr), 0};
+        args.window = {double(width), double(height), density, 0};
+        ctx->UpdateSubresource(constants.Get(), 0, nullptr, &args, 0, 0);
+        ctx->OMSetRenderTargets(1, target.GetAddressOf(), depthView.Get());
+        ctx->ClearDepthStencilView(depthView.Get(), D3D11_CLEAR_DEPTH, 0, 0);
+        ctx->OMSetDepthStencilState(depthState.Get(), 0);
+        D3D11_VIEWPORT vp{0, 0, (float)width, (float)height, 0, 1};
+        ctx->RSSetViewports(1, &vp);
+        ctx->RSSetState(raster.Get());
+        ctx->IASetInputLayout(nullptr);
+        ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        ctx->VSSetConstantBuffers(0, 1, constants.GetAddressOf());
+        ctx->PSSetConstantBuffers(0, 1, constants.GetAddressOf());
+        ctx->VSSetShader(skyVs.Get(), nullptr, 0);
+        ctx->PSSetShader(skyPs.Get(), nullptr, 0);
+        ctx->Draw(3, 0);
+        ID3D11ShaderResourceView* views[12];
+        for (int i = 0; i < 12; i++)
+            views[i] = tex[i].Get();
+        ID3D11SamplerState* states[] = {samplers[0].Get(), samplers[1].Get()};
+        ctx->PSSetSamplers(0, 2, states);
+        ctx->VSSetSamplers(0, 2, states);
+        ctx->VSSetShaderResources(0, 12, views);
+        ctx->PSSetShaderResources(0, 12, views);
+        ctx->IASetIndexBuffer(indices.Get(), DXGI_FORMAT_R32_UINT, 0);
+        ctx->VSSetShader(vs.Get(), nullptr, 0);
+        ctx->PSSetShader(ps.Get(), nullptr, 0);
+        ctx->DrawIndexed(density * density * 6, 0, 0);
+        ctx->OMSetRenderTargets(0, nullptr, nullptr);
+        canvas->BeginDraw();
+    }
+    vector<unsigned> readback(bool isDepth) {
+        ID3D11Texture2D* from = isDepth ? depth.Get() : back.Get();
+        D3D11_TEXTURE2D_DESC d{};
+        from->GetDesc(&d);
+        d.BindFlags = 0;
+        d.MiscFlags = 0;
+        d.Usage = D3D11_USAGE_STAGING;
+        d.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+        ComPtr<ID3D11Texture2D> buf;
+        check(device->CreateTexture2D(&d, nullptr, &buf));
+        ctx->CopyResource(buf.Get(), from);
+        D3D11_MAPPED_SUBRESOURCE m{};
+        check(ctx->Map(buf.Get(), 0, D3D11_MAP_READ, 0, &m));
+        vector<unsigned> output(size_t(width) * height);
+        for (int j = 0; j < height; j++)
+            memcpy(output.data() + width * j, (char*)m.pData + m.RowPitch * j, width * 4);
+        ctx->Unmap(buf.Get(), 0);
+        return output;
+    }
+    bool pick(int x, int y, double& lon, double& lat) {
+        if (x < 0 || x >= width || y < 0 || y >= height)
+            return false;
+        auto raw = readback(true);
+        float d = bit_cast<float>(raw[y * width + x]);
+        if (d <= 0)
+            return false;
+        double dist = args.eye.w / d;
+        auto& a = camera;
+        V3 ray = a.look + a.right * ((2 * (x + .5) / width - 1 - a.offset) * a.aspect * a.angle) +
+                 a.up * ((1 - 2 * (y + .5) / height) * a.angle);
+        V3 p = a.eye + ray * dist + V3{0, 0, Earth};
+        double l = a.lat * Rad;
+        lon = fmod(a.lon + atan2(p.x, p.z * cos(l) - p.y * sin(l)) / Rad + 540., 360.) - 180;
+        lat = asin(clamp((p.y * cos(l) + p.z * sin(l)) / p.length(), -1., 1.)) / Rad;
+        return true;
+    }
+    void capture(fs::path file) {
+        auto pixels = readback(false);
+        for (auto& a : pixels)
+            a |= 0xff000000;
+        ComPtr<IWICStream> stream;
+        check(imaging->CreateStream(&stream));
+        check(stream->InitializeFromFilename(file.c_str(), GENERIC_WRITE));
+        ComPtr<IWICBitmapEncoder> e;
+        check(imaging->CreateEncoder(GUID_ContainerFormatPng, nullptr, &e));
+        check(e->Initialize(stream.Get(), WICBitmapEncoderNoCache));
+        ComPtr<IWICBitmapFrameEncode> frame;
+        check(e->CreateNewFrame(&frame, nullptr));
+        check(frame->Initialize(nullptr));
+        frame->SetSize(width, height);
+        WICPixelFormatGUID fmt = GUID_WICPixelFormat32bppBGRA;
+        check(frame->SetPixelFormat(&fmt));
+        check(frame->WritePixels(height, 4 * width, 4 * width * height, (BYTE*)pixels.data()));
+        check(frame->Commit());
+        check(e->Commit());
+    }
+};
+Renderer gfx;

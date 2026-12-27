@@ -1,0 +1,175 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <windowsx.h>
+#include <d3d11.h>
+#include <d2d1.h>
+#include <dwrite.h>
+#include <shellapi.h>
+#include <wincodec.h>
+#include <wrl/client.h>
+#include <vector>
+#include <map>
+#include <bit>
+#include <array>
+#include <fstream>
+#include <sstream>
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
+#include <chrono>
+#include <stdexcept>
+#include <functional>
+#include "model.h"
+#include "renderer.h"
+#include "interface.h"
+
+bool dirty = true, ready = false;
+using Clock = chrono::steady_clock;
+double timeNow() {
+    return chrono::duration<double>(Clock::now().time_since_epoch()).count();
+}
+void frame(fs::path capture = {}) {
+    gfx.resize();
+    gfx.draw(ui.shift());
+    ui.paint();
+    check(gfx.canvas->EndDraw(), "The desktop overlay could not be rendered");
+    if (!capture.empty())
+        gfx.capture(capture);
+    check(gfx.chain->Present(1, 0), "Failed to present the terrain");
+    dirty = false;
+}
+LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
+    switch (msg) {
+    case WM_PAINT: {
+        PAINTSTRUCT ps;
+        BeginPaint(h, &ps);
+        EndPaint(h, &ps);
+        dirty = true;
+        return 0;
+    }
+    case WM_ERASEBKGND:
+        return 1;
+    case WM_SIZE:
+        dirty = true;
+        return 0;
+    case WM_GETMINMAXINFO:
+        ((MINMAXINFO*)l)->ptMinTrackSize = {1000, 670};
+        return 0;
+    case WM_DESTROY:
+        PostQuitMessage(0);
+        return 0;
+    }
+    if (!ready)
+        return DefWindowProc(h, msg, w, l);
+    int x = GET_X_LPARAM(l), y = GET_Y_LPARAM(l);
+    switch (msg) {
+    case WM_MOUSEMOVE:
+        if (ui.move(x, y))
+            dirty = true;
+        return 0;
+    case WM_LBUTTONDOWN:
+    case WM_RBUTTONDOWN:
+    case WM_MBUTTONDOWN:
+        SetCapture(h);
+        ui.down(x, y, msg != WM_LBUTTONDOWN || GetKeyState(VK_SHIFT) < 0);
+        dirty = true;
+        return 0;
+    case WM_LBUTTONUP:
+    case WM_RBUTTONUP:
+    case WM_MBUTTONUP:
+        ui.up(x, y);
+        ReleaseCapture();
+        dirty = true;
+        return 0;
+    case WM_MOUSEWHEEL: {
+        POINT p{x, y};
+        ScreenToClient(h, &p);
+        ui.wheel(p.x, p.y, GET_WHEEL_DELTA_WPARAM(w) / 120.);
+        dirty = true;
+        return 0;
+    }
+    case WM_KEYDOWN:
+        ui.key((int)w);
+        dirty = true;
+        return 0;
+    case WM_CHAR:
+        ui.character((wchar_t)w);
+        dirty = true;
+        return 0;
+    }
+    return DefWindowProc(h, msg, w, l);
+}
+#include "verify.h"
+int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
+    SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+    wchar_t filename[32768] = {};
+    GetModuleFileNameW(nullptr, filename, 32768);
+    fs::path base = fs::path(filename).parent_path();
+    dataRoot = base / L"Data";
+    bool test = Str(command).find(L"--verify") != Str::npos;
+    try {
+        wchar_t prefs[32768];
+        GetEnvironmentVariableW(L"LOCALAPPDATA", prefs, 32768);
+        preferences = fs::path(prefs) / L"TerraAntiqua" / L"language.txt";
+        if (fs::exists(dataRoot / L"language.tsv")) {
+            rows(L"language.tsv", 2, [](auto& a) { localeText[a[0]] = a[1]; });
+            string value;
+            ifstream(preferences) >> value;
+            chinese = !test && value == "zh";
+        }
+        loadCatalog();
+        ui.load();
+        WNDCLASSW wc{};
+        wc.lpfnWndProc = windowProc;
+        wc.hInstance = instance;
+        wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+        wc.lpszClassName = L"TerraAntiquaNativeWindow";
+        wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+        RegisterClassW(&wc);
+        RECT desktop{};
+        SystemParametersInfoW(SPI_GETWORKAREA, 0, &desktop, 0);
+        int w = min(1580L, desktop.right - desktop.left - 40), h = min(980L, desktop.bottom - desktop.top - 44);
+        HWND hwnd = CreateWindowExW(
+            0, wc.lpszClassName, L"Terra Antiqua", WS_OVERLAPPEDWINDOW, (desktop.right + desktop.left - w) / 2,
+            (desktop.bottom + desktop.top - h) / 2, w, h, nullptr, nullptr, instance, nullptr);
+        ensure(hwnd != nullptr, "Could not create a desktop window");
+        gfx.init(hwnd);
+        if (!test) {
+            ShowWindow(hwnd, SW_SHOWNORMAL);
+            UpdateWindow(hwnd);
+            ui.splash();
+        }
+        gfx.load();
+        ready = true;
+        if (test) {
+            verify(base);
+            DestroyWindow(hwnd);
+            return 0;
+        }
+        double prev = timeNow();
+        while (true) {
+            MSG message;
+            while (PeekMessage(&message, nullptr, 0, 0, PM_REMOVE)) {
+                if (message.message == WM_QUIT)
+                    return (int)message.wParam;
+                TranslateMessage(&message);
+                DispatchMessage(&message);
+            }
+            double now = timeNow(), dt = now - prev;
+            prev = now;
+            bool advanced = state.tick(dt);
+            if (ui.advance(now, dt) || advanced)
+                dirty = true;
+            if (!IsIconic(hwnd) && dirty)
+                frame();
+            MsgWaitForMultipleObjects(0, nullptr, FALSE, (state.playing || ui.animating) ? 8 : 100,
+                                      QS_ALLINPUT);
+        }
+    } catch (const exception& e) {
+        ofstream(base / L"error.log") << e.what() << endl;
+        if (!test)
+            MessageBoxW(nullptr, widen(e.what()).c_str(), L"Terra Antiqua", MB_ICONERROR);
+        return 1;
+    }
+}

@@ -1,0 +1,359 @@
+#pragma once
+using namespace std;
+using Microsoft::WRL::ComPtr;
+namespace fs = std::filesystem;
+using Str = wstring;
+constexpr double PI = 3.141592653589793, Rad = PI / 180., Earth = 6371000.;
+fs::path dataRoot, preferences;
+void ensure(bool b, const char* why) {
+    if (!b)
+        throw runtime_error(why);
+}
+void check(HRESULT hr, const char* why = "Graphics initialization failed") {
+    if (FAILED(hr)) {
+        char s[256];
+        sprintf_s(s, "%s (%08X)", why, (unsigned)hr);
+        throw runtime_error(s);
+    }
+}
+Str widen(const string& s) {
+    if (s.empty())
+        return {};
+    int n = MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), nullptr, 0);
+    Str out(n, 0);
+    MultiByteToWideChar(CP_UTF8, 0, s.c_str(), (int)s.size(), out.data(), n);
+    return out;
+}
+Str decimal(double d, int n = 1) {
+    wchar_t buf[80];
+    swprintf_s(buf, L"%.*f", n, d);
+    return buf;
+}
+Str lower(Str s) {
+    for (auto& ch : s)
+        ch = (wchar_t)towlower(ch);
+    return s;
+}
+Str coordinate(double x, double y) {
+    return decimal(abs(y), 3) + (y < 0 ? L"°S   " : L"°N   ") + decimal(abs(x), 3) + (x < 0 ? L"°W" : L"°E");
+}
+template <class T> vector<T> binary(Str name, size_t count) {
+    ifstream f(dataRoot / name, ios::binary);
+    if (!f)
+        throw runtime_error("A required terrain file is missing: " + fs::path(name).string());
+    vector<T> pixels(count);
+    f.read((char*)pixels.data(), count * sizeof(T));
+    ensure(f.good() && f.peek() == EOF, "A terrain file has an invalid size");
+    return pixels;
+}
+template <class Func> void rows(const Str& name, int count, Func fn) {
+    ifstream f(dataRoot / name);
+    string line;
+    if (!f)
+        throw runtime_error("Missing catalog: " + fs::path(name).string());
+    getline(f, line);
+    while (getline(f, line)) {
+        if (line.empty())
+            continue;
+        vector<Str> cols;
+        size_t pos = 0;
+        for (;;) {
+            size_t b = line.find('\t', pos);
+            cols.push_back(widen(line.substr(pos, b - pos)));
+            if (b == string::npos)
+                break;
+            pos = b + 1;
+        }
+        if ((int)cols.size() != count)
+            throw runtime_error("Unexpected catalog columns: " + fs::path(name).string());
+        fn(cols);
+    }
+}
+bool chinese = false;
+map<Str, Str> localeText;
+Str tr(const Str& key) {
+    if (chinese) {
+        auto i = localeText.find(key);
+        if (i != localeText.end())
+            return i->second;
+    }
+    return key;
+}
+int fromIndex(int i) {
+    i = clamp(i, 0, 1499);
+    return i < 1000 ? i - 1000 : i - 999;
+}
+int yearIndex(int y) {
+    return y < 0 ? y + 1000 : y + 999;
+}
+Str labelYear(int y) {
+    Str year = to_wstring(abs(y)), era = tr(y < 0 ? L"BCE" : L"CE");
+    return chinese ? era + year + tr(L"year") : year + L" " + era;
+}
+struct Detail {
+    int a, b;
+    Str text;
+};
+struct Record {
+    Str id, region, title, period, kind, text, location, source, url;
+    double x = 0, y = 0, span = 0;
+    int a = 0, b = 0;
+    bool direct = false;
+    vector<Detail> dates;
+    int closest(int year) const {
+        if (dates.empty())
+            return -1;
+        int score = INT_MAX, k = 0;
+        for (int i = 0; i < (int)dates.size(); i++) {
+            int d = max({0, dates[i].a - year, year - dates[i].b});
+            if (d < score) {
+                score = d;
+                k = i;
+                if (!d)
+                    break;
+            }
+        }
+        return k;
+    }
+    bool covers(int year) const {
+        if (!dates.empty()) {
+            int n = closest(year);
+            return year >= dates[n].a && year <= dates[n].b;
+        }
+        return (a == 0 && b == 0) || (year >= a && year <= b);
+    }
+    int jump(int year) const {
+        if (covers(year))
+            return year;
+        int n = closest(year);
+        int lo = n < 0 ? a : dates[n].a, hi = n < 0 ? b : dates[n].b;
+        int y = clamp(year, lo, hi);
+        return y ? clamp(y, -1000, 500) : year;
+    }
+};
+vector<Record> records;
+map<Str, int> byId;
+map<Str, Str> fieldNotes;
+void loadCatalog() {
+    records.clear();
+    byId.clear();
+    fieldNotes.clear();
+    Str notes = chinese ? L"field.zh.tsv" : L"field.tsv";
+    if (fs::exists(dataRoot / notes))
+        rows(notes, 2, [](auto& a) { fieldNotes[a[0]] = a[1]; });
+    if (!fs::exists(dataRoot / L"records.tsv"))
+        return;
+    rows(chinese ? L"records.zh.tsv" : L"records.tsv", 15, [](auto& a) {
+        Record r;
+        r.id = a[0];
+        r.x = stod(a[1]);
+        r.y = stod(a[2]);
+        r.span = stod(a[3]);
+        r.a = stoi(a[4]);
+        r.b = stoi(a[5]);
+        r.direct = a[6] == L"1";
+        r.region = a[7];
+        r.title = a[8];
+        r.period = a[9];
+        r.kind = a[10];
+        r.text = a[11];
+        r.location = a[12];
+        r.source = a[13];
+        r.url = a[14];
+        byId[r.id] = (int)records.size();
+        records.push_back(move(r));
+    });
+    if (!fs::exists(dataRoot / L"details.tsv"))
+        return;
+    rows(chinese ? L"details.zh.tsv" : L"details.tsv", 4,
+         [](auto& a) { records.at(byId.at(a[0])).dates.push_back({stoi(a[1]), stoi(a[2]), a[3]}); });
+}
+struct Box {
+    double w, s, e, n;
+    bool contains(double x, double y) const { return x >= w && x < e && y > s && y <= n; }
+    int index(double x, double y, int width, int height) const {
+        return clamp(int((n - y) * height / (n - s)), 0, height - 1) * width +
+               clamp(int((x - w) * width / (e - w)), 0, width - 1);
+    }
+};
+struct Patch {
+    Str file;
+    Box box;
+    int w, h;
+    float unit;
+    bool mask;
+    int date;
+    Str photo;
+};
+const vector<Patch> patches = {
+    {L"etna2", {14.25, 37.2, 15.45, 38.4}, 4320, 4320, .2f, true, 0, L"etna2.jpg"},
+    {L"aegean", {26.7, 37.2, 27.9, 38.25}, 4320, 3780, .1f, true, -300, L"miletus.jpg"},
+    {L"tyre", {35.14, 33.21, 35.26, 33.33}, 1440, 1440, .1f, true, -332},
+    {L"pharos", {29.76, 31.12, 29.98, 31.30}, 1320, 1080, .1f, true, -331},
+    {L"pearl", {112.9, 21.90, 113.75, 22.65}, 3060, 2700, .1f, true, -550},
+    {L"mobile", {-88.7, 30.03, -87.3, 30.9}, 2800, 1740, 0, true, 0},
+    {L"canopic", {29.9, 30.95, 30.55, 31.54}, 1950, 1770, 0, true, -500},
+    {L"nile", {29.2, 30, 33, 31.95}, 3800, 1950, 0, true, -100},
+    {L"olympus", {22, 40, 23, 41}, 3600, 3600, .1f, false, 0},
+    {L"santorini", {25, 36, 26, 37}, 3600, 3600, .1f, false, 0}};
+const Box mobileBox = {-88.2205, 30.1595, -87.7795, 30.4105}, ravennaBox = {11.54, 44.11, 12.54, 44.65},
+          iceBox = {-75, 59, -10, 84}, globalBox = {-180, -90, 180, 90};
+vector<bool> available;
+bool hasIce = false, hasBay = false, hasPlain = false;
+void checkData() {
+    for (auto& p : patches)
+        available.push_back((!p.unit || fs::exists(dataRoot / (p.file + L".i16"))) &&
+                            (!p.mask || fs::exists(dataRoot / (p.file + L".rgba"))));
+    hasIce = true;
+    for (int k = 1500; k <= 3000; k += 50)
+        hasIce = hasIce && fs::exists(dataRoot / (L"ice/" + to_wstring(k) + L".i16"));
+    auto has = [](Str stem) { return fs::exists(dataRoot / (L"history/" + stem + L".i16")); };
+    hasBay = has(L"mobile-rs") && has(L"mobile-mp") && has(L"mobile-ph") && has(L"mobile-mp_ph");
+    hasPlain = has(L"ravenna-modern") && has(L"ravenna-bronze") && has(L"ravenna-roman");
+}
+struct Pose {
+    double x = 29.4, y = 35.2, dist = 15300000, tilt = 0, heading = 0;
+    void bound() {
+        x = fmod(fmod(x + 180, 360.) + 360., 360.) - 180;
+        y = clamp(y, -89.9999, 89.9999);
+        dist = clamp(dist, 750., 22000000.);
+        tilt = clamp(tilt, 0., 80.);
+        heading = fmod(heading + 360, 360.);
+    }
+};
+struct State {
+    Pose camera;
+    int year = -300, material = 0, selected = -1, speed = 2, variant = 0;
+    bool playing = false, modern = false, direct = false;
+    float gain = 1;
+    double fractions = 0;
+    bool reference() const { return modern || direct; }
+    int epoch() const { return clamp(int(round((1950 - year - (year < 0 ? 1 : 0)) / 500.)), 3, 6); }
+    int frame() const { return 6 - epoch(); }
+    int patch() const {
+        if (camera.dist > 1000000)
+            return -1;
+        for (int i = 0; i < (int)patches.size(); i++) {
+            if (!available[i])
+                continue;
+            auto& p = patches[i];
+            if (p.file == L"pharos" && camera.dist > 50000)
+                continue;
+            if (p.file == L"canopic" && camera.dist > 180000)
+                continue;
+            if (p.box.contains(camera.x, camera.y))
+                return i;
+        }
+        return -1;
+    }
+    int history() const {
+        if (camera.dist > 450000)
+            return 0;
+        if (hasBay && mobileBox.contains(camera.x, camera.y))
+            return 1;
+        if (hasPlain && ravennaBox.contains(camera.x, camera.y))
+            return 2;
+        return 0;
+    }
+    int historyIndex() const {
+        if (history() == 1)
+            return year <= -350 ? variant % 3 + 1 : 0;
+        if (history() == 2)
+            return year == -1000 ? 1 : year == 100 ? 2 : 0;
+        return 0;
+    }
+    int rate() const {
+        static constexpr int rates[] = {1, 10, 50, 100, 250};
+        return rates[speed];
+    }
+    void changeYear(int v) {
+        if (v != 0)
+            year = clamp(v, -1000, 500);
+        fractions = 0;
+        if (year >= 500)
+            playing = false;
+    }
+    void play() {
+        if (!playing && year == 500)
+            changeYear(-1000);
+        playing = !playing;
+    }
+    bool tick(double dt) {
+        if (!playing)
+            return false;
+        fractions += max(dt, 0.) * rate();
+        int steps = (int)fractions;
+        if (steps == 0)
+            return false;
+        fractions -= steps;
+        year = fromIndex(yearIndex(year) + steps);
+        if (year == 500) {
+            playing = false;
+            fractions = 0;
+        }
+        return true;
+    }
+};
+State state;
+struct V3 {
+    double x = 0, y = 0, z = 0;
+    V3 operator*(double d) const { return {x * d, y * d, z * d}; }
+    V3 operator+(V3 v) const { return {x + v.x, y + v.y, z + v.z}; }
+    V3 operator-(V3 v) const { return {x - v.x, y - v.y, z - v.z}; }
+    double dot(V3 v) const { return x * v.x + y * v.y + z * v.z; }
+    double length() const { return sqrt(dot(*this)); }
+};
+struct V4 {
+    float x, y, z, w;
+    V4(double a = 0, double b = 0, double c = 0, double d = 0)
+        : x(float(a)), y(float(b)), z(float(c)), w(float(d)) {}
+    V4(V3 v, double d) : V4(v.x, v.y, v.z, d) {}
+};
+struct Scene {
+    V4 eye, right, up, look, center, grid, dates, region, local, history, ice, image, window;
+};
+struct Camera {
+    V3 eye, right, up, look;
+    double aspect = 1, angle = tan(22 * Rad), offset = 0, lat = 0, lon = 0;
+    int width = 0, height = 0;
+    void setup(Pose t, double h, int w, int H, double shift) {
+        width = w;
+        height = H;
+        aspect = double(w) / H;
+        offset = shift;
+        double a = t.heading * Rad, b = t.tilt * Rad;
+        lon = t.x;
+        lat = t.y;
+        right = {cos(a), -sin(a), 0};
+        V3 front{sin(a), cos(a), 0}, out{0, 0, 1};
+        look = front * sin(b) - out * cos(b);
+        up = front * cos(b) + out * sin(b);
+        eye = V3{0, 0, h} - look * t.dist;
+    }
+    bool project(double x, double y, double h, float& u, float& v) const {
+        double dx = (x - lon) * Rad, a = lat * Rad, b = y * Rad;
+        V3 q = {sin(dx) * cos(b), cos(a) * sin(b) - sin(a) * cos(dx) * cos(b),
+                sin(a) * sin(b) + cos(a) * cos(b) * cos(dx)};
+        V3 p = q * (Earth + h) - V3{0, 0, Earth} - eye;
+        double d = p.dot(look);
+        if (d <= 0 || q.dot(p) > 0)
+            return false;
+        u = float(width * .5 * (1 + offset + p.dot(right) / (d * angle * aspect)));
+        v = float(height * .5 * (1 - p.dot(up) / (d * angle)));
+        return u >= 0 && u < width && v >= 0 && v < height;
+    }
+    bool unproject(double x, double y, double h, double& outX, double& outY) const {
+        V3 origin = eye + V3{0, 0, Earth};
+        V3 ray = look + right * ((2 * x / width - 1 - offset) * aspect * angle) +
+                 up * ((1 - 2 * y / height) * angle);
+        double b = origin.dot(ray), c = origin.dot(origin) - (Earth + h) * (Earth + h),
+               d = b * b - ray.dot(ray) * c;
+        if (d < 0 || b >= 0)
+            return false;
+        V3 pos = origin + ray * ((-b - sqrt(d)) / ray.dot(ray));
+        double l = lat * Rad;
+        outY = asin(clamp((pos.y * cos(l) + pos.z * sin(l)) / pos.length(), -1., 1.)) / Rad;
+        outX = fmod(lon + atan2(pos.x, pos.z * cos(l) - pos.y * sin(l)) / Rad + 540, 360) - 180;
+        return true;
+    }
+};

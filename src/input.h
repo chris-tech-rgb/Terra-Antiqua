@@ -1,0 +1,463 @@
+void open(Panel p) {
+    panel = p;
+    scroll = maxScroll = 0;
+    hot = edit = 0;
+    hint.clear();
+    invalid = false;
+}
+void toggle(Panel p) {
+    open(panel == p ? Closed : p);
+}
+void changeLanguage(bool zh, bool save = true) {
+    if (zh && localeText.empty())
+        return;
+    Str id = state.selected < 0 ? L"" : records[state.selected].id;
+    chinese = zh;
+    loadCatalog();
+    loadSources();
+    state.selected = byId.count(id) ? byId.at(id) : -1;
+    if (save) {
+        error_code error;
+        fs::create_directories(preferences.parent_path(), error);
+        ofstream(preferences) << (zh ? "zh" : "en");
+    }
+}
+void showSite(int n, bool focus = true) {
+    state.selected = n;
+    reading = -1;
+    auto& r = records[n];
+    if (focus) {
+        state.camera = {r.x, r.y, clamp(r.span * 97000., 6500., 2400000.), 25, 0};
+        state.gain = 1;
+        if (r.id == L"tyre" || r.id == L"tyre-old")
+            state.variant = r.id == L"tyre-old";
+    }
+    open(Site);
+}
+void visit(int i) {
+    auto& t = tours[i];
+    state.camera = t.pos;
+    state.gain = t.gain;
+    state.direct = state.modern = false;
+    state.variant = 0;
+    state.selected = -1;
+    state.playing = false;
+    currentTour = i;
+    reading = -1;
+    if (t.date)
+        state.changeYear(t.date);
+    if (byId.count(t.record))
+        state.selected = byId.at(t.record);
+    if (state.selected < 0 || i == 4)
+        open(Case);
+    else
+        open(Site);
+}
+void sampleDate(int value) {
+    state.playing = state.direct = state.modern = false;
+    state.changeYear(value);
+    reading = -1;
+}
+void step(int d) {
+    state.playing = false;
+    state.changeYear(fromIndex(yearIndex(state.year) + d));
+    reading = -1;
+}
+void zoom(double d) {
+    state.camera.dist *= exp(-.215 * d);
+    state.camera.bound();
+}
+void slider() {
+    state.playing = false;
+    state.changeYear(fromIndex(int(round(1499 * (mx - trackX) / trackW))));
+    reading = -1;
+}
+void browse() {
+    Str url;
+    if (panel == Site)
+        url = records[state.selected].url;
+    if (panel == Study)
+        url = sources[currentSource].url;
+    if (panel == Case)
+        url = currentTour == 2   ? L"https://zenodo.org/records/15681862"
+              : currentTour == 3 ? L"https://doi.org/10.5281/zenodo.14534157"
+              : currentTour == 4 ? L"https://doi.org/10.5066/P9WGJO0S"
+                                 : L"https://doi.org/10.5270/ESA-c5d3d65";
+    if (url.starts_with(L"https://") || url.starts_with(L"http://"))
+        ShellExecuteW(gfx.hwnd, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+}
+void accept() {
+    if (edit != 1)
+        return;
+    int v = typed.empty() ? 0 : stoi(typed);
+    if (v < 1 || v > (ce ? 500 : 1000)) {
+        invalid = true;
+        return;
+    }
+    edit = 0;
+    state.changeYear(ce ? v : -v);
+    reading = -1;
+    invalid = false;
+}
+void action(int id) {
+    if (id != Year && id != Era && id != Find) {
+        edit = 0;
+        invalid = false;
+    }
+    if (id >= Marker) {
+        showSite(id - Marker, false);
+        return;
+    }
+    if (id >= Paper) {
+        currentSource = id - Paper;
+        open(Study);
+        return;
+    }
+    if (id >= Place) {
+        showSite(id - Place);
+        return;
+    }
+    if (id >= Tour0) {
+        visit(id - Tour0);
+        return;
+    }
+    if (id >= Tab) {
+        query.clear();
+        open(Panel(Tours + id - Tab));
+        return;
+    }
+    if (id >= Layer) {
+        state.material = id - Layer;
+        return;
+    }
+    switch (id) {
+    case Start:
+        state.play();
+        reading = -1;
+        break;
+    case Rate:
+        state.speed = (state.speed + 1) % 5;
+        break;
+    case Year:
+        edit = 1;
+        typed.clear();
+        ce = state.year > 0;
+        invalid = false;
+        state.playing = false;
+        break;
+    case Era:
+        if (edit == 1) {
+            ce = !ce;
+            invalid = false;
+        } else if (state.year < -500) {
+            action(Year);
+            ce = true;
+        } else {
+            state.playing = false;
+            state.changeYear(-state.year);
+            reading = -1;
+        }
+        break;
+    case Prev:
+        step(-1);
+        break;
+    case Next:
+        step(1);
+        break;
+    case Slider:
+        drag = 3;
+        slider();
+        break;
+    case Modern:
+        if (state.direct)
+            state.direct = false;
+        else
+            state.modern = !state.modern;
+        break;
+    case Settings:
+        toggle(Options);
+        break;
+    case Explore:
+        query.clear();
+        toggle(Tours);
+        break;
+    case Library:
+        query.clear();
+        toggle(Sources);
+        break;
+    case Legend:
+        toggle(Key);
+        break;
+    case Home:
+        state.camera = {};
+        state.gain = 1;
+        open(Closed);
+        break;
+    case East:
+        state.camera = {30, 35, 1900000, 0, 0};
+        state.gain = 1;
+        open(Closed);
+        break;
+    case In:
+        zoom(2);
+        break;
+    case Out:
+        zoom(-2);
+        break;
+    case TiltUp:
+        state.camera.tilt += 10;
+        break;
+    case TiltDown:
+        state.camera.tilt -= 10;
+        break;
+    case North:
+        state.camera.tilt = state.camera.heading = 0;
+        break;
+    case Close:
+        open(Closed);
+        break;
+    case Back:
+        open(panel == Site ? Places : panel == Study ? Sources : Tours);
+        break;
+    case Find:
+        edit = 2;
+        break;
+    case Clear:
+        query.clear();
+        scroll = 0;
+        break;
+    case Only:
+        state.direct = !state.direct;
+        if (state.direct) {
+            state.material = 3;
+            state.modern = false;
+        }
+        scroll = 0;
+        break;
+    case DateFilter:
+        filter = !filter;
+        scroll = 0;
+        break;
+    case Language:
+        changeLanguage(!chinese);
+        break;
+    case Gain:
+        state.gain = state.gain < 1.5  ? 1.5f
+                     : state.gain < 2  ? 2
+                     : state.gain < 4  ? 4
+                     : state.gain < 10 ? 10
+                     : state.gain < 30 ? 30
+                                       : 1;
+        break;
+    case ResetGain:
+        state.gain = 1;
+        break;
+    case GoDate:
+        sampleDate(records[state.selected].jump(state.year));
+        break;
+    case URL:
+        browse();
+        break;
+    case Older:
+        sampleDate(-1000);
+        break;
+    case Younger:
+        sampleDate(100);
+        break;
+    case Variant:
+        if (panel == Case) {
+            state.variant = (state.variant + 1) % 3;
+            sampleDate(min(state.year, -350));
+        } else {
+            state.variant = records[state.selected].id == L"tyre";
+            sampleDate(-332);
+            showSite(byId.at(state.variant ? L"tyre-old" : L"tyre"), false);
+        }
+        break;
+    case Focus:
+        if (panel == Site)
+            showSite(state.selected);
+        else {
+            state.camera.x = gx;
+            state.camera.y = gy;
+            open(Closed);
+        }
+        break;
+    case Section:
+        if (panel == Site) {
+            gx = records[state.selected].x;
+            gy = records[state.selected].y;
+        } else {
+            gx = state.camera.x;
+            gy = state.camera.y;
+        }
+        open(Point);
+        break;
+    case Read:
+        reading = -1;
+        break;
+    case PriorPage:
+    case NextPage: {
+        auto& r = records[state.selected];
+        reading = clamp((reading < 0 ? r.closest(state.year) : reading) + (id == NextPage ? 1 : -1), 0,
+                        int(r.dates.size()) - 1);
+        break;
+    }
+    }
+    state.camera.bound();
+}
+int under() {
+    hint.clear();
+    for (auto i = buttons.rbegin(); i != buttons.rend(); ++i)
+        if (i->has(mx, my)) {
+            hint = i->hint;
+            return i->action;
+        }
+    return -1;
+}
+void down(int x, int y, bool right) {
+    mx = x / scale;
+    my = y / scale;
+    int id = under();
+    hint.clear();
+    if (id >= 0) {
+        action(id);
+        return;
+    }
+    edit = 0;
+    invalid = false;
+    drag = right ? 2 : 1;
+    moved = false;
+    ax = px = mx;
+    ay = py = my;
+}
+bool move(int x, int y) {
+    mx = x / scale;
+    my = y / scale;
+    if (!drag) {
+        int id = under();
+        SetCursor(LoadCursor(nullptr, id > 0 ? IDC_HAND : IDC_ARROW));
+        if (hot == id)
+            return false;
+        hot = id;
+        return true;
+    }
+    if (drag == 3) {
+        slider();
+        return true;
+    }
+    if (abs(mx - ax) + abs(my - ay) < 3 && !moved)
+        return false;
+    moved = true;
+    double dx = mx - px, dy = my - py;
+    px = mx;
+    py = my;
+    auto& p = state.camera;
+    if (drag == 2) {
+        p.heading += dx * .35;
+        p.tilt -= dy * .32;
+    } else {
+        double a = p.heading * Rad, s = p.dist * 2 * gfx.camera.angle / (H * Earth * Rad);
+        dy /= max(.3, cos(p.tilt * Rad));
+        p.x += (-dx * cos(a) + dy * sin(a)) * s / max(.08, cos(p.y * Rad));
+        p.y += (dx * sin(a) + dy * cos(a)) * s;
+    }
+    p.bound();
+    if (drag == 1) {
+        if (panel == Point) {
+            gx = p.x;
+            gy = p.y;
+            scroll = 0;
+        }
+        if (panel == Site || panel == Case)
+            open(Closed);
+    }
+    return true;
+}
+void up(int x, int y) {
+    if (drag == 1 && !moved && gfx.pick(x, y, gx, gy))
+        open(Point);
+    drag = 0;
+    hint.clear();
+}
+void wheel(int x, int y, double d) {
+    mx = x / scale;
+    my = y / scale;
+    if (panel != Closed && !hidden && mx >= panelX && mx < panelX + panelW && my >= panelY &&
+        my < panelY + panelH)
+        scroll = clamp(scroll - float(d) * 75, 0.f, maxScroll);
+    else
+        zoom(d);
+    hint.clear();
+}
+void key(int k) {
+    if (k == VK_ESCAPE) {
+        if (hidden)
+            hidden = false;
+        else if (edit) {
+            edit = 0;
+            invalid = false;
+        } else
+            open(Closed);
+        return;
+    }
+    if (edit) {
+        if (k == VK_RETURN) {
+            if (edit == 1)
+                accept();
+            else
+                edit = 0;
+        }
+        if (k == VK_BACK) {
+            auto& s = edit == 1 ? typed : query;
+            if (!s.empty())
+                s.pop_back();
+            invalid = false;
+            scroll = 0;
+        }
+        return;
+    }
+    if (k == VK_LEFT)
+        step(-1);
+    if (k == VK_RIGHT)
+        step(1);
+    if (k == VK_UP)
+        action(TiltUp);
+    if (k == VK_DOWN)
+        action(TiltDown);
+    if (k == VK_HOME)
+        action(Home);
+    if (k == VK_SPACE)
+        action(Start);
+    if (k == 'M')
+        action(Modern);
+    if (k == 'H')
+        hidden = !hidden;
+    if (k >= '1' && k <= '4')
+        action(Layer + k - '1');
+    if (k == VK_ADD || k == VK_OEM_PLUS)
+        zoom(1);
+    if (k == VK_SUBTRACT || k == VK_OEM_MINUS)
+        zoom(-1);
+}
+void character(wchar_t c) {
+    if (edit == 1) {
+        if (c >= '0' && c <= '9' && typed.size() < 5) {
+            typed.push_back(c);
+            invalid = false;
+        }
+        if (c == 'B' || c == 'b')
+            ce = false;
+        if (c == 'C' || c == 'c')
+            ce = true;
+    }
+    if (edit == 2 && c >= 32 && query.size() < 60) {
+        query.push_back(c);
+        scroll = 0;
+    }
+}
+bool advance(double, double) {
+    bool redraw = animating;
+    animating = false;
+    return redraw;
+}

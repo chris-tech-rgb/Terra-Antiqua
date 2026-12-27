@@ -1,0 +1,346 @@
+// Scrolling reading pane. Opening the pane never changes camera projection.
+float left() {
+    return panelX + 18;
+}
+float width() {
+    return panelW - 36;
+}
+void para(Str s, unsigned c = white, int size = 14, int weight = 400) {
+    if (!s.empty())
+        top += paragraph(s, left(), top, width(), size, c, weight) + 11;
+}
+void title(Str s) {
+    para(s, white, 21, 600);
+}
+void tag(Str s) {
+    para(s, gold, 13, 600);
+}
+void command(int a, Str label, bool on = false) {
+    button(a, left(), top, width(), 34, label, on, 14, 600, {}, true);
+    top += 43;
+}
+void item(int id, Str name, Str sub) {
+    if (top + 55 > clipTop && top < clipBottom) {
+        if (hot == id)
+            box(left() - 7, top, width() + 14, 54, 7, raised);
+        text(name, left(), top + 2, width() - 18, 25, 14, white, 600);
+        text(sub, left(), top + 27, width() - 11, 21, 12, muted);
+        text(L"›", left() + width() - 12, top + 5, 12, 36, 18, mint);
+        line(left(), top + 54, left() + width(), top + 54, stroke, .6f);
+        hit(left() - 6, top, width() + 12, 54, id, name.size() > 35 ? name : L"");
+    }
+    top += 56;
+}
+void lists() {
+    const wchar_t* tabs[] = {L"Landscapes", L"Records", L"Sources"};
+    float tw = width() / 3;
+    for (int i = 0; i < 3; i++)
+        button(Tab + i, left() + tw * i, top, tw, 32, tr(tabs[i]), panel == Tours + i, 13);
+    top += 43;
+    if (panel != Tours) {
+        box(left(), top, width(), 34, 7, raised, 1, edit == 2);
+        text(query.empty() && edit != 2 ? tr(L"Search places, regions or studies")
+                                        : query + (edit == 2 ? L"|" : L""),
+             left() + 10, top, width() - 46, 34, 13, muted);
+        hit(left(), top, width() - 32, 34, Find);
+        glyph(Clear, left() + width() - 32, top, 32, 34, L"\uE711", tr(L"Clear"));
+        top += 44;
+    }
+    if (panel == Places) {
+        button(Only, left(), top, 161, 31, tr(L"Sample sites only"), state.direct, 13, 600, {}, true);
+        button(DateFilter, left() + 170, top, width() - 170, 31, tr(L"Selected date"), filter, 13, 600, {},
+               true);
+        top += 40;
+    }
+    beginClip();
+    int n = 0;
+    float start = top;
+    top += 30;
+    if (panel == Tours) {
+        for (int i = 0; i < (int)tours.size(); i++) {
+            if (!enabled(i))
+                continue;
+            auto& t = tours[i];
+            item(Tour0 + i, tr(t.title), tr(t.caption));
+            n++;
+        }
+    } else if (panel == Places) {
+        for (int i = 0; i < (int)records.size(); i++) {
+            auto& r = records[i];
+            if ((state.direct && !r.direct) || (filter && !r.covers(state.year)))
+                continue;
+            if (!query.empty() &&
+                lower(r.title + r.region + r.kind + r.source + r.id).find(lower(query)) == Str::npos)
+                continue;
+            item(Place + i, r.title, r.region + L"   ·   " + r.period);
+            n++;
+        }
+    } else {
+        for (int i = 0; i < (int)sources.size(); i++) {
+            auto& s = sources[i];
+            if (!query.empty() &&
+                lower(s.title + tr(s.status) + s.limits + s.grid + s.period).find(lower(query)) == Str::npos)
+                continue;
+            item(Paper + i, s.title, tr(s.status) + L"   ·   " + s.period);
+            n++;
+        }
+    }
+    text(to_wstring(n) + L"   " +
+             tr(panel == Places    ? L"records"
+                : panel == Sources ? L"references"
+                                   : L"guided views"),
+         left(), start, width(), 21, 13, mint, 600);
+}
+void study() {
+    auto& s = sources[currentSource];
+    tag(tr(s.status));
+    title(s.title);
+    tag(tr(L"Period and reference"));
+    para(s.period);
+    tag(tr(L"Spatial support"));
+    para(s.grid);
+    tag(tr(L"What it can tell us"));
+    para(s.limits);
+    tag(tr(L"Attribution and rights"));
+    para(s.rights, muted);
+    command(URL, tr(L"Open original source  ↗"));
+}
+void site() {
+    auto& r = records[state.selected];
+    tag(r.region);
+    title(r.title);
+    para(r.period, mint);
+    if (!r.covers(state.year))
+        para(labelYear(state.year) + L"   ·   " +
+                 tr(L"Outside the dated evidence. The description refers to the study period."),
+             gold, 13);
+    para(r.kind, gold);
+    para(r.text);
+    if (r.covers(state.year) && fieldNotes.contains(r.id))
+        para(fieldNotes.at(r.id), mint);
+    command(Section, tr(L"Inspect this terrain"));
+    if (available[2] && byId.contains(L"tyre") && byId.contains(L"tyre-old") &&
+        (r.id == L"tyre" || r.id == L"tyre-old"))
+        command(Variant, tr(L"Compare the other interpretation"));
+    if (!r.covers(state.year))
+        command(GoDate, tr(L"Go to evidence") + L"   ·   " + labelYear(r.jump(state.year)));
+    else if (r.a || r.b)
+        para(tr(L"The selected year falls within the study window. It need not be a measurement year."), muted,
+             13);
+    if (!r.dates.empty()) {
+        int i = reading >= 0 ? reading : r.closest(state.year);
+        auto& d = r.dates[i];
+        tag(tr(reading >= 0 ? L"Selected reading" : L"Nearest reading") + L"    " + to_wstring(i + 1) + L" / " +
+            to_wstring(r.dates.size()));
+        para(labelYear(d.a) + (d.b == d.a ? L"" : L" – " + labelYear(d.b)), mint);
+        para(d.text);
+        button(PriorPage, left(), top, 90, 32, tr(L"Earlier"), false, 13, 600, {}, true);
+        button(Read, left() + 98, top, 140, 32, tr(L"Follow date"), reading < 0, 13, 600, {}, true);
+        button(NextPage, left() + 246, top, width() - 246, 32, tr(L"Later"), false, 13, 600, {}, true);
+        top += 45;
+    }
+    tag(tr(r.direct ? L"Sample site" : L"Study area"));
+    para(coordinate(r.x, r.y), mint);
+    para(r.location, muted);
+    command(Focus, tr(L"Centre on this location"));
+    tag(tr(L"Source"));
+    para(r.source);
+    command(URL, tr(L"Open original source  ↗"));
+}
+void terrain() {
+    auto& t = tours[currentTour];
+    title(tr(t.title));
+    tag(tr(t.caption));
+    const wchar_t* key = currentTour == 0    ? L"etna2"
+                         : currentTour == 2  ? L"ice"
+                         : currentTour == 3  ? L"ravenna"
+                         : currentTour == 4  ? L"bay"
+                         : currentTour == 11 ? L"santorini"
+                                             : L"olympus";
+    if (fieldNotes.contains(key))
+        para(fieldNotes.at(key));
+    command(Section, tr(L"Inspect this terrain"));
+    if (currentTour == 2) {
+        para(tr(L"Play the timeline to follow ice growth and retreat. The ice surface moves in 50-year steps. "
+                L"The 10 km PISM simulation uses 2000 CE as its reference."));
+        para(tr(L"Only places with grounded ice in both model states receive a height change. At the edge, a "
+                L"return to the modern reference can produce a sharp step. This is one model run, not a "
+                L"measured ice margin."),
+             muted);
+        command(URL, tr(L"Lauritzen et al.  /  model archive  ↗"));
+    } else if (currentTour == 3) {
+        para(tr(L"Sediment buried older ground beneath the plain. Researchers used boreholes, landforms and "
+                L"estimated depths to model two buried surfaces. Choose either approximate date to inspect the "
+                L"relief."));
+        command(Older, labelYear(-1000), state.year == -1000);
+        command(Younger, labelYear(100), state.year == 100);
+        para(tr(L"Other dates use modern ground. These heights include burial and subsidence. A low surface "
+                L"cannot establish the depth of ancient water."),
+             muted);
+        command(URL, tr(L"Abballe  /  PalaeoDEMs  ↗"));
+    } else if (currentTour == 4) {
+        para(tr(
+            L"USGS tested three possible coastal configurations against one control. Cycle between a breach, a "
+            L"land bridge and both together. The cases share a period and have no chronological order."));
+        command(Variant, variantName());
+        para(tr(L"The display separates water and land at zero NAVD88 for this experiment. The reference is "
+                L"the study control. Neither is a surveyed ancient waterline."),
+             muted);
+        command(URL, tr(L"Passeri & Smith  /  USGS  ↗"));
+    } else {
+        para(tr(L"The mountains are a modern surface reference. Rotate and tilt to see valleys disappear "
+                L"behind ridges. No dated reconstruction of the local volcanic surface is applied."));
+        para(tr(L"Natural colours come from recent Earth observation. The height scale changes the view only."),
+             muted);
+        command(URL, tr(L"Copernicus DEM  ↗"));
+    }
+    tag(tr(L"Vertical scale"));
+    para(decimal(state.gain, 1) + L"×", mint);
+    command(ResetGain, tr(L"Use true scale"));
+}
+Str variantName() {
+    const wchar_t* variants[] = {L"Breach", L"Land bridge", L"Breach and bridge"};
+    return tr(variants[state.variant % 3]) + L"   ›";
+}
+void location() {
+    para(coordinate(gx, gy), mint, 16, 600);
+    profile(false);
+    nearby();
+    if (!state.direct && gfx.area && ((gfx.area == 1 ? mobileBox : ravennaBox).contains(gx, gy))) {
+        int k = gfx.area == 1 ? mobileBox.index(gx, gy, 441, 251) : ravennaBox.index(gx, gy, 2000, 1080);
+        if (gfx.datum[k] != -32768 && gfx.old[k] != -32768) {
+            tag(tr(gfx.area == 1 ? L"Mobile Bay  /  NAVD88" : L"Ravenna  /  buried ground"));
+            para(tr(L"Reference") + L"   " + decimal(gfx.datum[k] * .01, 2) + L" m");
+            if (gfx.scenario && !state.direct)
+                para(tr(L"Model") + L"   " + decimal(gfx.old[k] * .01, 2) + L" m", mint);
+            else
+                para(tr(L"No local surface for this date."), muted);
+            para(tr(L"These are cell values from the study. Decimal places describe storage, not field "
+                    L"precision."),
+                 muted);
+        }
+    }
+    if (!state.direct && !gfx.iceDelta.empty() && iceBox.contains(gx, gy)) {
+        auto dh = gfx.iceDelta[iceBox.index(gx, gy, 650, 250)];
+        if (dh)
+            para(tr(L"Ice model vs 2000 CE") + L"    " + decimal(dh * .1) + L" m", mint);
+    }
+    tag(tr(L"Visible surface  /  unscaled"));
+    para(decimal(gfx.heightAt(gx, gy)) + L" m   ·   " + tr(L"Cell sample"), mint);
+    para(tr(L"The height shown is a nearby grid value for land, ice or the visible water surface. Terrain "
+            L"smoothing and different resolutions can shift the displayed edge."),
+         muted);
+    command(Focus, tr(L"Centre on this location"));
+    if (state.direct)
+        return;
+    tag(tr(L"Regional sea model") + L"   ·   " + to_wstring(500 * state.epoch()) + L" BP");
+    para(decimal(gfx.relativeSea(gx, gy), 2) + L" m   ·   " + tr(L"Relative to model present"), mint);
+    para(tr(L"The sea model has 0.2° spacing. A value on land describes regional sea-level change. It does not "
+            L"imply that water reached this point or that a lake changed by this amount."),
+         muted);
+}
+void keyPanel() {
+    tag(tr(L"Evidence view"));
+    para(tr(L"Filled mint points locate samples. Hollow gold circles locate a study area without tracing its "
+            L"boundary. Grey marks are undated or fall outside the selected year. Zoom in or search Records to "
+            L"separate overlapping sites."));
+    para(tr(L"Hatching marks a diagram from a study. Cyan indicates water, sand indicates land, green "
+            L"indicates a lagoon or wetland and blue marks a channel. Unmarked ground has no local historical "
+            L"outline here."),
+         muted);
+    command(Only, tr(L"Sample sites only"), state.direct);
+    para(tr(L"This filter keeps located samples and restores the reference surface. It hides model geometry "
+            L"and regional interpretations across all views."),
+         muted);
+    tag(tr(L"Water view"));
+    para(tr(L"Blue and orange show lower and higher relative sea level, respectively. Bright cyan and amber "
+            L"identify coarse cells changing to water or land. Within terrain experiments the colours show "
+            L"height differences where present."));
+    tag(tr(L"Natural and relief views"));
+    para(tr(L"Recent NASA and Sentinel colours cover a 3D terrain mesh. Green, ochre and white indicate "
+            L"increasing elevation in Relief. Water has the same outline in every view."));
+    tag(tr(L"Time and limits"));
+    para(tr(L"The year is a search cursor. Sea-level and land–water models use the nearest of four 500-year "
+            L"snapshots, in years before 1950. A frame change does not date a local event."));
+    para(tr(L"Local coastal drawings appear at their labelled snapshot only. They generalise cores and maps. "
+            L"Neither the shape nor the visible water surface establishes ancient depths."),
+         muted);
+    para(tr(L"Outside a study area, assume modern terrain with a coarse sea model. Missing evidence never "
+            L"establishes that a place was unchanged."),
+         gold);
+}
+void options() {
+    tag(tr(L"Language"));
+    if (localeText.empty())
+        para(L"English");
+    else
+        command(Language,
+                chinese ? L"English" : localeText[L"Simplified Chinese"] + L"   /   Simplified Chinese",
+                chinese);
+    tag(tr(L"Vertical scale"));
+    command(Gain, decimal(state.gain, 1) + L"×   ·   " + tr(L"Change height scale"));
+    command(ResetGain, tr(L"Use true scale"), state.gain == 1);
+    tag(tr(L"Navigation"));
+    para(tr(L"Drag to rotate the globe. Scroll to zoom. Right-drag or Shift-drag to tilt and orbit. Click the "
+            L"ground to inspect a grid cell."));
+    para(tr(L"Space plays or pauses. Left and right step through years. Select the year to type, use the era "
+            L"button and press Enter. M compares the reference. H hides controls. Esc returns."),
+         muted);
+    tag(tr(L"Rendering device"));
+    para(gfx.adapter, muted);
+    tag(tr(L"Image credits"));
+    para(L"NASA Earth Observatory  /  Reto Stöckli, NASA GSFC. © ESA WorldCover project 2021 / Contains "
+         L"modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.",
+         muted, 12);
+    para(L"Produced using Copernicus WorldDEM-30 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH "
+         L"2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.",
+         muted, 12);
+}
+void beginClip() {
+    clipTop = top;
+    clipBottom = panelY + panelH - 12;
+    gfx.canvas->PushAxisAlignedClip(RectF(panelX + 5, clipTop, panelX + panelW - 5, clipBottom),
+                                    D2D1_ANTIALIAS_MODE_ALIASED);
+    top -= scroll;
+}
+void drawer() {
+    panelH = H - panelY - 96;
+    box(panelX, panelY, panelW, panelH, 15, base, .98f, true);
+    hit(panelX, panelY, panelW, panelH, None);
+    const wchar_t* names[] = {L"",        L"Explore",  L"Explore",          L"Research library", L"Settings",
+                              L"Map key", L"Evidence", L"Research library", L"Location",         L"Landscape"};
+    bool back = panel == Site || panel == Study || panel == Case;
+    if (back)
+        glyph(Back, left() - 6, panelY + 8, 32, 34, L"\uE72B", tr(L"Back"));
+    text(tr(names[panel]), left() + (back ? 32 : 0), panelY + 7, width() - 65, 38, 18, white, 600);
+    glyph(Close, left() + width() - 32, panelY + 8, 34, 34, L"\uE711", tr(L"Close"));
+    top = panelY + 55;
+    if (panel >= Tours && panel <= Sources)
+        lists();
+    else {
+        beginClip();
+        if (panel == Options)
+            options();
+        if (panel == Key)
+            keyPanel();
+        if (panel == Study)
+            study();
+        if (panel == Site)
+            site();
+        if (panel == Case)
+            terrain();
+        if (panel == Point)
+            location();
+    }
+    maxScroll = max(0.f, top + scroll - clipBottom + 7);
+    gfx.canvas->PopAxisAlignedClip();
+    if (maxScroll > 0) {
+        float h = clipBottom - clipTop, b = max(25.f, h * h / (h + maxScroll));
+        box(panelX + panelW - 7, clipTop + (h - b) * min(scroll / maxScroll, 1.f), 3, b, 2, pale, .7f);
+    }
+    if (scroll > maxScroll) {
+        scroll = maxScroll;
+        animating = true;
+    }
+    clipBottom = 0;
+}

@@ -1,0 +1,411 @@
+#pragma once
+// All controls are drawn in logical pixels on the same Direct2D swap-chain surface.
+struct Tour {
+    Str title, caption;
+    Pose pos;
+    float gain;
+    int date;
+    Str record;
+};
+const vector<Tour> tours{
+    {L"Mount Etna", L"Volcanic relief  /  Sicily", {14.996, 37.749, 14600, 64, 338}, 1.5f, 0, {}},
+    {L"Latmian Gulf", L"Delta growth  /  300 BCE", {27.32, 37.565, 47500, 47, 325}, 2, -300, L"miletus"},
+    {L"Northeast Greenland", L"Ice surface  /  31 model steps", {-21.65, 80.35, 96000, 61, 252}, 4, -1000, {}},
+    {L"Ravenna plain", L"Buried land  /  1000 BCE & 100 CE", {11.95025, 44.39975, 5800, 70, 30}, 30, -1000, {}},
+    {L"Mobile Bay",
+     L"Three coastal scenarios  /  3500–2300 BP",
+     {-87.98, 30.263, 31500, 36, 5},
+     30,
+     -700,
+     L"mobile"},
+    {L"Tyre", L"Two island outlines  /  332 BCE", {35.201, 33.272, 6600, 38, 335}, 3, -332, L"tyre"},
+    {L"Pearl River", L"Estuary  /  550 BCE", {113.31, 22.28, 62000, 40, 347}, 2, -550, L"pearl"},
+    {L"Pharos", L"Island chain  /  331 BCE", {29.87, 31.196, 10200, 38, 0}, 2, -331, L"pharos"},
+    {L"Nile delta", L"Channels and wetlands  /  100 BCE", {30.97, 31.2, 235000, 28, 12}, 3, -100, L"nile"},
+    {L"Canopic mouth", L"River mouth  /  500 BCE", {30.26, 31.34, 44000, 35, 0}, 2, -500, L"canopic"},
+    {L"Gulf of Ephesus", L"Delta growth  /  300 BCE", {27.312, 37.965, 19500, 40, 0}, 2, -300, L"ephesus"},
+    {L"Santorini", L"Volcanic caldera  /  Aegean", {25.42, 36.4, 19800, 56, 20}, 2, 0, {}},
+    {L"Mount Olympus", L"Mountain slopes  /  Greece", {22.36, 40.085, 22000, 62, 285}, 1.5f, 0, {}}};
+struct Source {
+    Str status, title, period, grid, limits, rights, url;
+};
+vector<Source> sources;
+void loadSources() {
+    sources.clear();
+    Str name = chinese ? L"sources.zh.tsv" : L"sources.tsv";
+    if (!fs::exists(dataRoot / name))
+        name = L"sources.tsv";
+    if (fs::exists(dataRoot / name))
+        rows(name, 7, [](auto& a) { sources.push_back({a[0], a[1], a[2], a[3], a[4], a[5], a[6]}); });
+}
+struct UI {
+    enum Action {
+        None,
+        Start,
+        Rate,
+        Year,
+        Era,
+        Prev,
+        Next,
+        Slider,
+        Modern,
+        Settings,
+        Explore,
+        Library,
+        Legend,
+        Home,
+        East,
+        In,
+        Out,
+        TiltUp,
+        TiltDown,
+        North,
+        Hide,
+        Close,
+        Back,
+        Find,
+        Clear,
+        Only,
+        DateFilter,
+        Language,
+        Gain,
+        ResetGain,
+        GoDate,
+        URL,
+        Variant,
+        Older,
+        Younger,
+        Read,
+        Focus,
+        PriorPage,
+        NextPage,
+        Section,
+        Layer = 100,
+        Tab = 110,
+        Tour0 = 200,
+        Place = 1000,
+        Paper = 10000,
+        Marker = 20000
+    };
+    enum Panel { Closed, Tours, Places, Sources, Options, Key, Site, Study, Point, Case };
+    struct Button {
+        float x, y, w, h;
+        int action;
+        Str hint;
+        bool has(float a, float b) const { return a >= x && a < x + w && b >= y && b < y + h; }
+    };
+    static constexpr unsigned gold = 0xf0d099, white = 0xf1f5f7, muted = 0xa6b7c3, pale = 0x8299aa,
+                              mint = 0x7cdbcc, base = 0x101d29, stroke = 0x344653, raised = 0x20313f,
+                              active = 0x2c4552;
+    float W = 0, H = 0, scale = 1, mx = -1, my = -1, px = 0, py = 0, scroll = 0, maxScroll = 0, trackX = 0,
+          trackW = 0;
+    float panelX = 20, panelY = 80, panelW = 372, panelH = 0, clipTop = 0, clipBottom = 0, top = 0;
+    double ax = 0, ay = 0, gx = 0, gy = 0;
+    vector<Button> buttons;
+    Panel panel = Closed;
+    int hot = 0, drag = 0, edit = 0, currentSource = 0, currentTour = -1, reading = -1;
+    bool moved = false, animating = false, hidden = false, ce = false, filter = false, invalid = false;
+    Str query, typed, hint;
+    void load() {
+        loadSources();
+        checkData();
+    }
+    bool enabled(int i) const {
+        static const int ids[] = {0, 1, -1, -1, -1, 2, 4, 3, 7, 6, 1, 9, 8};
+        if (i == 2)
+            return hasIce;
+        if (i == 3)
+            return hasPlain;
+        if (i == 4)
+            return hasBay;
+        return available[ids[i]] && (tours[i].record.empty() || byId.contains(tours[i].record));
+    }
+    double shift() { return 0; }
+    ID2D1SolidColorBrush* ink(unsigned col, float alpha = 1) {
+        gfx.brush->SetColor(ColorF(col, alpha));
+        return gfx.brush.Get();
+    }
+    void box(float x, float y, float w, float h, float r, unsigned c = base, float a = .945f,
+             bool edge = false) {
+        auto rect = RoundedRect(RectF(x, y, x + w, y + h), r, r);
+        gfx.canvas->FillRoundedRectangle(rect, ink(c, a));
+        if (edge)
+            gfx.canvas->DrawRoundedRectangle(rect, ink(stroke, .88f), .85f);
+    }
+    void dot(float x, float y, float r, unsigned c, bool hollow = false, float a = 1) {
+        auto ell = Ellipse(Point2F(x, y), r, r);
+        if (hollow)
+            gfx.canvas->DrawEllipse(ell, ink(c, a), 1.65f);
+        else
+            gfx.canvas->FillEllipse(ell, ink(c, a));
+    }
+    void line(float x, float y, float x2, float y2, unsigned c, float w = 1, float a = 1) {
+        gfx.canvas->DrawLine(Point2F(x, y), Point2F(x2, y2), ink(c, a), w);
+    }
+    IDWriteTextFormat* font(int size, int weight) {
+        auto& f = gfx.fonts[{size, weight}];
+        if (!f) {
+            auto family = weight == 1 ? L"Segoe MDL2 Assets" : weight == 2 ? L"Georgia" : L"Segoe UI";
+            check(gfx.write->CreateTextFormat(
+                family, nullptr, weight == 600 ? DWRITE_FONT_WEIGHT_SEMI_BOLD : DWRITE_FONT_WEIGHT_NORMAL,
+                DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL, float(size), L"en-US", &f));
+            f->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
+            f->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+        }
+        return f.Get();
+    }
+    void text(const Str& s, float x, float y, float w, float h, int size = 14, unsigned c = white,
+              int weight = 400, bool center = false) {
+        if (s.empty() || w <= 0)
+            return;
+        auto f = font(size, weight);
+        f->SetTextAlignment(center ? DWRITE_TEXT_ALIGNMENT_CENTER : DWRITE_TEXT_ALIGNMENT_LEADING);
+        gfx.canvas->DrawText(s.c_str(), (UINT)s.size(), f, RectF(x, y, x + w, y + h), ink(c),
+                             D2D1_DRAW_TEXT_OPTIONS_CLIP);
+    }
+    float paragraph(const Str& s, float x, float y, float w, int size = 14, unsigned c = white,
+                    int weight = 400) {
+        auto f = font(size, weight);
+        ComPtr<IDWriteTextLayout> layout;
+        check(gfx.write->CreateTextLayout(s.c_str(), (UINT)s.size(), f, w, 10000, &layout));
+        layout->SetWordWrapping(DWRITE_WORD_WRAPPING_WRAP);
+        layout->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+        layout->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+        DWRITE_TEXT_METRICS metric;
+        layout->GetMetrics(&metric);
+        gfx.canvas->DrawTextLayout(Point2F(x, y), layout.Get(), ink(c));
+        return ceilf(metric.height);
+    }
+    void hit(float x, float y, float w, float h, int id, Str note = L"") {
+        if (clipBottom > 0) {
+            h = min(h + y, clipBottom) - max(y, clipTop);
+            y = max(y, clipTop);
+        }
+        if (h > 0)
+            buttons.push_back({x, y, w, h, id, note});
+    }
+    void button(int id, float x, float y, float w, float h, Str s, bool on = false, int size = 14,
+                int weight = 600, Str note = {}, bool outline = false) {
+        if (on || hot == id || outline)
+            box(x, y, w, h, 7, on ? active : hot == id ? raised : base, 1, outline);
+        text(s, x, y, w, h, size, on ? gold : hot == id ? white : 0xd6e0e7, weight, true);
+        hit(x, y, w, h, id, note);
+    }
+    void glyph(int id, float x, float y, float w, float h, const wchar_t* s, Str hint, bool on = false) {
+        button(id, x, y, w, h, s, on, 16, 1, hint);
+    }
+    void setup() {
+        W = float(gfx.width);
+        H = float(gfx.height);
+        scale = clamp(min(W / 1190.f, H / 730.f), .85f, 1.35f);
+        W /= scale;
+        H /= scale;
+        gfx.canvas->SetTransform(Matrix3x2F::Scale(scale, scale));
+    }
+    void splash() {
+        gfx.canvas->BeginDraw();
+        gfx.canvas->Clear(ColorF(0x050c13));
+        setup();
+        text(L"Terra Antiqua", 0, H / 2 - 50, W, 50, 34, white, 2, true);
+        text(tr(L"Loading terrain and imagery…"), 0, H / 2 + 6, W, 26, 14, mint, 400, true);
+        gfx.canvas->EndDraw();
+        gfx.chain->Present(1, 0);
+    }
+    void toolbar() {
+        float x = W / 2 - 180;
+        if (state.camera.dist < 4000000)
+            box(17, 18, 211, 44, 12, base, .85f);
+        dot(39, 40, 13, gold, true);
+        dot(39, 40, 9, gold, true, .5f);
+        line(23, 46, 55, 34, gold, 1.6f);
+        dot(51, 35, 2.6f, gold);
+        text(L"Terra Antiqua", 66, 15, 210, 48, 24, white, 2);
+        box(x - 5, 18, 370, 44, 12, base, .94f, true);
+        const wchar_t* names[] = {L"Natural", L"Relief", L"Water", L"Evidence"};
+        for (int i = 0; i < 4; i++)
+            button(Layer + i, x + 90 * i, 23, 90, 34, tr(names[i]), state.material == i);
+        x = W - 278;
+        box(x, 18, 258, 44, 12, base, .95f, true);
+        button(Explore, x + 5, 23, 88, 34, tr(L"Explore"),
+               panel == Tours || panel == Places || panel == Site || panel == Case);
+        button(Library, x + 95, 23, 82, 34, tr(L"Sources"), panel == Sources || panel == Study);
+        glyph(Legend, x + 178, 23, 36, 34, L"\uE897", tr(L"Map key"), panel == Key);
+        glyph(Settings, x + 217, 23, 36, 34, L"\uE713", tr(L"Settings"), panel == Options);
+        x = W - 64;
+        float y = (H - 318) * .5f;
+        box(x, y, 44, 305, 13, base, .93f, true);
+        glyph(Home, x + 4, y + 4, 36, 36, L"\uE774", tr(L"Globe  /  Home"));
+        glyph(East, x + 4, y + 41, 36, 36, L"\uE81D", tr(L"Eastern Mediterranean"));
+        line(x + 10, y + 82, x + 34, y + 82, stroke);
+        glyph(In, x + 4, y + 87, 36, 36, L"\uE710", tr(L"Zoom in"));
+        glyph(Out, x + 4, y + 124, 36, 36, L"\uE738", tr(L"Zoom out"));
+        line(x + 10, y + 165, x + 34, y + 165, stroke);
+        glyph(TiltUp, x + 4, y + 169, 36, 36, L"\uE70E", tr(L"Tilt towards horizon"));
+        text(decimal(state.camera.tilt, 0) + L"°", x, y + 204, 44, 22, 12, gold, 600, true);
+        glyph(TiltDown, x + 4, y + 225, 36, 36, L"\uE70D", tr(L"Tilt down"));
+        button(North, x + 4, y + 263, 36, 36, L"N", false, 15, 600, tr(L"North up  /  overhead"));
+    }
+    void timeline() {
+        float w = min(922.f, W - 170), x = (W - w) / 2, y = H - 78;
+        box(x, y, w, 62, 15, base, .97f, true);
+        dot(x + 32, y + 31, 19, hot == Start ? 0xffe3b2 : gold);
+        text(state.playing ? L"\uE769" : L"\uE768", x + 13, y + 11, 39, 40, 15, 0x172734, 1, true);
+        hit(x + 10, y + 9, 44, 44, Start, tr(L"Play or pause  /  Space"));
+        button(Rate, x + 56, y + 13, 68, 36, to_wstring(state.rate()) + tr(L" yr/s"), false, 13, 600,
+               tr(L"Change playback speed"));
+        line(x + 130, y + 16, x + 130, y + 46, stroke);
+        glyph(Prev, x + 135, y + 13, 30, 36, L"\uE76B", tr(L"Previous year"));
+        box(x + 166, y + 13, 105, 36, 7, invalid ? 0x783f34 : edit == 1 ? active : raised, 1);
+        float number = x + (chinese ? 218 : 167), era = x + (chinese ? 166 : 219);
+        text(edit == 1 ? typed + L"|" : to_wstring(abs(state.year)), number, y + 12, 53, 36, 18, white, 600,
+             true);
+        hit(number, y + 13, 52, 36, Year, tr(L"Enter year, then press Enter"));
+        button(Era, era, y + 13, 52, 36, tr((edit == 1 ? ce : state.year > 0) ? L"CE" : L"BCE"), false, 13, 600,
+               tr(L"Switch era"));
+        glyph(Next, x + 272, y + 13, 30, 36, L"\uE76C", tr(L"Next year"));
+        trackX = x + 321;
+        trackW = w - 463;
+        float end = trackX + trackW, thumb = trackX + trackW * yearIndex(state.year) / 1499.f;
+        line(trackX, y + 23, end, y + 23, stroke, 3);
+        line(trackX, y + 23, thumb, y + 23, gold, 3);
+        for (int i = 0; i <= 15; i++) {
+            float a = trackX + i * trackW / 15;
+            line(a, y + 28, a, y + (i % 5 ? 31 : 34), muted, 1, .65f);
+        }
+        dot(thumb, y + 23, 9, gold, false, .19f);
+        dot(thumb, y + 23, 5.3f, gold);
+        text(labelYear(-1000), trackX - 3, y + 34, 110, 19, 11, muted, 600);
+        text(labelYear(1), trackX + trackW * 1000 / 1499 - 40, y + 34, 80, 19, 11, muted, 600, true);
+        text(labelYear(500), end - 66, y + 34, 86, 19, 11, muted, 600, true);
+        hit(trackX - 9, y + 5, trackW + 18, 52, Slider);
+        button(Modern, x + w - 115, y + 13, 102, 36,
+               tr(state.direct   ? L"Sites only"
+                  : state.modern ? L"Modern"
+                                 : L"Past model"),
+               state.modern || state.direct, 13, 600, tr(L"Compare with the reference  /  M"), true);
+        if (invalid) {
+            box(x + 100, y - 42, 268, 34, 7, 0x723829, 1);
+            text(tr(L"Enter 1–1000 BCE or 1–500 CE"), x + 100, y - 42, 268, 34, 13, white, 600, true);
+        }
+    }
+    void pins() {
+        if (state.material != 3)
+            return;
+        vector<pair<float, float>> used;
+        auto pin = [&](int i) {
+            auto& r = records[i];
+            bool here = r.covers(state.year);
+            if ((state.direct && !r.direct) || (filter && !here))
+                return;
+            float u, v;
+            if (!gfx.camera.project(r.x, r.y, gfx.heightAt(r.x, r.y) * state.gain, u, v))
+                return;
+            u /= scale;
+            v /= scale;
+            if (i != state.selected) {
+                for (auto [a, b] : used)
+                    if (abs(a - u) < 12 && abs(b - v) < 12)
+                        return;
+                used.emplace_back(u, v);
+            }
+            bool chosen = i == state.selected;
+            unsigned color = (r.a == 0 && r.b == 0) || !here ? pale : r.direct ? mint : gold;
+            dot(u, v, chosen ? 8 : 5.2f, 0x08131d, false, .88f);
+            dot(u, v, chosen ? 5 : 3.6f, color, !r.direct);
+            if (chosen)
+                dot(u, v, 11, white, true);
+            hit(u - 9, v - 9, 18, 18, Marker + i, r.title);
+        };
+        if (state.selected >= 0)
+            pin(state.selected);
+        for (int j = 1; j >= 0; j--)
+            for (int i = 0; i < (int)records.size(); i++)
+                if (state.selected != i && records[i].covers(state.year) == bool(j))
+                    pin(i);
+    }
+    void info() {
+        if (state.material == 0 && state.camera.dist > 3000000 && !state.direct && state.gain == 1)
+            return;
+        if (panel != Closed) {
+            if (state.reference() || state.camera.dist > 3000000)
+                return;
+            Str s = tr(L"Sea model") + L"   " + to_wstring(500 * state.epoch()) + L" BP";
+            if (hasIce && iceBox.contains(state.camera.x, state.camera.y))
+                s = tr(L"Ice model") + L"   ·   " + to_wstring(gfx.iceIdx * 50) + tr(L" years before 2000");
+            if (state.history() == 2)
+                s = tr(state.historyIndex() ? L"Buried surface model" : L"Modern ground reference");
+            if (state.history() == 1)
+                s = state.historyIndex() ? tr(L"Mobile Bay  /  scenario") + L"   ·   " + variantName()
+                                         : tr(L"Mobile Bay  /  control");
+            if (gfx.maskIndex())
+                s = tr(L"Generalised coast") + L"   ·   " + labelYear(state.year);
+            s += L"    /    " + decimal(state.gain, 1) + L"×";
+            box(W - 386, H - 118, 366, 30, 8, base, .9f);
+            text(s, W - 378, H - 118, 350, 30, 13, mint, 600, true);
+            return;
+        }
+        float x = 20, y = 82;
+        int lines = state.material == 3 ? 4 : state.material == 2 ? 3 : 2;
+        box(x, y, 315, 36 + 22.f * lines, 11, base, .92f, true);
+        hit(x, y, 315, 36 + 22.f * lines, Legend, tr(L"Map key"));
+        x += 15;
+        y += 8;
+        Str head = state.direct   ? tr(L"Sites only")
+                   : state.modern ? tr(L"Reference surface")
+                                  : tr(L"Sea model") + L"   " + to_wstring(500 * state.epoch()) + L" BP";
+        text(head, x, y, 212, 22, 13, gold, 600);
+        text(tr(L"Key") + L"  ›", x + 238, y, 53, 22, 13, muted, 600);
+        y += 25;
+        auto row = [&](Str s, unsigned c = white) {
+            text(s, x, y, 290, 22, 13, c);
+            y += 22;
+        };
+        if (state.material == 3) {
+            dot(x + 5, y + 11, 4, mint);
+            dot(x + 147, y + 11, 4, gold, true);
+            text(tr(L"Sample site"), x + 18, y, 118, 22, 13, mint);
+            text(tr(L"Study area"), x + 160, y, 129, 22, 13, gold);
+            y += 22;
+            row(tr(L"Grey • other dates or undated"), muted);
+        }
+        if (state.material == 2)
+            row(tr(L"Blue • lower    Orange • higher"), mint);
+        if (state.reference())
+            row(tr(L"Modern base or study control"), muted);
+        else if (gfx.maskIndex())
+            row(tr(L"Generalised coast") + L"   ·   " + labelYear(state.year), mint);
+        else if (state.history() == 1)
+            row(state.historyIndex() ? tr(L"Mobile Bay  /  scenario") : tr(L"Mobile Bay  /  control"), mint);
+        else if (state.history() == 2)
+            row(state.historyIndex() ? tr(L"Buried surface model") : tr(L"Modern ground reference"), mint);
+        else if (hasIce && iceBox.contains(state.camera.x, state.camera.y))
+            row(tr(L"Ice model") + L"   ·   " + to_wstring(gfx.iceIdx * 50) + tr(L" years before 2000"), mint);
+        else
+            row(tr(L"Modern terrain + modelled sea"), muted);
+        row(coordinate(state.camera.x, state.camera.y) + L"    ·    " + decimal(state.gain, 1) + L"×", muted);
+    }
+    void paint() {
+        setup();
+        buttons.clear();
+        clipBottom = 0;
+        if (hidden)
+            return;
+        if (panel == Point)
+            profile(true);
+        pins();
+        info();
+        toolbar();
+        timeline();
+        if (panel != Closed)
+            drawer();
+        if (!hint.empty() && !drag && !edit) {
+            float w = min(370.f, max(110.f, float(hint.size()) * (chinese ? 14.2f : 7.4f) + 24));
+            float x = clamp(mx - w / 2, 6.f, W - w - 6), y = my > H - 70 ? my - 46 : my + 23;
+            box(x, y, w, 30, 7, 0x263848, 1, true);
+            text(hint, x + 8, y, w - 16, 30, 13, white, 400, true);
+        }
+    }
+#include "profile.h"
+#include "drawer.h"
+#include "input.h"
+} ui;

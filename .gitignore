@@ -1,0 +1,11 @@
+/build/
+/Data/
+/release/
+*.obj
+*.pdb
+*.ilk
+*.exe
+*.user
+.vs/
+__pycache__/
+*.pyc
