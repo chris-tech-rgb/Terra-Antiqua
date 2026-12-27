@@ -14,6 +14,7 @@ enum {
     BookProfile,
     BookEarlier,
     BookLater,
+    BookHarbour,
     BookCategory = 50100,
     BookExternal = 51000,
     BookEntry = 100000
@@ -31,7 +32,7 @@ bool bookOpen = false, bookSelectAll = false;
 float bookMax = 0, bookY = 0, bookView = 0, bookDrag = 0;
 vector<Str> bookActions;
 vector<int> bookRows, categories, alphabet;
-array<int, 15> totals{};
+array<int, 16> totals{};
 map<int, vector<int>> surveyNeighbors;
 float bookX() const {
     return W - panelW - 20;
@@ -72,7 +73,7 @@ void groupDirectory() {
             return items[i].region < items[j].region;
         return items[i].key < items[j].key;
     });
-    for (int j = 0; j < 15; ++j)
+    for (int j = 0; j < 16; ++j)
         if (totals[j])
             categories.push_back(j);
     sort(categories.begin(), categories.end(),
@@ -153,8 +154,24 @@ bool bookPick(double x, double y, int explicitId = -1) {
     };
     // Exclude an axis replaced by the selected edition in this area.
     erase_if(found, [&](int n) {
+        if (directory.all[n].category == 2) {
+            int water = 0;
+            gfx.heightAt(x, y, -1, &water);
+            if (water != 2)
+                return true;
+            double z;
+            int slot = gfx.lakeAt(x, y, z);
+            if (slot >= 0 && !gfx.historicalLakes[slot].feature.empty() &&
+                gfx.historicalLakes[slot].feature != directory.all[n].key)
+                return true;
+        }
         if (directory.all[n].category != 3)
             return false;
+        // The immutable index can contain superseded or decommissioned
+        // traces. Resolve routed rivers from the active segment set below.
+        if (!directory.river.empty() &&
+            find(directory.river.begin(), directory.river.end(), n) != directory.river.end())
+            return true;
         for (int i : gfx.currentPhases) {
             auto& p = gfx.phases[i];
             if (!p.mask.empty() && p.box.contains(x, y) && p.mask[p.box.index(x, y, p.w, p.h)] &&
@@ -181,6 +198,16 @@ bool bookPick(double x, double y, int explicitId = -1) {
     }
     for (int i = directory.physical; i < int(directory.all.size()); ++i) {
         auto& e = directory.all[i];
+        if (e.category == 3 && find(directory.river.begin(), directory.river.end(), i) != directory.river.end())
+            continue;
+        if (e.category == 15 && (!portNames || !directory.portVisible(e, state.year)))
+            continue;
+        if (e.category == 2) {
+            double z;
+            auto lake = gfx.lakeAt(x, y, z);
+            if (lake < 0 || gfx.historicalLakes[lake].exposed || z > gfx.historicalLakes[lake].level + .001)
+                continue;
+        }
         if (separation(x, y, e.x, e.y) < clamp(8 * mpp, 55., 65000.))
             append(i);
     }
@@ -222,9 +249,13 @@ bool bookPick(double x, double y, int explicitId = -1) {
     if (lake >= 0) {
         int change = directory.find(L"change-" + gfx.historicalLakes[lake].id);
         append(change);
+        auto& stage = gfx.historicalLakes[lake];
+        if (!stage.exposed && bedZ <= stage.level + .001)
+            append(directory.find(stage.feature));
         if (change >= 0)
             for (int linked : directory.all[change].related)
-                if (directory.all[linked].category == 2 || directory.all[linked].category == 8)
+                if (directory.all[linked].category == 2 || directory.all[linked].category == 8 ||
+                    directory.all[linked].category == 15)
                     append(linked);
     }
     if (found.empty())
@@ -245,6 +276,8 @@ void bookPin() {
     if (!bookOpen || pageState.id < 0)
         return;
     auto& e = directory.all[pageState.id];
+    if (e.category == 15 || e.category == 3 || e.category == 2)
+        return;
     float u, v;
     if (!gfx.camera.project(e.x, e.y, gfx.heightAt(e.x, e.y) * state.gain, u, v))
         return;
@@ -343,12 +376,31 @@ void bookAction(int id) {
         }
         return;
     }
+    if (id == BookHarbour && pageState.id >= 0) {
+        auto& item = directory.all[pageState.id];
+        if (item.category != 15)
+            return;
+        auto& p = directory.ports[item.sourceRow];
+        state.playing = false;
+        state.changeYear(fromIndex((yearIndex(stoi(p[3])) + yearIndex(stoi(p[4]))) / 2));
+        portNames = true;
+        state.camera = {item.x, item.y,
+                        item.source == L"basin"  ? NearDistance
+                        : item.source == L"area" ? 54000.
+                                                 : 18500.,
+                        0, 0};
+        state.camera.bound();
+        return;
+    }
     if (id == BookLocate && pageState.id >= 0) {
         auto& e = directory.all[pageState.id];
+        if (e.category == 15)
+            portNames = true;
         state.camera.x = e.x;
         state.camera.y = e.y;
         state.camera.dist = clamp(state.camera.dist, NearDistance,
-                                  e.category == 0   ? 2250000.
+                                  e.category == 15  ? 24000.
+                                  : e.category == 0 ? 2250000.
                                   : e.category == 3 ? 145000.
                                                     : 320000.);
         state.camera.bound();

@@ -11,6 +11,7 @@
 #include <map>
 #include <bit>
 #include <array>
+#include <tuple>
 #include <fstream>
 #include <sstream>
 #include <algorithm>
@@ -124,6 +125,8 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "verify.h"
 #include "contour_test.h"
 #include "directory_test.h"
+#include "coverage_test.h"
+#include "harbour_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -219,7 +222,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         gfx.load();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-directory") != Str::npos)
+            if (Str(command).find(L"--verify-harbours") != Str::npos)
+                verifyHarbours(base / L"Harbours");
+            else if (Str(command).find(L"--verify-coverage") != Str::npos)
+                verifyCoverage(base / L"Coverage");
+            else if (Str(command).find(L"--verify-directory") != Str::npos)
                 verifyDirectory(base / L"Directory");
             else if (Str(command).find(L"--verify-history") != Str::npos)
                 verifyHistory(base / L"History", false);

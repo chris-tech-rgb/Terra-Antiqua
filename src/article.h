@@ -129,7 +129,32 @@ void renderArticle(int row) {
                true);
     }
     articleTop += 43;
-    if (e.category == 14) {
+    if (e.category == 15) {
+        auto& a = directory.ports[e.sourceRow];
+        bookTag(Gazetteer::precision(e.source));
+        articleParagraph(chinese ? a[11] : a[10], mint, 14, 600);
+        if (articleTop + 36 > clipTop && articleTop < clipBottom)
+            button(BookHarbour, x, articleTop, panelW - 42, 34,
+                   tr(L"Show in period") + L"   ·   " + bookDates(a[3], a[4]), true, 13, 600);
+        articleTop += 43;
+        articleParagraph(
+            tr(L"Display window only. It does not establish uninterrupted use or an opening date."), muted, 13);
+        articleParagraph(chinese ? a[13] : a[12]);
+        bookSource(a[15], a[16]);
+        bookTag(tr(L"Index names and aliases"));
+        articleParagraph(e.en + (!e.zh.empty() && e.zh != e.en ? L"  ·  " + e.zh : Str{}));
+        Str alt = e.aliases;
+        replace(alt.begin(), alt.end(), L'|', L'·');
+        articleParagraph(alt, muted, 13);
+        articleParagraph(tr(L"Index names identify the feature. They do not date the name."), muted, 13);
+        for (int n : e.testimony) {
+            auto& form = directory.names[n];
+            articleParagraph(bookDates(form[5], form[6]) + L"   ·   " + languageName(form[3]), mint, 13);
+            articleParagraph(form[1] + L"   " + form[2], white, 15, 600);
+            articleParagraph(Gazetteer::bi(form[4]) + L"   ·   " + Gazetteer::bi(form[10]), muted, 13);
+            bookSource(form[8], form[9]);
+        }
+    } else if (e.category == 14) {
         auto& a = directory.changes[e.sourceRow];
         bookTag(chinese ? a[10] : a[9]);
         articleParagraph(chinese ? a[12] : a[11]);

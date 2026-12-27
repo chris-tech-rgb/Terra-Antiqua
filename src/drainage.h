@@ -8,6 +8,7 @@ struct DrainSegment {
     bool tentative = false;
 };
 vector<DrainSegment> drainage;
+vector<unsigned> pageReaches;
 vector<unsigned char> alluvial;
 Box riverBox{};
 double lastSpan = 0;
@@ -351,7 +352,10 @@ void pageDrainage() {
         return;
     }
     double span = .25;
-    while (span < 128 && span < t.dist / 42500.)
+    // A square in degrees is narrow in metres at high latitude.
+    double need =
+        max({1., camera.aspect / 1.78, .67 / max(.12, cos(t.y * Rad)), .68 / max(.18, cos(t.tilt * Rad))});
+    while (span < 128 && span < need * t.dist / 42500.)
         span *= 2;
     double x = round(t.x * 4 / span) * span / 4, y = round(t.y * 4 / span) * span / 4;
     auto& b = riverBox;
@@ -359,6 +363,7 @@ void pageDrainage() {
     if (lastSpan == span && b.w == x - span * .5 && b.s == y - span * .5)
         return;
     lastSpan = span;
+    pageReaches.clear();
     b = {x - span * .5, y - span * .5, x + span * .5, y + span * .5};
     constexpr int n = 3072;
     // A union of tapered cross sections. Store a normalized radial field,
@@ -377,11 +382,13 @@ void pageDrainage() {
     const double margin = min(.2, 4300. / 111195 / max(.15, cos(y * Rad)));
     auto render = [&](const vector<DrainSegment>& pieces) {
         for (auto& s : pieces) {
-            if (min(s.y, s.b) > b.n + margin || max(s.y, s.b) < b.s - margin || (span >= 64 && s.rank == 2))
+            if (min(s.y, s.b) > b.n + margin || max(s.y, s.b) < b.s - margin)
                 continue;
             double wrap = round((x - s.x) / 360) * 360;
             if (min(s.x, s.a) + wrap > b.e + margin || max(s.x, s.a) + wrap < b.w - margin)
                 continue;
+            if (s.reach)
+                pageReaches.push_back(unsigned(&s - drainage.data()));
             double u = (s.x + wrap - b.w) * n / span - .5, v = (b.n - s.y) * n / span - .5;
             double du = (s.a - s.x) * n / span, dv = (s.y - s.b) * n / span;
             double aspect = max(.15, cos((s.y + s.b) * .5 * Rad));
@@ -390,8 +397,7 @@ void pageDrainage() {
             bool dated = !s.reach && r >= .55;
             if (dated && datedWater.empty())
                 datedWater.resize(n * n * 2);
-            double floorRadius =
-                (.84 - .115 * s.rank) + (.5 - .06 * s.rank) * min(1., t.dist / (span * 42500.));
+            double floorRadius = (1.10 - .075 * s.rank) + .22 * min(1., span / 4.);
             double r0 = hypot(floorRadius, s.startWidth / (2 * metres));
             double r1 = hypot(floorRadius, s.endWidth / (2 * metres));
             double extra = 2 * max(r0, r1) / aspect + 2;

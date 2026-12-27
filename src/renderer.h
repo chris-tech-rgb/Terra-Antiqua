@@ -407,7 +407,7 @@ struct Renderer {
         if (!modern) {
             double bedZ = 0;
             int id = lakeAt(x, y, bedZ);
-            if (id >= 0) {
+            if (id >= 0 && !historicalLakes[id].unknown()) {
                 level = historicalLakes[id].level;
                 z = bedZ;
                 water = !historicalLakes[id].exposed && z <= level + .001 ? 2 : 0;
@@ -419,6 +419,7 @@ struct Renderer {
             *surfaceType = water;
         return water ? level : z;
     }
+    bool probeCoverage = false;
     void draw(double offset) {
         updateRegion();
         auto& t = state.camera;
@@ -465,7 +466,7 @@ struct Renderer {
         args.relief = relief.box();
         args.basin = basin.box();
         args.lakeBox = {margins.box.w, margins.box.s, margins.box.e, margins.box.n};
-        args.lakeArgs = {margins.weight, 0, 0, 0};
+        args.lakeArgs = {margins.weight, 0, 0, double(probeCoverage)};
         args.options = {double(relief.side), double(basin.side), double(tex[5] != nullptr), double(state.bp())};
         args.water = {double(seaAge), levelNow(), double(!survey.empty()), plateauLevel()};
         args.window = {double(width), double(height), double(density), 0};

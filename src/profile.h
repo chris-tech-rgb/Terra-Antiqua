@@ -158,10 +158,19 @@ void profile(bool overlay) {
     }
     if (basinRow >= 0) {
         auto& stage = gfx.historicalLakes[basinRow];
-        para(tr(stage.exposed ? L"Exposed bed scenario" : L"Lake scenario") + L"   ·   " +
-                 labelYear(stage.start) + L" – " + labelYear(stage.end),
+        para(tr(stage.mode == L"reference"                 ? L"Approximate water margin"
+                : stage.unknown()                          ? L"Lake extent unknown"
+                : stage.possible()                         ? L"Possible lake extent"
+                : stage.exposed                            ? L"Exposed bed scenario"
+                : directory.find(L"port-" + stage.id) >= 0 ? L"Harbour scenario"
+                                                           : L"Lake scenario") +
+                 L"   ·   " + labelYear(stage.start) + L" – " + labelYear(stage.end),
              mint, 13);
-        if (!stage.exposed)
+        if (stage.possible())
+            para(tr(L"Water inferred from local deposits. The edge is not a surveyed shoreline."), mint, 13);
+        else if (stage.mode == L"reference")
+            para(tr(L"Shore or duration uncertain. The contour is a terrain sensitivity test."), mint, 13);
+        else if (!stage.exposed)
             para(tr(L"Model stage") + L"    " + decimal(stage.level, 1) + L" m", muted, 13);
     } else if (water[mid] == 3) {
         para(tr(L"Indicative surface follows local relief. Channel depth and banks are unknown."), mint, 13);

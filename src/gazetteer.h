@@ -24,7 +24,21 @@ struct Gazetteer {
     vector<Part> parts;
     vector<XY> points;
     vector<int> labels, river;
-    vector<vector<Str>> names, works, changes;
+    vector<vector<Str>> names, works, changes, ports;
+    vector<int> portIds;
+    vector<pair<int, pair<double, double>>> alternatives;
+    bool portVisible(const Entry& e, int year) const {
+        if (e.category != 15)
+            return true;
+        auto& p = ports[e.sourceRow];
+        return year >= stoi(p[3]) && year <= stoi(p[4]);
+    }
+    static Str precision(const Str& type) {
+        return tr(type == L"basin"       ? L"Modelled harbour basin"
+                  : type == L"structure" ? L"Recorded structure"
+                  : type == L"site"      ? L"Harbour site"
+                                         : L"Approximate harbour area");
+    }
     map<int, vector<pair<Str, int>>> links;
     map<int, pair<Str, Str>> gauges;
     int physical = 0;
@@ -125,12 +139,13 @@ struct Gazetteer {
                                          L"Water study",
                                          L"Waterworks",
                                          L"Landscape",
-                                         L"Geographic changes"};
-        return tr(group[clamp(k, 0, 14)]);
+                                         L"Geographic changes",
+                                         L"Ancient harbours"};
+        return tr(group[clamp(k, 0, 15)]);
     }
     int add(Entry e) {
         int i = int(all.size());
-        ensure(!e.key.empty() && abs(e.y) <= 90 && abs(e.x) <= 180 && e.category >= 0 && e.category <= 14 &&
+        ensure(!e.key.empty() && abs(e.y) <= 90 && abs(e.x) <= 180 && e.category >= 0 && e.category <= 15 &&
                    byKey.emplace(e.key, i).second,
                "Invalid feature index");
         e.words = L"|" + fold(e.en) + L"|" + fold(e.zh) + L"|" + fold(e.key) + L"|";
@@ -206,10 +221,15 @@ struct Gazetteer {
                 e.north = max(e.north, p.n * 1e-6);
             }
             use(L"objects-labels", 1, [&](auto& a) { labels.push_back(find(a[0])); });
-            use(L"river-ids", 1, [&](auto& a) { river.push_back(find(a[0])); });
         }
+        use(L"lake-suggestions", 5, [&](auto& a) {
+            int i = find(a[0]);
+            ensure(i >= 0 && all[i].category == 2, "Invalid anchor");
+            alternatives.push_back({i, {stod(a[1]), stod(a[2])}});
+        });
         use(L"supplementary-objects", 9, loadObject);
         use(L"research-objects", 9, loadObject);
+        use(L"river-ids", 1, [&](auto& a) { river.push_back(find(a[0])); });
         map<Str, Str> titles[2];
         for (int i : {0, 1}) {
             Str path = i ? L"records.zh.tsv" : L"records.tsv";
@@ -241,6 +261,22 @@ struct Gazetteer {
             if (byKey.contains(e.key))
                 e.key += L"-" + to_wstring(row);
             add(std::move(e));
+        });
+        use(L"ports", 17, [&](auto& a) {
+            Entry e;
+            e.key = a[0];
+            e.category = 15;
+            e.x = stod(a[1]);
+            e.y = stod(a[2]);
+            e.sourceRow = int(ports.size());
+            e.en = a[5];
+            e.zh = a[6];
+            e.region = a[7];
+            e.aliases = a[8];
+            e.source = a[9];
+            ensure(stoi(a[3]) && stoi(a[4]) && stoi(a[3]) <= stoi(a[4]), "Bad harbour window");
+            ports.push_back(a);
+            portIds.push_back(add(std::move(e)));
         });
         use(L"changes", 16, [&](auto& a) {
             Entry e;
@@ -306,6 +342,17 @@ struct Gazetteer {
             }
             for (int n : all[i].testimony)
                 scan(names[n][10]);
+            if (all[i].category == 15) {
+                auto& a = ports[all[i].sourceRow];
+                scan(a[12]);
+                scan(a[13]);
+                wistringstream to(a[14]);
+                Str ref;
+                while (getline(to, ref, L'|')) {
+                    ensure(find(ref) >= 0, "Unknown harbour association");
+                    connect(i, find(ref));
+                }
+            }
             if (all[i].category == 14) {
                 auto& a = changes[all[i].sourceRow];
                 scan(a[11]);

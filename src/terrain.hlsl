@@ -53,7 +53,7 @@ Texture2D<float> channelAxis : register(t34);
 Texture2D<float2> climateTerrain : register(t33);
 Texture2D<float> lakeMargin : register(t36);
 Texture2D<float2> datedWater : register(t76);
-Texture2D<float2> stageTerrain[8] : register(t68);
+Texture2D<float4> stageTerrain[8] : register(t68);
 SamplerState repeatX : register(s0);
 SamplerState bounded : register(s1);
 
@@ -74,7 +74,7 @@ float2 lonLat(float3 q) {
     return float2(a>180?a-360:a< -180?a+360:a,clamp(Center.y+db*deg,-90,90));
 }
 struct Sample {
-    float z,water,change,rsl,kind,delta,shore,bed,flow,caldera,damp,marine,zone;
+    float z,water,change,rsl,kind,delta,shore,bed,flow,caldera,damp,marine,zone,estimate;
 };
 float2 tileUV(float2 ll,float4 box){
     float d=ll.x-(box.x+box.z)*.5;
@@ -279,14 +279,31 @@ Sample sampleWorld(float2 ll){
     [unroll] for(int j=0;j<8;++j){
         [branch] if(StageInfo[j].x>.5 && all(ll>=StageBox[j].xy) && all(ll<=StageBox[j].zw)){
             float2 p=here(ll,StageBox[j]);
-            uint w,h;stageTerrain[j].GetDimensions(w,h);
-            if(stageTerrain[j].Load(int3(coord(p,w,h),0)).y>.5){
-                float2 weighted=stageTerrain[j].SampleLevel(bounded,p,0);
-                float bed=weighted.x*3276.7/max(.0001,weighted.y);
-                z=bed; level=StageInfo[j].y;
-                o.bed=z-level; shore=clamp((z-level-.001)*.75,-4,4);
-                if(StageInfo[j].z>.5){o.bed=0;shore=4;}
-                marine=0;o.kind=12;o.rsl=0;o.change=0;
+            float4 weighted=stageTerrain[j].SampleLevel(bounded,p,0);
+            if(weighted.y>.001){
+                float bed=weighted.x*3276.7/weighted.y;
+                float dyn=StageInfo[j].w;
+                float rim=smoothstep(0,1,weighted.w);
+                float datum=StageInfo[j].y;
+                float bank=weighted.z*4./weighted.y;
+                if(dyn==3)bank=(.5-weighted.y)*1.6;
+                if(StageInfo[j].z>.5)bank=4;
+                if(dyn==2){
+                    o.estimate=-rim;
+                }else{
+                    // Feather terrain through the outer dry support, never
+                    // through a fitted water core or across the opposite bank.
+                    float f=dyn==3?smoothstep(.12,.5,weighted.y):rim;
+                    shore=lerp(shore,bank,f);
+                    z=lerp(z,bed,f);level=lerp(level,datum,f);
+                    if(f>.5){
+                        marine=0;o.kind=12;o.rsl=0;o.change=0;
+                        o.bed=StageInfo[j].z>.5?0:bed-datum;
+                    }
+                    if(dyn==1)o.estimate=rim*(1-smoothstep(-.55,.52,bank));
+                    if(dyn==4)o.estimate=.46*rim*(1-smoothstep(-.6,1.2,bank));
+                    if(dyn==5)o.estimate=.88*rim*smoothstep(-3.,-.1,bank)*(1-smoothstep(.2,1.52,bank));
+                }
             }
         }
     }
@@ -541,7 +558,10 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
         float tick=1-smoothstep(.65,1.55,abs(frac((v.pos.x+v.pos.y)/15)-.5)*15);
         water=lerp(water,float3(.28,.82,.78),.46*tick);
     }
-    float width=clamp(fwidth(s.shore)*.67,.002,1.2);
+    // Finite differences can cross two entirely dry classes. Never
+    // infer a water fringe solely from a jump between positive values.
+    float width=clamp(fwidth(s.shore)*.66,.002,s.kind==12?.17:1.2);
+    if(s.estimate>0)width=max(width,.19);
     float land=smoothstep(-width,width,s.shore);
     float3 lit=lerp(water*macroLight,col*light,land);
     if(Dates.w>=4)lit=mapTheme(ll,st,s,dir,water,col,sun,nearView,land,normal);
@@ -552,7 +572,13 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
                     s.zone==3?float3(.13,.85,.60):s.zone==4?float3(.67,.78,.34):float3(.12,.68,.9);
         lit=lerp(lit,tint,s.zone==5?.84:(Dates.w==3?.54:.25)*hatch);
     }
-    if(Channels.z>Channels.x && (s.kind==0 || s.kind==6 || s.kind==8 || s.kind==13) && land>.001){
+    if(s.estimate>0){
+        float3 tint=Dates.w==0?float3(.286,.44,.405)*macroLight+textureDetail*.018:float3(.29,.58,.56);
+        lit=lerp(lit,tint,saturate(s.estimate)*.91);
+    }
+    if(s.estimate<0)lit=lerp(lit,float3(.498,.477,.389),-.46*s.estimate);
+    float channelCover=0;
+    if(Channels.z>Channels.x && (s.kind==0 || s.kind==6 || s.kind==8 || s.kind==13 || s.kind==12 || s.kind==11 || s.kind==9) && land>.001){
         float2 riverUV=tileUV(ll,Channels);
         float lod=log2(max(.5,3072*max(length(ddx(riverUV)),length(ddy(riverUV)))));
         // Bank-scale variation is applied to the combined field in world
@@ -580,6 +606,9 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
             float fill=smoothstep(.47-aa,.47+aa,bank);
             float narrow=smoothstep(.035,.40,a)*(1-smoothstep(.31,.62,a));
             fill=max(fill,narrow*smoothstep(.2,1.5,lod));
+            // At less than one pixel per bank, preserve the sampled
+            // channel core across subpixel phase changes as the view moves.
+            fill=max(fill,smoothstep(.20,.47,a)*smoothstep(.04,.16,aa));
             float fringe=smoothstep(.14,.45,bank)*(1-fill);
             float3 edge=lerp(col*.65,float3(.12,.25,.105),.53);
             edge=lerp(edge,float3(.64,.53,.36),(.46+margin)*smoothstep(.28,.42,bank)*detail);
@@ -597,9 +626,11 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
                 view*=.35+.65*smoothstep(.27,.43,frac((v.pos.x+v.pos.y)/13));
             }
             lit=lerp(lit,edge*light,fringe*.66*land*view*detail);
+            channelCover=fill*view*land;
             lit=lerp(lit,channel*macroLight,fill*view*land);
         }
     }
+    if(LakeArgs.w>0)return float4(channelCover,1-land,saturate(1-land+channelCover),1);
     if(Dates.w>=4)return float4(saturate(lit),1);
     float haze=pow(1-saturate(nd),3.3)*(1-nearView);
     lit=lerp(lit,float3(.18,.44,.76),haze*.58);

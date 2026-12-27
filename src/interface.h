@@ -122,6 +122,8 @@ struct UI {
         DialEdit2,
         DialUp2,
         DialApply,
+        HarbourNames = 75,
+        StudyNames,
         GroupName = 80,
         Layer = 100,
         Tab = 160,
@@ -318,7 +320,8 @@ struct UI {
         x = W - 64 - (bookOpen ? panelW + 10 : 0);
         float y = (H - 281) * .5f;
         box(x, y - 53, 44, 44, 12, base, .96f, true);
-        button(NameMenu, x + 3, y - 49, 38, 36, L"Aa", panel == Names || nameBits != 0, 16, 600,
+        button(NameMenu, x + 3, y - 49, 38, 36, L"Aa",
+               panel == Names || nameBits != 0 || portNames || evidenceNames, 16, 600,
                tr(L"Geographic names  /  L"));
         box(x, y, 44, 268, 13, base, .93f, true);
         glyph(Home, x + 4, y + 4, 36, 36, L"\uE774", tr(L"Globe  /  Home"));
@@ -453,10 +456,32 @@ struct UI {
         if (state.camera.dist < 1250000) {
             auto& cam = state.camera;
             for (auto& item : gfx.historicalLakes)
-                if (item.box.contains(cam.x, cam.y)) {
-                    head = tr(L"Lake scenario");
+                if (item.box.contains(cam.x, cam.y) &&
+                    (item.mode == L"harbour" ||
+                     (item.includes(state.year) && !item.grid.empty() &&
+                      item.grid[item.box.index(cam.x, cam.y, item.width, item.height)] != SHRT_MIN))) {
+                    bool harbour = directory.find(L"port-" + item.id) >= 0;
+                    head = tr(harbour ? L"Harbour scenario" : L"Lake scenario");
                     interpretation = tr(L"No dated shoreline in this window");
                     if (item.includes(state.year)) {
+                        if (item.mode == L"highstand")
+                            head = tr(L"Highstand scenario");
+                        if (item.mode == L"reference") {
+                            head = tr(L"Approximate water margin");
+                            interpretation = tr(L"Unknown shore · terrain proxy");
+                            break;
+                        }
+                        if (item.unknown()) {
+                            head = tr(L"Lake extent unknown");
+                            interpretation = tr(L"No water or dry-bed inference");
+                            break;
+                        }
+                        if (item.possible()) {
+                            head = tr(L"Possible lake extent");
+                            interpretation = tr(L"Grey-green · inferred water") + L"  " +
+                                             labelYear(item.start) + L" – " + labelYear(item.end);
+                            break;
+                        }
                         if (item.exposed)
                             head = tr(L"Exposed bed scenario");
                         else
@@ -537,6 +562,7 @@ struct UI {
         bookActions.clear();
         paintNames();
         pins();
+        paintPorts();
         bookPin();
         info();
         toolbar();

@@ -370,10 +370,20 @@ void action(int id) {
     case NameMenu:
         toggle(Names);
         break;
+    case StudyNames:
+        evidenceNames = !evidenceNames;
+        break;
+    case HarbourNames:
+        portNames = !portNames;
+        break;
     case NamesAll:
+        evidenceNames = true;
+        portNames = !directory.ports.empty();
         previousNames = nameBits = 1023;
         break;
     case NamesNone:
+        evidenceNames = false;
+        portNames = false;
         nameBits = 0;
         break;
     case Settings:
@@ -688,8 +698,20 @@ void key(int k) {
         action(Compare);
     if (k == 'R')
         action(RiverVisibility);
-    if (k == 'L')
-        nameBits = nameBits ? 0 : previousNames;
+    if (k == 'L') {
+        if (nameBits || portNames || evidenceNames) {
+            previousEvidence = evidenceNames;
+            evidenceNames = false;
+            previousNames = nameBits;
+            previousPorts = portNames;
+            nameBits = 0;
+            portNames = false;
+        } else {
+            nameBits = previousNames;
+            portNames = previousPorts;
+            evidenceNames = previousEvidence;
+        }
+    }
     if (k == 'H')
         hidden = !hidden;
     if (k >= '1' && k <= '4')

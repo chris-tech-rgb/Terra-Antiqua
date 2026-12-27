@@ -30,6 +30,10 @@ CORE = {
     "river-ids.tsv",
 }
 HEADERS = {
+    "lake-suggestions.tsv": "id lon lat coarse near",
+    "surface-modes.tsv": "id from to mode feature source url",
+    "harbour-stages.tsv": LAKES,
+    "ports.tsv": "id lon lat start end en zh region aliases precision period period_zh text text_zh targets source url",
     "objects.tsv": OBJECTS,
     "supplementary-objects.tsv": OBJECTS,
     "research-objects.tsv": OBJECTS,
@@ -257,11 +261,15 @@ class Index:
         self.channels = set()
         self.masks = set()
         self.stages = []
+        self.modes = set()
+        self.staged_ports = {}
+        self.windows = {}
         self.counts = {}
         self.mentions = {}
         self.targets = set()
         self.gauges = set()
         self.labels = set()
+        self.harbour_rows = []
         self.urls = set()
 
     def add(self, key, kind):
@@ -368,13 +376,55 @@ class Index:
             )
             self.add(key, category)
         elif hdr == "id":
-            require(key in self.physical, f"Unknown physical ID {key!r}")
+            require(
+                (
+                    key in self.physical
+                    or (name == "river-ids.tsv" and self.ids.get(key) == 3)
+                ),
+                f"Unknown physical ID {key!r}",
+            )
             if name == "river-ids.tsv":
                 require(self.ids[key] == 3, "Network requires a river ID")
                 self.rivers.add(key)
         elif hdr is None:
             require(a[1] in ("0", "1", "2"), "Invalid network rank")
             route(a[2], a[3])
+        elif name == "lake-suggestions.tsv":
+            require(
+                self.ids.get(key) == 2 and a[3] in ("0", "1") and a[4] == "1",
+                "Invalid lake label alternative",
+            )
+            coordinate(a[1], a[2])
+        elif name == "surface-modes.tsv":
+            stage = (key, *years(a[1], a[2], True, True))
+            require(
+                a[3]
+                in {
+                    "model",
+                    "possible",
+                    "unknown",
+                    "exposure",
+                    "highstand",
+                    "reference",
+                }
+                and a[5]
+                and stage not in self.modes,
+                "Invalid surface mode",
+            )
+            self.target(a[4])
+            self.modes.add(stage)
+        elif name == "ports.tsv":
+            require(
+                key.startswith("port-")
+                and a[9] in {"basin", "area", "site", "structure"},
+                "Invalid harbour",
+            )
+            require(a[5] and a[10] and a[12] and a[15], "Missing harbour attribution")
+            coordinate(a[1], a[2])
+            years(a[3], a[4], True, True)
+            self.add(key, 15)
+            self.windows[key] = (int(a[3]), int(a[4]), a[9])
+            self.harbour_rows.append(a)
         elif name == "changes.tsv":
             for target in a[1].split("|"):
                 self.target(target)
@@ -431,6 +481,10 @@ class Index:
                 self.target("basin-" + key)
             else:
                 self.target(key)
+            if name == "harbour-stages.tsv":
+                self.target("port-" + key)
+                self.staged_ports["port-" + key] = (start, end, "basin")
+                self.target("change-" + key)
             self.grid(a, False)
             self.stages.append((key, start, end))
         elif hdr in (CHANNELS, MASKS):
@@ -477,10 +531,10 @@ class Index:
         binary_objects(self.root / "objects.bin", len(self.physical))
         for f in (
             "objects-labels.tsv",
-            "river-ids.tsv",
-            "river-network.tsv",
             "supplementary-objects.tsv",
             "research-objects.tsv",
+            "river-ids.tsv",
+            "river-network.tsv",
         ):
             self.table(f)
         require(
@@ -488,7 +542,13 @@ class Index:
             "Network row count mismatch",
         )
         self.base()
+        self.table("ports.tsv")
         self.table("changes.tsv")
+        for row in self.harbour_rows:
+            self.inline(row[12])
+            self.inline(row[13])
+            for i in filter(None, row[14].split("|")):
+                self.target(i)
         for name in HEADERS:
             if name not in self.counts:
                 self.table(name)
@@ -496,7 +556,16 @@ class Index:
             self.masks <= self.channels,
             f"Exclusion without matching channel phase {self.masks - self.channels}",
         )
+        for key, window in self.staged_ports.items():
+            require(
+                self.windows.get(key) == window,
+                "Harbour geometry and display window disagree",
+            )
+        for key, window in self.windows.items():
+            if window[2] == "basin":
+                require(key in self.staged_ports, "Missing basin geometry")
         last = {}
+        require(self.modes <= set(self.stages), "Surface mode without matching stage")
         for key, l, r in sorted(self.stages):
             require(last.get(key, -1001) < l, f"Overlapping scenarios for {key}")
             last[key] = r

@@ -7,6 +7,9 @@ struct WaterStage {
     int width, height;
     vector<short> grid;
     bool exposed = false;
+    Str mode, feature;
+    bool possible() const { return mode == L"possible"; }
+    bool unknown() const { return mode == L"unknown"; }
     bool includes(int year) const { return start <= year && year <= end; }
 };
 struct Phase {
@@ -38,7 +41,7 @@ void readHistory() {
         return (researchRoot / filename).wstring();
     };
     lakeSlots.fill(-1);
-    for (Str f : {L"basins", L"lakes-dated"})
+    for (Str f : {L"basins", L"lakes-dated", L"harbour-stages"})
         use(f, 11, [&](auto& v) {
             WaterStage s{v[0],
                          v[10],
@@ -53,9 +56,21 @@ void readHistory() {
                        s.end >= s.start,
                    "Invalid lake phase");
             s.exposed = v[3] == L"exposed";
+            if (f == L"harbour-stages") {
+                s.mode = L"harbour";
+                s.feature = L"port-" + s.id;
+            }
             checkedFile(s.file);
             historicalLakes.push_back(std::move(s));
         });
+    use(L"surface-modes", 7, [&](auto& a) {
+        auto it = find_if(historicalLakes.begin(), historicalLakes.end(), [&](auto& s) {
+            return s.id == a[0] && s.start == stoi(a[1]) && s.end == stoi(a[2]);
+        });
+        ensure(it != historicalLakes.end(), "Surface note without stage");
+        it->mode = a[3];
+        it->feature = a[4];
+    });
     use(L"river-ids", 1, [&](auto& v) { axisIds.push_back(v[0]); });
     auto phase = [&](const auto& a) -> Phase& {
         int l = stoi(a[1]), r = stoi(a[2]);
@@ -161,13 +176,63 @@ void selectPhases() {
             if (lake.grid.empty())
                 lake.grid =
                     binary<short>((researchRoot / lake.file).wstring(), size_t(lake.width) * lake.height);
-            vector<short> weighted(lake.grid.size() * 2);
+            // A validity weight is separate from the signed shore. A hard
+            // no-data switch in the fragment shader used to draw dark grid
+            // lines on entirely dry land when fwidth crossed that switch.
+            int w = lake.width, h = lake.height;
+            vector<short> weighted(lake.grid.size() * 4);
+            vector<unsigned char> rim(lake.grid.size(), 12);
             for (size_t k = 0; k < lake.grid.size(); ++k)
-                if (lake.grid[k] != SHRT_MIN) {
-                    weighted[k * 2] = lake.grid[k];
-                    weighted[k * 2 + 1] = SHRT_MAX;
+                if (lake.grid[k] == SHRT_MIN)
+                    rim[k] = 0;
+            for (int pass : {1, -1}) {
+                for (int row = 0; row < h; row++)
+                    for (int col = 0; col < w; col++) {
+                        int y = pass > 0 ? row : h - 1 - row, x = pass > 0 ? col : w - 1 - col, k = y * w + x;
+                        int d = rim[k];
+                        if (row)
+                            d = min(d, 1 + rim[k - pass * w]);
+                        if (col)
+                            d = min(d, 1 + rim[k - pass]);
+                        rim[k] = static_cast<unsigned char>(d);
+                    }
+            }
+            for (size_t k = 0; k < lake.grid.size(); ++k)
+                if (rim[k]) {
+                    double dz = .1 * lake.grid[k] - lake.level;
+                    weighted[k * 4] = lake.grid[k];
+                    weighted[k * 4 + 1] = SHRT_MAX;
+                    // Classify exact-level cells consistently, including flat quays.
+                    weighted[k * 4 + 2] =
+                        short(round(8191 * clamp(dz <= .001 ? min(-.085, dz * .75) : dz * .75, -4., 4.)));
+                    weighted[k * 4 + 3] =
+                        short(lake.mode == L"harbour" ? SHRT_MAX : round(32767. * min(1., rim[k] / 6.)));
                 }
-            texture(68 + slot, DXGI_FORMAT_R16G16_SNORM, lake.width, lake.height, 4, weighted.data());
+            // Recover a subcell shoreline from the neighbourhood of the
+            // signed samples. The sign at each measured centre is retained.
+            // Do not turn a quantized level terrace into a second bank.
+            for (int pass = 0; pass < 2; pass++) {
+                vector<short> edges(lake.grid.size());
+                for (int y = 1; y < h - 1; y++)
+                    for (int x = 1; x < w - 1; x++) {
+                        int i = y * w + x;
+                        if (rim[i] < 2)
+                            continue;
+                        int val = weighted[4 * i + 2];
+                        if (abs(val) > 23000)
+                            continue;
+                        int sum = 0;
+                        for (int dy = -1; dy <= 1; dy++)
+                            for (int dx = -1; dx <= 1; dx++)
+                                sum += (dy == 0 ? 2 : 1) * (dx == 0 ? 2 : 1) *
+                                       clamp(int(weighted[4 * (i + dx + w * dy) + 2]), -9000, 9000);
+                        edges[i] = short(val > 0 ? max(75, sum / 16) : min(-75, sum / 16));
+                    }
+                for (size_t k = 0; k < edges.size(); k++)
+                    if (edges[k])
+                        weighted[k * 4 + 2] = edges[k];
+            }
+            texture(68 + slot, DXGI_FORMAT_R16G16B16A16_SNORM, w, h, 8, weighted.data());
         }
         slot++;
     }
@@ -185,7 +250,13 @@ void lakeConstants() {
             break;
         auto& s = historicalLakes[lakeSlots[i]];
         args.stageBox[i] = {s.box.w, s.box.s, s.box.e, s.box.n};
-        args.stageInfo[i] = {1., s.level, double(s.exposed), 0.};
+        args.stageInfo[i] = {1., s.level, double(s.exposed),
+                             s.possible()             ? 1.
+                             : s.unknown()            ? 2.
+                             : s.mode == L"harbour"   ? 3.
+                             : s.mode == L"highstand" ? 4.
+                             : s.mode == L"reference" ? 5.
+                                                      : 0.};
     }
 }
 int lakeAt(double x, double y, double& bed) const {

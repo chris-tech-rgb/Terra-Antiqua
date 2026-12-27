@@ -4,6 +4,12 @@ Terra Antiqua is a native 64-bit Windows globe for exploring physical geography 
 
 Natural view uses modelled vegetation, pollen-based forest estimates, terrain, waterways and optional palaeoclimate to suggest how the landscape may have looked. The renderer generates colour and lighting from these fields. Modern elevation and bathymetry remain the physical reference where no dated surface is available. The evidence catalog links individual places to their sources.
 
+## Water, names and the offline directory
+
+Press **Ctrl+F** to browse or search. Linked records stay in the right-hand panel during playback. Use a record's dated view to move to a study explicitly. **Aa** controls place names and dated harbour markers. **M** opens the map list. See [Reading the water](docs/reading-the-water.md) for inferred lake extents, the Caspian shelf and ancient harbour locations.
+
+The [edition guide](docs/editions.md) covers local validation, preview, installation and reversal. [Network assembly](docs/assembly.md), [catalogue inventory](docs/coverage-inventory.md) and [render checks](docs/screen-coverage.md) describe repeatable checks and open gaps. The private multilingual edition and third-party inputs are separate from this English source release.
+
 ## Build and run on Windows
 
 Install Visual Studio 2022 with Desktop development with C++, an x64 MSVC toolset and a Windows 10 or 11 SDK including `fxc.exe`. The build discovers Visual Studio through `vswhere`. Use Windows 10 or 11 with Direct3D feature level 11.0. A supported GPU is recommended. The application can fall back to WARP software rendering. It uses Direct3D 11, Direct2D, DirectWrite and Windows Imaging Component. No browser, web server or separate game engine is required.
