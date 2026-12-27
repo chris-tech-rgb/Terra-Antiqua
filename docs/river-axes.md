@@ -1,6 +1,6 @@
 # Reference river axes
 
-This file supplies linework for reading the landscape at close range. The linework is a generalized modern reference. A visible bend cannot establish the ancient channel, the perennial status of the stream in a particular century, or a physical river width. Keep the stroke separate from dated evidence and elevation data.
+This file supplies linework for reading the landscape at close range. The linework is a generalized modern reference. A visible bend cannot establish the ancient channel, the perennial status of the stream in a particular century, or a physical river width. The [optional valley and width model](water-surfaces.md) builds a separate channel-form file. Its scale field supplies no direct evidence of historical width.
 
 ## Rebuild
 
@@ -29,6 +29,19 @@ Priorities describe the source map's relative emphasis. No discharge, navigable 
 4. Check intersections after decimal rounding. At a rounding overlap, recut locally with a 0.00002 degree numerical guard. Reject output if any positive-length intersection remains. Additional checks cover all three priorities, valid geometry, forbidden canal names and sample locations in the Suez, Ismailiya, Panama, Volga-Don and Dead Sea areas.
 
 The reference run produced 9,237 parts with 255,055 vertices in a 4.86 MB file. The longest row has 1,160 vertices. A site may have several short rows along an irregular reservoir margin.
+
+## River mouths at retained lakes
+
+The dry TSV stops at vector shorelines. The renderer uses a separate 40-cell-per-degree water grid. Even when the two sources describe the same lake, a river can end on the dry side of the interpolated shoreline. At 56 terminals on 46 lakes, [the renderer](../src/drainage.h) can follow a short piece of the original Natural Earth lake centerline to reach that shoreline. These 109 additional line segments affect the reference strokes only. The TSV, lake mask, water levels and terrain remain unchanged.
+
+The `lakeContact` table is a frozen selection for the sources listed here. Its keys and paths use integer longitude and latitude in units of 0.00001 degree. Comments list the zero-based record numbers in the Natural Earth rivers and lakes archives respectively. The rebuild command above regenerates the dry lines. If replacing either source, review the table separately using these checks.
+
+1. Merge touching unbranched parts within each Natural Earth `Lake Centerline` record. Check both ends. Require a screened `River` end with the same `rivernum` within 0.001 degree and a single dry TSV terminal in that radius. Verify that the first two river vertices from that terminal follow the matching source river within 0.00002 degree. A shared name or a nearby water pixel alone cannot establish a connection.
+2. Follow the original turns toward the lake. Round to five decimals and subdivide edges at intervals of at most 0.0005 degree. Stop at the first nearest-class 2 sample where the bilinear signed shoreline byte falls below −5. This small overlap avoids exposing a seam at zero distance. Omit terminals already below −5. Cap the path length at 0.05 degree, measured in the longitude and latitude plane. These tolerances control display at the grid scale and carry no physical width or accuracy estimate.
+3. Require an unbroken intersection with exactly one Natural Earth `Lake` polygon, an endpoint inside it and at most 0.004 degree of the path outside it. Reject exits back onto land, overlaps with Global Dam Watch or GeoDAR reservoir polygons, and contact with mapped barriers or [screened canals](canal-inventory.md). The GeoDAR reservoir check uses World Cylindrical Equal Area (ESRI:54034). See [waterways](waterways.md) for the GeoDAR, HydroLAKES and Global Dam Watch credits and limitations.
+4. At load time require an exact dry terminal key and a delta grid. Split every short segment at the water grid boundaries. Check the boundaries and each intervening cell. Allow only class 4 river cells followed by class 2 retained lake cells, or a path wholly within class 2. Reject any return to class 4, flagged delta, missing lake contact or endpoint that fails the signed distance test. A failed check drops the entire addition.
+
+For example, the western Lake Geneva outlet follows Natural Earth record 932 from 6.13330 E, 46.20461 N toward 6.15917 E, 46.22933 N. The eastern river already reaches the interpolated lake. At the Sea of Galilee, record 533 supplies separate short contacts for the northern and southern Jordan. No line spans either lake. Unsupported gaps remain where the source lacks a matching centerline or a screen fails. These generalized contacts cannot locate an ancient bank or establish the age of an outlet.
 
 ## Sources and credit
 

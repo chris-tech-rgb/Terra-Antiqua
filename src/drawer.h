@@ -326,8 +326,8 @@ void keyPanel() {
     tag(tr(L"River corridors"));
     command(RiverVisibility, tr(L"Indicative rivers  /  R"), gfx.showDrainage);
     para(
-        tr(L"Narrow blue strokes follow generalised drainage. They do not measure ancient width or prove a "
-           L"course at this date. Dashes in Evidence indicate this uncertainty. Green banks suggest moisture."),
+        tr(L"Possible channels follow relief. Widths use matched GRWL river reaches or indicative sizes. "
+           L"Ancient widths, banks and courses remain uncertain. Evidence uses dashes."),
         muted, 13);
     para(tr(L"Screened deltas and reservoirs omit reference strokes. A missing line does not imply a dry "
             L"river."),

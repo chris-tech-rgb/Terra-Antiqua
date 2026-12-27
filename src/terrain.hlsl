@@ -14,12 +14,12 @@ cbuffer Scene : register(b0) {
     float4 Ice;          // active, model index, multiplier, enabled
     float4 Environment; // climate and forest indices, climate and summer availability
     float4 Window;       // width, height, mesh count, terrain sampling level
-    float4 Relief, Basin, Options, Hydro, Channels;
+    float4 Relief, Basin, Options, Hydro, Channels, LakeBox, LakeArgs;
 };
 static const float R=6371000;
 static const float deg=57.2957795131;
 Texture2D<float> ground : register(t0);
-Texture2D<uint> mask : register(t1);
+Texture2D<float> oceanSupport : register(t1);
 Texture2D<float4> changes : register(t2);
 Texture2D<float4> sea : register(t3);
 Texture2D<float> coast : register(t4);
@@ -49,6 +49,7 @@ Texture2D<float2> plateauTerrain : register(t32);
 Texture2D<float> basinSupport : register(t35);
 Texture2D<float> channelAxis : register(t34);
 Texture2D<float2> climateTerrain : register(t33);
+Texture2D<float> lakeMargin : register(t36);
 SamplerState repeatX : register(s0);
 SamplerState bounded : register(s1);
 
@@ -69,7 +70,7 @@ float2 lonLat(float3 q) {
     return float2(a>180?a-360:a< -180?a+360:a,clamp(Center.y+db*deg,-90,90));
 }
 struct Sample {
-    float z,water,change,rsl,kind,delta,shore,bed,flow,caldera,damp;
+    float z,water,change,rsl,kind,delta,shore,bed,flow,caldera,damp,marine;
 };
 float2 tileUV(float2 ll,float4 box){
     float d=ll.x-(box.x+box.z)*.5;
@@ -93,26 +94,34 @@ Sample sampleWorld(float2 ll){
     float z=metricHeight(ll,st);
     o.bed=z;
     float shore=coast.SampleLevel(repeatX,st,0)*4;
-    uint wet=mask.Load(int3(coord(st,14400,7200),0));
+    float marine=oceanSupport.SampleLevel(repeatX,st,0);
     uint period=(uint)Dates.y;
     float rsl=sea.SampleLevel(repeatX,float2(st.x+.5/1800.,(st.y*900.+.5)/901.),0)[period]*327.67;
-    bool lake=wet==2||wet==6;
-    float level=lake?z:rsl;
+    if(LakeArgs.x>0&&marine<.5&&abs(shore)<1.5){
+        float2 p=tileUV(ll,LakeBox);
+        if(inside(p)){
+            float fine=lakeMargin.SampleLevel(bounded,p,0)*(127./96.);
+            float w=LakeArgs.x*boundary(p)*(1-smoothstep(.65,1.5,abs(shore)))*(1-smoothstep(0,.5,marine));
+            shore=lerp(shore,fine,w);
+        }
+    }
+    // Preserve the continuous weight across real marine margins.
+    float level=rsl;
     o.rsl=rsl;
     // The shelf grid gates a local elevation test. Never draw its raster cells.
     float2 cs=st*float2(10800./10797.,1);
     float ch=cs.x<1?changes.SampleLevel(bounded,cs,0)[period]:0;
-    if(!lake && abs(shore)<4 && abs(ch)>.005){
+    if(marine>0 && abs(shore)<4 && abs(ch)>.005){
         float signedHeight=clamp((z-rsl)/4.,-1.,1.);
         float crossing=ch>0?min(shore,signedHeight):max(shore,signedHeight);
-        float w=smoothstep(.045,.75,abs(ch))*(1-smoothstep(2.5,4,abs(shore)));
+        float w=marine*smoothstep(.045,.75,abs(ch))*(1-smoothstep(2.5,4,abs(shore)));
         shore=lerp(shore,crossing,w);
         o.change=ch*w;
     }
     if(Options.z>0)o.flow=1-rivers.SampleLevel(repeatX,st,0);
-    if(Options.x>0&&!lake&&abs(shore)<3.99&&abs(ll.y)>59){
+    if(Options.x>0&&marine>0&&abs(shore)<3.99&&abs(ll.y)>59){
         // In deeply incised polar inlets the finer relief constrains the sea edge.
-        float mix=1-smoothstep(3.1,3.99,abs(shore));
+        float mix=marine*(1-smoothstep(3.1,3.99,abs(shore)));
         shore=lerp(shore,clamp((z-rsl)/70.,-2.,2.),mix);
     }
     if(Options.y>0){
@@ -122,15 +131,17 @@ Sample sampleWorld(float2 ll){
             if(a> -900){
                 float w=boundary(b)*smoothstep(.1,1.,basinSupport.SampleLevel(bounded,b,0));
                 float c=basinEdge.SampleLevel(bounded,b,0)*10.58;
-                if(!lake&&abs(shore)<3.99){
+                if(marine>0&&abs(shore)<3.99){
                     // Shore candidates must also be in the coastal corridor.
                     float detail=c>0?c-min(c*.7,max(0,rsl-a)/5):c;
-                    shore=lerp(shore,detail,w*(1-smoothstep(2.75,3.99,abs(shore))));
+                    shore=lerp(shore,detail,marine*w*(1-smoothstep(2.75,3.99,abs(shore))));
                 }
-                if(a>0||shore>0)z=lerp(z,a,w);
+                if(a>0||shore>0||marine==0)z=lerp(z,a,w);
             }
         }
     }
+    // Inland water and dry shoreline share the local relief datum.
+    level=lerp(z,rsl,marine);
     float2 sub=here(ll,Region);
     if(Local.x>.5&&inside(sub)){
         if(Local.y>0)z=lerp(z,localZ.SampleLevel(bounded,sub,0)*Local.y,boundary(sub));
@@ -141,7 +152,8 @@ Sample sampleWorld(float2 ll){
             o.change=0;
             if(Local.w>0)o.kind=Local.w>1.5?cls.b:cls.g;
             if(o.kind==0)o.damp=cls.a/255.;
-            level=lake&&o.kind==0?z:rsl;
+            if(o.kind!=0)marine=1;
+            level=lerp(z,rsl,marine);
         }
     }
     if(History.x>0){
@@ -171,7 +183,7 @@ Sample sampleWorld(float2 ll){
         float c=remnant?clamp((z-42)/14,-4,3):-4;
         shore=lerp(shore,c,a);
         z=lerp(z,remnant?z*smoothstep(42,76,z):0,a);
-        o.caldera=a;o.change=0;level=rsl;
+        o.caldera=a;o.change=0;level=rsl;marine=1;
     }
     if(Ice.x>.5){
         float2 g=here(ll,float4(-75,59,-10,84));
@@ -191,7 +203,7 @@ Sample sampleWorld(float2 ll){
             float2 v=archipelago.SampleLevel(bounded,b,0);
             float f=boundary(b);
             shore=lerp(shore,v.x*10.58,f);
-            lake=v.y>.5;level=lake?max(0,z):0;
+            level=v.y>.5?max(0,z):0;marine=v.y>.5?0:1;
             z=lerp(z,max(0,z),f);
             o.kind=8;o.rsl=0;o.change=0;
         }
@@ -200,7 +212,7 @@ Sample sampleWorld(float2 ll){
         float2 b=here(ll,float4(-69.1,-16.65,-68.55,-16.15));
         if(inside(b)){
             float4 a=bedDepth.SampleLevel(bounded,b,0);
-            if(a.z>.5&&ll.y< -16.217){shore=4;lake=false;}
+            if(a.z>.5&&ll.y< -16.217){shore=4;}
             // The near-shore land buffer keeps an unrelated coarse lake edge
             // from shining through between the sounding grid and the slopes.
             if(a.y>.5){
@@ -208,7 +220,7 @@ Sample sampleWorld(float2 ll){
                 z=floorZ;level=Hydro.y;
                 o.bed=floorZ-level;
                 shore=clamp((floorZ-level)*1.7,-4,4);
-                lake=true;o.kind=9;o.rsl=0;o.change=0;
+                marine=0;o.kind=9;o.rsl=0;o.change=0;
             }
         }
     }
@@ -218,7 +230,7 @@ Sample sampleWorld(float2 ll){
             float4 a=survey.SampleLevel(bounded,b,0);
             z=lerp(z,a.x*3276.7,a.w);
             if(a.w>.5){
-                lake=true;level=a.y*3276.7;
+                marine=0;level=a.y*3276.7;
                 shore=a.z*327.67;
                 o.flow=1-smoothstep(0,20,shore);
                 o.kind=10;o.rsl=0;o.change=0;
@@ -232,7 +244,7 @@ Sample sampleWorld(float2 ll){
             z=lerp(z,5000+surround.x*3276.7,boundary(p));
             if(ll.x>80.16&&ll.x<80.63&&ll.y>34.46&&ll.y<34.692){
                 shore=surround.y*10.58;
-                lake=true;level=z;
+                marine=0;level=z;
             }
         }
         float2 b=here(ll,float4(80.30,34.54,80.60,34.70));
@@ -242,13 +254,16 @@ Sample sampleWorld(float2 ll){
             float groundZ=5000+a.x*3276.7;
             z=lerp(z,groundZ,f);
             shore=lerp(shore,a.y*10.58,f);
-            lake=true;level=Hydro.w;
+            marine=0;level=Hydro.w;
             o.kind=11;o.rsl=0;o.change=0;
         }
     }
-    o.shore=shore;o.water=shore<0?1:0;
-    if(!lake&&o.kind!=6&&abs(shore)<1.5)
-        z=lerp(level,max(z,level),smoothstep(-.06,1.5,shore));
+    o.marine=marine;o.shore=shore;o.water=shore<0?1:0;
+    if(marine>0&&o.kind!=6&&o.kind<9&&abs(shore)<1.5){
+        float datum=o.kind==8?0:rsl;
+        float coastal=lerp(datum,max(z,datum),smoothstep(-.06,1.5,shore));
+        z=lerp(z,coastal,marine);
+    }
     o.z=o.water>.5?level:z;
     return o;
 }
@@ -339,7 +354,7 @@ float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
     float3 lithology=lerp(float3(.43,.398,.336),float3(.67,.511,.361),dryness);
     if(Local.y>6400&&inside(here(ll,Region)))lithology=float3(.256,.235,.221);
     col=lerp(col,lithology,stone);
-    col=lerp(col,float3(.079,.237,.12),saturate((s.flow-.64)*.72)*(1-stone));
+    col=lerp(col,float3(.079,.237,.12),saturate((s.flow-.64)*lerp(.32,.72,smoothstep(24000,170000,Grid.w)))*(1-stone));
     col=floodplain(ll,col,s.z,slope,s.flow,variation);
     if(s.kind==4)col=lerp(col,float3(.20,.335,.16),.68);
     if(s.kind==5)col=float3(.085,.345,.45);
@@ -419,7 +434,7 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     float3 deep=lerp(float3(.018,.063,.147),float3(.027,.148,.245),exp(-depth/1800.));
     float3 water=lerp(deep,float3(.081,.36,.42),shelf*.72);
     // All coastal water uses the same optical model, including interpreted inlets.
-    if(s.water>0&&(s.z>40||s.z< -60))water=float3(.065,.23,.291);
+    water=lerp(float3(.065,.23,.291),water,s.marine);
     water+=float3(.035,.077,.062)*exp(-max(0.,-s.shore)*1.75)*nearView;
     float glint=saturate(dot(reflect(-sun,dir),eyeDir));
     float fresnel=.02+.98*pow(1-saturate(nd),5);
@@ -474,17 +489,45 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     float width=clamp(fwidth(s.shore)*.67,.002,1.2);
     float land=smoothstep(-width,width,s.shore);
     float3 lit=lerp(water*macroLight,col*light,land);
-    if(Channels.z>Channels.x && s.kind==0 && land>.01){
+    if(Channels.z>Channels.x && s.kind==0 && land>.001){
         float2 riverUV=tileUV(ll,Channels);
-        float lod=log2(max(.5,2048*max(length(ddx(riverUV)),length(ddy(riverUV)))));
-        if(inside(riverUV)){
-            float a=channelAxis.SampleLevel(bounded,riverUV,max(0,lod-.5));
-            // Approximate centrelines are line symbols, never inferred banks.
-            float w=saturate(a*1.48)*boundary(riverUV)*(1-smoothstep(2400000,5200000,Grid.w));
-            w*=1-smoothstep(.12,.42,slope);
-            if(Dates.w==3)w*=.28+.72*smoothstep(.27,.43,frac((v.pos.x+v.pos.y)/13));
-            float3 river=Dates.w==2?float3(.18,.69,.91):float3(.095,.39,.535);
-            lit=lerp(lit,river*macroLight,w*.96*land);
+        float lod=log2(max(.5,3072*max(length(ddx(riverUV)),length(ddy(riverUV)))));
+        float a=channelAxis.SampleLevel(bounded,riverUV,max(0,lod-.65));
+        float aa=clamp(fwidth(a)*.64,.018,.26);
+        // Smooth concave banks where tapered arms meet. Work on the union
+        // and keep isolated channel cores and nearby dry ground intact.
+        if(a>.15&&a<.68&&aa<.12){
+            float2 offset=float2(clamp(.11/max(aa,.01),1.,9.)/3072.,0);
+            float average=(channelAxis.SampleLevel(bounded,riverUV+offset,0)
+                +channelAxis.SampleLevel(bounded,riverUV-offset,0)
+                +channelAxis.SampleLevel(bounded,riverUV+offset.yx,0)
+                +channelAxis.SampleLevel(bounded,riverUV-offset.yx,0))*.25;
+            a+=min(.082,max(0,average-a)*1.45)*(1-smoothstep(.045,.12,aa));
+        }
+        if(inside(riverUV)&&a>.005){
+            float view=boundary(riverUV)*(1-smoothstep(2400000,5200000,Grid.w));
+            float detail=1-smoothstep(36000,160000,Grid.w);
+            // Low-amplitude edge texture only. Width estimates and tributary
+            // geometry come from the same projected channel field in all views.
+            float bank=a+detail*(.078*rockNoise(p*1.5)+.056*rockNoise(p*4.7)+.029*rockNoise(p*16.));
+            float fill=smoothstep(.47-aa,.47+aa,bank);
+            float narrow=smoothstep(.035,.40,a)*(1-smoothstep(.31,.62,a));
+            fill=max(fill,narrow*smoothstep(.2,1.5,lod));
+            float fringe=smoothstep(.14,.45,bank)*(1-fill);
+            float3 edge=lerp(col*.79,float3(.18,.26,.13),.35);
+            edge=lerp(edge,float3(.55,.49,.34),.48*smoothstep(.32,.44,bank)*detail);
+            float3 channel=lerp(float3(.18,.35,.335),float3(.055,.216,.26),smoothstep(.41,.81,bank));
+            channel+=detail*(.024*rockNoise(p*9.7)+.009*rockNoise(p*27.));
+            channel+=.018*textureDetail+.055*fresnel;
+            channel=lerp(channel,water,1-smoothstep(0,.12,s.shore));
+            if(Dates.w==2)channel=lerp(float3(.18,.60,.74),float3(.06,.32,.52),a);
+            if(Dates.w==1)channel=float3(.08,.30,.45);
+            if(Dates.w==3){
+                channel=float3(.19,.69,.86);
+                view*=.35+.65*smoothstep(.27,.43,frac((v.pos.x+v.pos.y)/13));
+            }
+            lit=lerp(lit,edge*light,fringe*.66*land*view*detail);
+            lit=lerp(lit,channel*macroLight,fill*view*land);
         }
     }
     float haze=pow(1-saturate(nd),3.3)*(1-nearView);

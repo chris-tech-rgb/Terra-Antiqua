@@ -354,7 +354,7 @@ struct V4 {
 };
 struct Scene {
     V4 eye, right, up, look, center, grid, dates, region, local, history, ice, environment, window, relief,
-        basin, options, water, channels;
+        basin, options, water, channels, lakeBox, lakeArgs;
 };
 struct Camera {
     V3 eye, right, up, look;

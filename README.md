@@ -67,7 +67,7 @@ The following commands are optional. They add the three [climate fields](docs/cl
 ## Using the globe
 
 - With the [optional physical geography pack](docs/engineering.md), select **Aa** on the right for ten categories of names. **L** toggles your selection. Names are off at launch. They are contemporary orientation aids.
-- **R** toggles schematic drainage. The main channel is blue. Green shading indicates possible riparian moisture. Evidence uses broken strokes and the sample-only setting hides the inferred axes. Open [river and lake evidence](docs/hydro-notes.md) for the distinction between a dated location and an estimated regional change.
+- **R** toggles [estimated channels and banks](docs/water-surfaces.md). Matched river segments use broad width references. Unmatched ones use schematic sizes. Green shading indicates possible riparian moisture. Evidence uses broken strokes and the sample-only setting hides the inferred axes. Open [river and lake evidence](docs/hydro-notes.md) for the distinction between a dated location and an estimated regional change.
 - The optional engineering pass screens selected cuts, raised fill, altered water bodies and mining anomalies globally. It applies sparse edits to the same source samples used for terrain, shore distances and profiles. The [rebuild guide](docs/engineering.md) describes selection effects, licences and gaps.
 
 Each launch fills the monitor under the pointer, including the taskbar area. **F11** or the upper-right full-screen button switches to a resizable window and back. To move to another display, switch to a window, move it and press F11. The rightmost full-screen controls also minimize or close the application. **Alt+F4** closes the window. **Esc** retains its in-app actions.

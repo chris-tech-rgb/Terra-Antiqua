@@ -17,7 +17,7 @@ struct Renderer {
     ComPtr<ID3D11VertexShader> vs, skyVs;
     ComPtr<ID3D11PixelShader> ps, skyPs;
     ComPtr<ID3D11Buffer> meshes[2], constants;
-    ComPtr<ID3D11ShaderResourceView> tex[36];
+    ComPtr<ID3D11ShaderResourceView> tex[37];
     ComPtr<ID3D11SamplerState> samplers[2];
     ComPtr<IWICImagingFactory> imaging;
     ComPtr<ID2D1Factory> d2;
@@ -182,20 +182,13 @@ struct Renderer {
 #include "landscape.h"
 #include "hydrology.h"
 #include "drainage.h"
+#include "margins.h"
     void load() {
         heights = binary<short>(L"earth.i16", 14400 * 7200);
         texture(0, DXGI_FORMAT_R16_SNORM, 14400, 7200, 2, heights.data());
         wet = binary<unsigned char>(L"waterways/waterways.u8", 14400 * 7200);
-        // A continuous shoreline can cross a dry cell before the nearest
-        // water class changes. Class 6 extends the datum, never the wet area.
-        for (int k = 14401; k < int(wet.size()) - 14401; k++) {
-            if (wet[k] != 2)
-                continue;
-            for (int offset : {-14401, -14400, -14399, -1, 1, 14399, 14400, 14401})
-                if (wet[k + offset] == 0 && abs(k % 14400 - (k + offset) % 14400) <= 1)
-                    wet[k + offset] = 6;
-        }
-        texture(1, DXGI_FORMAT_R8_UINT, 14400, 7200, 1, wet.data());
+        buildMarineSupport();
+        texture(1, DXGI_FORMAT_R8_UNORM, 14400, 7200, 1, marine.data());
         transitions = binary<unsigned char>(L"changes.u8", 10797 * 5400);
         vector<unsigned> support(transitions.size());
         for (size_t i = 0; i < support.size(); i++)
@@ -215,6 +208,7 @@ struct Renderer {
         loadEnvironment();
         loadHydrology();
         loadDrainage();
+        loadMargins();
         fineSea = fs::exists(dataRoot / L"relief/15_15_45.i16");
         worldSea = fs::exists(dataRoot / L"relief/30_0_0.i16");
     }
@@ -249,6 +243,7 @@ struct Renderer {
             }
         }
         updateCoasts();
+        pageMargins();
         updateWater();
         int a = state.history(), v = state.historyIndex();
         if (a != area || v != scenario) {
@@ -284,6 +279,56 @@ struct Renderer {
             }
         }
     }
+    // Shore distance refers to either sea or lake. Only explicit ocean
+    // neighbours may supply a marine datum. Keep original classes intact.
+    vector<unsigned char> marine;
+    void buildMarineSupport() {
+        constexpr int W = 14400, H = 7200, N = W * H;
+        auto distance = [&](int source) {
+            vector<unsigned char> d(N, 6);
+            vector<int> front, next;
+            for (int i = 0; i < N; ++i) {
+                if (wet[i] != source)
+                    continue;
+                d[i] = 0;
+                if (i < W || i >= N - W || i % W == 0 || i % W == W - 1 || wet[i - 1] != source ||
+                    wet[i + 1] != source || wet[i - W] != source || wet[i + W] != source ||
+                    wet[i + W - 1] != source || wet[i + W + 1] != source || wet[i - W - 1] != source ||
+                    wet[i - W + 1] != source)
+                    front.push_back(i);
+            }
+            for (int r = 1; r <= 5; ++r) {
+                next.clear();
+                for (int i : front) {
+                    int x = i % W;
+                    for (int k = i - W; k <= i + W; k += W) {
+                        if (k < 0 || k >= N)
+                            continue;
+                        for (int t : {k + (x ? -1 : W - 1), k, k + (x == W - 1 ? 1 - W : 1)}) {
+                            if (d[t] <= r)
+                                continue;
+                            d[t] = (unsigned char)r;
+                            next.push_back(t);
+                        }
+                    }
+                }
+                next.swap(front);
+            }
+            return d;
+        };
+        marine = distance(1);
+        auto lakes = distance(2);
+        for (int k = 0; k < N; ++k) {
+            int sea = marine[k], strength = min(255, 85 * (6 - sea));
+            marine[k] = (unsigned char)(sea > lakes[k] ? 0 : sea == lakes[k] ? (strength + 1) / 2 : strength);
+        }
+    }
+    double marineAt(double x, double y) const {
+        double u = (180 + x) * 40 - .5, v = (90 - y) * 40 - .5;
+        int i = (int)floor(u), j = (int)floor(v);
+        auto at = [&](int a, int b) { return marine[clamp(b, 0, 7199) * 14400 + (a + 14400) % 14400] / 255.; };
+        return lerp(lerp(at(i, j), at(i + 1, j), u - i), lerp(at(i, j + 1), at(i + 1, j + 1), u - i), v - j);
+    }
     int maskIndex() const {
         if (active < 0 || state.direct || patches[active].date != state.year)
             return 0;
@@ -314,13 +359,15 @@ struct Renderer {
             if (h != -32768)
                 z = h * .5;
         }
-        bool inland = wet[i] == 2 || wet[i] == 6;
+        double marineWeight = marineAt(x, y);
+        coast = lakeShore(x, y, coast, marineWeight);
+        bool inland = marineWeight < .5;
         int water = coast < 0 ? (inland ? 2 : 1) : 0;
-        double level = water == 2 ? z : modern ? 0 : relativeSea(x, y);
+        double level = lerp(z, modern ? 0. : relativeSea(x, y), marineWeight);
         int d = difference(x, y);
         if (!modern && d && !inland && abs(z - level) < 12)
             water = d == 1;
-        if (relief.includes(x, y) && abs(y) > 59 && water != 2 && abs(coast) < 44)
+        if (relief.includes(x, y) && abs(y) > 59 && !inland && abs(coast) < 44)
             water = z < level;
         if (basin.includes(x, y)) {
             int k = basin.bounds.index(x, y, basin.side, basin.side);
@@ -328,6 +375,8 @@ struct Renderer {
                 double margin = clamp((basin.support[k] / 255. - .1) / .9, 0., 1.);
                 double blend = margin * margin * (3 - 2 * margin) * edge(basin.bounds, x, y);
                 z = lerp(z, basin.z[k] * .2, blend);
+                if (inland)
+                    level = lerp(z, modern ? 0. : relativeSea(x, y), marineWeight);
                 if (blend > .5 && !inland && abs(coast) < 127)
                     water = basin.shore[k] < 0;
             }
@@ -415,6 +464,8 @@ struct Renderer {
         args.environment = {state.climateFrame(), state.forestFrame(), double(climateReady), double(hasWarm)};
         args.relief = relief.box();
         args.basin = basin.box();
+        args.lakeBox = {margins.box.w, margins.box.s, margins.box.e, margins.box.n};
+        args.lakeArgs = {margins.weight, 0, 0, 0};
         args.options = {double(relief.side), double(basin.side), double(tex[5] != nullptr), double(state.bp())};
         args.water = {double(seaAge), levelNow(), double(!survey.empty()), plateauLevel()};
         args.window = {double(width), double(height), double(density), 0};
@@ -432,8 +483,8 @@ struct Renderer {
         ctx->VSSetShader(skyVs.Get(), nullptr, 0);
         ctx->PSSetShader(skyPs.Get(), nullptr, 0);
         ctx->Draw(3, 0);
-        ID3D11ShaderResourceView* views[36];
-        for (int i = 0; i < 36; i++)
+        ID3D11ShaderResourceView* views[37];
+        for (int i = 0; i < 37; i++)
             views[i] = tex[i].Get();
         ID3D11SamplerState* states[] = {samplers[0].Get(), samplers[1].Get()};
         ctx->PSSetSamplers(0, 2, states);
@@ -441,8 +492,8 @@ struct Renderer {
         int first = min(5, int(state.forestFrame()));
         views[18] = tex[18 + first].Get();
         views[19] = tex[19 + first].Get();
-        ctx->VSSetShaderResources(0, 36, views);
-        ctx->PSSetShaderResources(0, 36, views);
+        ctx->VSSetShaderResources(0, 37, views);
+        ctx->PSSetShaderResources(0, 37, views);
         ctx->IASetIndexBuffer(meshes[lod].Get(), DXGI_FORMAT_R32_UINT, 0);
         ctx->VSSetShader(vs.Get(), nullptr, 0);
         ctx->PSSetShader(ps.Get(), nullptr, 0);

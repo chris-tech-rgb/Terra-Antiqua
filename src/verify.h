@@ -644,3 +644,73 @@ void verifyZoom(fs::path root) {
     scan({54.99, 25.01, 55000, 18, 350}, L"gulf");
     scan({103.72, 1.24, 58000, 22, 0}, L"strait");
 }
+
+// Oblique, near-field controls expose discontinuities hidden in top-down views.
+void verifyLakes(fs::path root) {
+    fs::create_directories(root);
+    ofstream(root / L"marine.u8", ios::binary).write((const char*)gfx.marine.data(), gfx.marine.size());
+    ofstream out(root / L"shores.tsv");
+    out << "View\tLongitude\tLatitude\tDistance\tTilt\tElevation\tMaterial\n";
+    auto inspect = [&](string name, Pose target, bool all = false) {
+        state = State{};
+        state.camera = target;
+        vector<unsigned> depth;
+        for (int m = 0; m < (all ? 4 : 1); ++m) {
+            state.material = m;
+            frame(root / (name + "-" + to_string(m) + ".png"));
+            if (all) {
+                if (m == 0)
+                    depth = gfx.readback(true);
+                else
+                    ensure(depth == gfx.readback(true), "Lake geometry changed on material switch");
+            }
+            out << name << '\t' << target.x << '\t' << target.y << '\t' << target.dist << '\t' << target.tilt
+                << '\t' << gfx.heightAt(target.x, target.y) << '\t' << m << endl;
+        }
+    };
+    inspect("upland-edge", {45.013, 38.226, 8500, 59, 0}, true);
+    inspect("edge-side", {45.013, 38.226, 14100, 59, 90});
+    inspect("edge-east", {45.013, 38.226, 14100, 59, 270});
+    inspect("edge-north", {45.013, 38.226, 14100, 59, 180});
+    inspect("valley-centre", {7.217, 45.702, 8500, 5, 0});
+    inspect("upland-wide", {45.573, 37.673, 133000, 20, 0});
+    inspect("east-mouth", {6.861, 46.395, 8500, 2, 0}, true);
+    inspect("west-outlet", {6.158, 46.212, 13500, 18, 0});
+    inspect("rift", {35.587, 32.844, 39000, 0, 0});
+    inspect("rift-mouth", {35.59, 32.892, 9400, 47, 0});
+    inspect("salt", {35.48, 31.34, 49000, 55, 0});
+    inspect("valley", {7.217, 45.721, 8500, 5, 0});
+    inspect("alpine", {7.265, 45.728, 42000, 42, 317});
+    inspect("confluence", {19.068, 47.470, 8500, 19, 0}, true);
+    inspect("delta", {12.32, 44.91, 105000, 8, 0});
+    inspect("plateau", {82.6125, 35.5375, 14000, 56, 0});
+    inspect("andes", {-69.6, -15.9, 65000, 53, 0});
+    inspect("superior", {-92.07, 46.76, 38000, 49, 0});
+    inspect("east-africa", {33.18, .4, 64000, 52, 0});
+    inspect("volcanic", {175.99, -38.745, 47000, 54, 0});
+    inspect("coast", {-123.122, 49.305, 52000, 46, 0});
+    inspect("fjord", {6.02, 61.1, 75000, 53, 0});
+    inspect("mixed-coast", {6.1625, 60.4625, 28000, 50, 0});
+    ofstream audit(root / L"checks.txt");
+    audit << "Lake contacts " << gfx.lakeCount << "\nCoastal contacts " << gfx.outletCount << endl;
+    for (Pose p : vector<Pose>{{45.013, 38.226},
+                               {6.861, 46.395},
+                               {35.587, 32.89},
+                               {82.6125, 35.5375},
+                               {79.9125, 34.3125},
+                               {-69.6, -15.9},
+                               {33.18, .4},
+                               {175.99, -38.745}}) {
+        ensure(gfx.marineAt(p.x, p.y) == 0, "Marine datum found at an inland control");
+    }
+    audit << "PASS  Inland datum controls" << endl;
+    for (int y : {-1000, -300, -1, 1, 500}) {
+        state.year = y;
+        state.camera = {45.013, 38.226, 14100, 59, 90};
+        frame();
+        double a = gfx.heightAt(45.013, 38.226), b = gfx.heightAt(45.013, 38.224);
+        ensure(a > 1150 && b > 1150 && abs(a - b) < 25, "Upland shore step");
+        audit << "PASS  Shore heights at " << y << "   " << a << " / " << b << " m" << endl;
+    }
+    audit << "PASS  Material depth agreement" << endl;
+}
