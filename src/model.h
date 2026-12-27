@@ -320,6 +320,7 @@ struct Camera {
         width = w;
         height = H;
         aspect = double(w) / H;
+        angle = tan(22 * Rad) / min(1., aspect);
         offset = shift;
         double a = t.heading * Rad, b = t.tilt * Rad;
         lon = t.x;

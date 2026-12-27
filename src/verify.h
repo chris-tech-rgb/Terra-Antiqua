@@ -47,6 +47,44 @@ void verify(fs::path root) {
     };
     pass(!chinese && state.material == 0 && !state.playing && ui.panel == UI::Closed,
          "Initial natural view in English");
+    auto fullscreen = [&]() {
+        RECT window{}, client{};
+        GetWindowRect(gfx.hwnd, &window);
+        GetClientRect(gfx.hwnd, &client);
+        auto bounds = WindowMode::info(MonitorFromWindow(gfx.hwnd, MONITOR_DEFAULTTONEAREST)).rcMonitor;
+        DWORD style = GetWindowLongW(gfx.hwnd, GWL_STYLE);
+        out << "Monitor (" << bounds.left << "," << bounds.top << ") to (" << bounds.right << ","
+            << bounds.bottom << ")"
+            << ", client " << client.right << " x " << client.bottom << ", DPI " << GetDpiForWindow(gfx.hwnd)
+            << endl;
+        return windowMode.full && EqualRect(&window, &bounds) && (style & WS_POPUP) &&
+               !(style & (WS_CAPTION | WS_THICKFRAME)) && client.right == bounds.right - bounds.left &&
+               client.bottom == bounds.bottom - bounds.top && gfx.width == client.right &&
+               gfx.height == client.bottom;
+    };
+    pass(fullscreen(), "Borderless client and D3D viewport fill the selected monitor");
+    auto initialDepth = depth();
+    SendMessageW(gfx.hwnd, WM_KEYDOWN, VK_F11, 0);
+    SendMessageW(gfx.hwnd, WM_KEYDOWN, VK_F11, 1L << 30);
+    frame(root / L"windowed.png");
+    RECT first{}, again{};
+    GetWindowRect(gfx.hwnd, &first);
+    pass(!windowMode.full && (GetWindowLongW(gfx.hwnd, GWL_STYLE) & WS_CAPTION) == WS_CAPTION &&
+             gfx.width == gfx.camera.width && gfx.height == gfx.camera.height,
+         "F11 restores window frame and ignores key repeat");
+    click(UI::Screen);
+    frame();
+    pass(fullscreen() && depth() == initialDepth, "Toolbar restores full monitor and identical depth");
+    click(UI::Screen);
+    frame();
+    GetWindowRect(gfx.hwnd, &again);
+    pass(EqualRect(&first, &again), "Window placement survives repeated mode switches");
+    SendMessageW(gfx.hwnd, WM_KEYDOWN, VK_F11, 0);
+    SendMessageW(gfx.hwnd, WM_DPICHANGED, 0, reinterpret_cast<LPARAM>(&first));
+    SendMessageW(gfx.hwnd, WM_DISPLAYCHANGE, 0, 0);
+    frame();
+    pass(fullscreen() && depth() == initialDepth && !IsWindowVisible(gfx.hwnd),
+         "Hidden test stays isolated through DPI and display notifications");
     double x, y;
     pass(gfx.pick(gfx.width / 2, gfx.height / 2, x, y) && abs(x - 29.4) < .5 && abs(y - 35.2) < .5,
          "Eastern Mediterranean depth pick");
@@ -54,8 +92,8 @@ void verify(fs::path root) {
     pass(!gfx.camera.project(-150, -35, 0, u, v), "Opposite hemisphere hidden");
     int cx = gfx.width / 2, cy = gfx.height / 2;
     ui.down(cx, cy, false);
-    ui.move(cx + 160, cy - 10);
-    ui.up(cx + 160, cy - 10);
+    ui.move(cx + gfx.height / 5, cy - 10);
+    ui.up(cx + gfx.height / 5, cy - 10);
     ui.down(cx, cy, true);
     ui.move(cx + 50, cy - 50);
     ui.up(cx + 50, cy - 50);

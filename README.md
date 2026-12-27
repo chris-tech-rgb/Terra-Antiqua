@@ -39,6 +39,8 @@ The viewer discovers optional files at startup. It hides unavailable guided view
 
 ## Using the globe
 
+Each launch fills the monitor under the pointer, including the taskbar area. **F11** or the upper-right full-screen button switches to a resizable window and back. To move to another display, switch to a window, move it and press F11. The rightmost full-screen controls also minimize or close the application. **Alt+F4** closes the window. **Esc** retains its in-app actions.
+
 - **Drag** to turn the Earth. Use the wheel to zoom. **Right-drag** or **Shift-drag** to orbit and tilt. The right rail provides globe, eastern Mediterranean, zoom, tilt and north-up controls. **Home** restores the initial view.
 - **Explore** opens terrain views and searchable records. The date filter uses individual measurement windows when available. **Sources** opens the research register. The question mark opens the map key. Scroll over a panel to read more.
 - **Click terrain** to sample the visible surface. The profile gives the section direction, length and sampled range. It also identifies nearby records covering the chosen date. Distance is to a study anchor and does not establish spatial coverage. A site record can also open its own profile.

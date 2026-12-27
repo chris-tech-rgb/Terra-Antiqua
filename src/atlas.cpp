@@ -21,6 +21,7 @@
 #include <functional>
 #include "model.h"
 #include "renderer.h"
+#include "window.h"
 #include "interface.h"
 
 bool dirty = true, ready = false;
@@ -53,7 +54,23 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
         dirty = true;
         return 0;
     case WM_GETMINMAXINFO:
-        ((MINMAXINFO*)l)->ptMinTrackSize = {1000, 670};
+        if (!windowMode.full) {
+            RECT work = WindowMode::info(MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST)).rcWork;
+            ((MINMAXINFO*)l)->ptMinTrackSize = {min(1000L, work.right - work.left),
+                                                min(670L, work.bottom - work.top)};
+        }
+        return 0;
+    case WM_DPICHANGED:
+        windowMode.fit(h, reinterpret_cast<const RECT*>(l));
+        dirty = true;
+        return 0;
+    case WM_DISPLAYCHANGE:
+        windowMode.fit(h);
+        dirty = true;
+        return 0;
+    case WM_MOVE:
+        if (ready && windowMode.full)
+            windowMode.fit(h);
         return 0;
     case WM_DESTROY:
         PostQuitMessage(0);
@@ -89,7 +106,11 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
         return 0;
     }
     case WM_KEYDOWN:
-        ui.key((int)w);
+        if (w == VK_F11) {
+            if (!(l & (1LL << 30)))
+                windowMode.toggle(h);
+        } else
+            ui.key((int)w);
         dirty = true;
         return 0;
     case WM_CHAR:
@@ -127,17 +148,19 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         wc.lpszClassName = L"TerraAntiquaNativeWindow";
         wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
         RegisterClassW(&wc);
-        RECT desktop{};
-        SystemParametersInfoW(SPI_GETWORKAREA, 0, &desktop, 0);
-        int w = min(1580L, desktop.right - desktop.left - 40), h = min(980L, desktop.bottom - desktop.top - 44);
-        HWND hwnd = CreateWindowExW(
-            0, wc.lpszClassName, L"Terra Antiqua", WS_OVERLAPPEDWINDOW, (desktop.right + desktop.left - w) / 2,
-            (desktop.bottom + desktop.top - h) / 2, w, h, nullptr, nullptr, instance, nullptr);
+        RECT desktop = WindowMode::startup();
+        HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"Terra Antiqua", WindowMode::borderless, desktop.left,
+                                    desktop.top, desktop.right - desktop.left, desktop.bottom - desktop.top,
+                                    nullptr, nullptr, instance, nullptr);
         ensure(hwnd != nullptr, "Could not create a desktop window");
+        windowMode.fit(hwnd);
         gfx.init(hwnd);
         if (!test) {
             ShowWindow(hwnd, SW_SHOWNORMAL);
+            windowMode.mark(hwnd);
+            windowMode.fit(hwnd);
             UpdateWindow(hwnd);
+            gfx.resize();
             ui.splash();
         }
         gfx.load();

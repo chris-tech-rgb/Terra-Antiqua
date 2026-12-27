@@ -80,6 +80,9 @@ struct UI {
         PriorPage,
         NextPage,
         Section,
+        Screen,
+        MinimizeApp,
+        ExitApp,
         Layer = 100,
         Tab = 110,
         Tour0 = 200,
@@ -197,7 +200,8 @@ struct UI {
     void setup() {
         W = float(gfx.width);
         H = float(gfx.height);
-        scale = clamp(min(W / 1190.f, H / 730.f), .85f, 1.35f);
+        float dpi = float(GetDpiForWindow(gfx.hwnd)) / 96.f;
+        scale = min({W / 1190.f, H / 730.f, max(1.35f, dpi)});
         W /= scale;
         H /= scale;
         gfx.canvas->SetTransform(Matrix3x2F::Scale(scale, scale));
@@ -224,13 +228,23 @@ struct UI {
         const wchar_t* names[] = {L"Natural", L"Relief", L"Water", L"Evidence"};
         for (int i = 0; i < 4; i++)
             button(Layer + i, x + 90 * i, 23, 90, 34, tr(names[i]), state.material == i);
-        x = W - 278;
+        x = W - (windowMode.full ? 402 : 326);
         box(x, 18, 258, 44, 12, base, .95f, true);
         button(Explore, x + 5, 23, 88, 34, tr(L"Explore"),
                panel == Tours || panel == Places || panel == Site || panel == Case);
         button(Library, x + 95, 23, 82, 34, tr(L"Sources"), panel == Sources || panel == Study);
         glyph(Legend, x + 178, 23, 36, 34, L"\uE897", tr(L"Map key"), panel == Key);
         glyph(Settings, x + 217, 23, 36, 34, L"\uE713", tr(L"Settings"), panel == Options);
+        x += 268;
+        box(x, 18, windowMode.full ? 114.f : 38.f, 44, 11, base, .95f, true);
+        if (windowMode.full) {
+            glyph(MinimizeApp, x + 2, 23, 34, 34, L"\uE921", tr(L"Minimize"));
+            x += 38;
+        }
+        glyph(Screen, x + 2, 23, 34, 34, windowMode.full ? L"\uE73F" : L"\uE740",
+              tr(windowMode.full ? L"Exit full screen  /  F11" : L"Full screen  /  F11"));
+        if (windowMode.full)
+            glyph(ExitApp, x + 40, 23, 34, 34, L"\uE8BB", tr(L"Close Terra Antiqua  /  Alt+F4"));
         x = W - 64;
         float y = (H - 318) * .5f;
         box(x, y, 44, 305, 13, base, .93f, true);
