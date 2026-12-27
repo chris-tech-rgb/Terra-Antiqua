@@ -1,6 +1,6 @@
 # Inland shores, channels and junctions
 
-The same globe, shore sign, terrain and camera feed all four materials. A local dated inundation model takes precedence. Press **R** to toggle the estimated channels. Direct evidence suppresses them. These are illustrative surfaces draped over the relief. They do not cut an invented bed or provide water depth, navigation or flow direction. The Evidence material uses a broken accent. The reference geometry is shared across the time window unless a local model overrides it.
+The same globe, shore sign, terrain and camera feed all maps. The [dated research edition](water-history.md) supersedes the background network for selected regions and times. A local dated inundation model takes precedence. Press **R** to toggle the estimated channels. Direct evidence suppresses them. These are illustrative surfaces draped over the relief. They do not cut an invented bed or provide water depth, navigation or flow direction. The Evidence material uses a broken accent. The reference geometry is shared across the time window unless a local model overrides it.
 
 ## Datum and shore geometry
 

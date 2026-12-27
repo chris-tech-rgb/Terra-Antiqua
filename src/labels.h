@@ -3,6 +3,7 @@ struct PlaceName {
     int category, rank;
     double x, y;
     Str en, zh;
+    int feature = -1;
 };
 vector<PlaceName> labels;
 unsigned nameBits = 0, previousNames = 1023;
@@ -16,6 +17,8 @@ void loadNames() {
         ensure(p.category >= 0 && p.category < 10 && p.rank >= 0 && p.rank <= 4 && abs(p.y) <= 90 &&
                    abs(p.x) <= 180,
                "Invalid geographical label");
+        if (labels.size() < directory.labels.size())
+            p.feature = directory.labels[labels.size()];
         labels.push_back(std::move(p));
     });
     stable_sort(labels.begin(), labels.end(), [](auto& a, auto& b) { return a.rank < b.rank; });
@@ -78,8 +81,8 @@ void paintNames() {
         const Str& label = chinese && !p.zh.empty() ? p.zh : p.en;
         int size = p.rank == 0 ? 17 : p.rank <= 2 ? 15 : 13;
         float r = 8 + float(label.size()) * size * ((chinese && p.zh != p.en) ? .5f : .307f);
-        if (u - r < 12 || u + r > W - 80 || (panel != Closed && u - r < panelX + panelW + 10) ||
-            (u - r < 330 && v < 192))
+        if (u - r < 12 || u + r > W - 80 - (bookOpen ? panelW + 10 : 0) ||
+            (panel != Closed && u - r < panelX + panelW + 10) || (u - r < 330 && v < 192))
             continue;
         bool clash = false;
         for (auto& other : occupied)
@@ -95,6 +98,8 @@ void paintNames() {
                 if (x * x + y * y == 1)
                     text(label, u - r + x, v - 13 + y, r * 2, 26, size, 0x122331, 600, true);
         text(label, u - r, v - 13, r * 2, 26, size, p.category < 4 ? 0xbceafe : 0xfff3d8, 600, true);
+        if (p.feature >= 0)
+            hit(u - r, v - 13, 2 * r, 26, BookEntry + p.feature, label);
         if (++labelsDrawn >= 55)
             break;
     }

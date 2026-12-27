@@ -16,15 +16,15 @@ const vector<Theme>& themes() const {
          L"Elevation (m)",
          {0x497967, 0x87A96C, 0xC3C778, 0xD8AD69, 0xAF7758, 0xF1E9DA},
          {L"0", L"200", L"500", L"1500", L"3000", L"5000"},
-         L"The interval follows viewing distance. Every fifth line is heavier. The elevation model cannot "
-         L"resolve individual banks, paths or structures.",
+         L"Auto follows zoom. Enter 1 to 5000 metres for a fixed interval. Every fifth contour is stronger. "
+         L"Dense contours fade. A small interval cannot improve the terrain data.",
          1},
         {L"Hillshade",
-         L"Light from northwest",
+         L"Terrain illumination",
          {0x223145, 0xF4EDDA},
          {L"Shade", L"Light"},
-         L"Relief under a fixed light from the northwest, 45 degrees above the horizon. This is a terrain "
-         L"reading aid, independent of season and time of day.",
+         L"Azimuth runs clockwise from north. Elevation is the angle above the horizon. These light settings "
+         L"help read slopes and are independent of season and time of day.",
          1},
         {L"Slope",
          L"Slope (degrees)",
@@ -87,8 +87,8 @@ const vector<Theme>& themes() const {
          {0x176A4B, 0x58904E, 0x326C69, 0x9FB665, 0xCB9958, 0xD5CE78, 0xE8BD84, 0xA096B7, 0xE5F6FD},
          {L"Tropical forest", L"Temperate forest", L"Boreal forest", L"Open woodland", L"Dry scrub",
           L"Grassland", L"Desert or bare", L"Tundra", L"Ice class"},
-         L"Nearest BIOME4 class on the original half-degree grid. Rectangular cells are model support. They "
-         L"cannot outline ancient fields, forest edges or glaciers.",
+         L"BIOME4 models vegetation on a half-degree grid. Smooth colours blend nearby classes for display. "
+         L"Source grid shows the original cells. Neither view locates ancient forest edges.",
          2},
         {L"Forest cover",
          L"Forest area (%)",
@@ -108,8 +108,8 @@ const vector<Theme>& themes() const {
          L"Local height range (m)",
          {0xF4EDC9, 0xBAD08A, 0x62AB8E, 0x3D8793, 0x505F91, 0x573965},
          {L"0", L"100", L"300", L"750", L"1500", L"3000"},
-         L"Sample the height at the centre and eight directions 5 km away. The difference between the highest "
-         L"and lowest sample can include submerged ground near a coast.",
+         L"Compare the centre with eight samples at the selected radius. The highest minus the lowest gives "
+         L"local relief and can include submerged ground near a coast.",
          1},
     };
     return catalog;
@@ -134,7 +134,7 @@ void mapStrip(const Theme& t, float x, float y, float w, float h) {
         box(x + w * k / count, y, w / count + .3f, h, 0, t.colours[k], 1);
 }
 void mapToggle() {
-    float cx = min(W * .5f, W - (windowMode.full ? 402 : 326) - 171);
+    float cx = min(W * .5f, W - (windowMode.full ? 402 : 326) - 270);
     float x = cx - 153;
     const auto& t = themes()[state.material];
     box(x, 18, 306, 44, 12, mapOpen || hot == MapPicker ? raised : base, .97f, true);
@@ -207,19 +207,119 @@ void drawMaps() {
         text(tr(L"No maps found"), x, y + 88, w, 49, 15, muted, 600, true);
     text(tr(L"Map selection stays on this view"), x + 23, y + height - 35, w - 48, 31, 12, muted);
 }
-Str themeDate(int i) const {
-    if (i == 4) {
-        double d = state.camera.dist;
-        return tr(L"Interval") + L"   " +
-               to_wstring(d < 60000     ? 50
-                          : d < 250000  ? 100
-                          : d < 1000000 ? 250
-                          : d < 4000000 ? 500
-                                        : 1000) +
-               L" m";
+// Keep display choices with their individual views. The numeric draft is
+// separate from the timeline and never reaches the shader before acceptance.
+array<bool, 18> expandedMaps = [] {
+    array<bool, 18> result{};
+    result[4] = result[14] = true;
+    return result;
+}();
+Str dialDraft;
+bool dialError = false;
+bool editingDial() const { return edit == 4 || edit == 5; }
+float mapControls(float x, float y, float w, bool compact) {
+    int mode = state.material;
+    bool expanded = !compact || expandedMaps[mode], category = State::hasClass(mode);
+    bool dual = mode <= 2 || mode == 5 || mode == 14 || State::hasRange(mode);
+    bool changed = state.mapValues[mode] != State::defaults(mode);
+    if (mode == 3)
+        changed = state.direct || filter;
+    if (mode == 4)
+        changed = state.contourMetres > 0;
+    float h = expanded ? (dual ? 144.f : 108.f) : 36.f;
+    box(x, y, w, h, 10, base, .97f, true);
+    hit(x, y, w, h, None);
+    if (compact) {
+        hit(x, y, w, 36, MapControls);
+        text(expanded ? L"\uE70E" : L"\uE70D", x + 7, y, 24, 36, 13, mint, 1, true);
     }
+    text(tr(L"Map settings"), x + (compact ? 36 : 12), y, w - 135, 36, 14, changed ? gold : mint, 600);
+    if (expanded || changed)
+        button(MapReset, x + w - 91, y + 4, 82, 28, tr(L"Reset"), false, 12, 600,
+               tr(L"Reset this map's settings"));
+    if (!expanded)
+        return h;
+    auto& v = state.mapValues[mode];
+    float leftEdge = x + 12, inner = w - 24;
+    auto choices = [&](float row, int a, int b, const Str& first, const Str& second, bool onA, bool onB) {
+        float half = (inner - 6) * .5f;
+        button(a, leftEdge, row, half, 30, first, onA, 13, 600, {}, true);
+        button(b, leftEdge + half + 6, row, half, 30, second, onB, 13, 600, {}, true);
+    };
+    Str caption = tr(L"Click a value to enter a whole number");
+    if (mode == 3) {
+        choices(y + 38, Only, DateFilter, tr(L"Sample sites only"), tr(L"Selected date"), state.direct, filter);
+        caption = tr(L"Filters also apply to Records");
+    } else if (category) {
+        int k = v[0];
+        Str label = k ? tr(themes()[mode].labels[k - 1]) : tr(L"All classes");
+        button(DialDown, leftEdge, y + 38, 34, 30, L"‹", false, 18, 600, tr(L"Previous class"), true);
+        button(DialEdit, leftEdge + 39, y + 38, inner - 78, 30, label, k != 0, 13, 600,
+               tr(L"Next class"), true);
+        button(DialUp, leftEdge + inner - 34, y + 38, 34, 30, L"›", false, 18, 600, tr(L"Next class"), true);
+        caption = tr(L"Other classes are dimmed");
+        if (mode == 14) {
+            choices(y + 74, MapSmooth, MapRaw, tr(L"Smooth colours"), tr(L"Source grid"), v[1] != 0, !v[1]);
+            caption = tr(L"0.5° cells · colours only are blended");
+            if (!v[1])
+                caption = tr(L"0.5° cells · original classes");
+        }
+    } else {
+        if (State::hasRange(mode))
+            caption = tr(L"Values outside the range are dimmed");
+        for (int j = 0; j <= int(dual); ++j) {
+            auto d = State::dial(mode, j);
+            int value = mode == 4 ? state.contourInterval() : v[j];
+            bool focused = edit == 4 + j;
+            float row = y + 38 + j * 36;
+            float start = leftEdge + inner - 162;
+            if (mode == 4) {
+                button(MapAuto, leftEdge, row, 60, 30, tr(L"Auto"), !state.contourMetres, 13, 600,
+                       tr(L"Follow zoom"), true);
+                text(tr(L"Interval"), leftEdge + 65, row, 66, 30, 13, white, 600, true);
+                caption = tr(L"Dense lines fade · zoom in for detail");
+            } else
+                text(tr(d.title), leftEdge, row, inner - 165, 30, 13, white, 600);
+            Str label = to_wstring(value);
+            if (State::hasRange(mode) && value == d.initial)
+                label = tr(L"No limit");
+            if (mode == 5)
+                label += L"°";
+            if (mode == 4)
+                label += L" m";
+            if (focused)
+                label = dialDraft + L"|";
+            int action0 = DialDown + j * 3;
+            button(action0, start, row, 31, 30, L"−", false, 16, 600, tr(L"Decrease"), true);
+            button(action0 + 1, start + 35, row, 92, 30, label, focused, 14, 600,
+                   tr(L"Type a whole number and press Enter"), true);
+            button(action0 + 2, start + 131, row, 31, 30, L"+", false, 16, 600, tr(L"Increase"), true);
+        }
+    }
+    if (editingDial()) {
+        int j = edit - 4;
+        auto d = State::dial(mode, j);
+        if (State::hasRange(mode)) {
+            if (j == 0 && v[1] != State::defaults(mode)[1]) d.high = v[1];
+            if (j == 1 && v[0] != State::defaults(mode)[0]) d.low = v[0];
+        }
+        caption = tr(dialError ? L"Enter a value in" : L"Allowed range") + L"  " +
+                  to_wstring(d.low) + L" … " + to_wstring(d.high);
+        button(DialApply, x + w - 82, y + h - 33, 70, 26, tr(L"Apply"), true, 12);
+    }
+    text(caption, leftEdge, y + h - 34, inner - (editingDial() ? 74 : 0), 27, 12,
+         editingDial() && dialError ? 0xffb390 : muted);
+    return h;
+}
+Str themeDate(int i) const {
+    if (i == 4)
+        return tr(L"Interval") + L"   " + to_wstring(state.contourInterval()) +
+               L" m   ·   " + tr(state.contourMetres ? L"Manual" : L"Auto");
+    if (i == 5)
+        return tr(L"Light azimuth") + L"  " + to_wstring(state.mapValues[i][0]) + L"°   ·   " +
+               tr(L"Light elevation") + L"  " + to_wstring(state.mapValues[i][1]) + L"°";
     if (i == 17)
-        return tr(L"5 km radius");
+        return tr(L"Grid radius") + L"   " + to_wstring(state.mapValues[i][0]) + L" km";
     if (i == 14)
         return tr(L"Nearest model") + L"  " +
                to_wstring(state.bp() >= 2500   ? 3000

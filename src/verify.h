@@ -154,6 +154,10 @@ void verify(fs::path root) {
         pass(z > 2800 && z < 3400, "Etna near-summit terrain");
         ui.down(cx, cy, false);
         ui.up(cx, cy);
+        if (ui.bookOpen) {
+            ui.bookAction(UI::BookClose);
+            ui.open(UI::Point);
+        }
         frame(root / L"section.png");
         pass(ui.panel == UI::Point && abs(ui.gx - 14.996) < .02 && abs(ui.gy - 37.749) < .02,
              "Click terrain and render DEM profile");
@@ -807,4 +811,45 @@ void verifyMaps(fs::path root) {
         ensure(changed > 200, "Time field did not change");
     }
     report << "PASS  Thematic map verification completed." << endl;
+}
+
+// Capture river mouths, shared junctions, clipped reaches and the same
+// ground on either side of local atlas paging boundaries.
+void verifyRivers(fs::path root) {
+    fs::create_directories(root);
+    ofstream report(root / L"views.tsv");
+    report << "View\tLongitude\tLatitude\tDistance\tYear\tPatch\n";
+    auto capture = [&](string name, Pose p, int year = -300, int material = 0) {
+        state = State{};
+        state.camera = p;
+        state.year = year;
+        state.material = material;
+        frame(root / (name + ".png"));
+        report << name << '\t' << p.x << '\t' << p.y << '\t' << p.dist << '\t' << year << '\t' << gfx.active
+               << endl;
+    };
+    capture("po", {12.414, 44.98, 81000, 0, 0});
+    capture("po-mouth", {12.53, 44.972, 16500, 0, 0});
+    capture("adige", {12.29, 45.159, 18800, 0, 0});
+    capture("rhone", {4.62, 43.572, 94000, 0, 0});
+    capture("grand", {4.74, 43.48, 45000, 0, 0});
+    capture("petit", {4.39, 43.47, 21500, 0, 0});
+    capture("rhone-inland", {4.86, 45.036, 19900, 0, 0});
+    capture("durance", {6.24, 44.47, 47000, 0, 0});
+    capture("avignon", {4.7627, 43.93225, 8500, 0, 0});
+    capture("ticino", {9.22412, 45.14057, 8500, 12, 0});
+    capture("dora", {8.03628, 45.2134, 8500, 0, 0});
+    capture("confluence", {20.45508, 44.84028, 12400, 18, 0});
+    capture("ohio", {-89.12383, 36.97956, 19500, 0, 0});
+    capture("yamuna", {79.24487, 26.50207, 8500, 0, 0});
+    capture("moawhango", {175.92467, -39.70839, 8500, 0, 0});
+    capture("nile-upper", {31.23, 30.08, 18500, 0, 0});
+    capture("nile-delta", {31.2, 30.97, 296000, 10, 0});
+    capture("nile-before", {31.22, 29.9999, 198000, 0, 0});
+    capture("nile-after", {31.22, 30.0001, 198000, 0, 0});
+    capture("nile-overlap", {30.5499, 31.20, 130000, 0, 0}, -100);
+    capture("nile-adjacent", {30.5501, 31.20, 130000, 0, 0}, -100);
+    capture("nile-historical", {31.23, 30.12, 82000, 7, 0}, -100, 3);
+    capture("jordan", {35.558, 31.762, 8500, 0, 0});
+    capture("crossing", {-60.04, -3.16, 98000, 20, 0});
 }

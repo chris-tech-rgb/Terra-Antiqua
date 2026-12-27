@@ -16,6 +16,7 @@ void changeLanguage(bool zh, bool save = true) {
     chinese = zh;
     loadCatalog();
     loadSources();
+    groupDirectory();
     state.selected = byId.count(id) ? byId.at(id) : -1;
     if (save) {
         error_code error;
@@ -97,6 +98,92 @@ void browse() {
     if (url.starts_with(L"https://") || url.starts_with(L"http://"))
         ShellExecuteW(gfx.hwnd, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 }
+void acceptDial() {
+    if (!editingDial())
+        return;
+    int mode = state.material, j = edit - 4;
+    auto d = State::dial(mode, j);
+    auto& values = state.mapValues[mode];
+    dialError = true;
+    if (dialDraft.empty() || dialDraft == L"-" || dialDraft.size() > 6)
+        return;
+    size_t start = dialDraft[0] == L'-' ? 1 : 0;
+    if (dialDraft.find_first_not_of(L"0123456789", start) != Str::npos)
+        return;
+    int number = stoi(dialDraft); // at most six digits and an optional sign
+    if (number < d.low || number > d.high)
+        return;
+    if (State::hasRange(mode) && (j ? number < values[0] : number > values[1]))
+        return;
+    if (mode == 4)
+        state.contourMetres = number;
+    else
+        values[j] = number;
+    edit = 0;
+    dialError = false;
+}
+void adjustDial(int j, int direction) {
+    int mode = state.material;
+    auto& values = state.mapValues[mode];
+    auto d = State::dial(mode, j);
+    if (State::hasClass(mode)) {
+        int count = d.high + 1;
+        values[0] = (values[0] + (direction < 0 ? -1 : 1) + count) % count;
+        return;
+    }
+    if (!direction) {
+        edit = 4 + j;
+        dialDraft.clear();
+        dialError = false;
+        return;
+    }
+    if (mode == 4) {
+        constexpr int choices[]{1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000};
+        int current = state.contourInterval(), next = current;
+        for (int pitch : choices) {
+            if (direction < 0 && pitch < current)
+                next = pitch;
+            if (direction > 0 && pitch > current) {
+                next = pitch;
+                break;
+            }
+        }
+        state.contourMetres = next;
+        return;
+    }
+    int value = values[j];
+    if (State::hasRange(mode)) {
+        // Start a new filter near the labels rather than many steps away.
+        if (value == d.initial) {
+            if ((j == 0 && direction < 0) || (j == 1 && direction > 0))
+                return;
+            int bounds[2] = {0, 0};
+            if (mode == 6)
+                bounds[1] = 60;
+            if (mode == 8)
+                bounds[1] = 6000;
+            if (mode == 10)
+                bounds[0] = -1000, bounds[1] = 1000;
+            if (mode == 11 || mode == 12)
+                bounds[0] = -30, bounds[1] = 40;
+            if (mode == 13)
+                bounds[1] = 4000;
+            if (mode == 15)
+                bounds[1] = 100;
+            if (mode == 16)
+                bounds[1] = 25;
+            value = bounds[j];
+        }
+        if (j == 0)
+            d.high = values[1];
+        if (j == 1)
+            d.low = values[0];
+    }
+    value += direction * d.step;
+    if (mode == 5 && j == 0)
+        value = (value + 360) % 360;
+    values[j] = clamp(value, d.low, d.high);
+}
 void accept() {
     if (edit != 1)
         return;
@@ -111,6 +198,12 @@ void accept() {
     invalid = false;
 }
 void action(int id) {
+    if (id >= BookToggle) {
+        bookAction(id);
+        return;
+    }
+    if (edit == BookEdit)
+        edit = 0;
     if (id == MapPicker) {
         if (mapOpen)
             dismissMaps();
@@ -137,6 +230,12 @@ void action(int id) {
         return;
     if (mapOpen)
         dismissMaps();
+    if (id == DialApply) {
+        acceptDial();
+        return;
+    }
+    if (editingDial())
+        edit = 0;
     if (id == Screen) {
         windowMode.toggle(gfx.hwnd);
         hint.clear();
@@ -155,6 +254,10 @@ void action(int id) {
         edit = 0;
         invalid = false;
     }
+    if (id >= DialDown && id <= DialUp2) {
+        adjustDial((id - DialDown) / 3, (id - DialDown) % 3 - 1);
+        return;
+    }
     if (id >= GroupName && id < GroupName + 10) {
         nameBits ^= 1u << (id - GroupName);
         if (nameBits)
@@ -162,7 +265,12 @@ void action(int id) {
         return;
     }
     if (id >= Marker) {
-        showSite(id - Marker, false);
+        auto& r = records[id - Marker];
+        int row = directory.find(L"site-" + r.id);
+        if (row >= 0)
+            bookPick(r.x, r.y, row);
+        else
+            showSite(id - Marker, false);
         return;
     }
     if (id >= Paper) {
@@ -192,6 +300,23 @@ void action(int id) {
         return;
     }
     switch (id) {
+    case MapControls:
+        expandedMaps[state.material] = !expandedMaps[state.material];
+        break;
+    case MapReset:
+        state.mapValues[state.material] = State::defaults(state.material);
+        if (state.material == 3)
+            state.direct = filter = false;
+        if (state.material == 4)
+            state.contourMetres = 0;
+        break;
+    case MapAuto:
+        state.contourMetres = 0;
+        break;
+    case MapSmooth:
+    case MapRaw:
+        state.mapValues[14][1] = id == MapSmooth;
+        break;
     case Start:
         state.play();
         reading = -1;
@@ -416,6 +541,10 @@ void down(int x, int y, bool right) {
 bool move(int x, int y) {
     mx = x / scale;
     my = y / scale;
+    if (drag == 4) {
+        bookBar();
+        return true;
+    }
     if (!drag) {
         int id = under();
         SetCursor(LoadCursor(nullptr, id > 0 ? IDC_HAND : IDC_ARROW));
@@ -457,8 +586,10 @@ bool move(int x, int y) {
     return true;
 }
 void up(int x, int y) {
-    if (drag == 1 && !moved && gfx.pick(x, y, gx, gy))
-        open(Point);
+    if (drag == 1 && !moved && gfx.pick(x, y, gx, gy)) {
+        if ((GetKeyState(VK_CONTROL) & 0x8000) || !bookPick(gx, gy))
+            open(Point);
+    }
     drag = 0;
     hint.clear();
 }
@@ -469,6 +600,10 @@ void wheel(int x, int y, double d) {
         mapPage = clamp(mapPage - (d > 0 ? 1 : -1), 0, mapPages - 1);
         return;
     }
+    if (bookOpen && !hidden && mx >= bookX() && mx < bookX() + panelW && my >= panelY && my < H - 96) {
+        pageState.scroll = clamp(pageState.scroll - float(d) * 77, 0.f, bookMax);
+        return;
+    }
     if (panel != Closed && !hidden && mx >= panelX && mx < panelX + panelW && my >= panelY &&
         my < panelY + panelH)
         scroll = clamp(scroll - float(d) * 75, 0.f, maxScroll);
@@ -477,6 +612,8 @@ void wheel(int x, int y, double d) {
     hint.clear();
 }
 void key(int k) {
+    if (!hidden && !mapOpen && bookKey(k))
+        return;
     if (mapOpen) {
         if (k == VK_ESCAPE || (edit != 3 && k == 'M')) {
             dismissMaps();
@@ -508,6 +645,15 @@ void key(int k) {
             invalid = false;
         } else
             open(Closed);
+        return;
+    }
+    if (editingDial()) {
+        if (k == VK_RETURN)
+            acceptDial();
+        if (k == VK_BACK && !dialDraft.empty()) {
+            dialDraft.pop_back();
+            dialError = false;
+        }
         return;
     }
     if (edit) {
@@ -554,6 +700,21 @@ void key(int k) {
         zoom(-1);
 }
 void character(wchar_t c) {
+    if (edit == BookEdit) {
+        if (c >= 32 && c != 127 && pageState.query.size() < 100) {
+            pageState.query += c;
+            updateSearch();
+        }
+        return;
+    }
+    if (editingDial()) {
+        // Never turn a negative or fractional entry into a different integer.
+        if (c >= 32 && dialDraft.size() < 7) {
+            dialDraft.push_back(c);
+            dialError = false;
+        }
+        return;
+    }
     if (mapOpen && edit == 3 && c >= 32 && mapQuery.size() < 34) {
         mapQuery.push_back(c);
         mapPage = 0;

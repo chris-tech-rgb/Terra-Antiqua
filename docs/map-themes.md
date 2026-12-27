@@ -4,6 +4,32 @@ The additional materials in [themes.hlsl](../src/themes.hlsl) use the same geogr
 
 Gray `717A80` denotes unavailable or inapplicable values. Ocean-only themes carry softly shaded gray land for orientation. Land themes retain subdued water. A gray area cannot establish that the mapped quantity was zero. All numeric gradients interpolate piecewise between the following display colours, clamping at the endpoints. Colour values are hexadecimal RGB before contour strokes and local shading.
 
+## Map settings
+
+Open **Map settings** below the legend or use **Map key** in the toolbar. The contour and vegetation panels start expanded. Click a number, type a whole value, then press Enter or choose **Apply**. Escape discards the draft. The minus and plus buttons step through values. For a category, use the arrows or click the name to cycle through the options. **Reset** restores this map's defaults without moving the camera or changing the date. Display choices survive map switches for this session.
+
+A range keeps the original colour scale. Values outside the inclusive limits are dimmed. At the outermost allowed setting a bound reads **No limit**, so extreme values remain visible. Range controls start with both ends open. Class selectors start at **All classes** and dim other groups when a class is selected. These display controls do not resample the terrain. The Evidence filters also affect Records and the visibility of interpreted overlays.
+
+| ID | Map | Controls |
+| --- | --- | --- |
+| 0 | Natural | Surface texture and water reflection intensity, each 0–200%, default 100% |
+| 1 | Relief | Land and depth colour scales, each 10–400%, default 100%. Increasing a scale spreads the same palette over more metres. |
+| 2 | Water | Magnitude at full colour, 1–50 m, default 12 m. Local change tint, 0–100%, default 100%. |
+| 3 | Evidence | Sample sites only and selected date, both off initially. Sample sites only also suppresses generalised shore diagrams and indicative river strokes. |
+| 4 | Contours | Automatic spacing or a fixed interval of 1–5,000 m |
+| 5 | Hillshade | Light azimuth 0–359° clockwise from north and altitude 1–90°, initially 315° and 45° |
+| 6 | Slope | 0–90° |
+| 7 | Aspect | Eight downslope directions |
+| 8 | Ocean depth | 0–12,000 m |
+| 9 | Land and water | Land, marine or inland surface. Indicative river strokes are a separate overlay. |
+| 10 | Relative sea level | −10,000 to 10,000 cm. A 10 cm button step is 0.1 m on the legend. |
+| 11, 12 | Annual and warmest-quarter temperatures | −100 to 60 °C for each field independently |
+| 13 | Precipitation | 0–30,000 mm/year |
+| 14 | Potential vegetation | Nine model groups and a choice between smooth display colours and source cells |
+| 15 | Forest cover | 0–100% |
+| 16 | Warm-season contrast | 0–100 °C |
+| 17 | Local relief | Sampling radius 1–100 km, default 5 km |
+
 ## Terrain and water
 
 | ID | Theme | Legend values | RGB stops |
@@ -17,13 +43,15 @@ Gray `717A80` denotes unavailable or inapplicable values. Ocean-only themes carr
 | 10 | Modelled relative sea level, m | -10, -3, -1, 0, 1, 3, 10 | 344991, 4F88BF, 91C9D6, EEEADB, EAC086, DB7956, 953F4D |
 | 17 | Local elevation range, m | 0, 100, 300, 750, 1500, 3000 | F4EDC9, BAD08A, 62AB8E, 3D8793, 505F91, 573965 |
 
-**Contours.** The illuminated elevation ramp uses the selected surface height. Contour intervals are 50 m below 60 km camera distance, 100 m from 60 km, 250 m from 250 km, 500 m from 1,000 km and 1,000 m from 4,000 km. Every fifth contour receives a stronger stroke. Closely spaced lines fade to avoid aliasing. Contour detail depends on the loaded relief and water scenario.
+**Contours.** The illuminated elevation ramp uses the selected surface height in metres before any visual height exaggeration. **Auto** chooses 50 m below 60 km camera distance, 100 m from 60 km, 250 m from 250 km, 500 m from 1,000 km and 1,000 m from 4,000 km. Entering a number locks the interval across zoom levels. The adjacent buttons use 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1,000, 2,000 and 5,000 m presets. Choose **Auto** to resume adaptive spacing.
 
-**Slope and aspect.** The shader takes centred east-west and north-south height differences one grid sample either side of the location. It accounts for longitude convergence and uses a spherical radius of 6,371 km. It blends [loaded relief](relief.md) gradients at tile margins and uses valid basin or local elevation data when available. These calculations omit visual height exaggeration and special water-level overrides. Coarser grids smooth short slopes, and changing the relief source can change the measured gradient. The outer 0.025 degrees near each pole are excluded. Hillshade uses a fixed source at 315 degrees azimuth, 45 degrees above the horizon. Aspect sectors extend 22.5 degrees either side of their compass bearing. Slopes below one degree have no displayed aspect.
+Every fifth contour receives a stronger stroke. The shader estimates the local elevation gradient in metres per screen pixel and softens each edge across a pixel. Closely packed lines fade, retaining progressively sparser multiples of five as the view widens or slopes steepen. Flat plateaus have no stroke. Zoom in to see more of the selected interval. A 1 m setting can show interpolated levels far below the resolution or vertical accuracy of the [loaded relief](relief.md). It cannot establish the historical position of a bank, path or structure.
+
+**Slope and aspect.** The shader takes centred east-west and north-south height differences one grid sample either side of the location. It accounts for longitude convergence and uses a spherical radius of 6,371 km. It blends [loaded relief](relief.md) gradients at tile margins and uses valid basin or local elevation data when available. These calculations omit visual height exaggeration and special water-level overrides. Coarser grids smooth short slopes, and changing the relief source can change the measured gradient. The outer 0.025 degrees near each pole are excluded. Hillshade starts with a source at 315 degrees azimuth, 45 degrees above the horizon. Light settings affect the rendered illumination independently of date. Aspect sectors extend 22.5 degrees either side of their compass bearing. Slopes below one degree have no displayed aspect.
 
 **Depth and relative sea level.** Both themes require displayed water plus marine influence above one half on both the displayed and underlying grids. The [bathymetry](bootstrap.md#sources-and-interpretation) ramp shows the negative of nonpositive ETOPO reference height, including available relief corrections. Positive terrain beneath an interpreted water mask has no reported depth. There is no inferred lake depth. The [relative sea-level model](https://doi.org/10.21942/uva.20029991.v2) is read directly from the selected 3000, 2500, 2000 or 1500 BP field, independent of any local surface override. These estimates describe spatial variation in the model. They cannot substitute for a dated shoreline survey.
 
-**Elevation range.** Take the maximum minus minimum unexaggerated ETOPO height among the centre and eight geodesic destinations 5 km away at 45-degree bearing intervals. The sample circle wraps across the longitude seam. Offshore samples can include seabed relief. The range is a nine-sample statistic. It does not evaluate all points inside a disk or compute a terrain ruggedness index (TRI).
+**Elevation range.** Take the maximum minus minimum unexaggerated ETOPO height among the centre and eight geodesic destinations at the selected radius, spaced at 45-degree bearing intervals. The sample circle wraps across the longitude seam. Offshore samples can include seabed relief. The range is a nine-sample statistic. It does not evaluate all points inside a disk or compute a terrain ruggedness index (TRI).
 
 ## Climate and vegetation
 
@@ -36,7 +64,7 @@ Gray `717A80` denotes unavailable or inapplicable values. Ocean-only themes carr
 
 The [CHELSA-TraCE21k fields](climate.md) represent modelled century averages at four nominal ages spaced 500 years apart. Linear interpolation between windows supports the date slider. BIO10 describes the warmest consecutive three months at each location, including in the Southern Hemisphere. Material 16 subtracts BIO01 from BIO10. This difference cannot determine the coldest quarter or a daily extreme. Climate support is checked in the nearest five-arcminute cell. The themes use the stored model fields directly, without visual lapse corrections or fallback values.
 
-**Material 14** maps [BIOME4 potential vegetation](vegetation.md#global-potential-vegetation) in broad groups. Vegetation supported by climate may differ from actual land use. The shader reads one nearest half-degree source cell and the nearest available age. Ties use the older field. The red, green and blue bytes of the integer texture in slot 37 encode 3000, 2000 and 1000 BP. A source cell with no support is coded zero regardless of any nearby colour padding.
+**Material 14** maps [BIOME4 potential vegetation](vegetation.md#global-potential-vegetation) in broad groups. Vegetation supported by climate may differ from actual land use. The shader selects the nearest available age, using the older field for ties. **Smooth colours** decodes the four neighbouring half-degree cells separately and bilinearly blends their display colours. Weights are normalised over valid neighbours only, with longitude wrapping and latitude clamping. The containing cell determines data availability and class selection in both modes. **Source grid** shows its exact group colour. A blended colour has no separate class ID and gives no additional spatial evidence. The red, green and blue bytes of the integer texture in slot 37 encode 3000, 2000 and 1000 BP. A source cell with no support is coded zero regardless of any nearby colour padding.
 
 | Group | BIOME4 IDs | RGB |
 | --- | --- | --- |
@@ -51,3 +79,7 @@ The [CHELSA-TraCE21k fields](climate.md) represent modelled century averages at 
 | Land ice | 28 | E5F6FD |
 
 **Material 15** reads the [Zanon et al. pollen reconstruction](vegetation.md#european-forest-cover). Its seven 250-year windows span 3000 to 1500 cal BP. The nearest grid cell must have support in every contributing time window. Spatial interpolation excludes missing values before linear interpolation through time. Zero percent is a valid estimate. A displayed cell represents an interpolated regional estimate and cannot locate an individual pollen core, tree or historical clearing.
+
+## Verification
+
+The native [map settings checks](../src/contour_test.h) exercise all 18 controls through the desktop interface. They compare unlabelled colour buffers and depth for fine contours and vegetation display modes, check invalid and signed input, and capture the compact settings in both languages when translations are available. The report records changed pixels and per-view reset results. A passing check tests the display and controls. It cannot certify historical geography or the accuracy of the underlying grids.

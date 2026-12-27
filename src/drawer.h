@@ -259,9 +259,10 @@ void location() {
         para(tr(L"The locator covers a 90 arcsecond cell. The same estimate is shared across the timeline."),
              muted, 12);
     }
-    if (gfx.active >= 0 && !gfx.localMap.empty()) {
-        const auto& p = patches[gfx.active];
-        if (p.box.contains(gx, gy) && (gfx.localMap[p.box.index(gx, gy, p.w, p.h)] >> 24) > 12)
+    int grid = gfx.studyAt(gx, gy);
+    if (grid >= 0 && !gfx.studies[grid].flags.empty()) {
+        const auto& p = patches[grid];
+        if (p.box.contains(gx, gy) && (gfx.studies[grid].flags[p.box.index(gx, gy, p.w, p.h)] >> 24) > 12)
             para(tr(L"Fine modern pond boundaries are unresolved here. The muted wet-ground tint does not "
                     L"establish ancient water or dry land."),
                  gold, 13);
@@ -306,9 +307,10 @@ void location() {
          muted);
 }
 void keyPanel() {
+    if (state.material >= 4)
+        top += themeLegend(left(), top, false) + 8;
+    top += mapControls(left(), top, width(), false) + 14;
     if (state.material >= 4) {
-        top += themeLegend(left(), top, false);
-        top += 14;
         para(tr(themes()[state.material].notes));
         para(tr(L"Colour follows the data scale. Small channels show estimated widths. Grey marks missing or "
                 L"inapplicable coverage."),
@@ -326,7 +328,8 @@ void keyPanel() {
     para(tr(L"Diagonal marks on regional water show modelled or interpreted outlines. A local study label "
             L"identifies the source. Other areas may rely on shared regional estimates."),
          muted, 13);
-    command(Only, tr(L"Sample sites only"), state.direct);
+    if (state.material != 3)
+        command(Only, tr(L"Sample sites only"), state.direct);
     para(tr(L"Only located samples remain in the evidence layer. Generalised study outlines are hidden. The "
             L"underlying terrain and regional models still estimate the selected period."),
          muted);
@@ -337,7 +340,7 @@ void keyPanel() {
     para(tr(L"Possible channels follow relief. Widths use matched GRWL river reaches or indicative sizes. "
             L"Ancient widths, banks and courses remain uncertain. Evidence uses dashes."),
          muted, 13);
-    para(tr(L"Screened deltas and reservoirs omit reference strokes. A missing line does not imply a dry "
+    para(tr(L"Dated routes replace selected reference reaches. A gap does not prove a dry "
             L"river."),
          muted, 13);
     tag(tr(L"Water view"));

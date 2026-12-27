@@ -13,12 +13,11 @@ struct Mosaic {
     bool includes(double lon, double lat) const { return side && bounds.contains(lon, lat); }
     V4 box() const { return side ? V4{bounds.w, bounds.s, bounds.e, bounds.n} : V4{}; }
 } relief, basin;
-vector<signed char> shore, detailShore;
+vector<signed char> shore;
 vector<unsigned> biome[3];
 vector<unsigned char> forest[7], climateCoverage;
 vector<short> climate[3];
 bool climateReady = false, hasWarm = false;
-int coastVersion = -1;
 
 // Reconstruct an interface from binary support. Each crossing is halfway
 // between unlike centres. Two chamfer sweeps extend signed distances, followed
@@ -230,23 +229,11 @@ void updateCoasts() {
     auto& t = state.camera;
     bool med = t.x >= 7.5 && t.x < 52.5 && t.y >= 22.5 && t.y < 52.5;
     page(relief, t.dist > 3200000 ? 0 : med && fineSea ? 15 : worldSea ? 30 : 0, 25);
-    bool extended = (t.x >= 18 && t.x < 38 && t.y >= 30 && t.y < 43) ||
+    bool extended = (t.x >= 16 && t.x < 40 && t.y >= 28 && t.y < 45) ||
                     (t.x >= 13 && t.x <= 21 && t.y >= 57 && t.y <= 62) ||
                     (t.x >= 29 && t.x <= 34 && t.y >= 20 && t.y <= 24) ||
                     (t.x >= -71 && t.x <= -67 && t.y >= -18 && t.y <= -14);
     page(basin, t.dist < 280000 && extended ? 3 : 0, 26);
-    int version = maskIndex();
-    if (!localMap.empty() && coastVersion != version) {
-        auto& p = patches[active];
-        vector<unsigned char> water(p.w * p.h);
-        for (int i = 0; i < p.w * p.h; i++) {
-            int k = version ? (localMap[i] >> (8 * version)) & 255 : 0;
-            water[i] = k == 1 || k == 3 ? 1 : k == 2 || k == 4 ? 0 : localMap[i] & 255;
-        }
-        detailShore = contour(move(water), p.w, p.h);
-        texture(8, DXGI_FORMAT_R8_SNORM, p.w, p.h, 1, detailShore.data());
-        coastVersion = version;
-    }
 }
 bool fineSea = false, worldSea = false;
 template <typename T>

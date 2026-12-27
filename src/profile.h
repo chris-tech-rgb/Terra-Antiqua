@@ -108,7 +108,7 @@ void profile(bool overlay) {
     if (overlay)
         return;
     int mid = N / 2;
-    bool fine = gfx.active >= 0 && patches[gfx.active].box.contains(gx, gy) && !gfx.regional.empty();
+    bool fine = gfx.detailAt(gx, gy) >= 0;
     bool local = false;
     if (gfx.area) {
         Box bounds = gfx.area == 1 ? mobileBox : ravennaBox;
@@ -120,9 +120,11 @@ void profile(bool overlay) {
     bool ice = !gfx.iceDelta.empty() && iceBox.contains(gx, gy) &&
                gfx.iceDelta[iceBox.index(gx, gy, 650, 250)] != 0 && !water[mid];
     int layer = 0;
-    if (gfx.maskIndex() && patches[gfx.active].box.contains(gx, gy)) {
-        auto& p = patches[gfx.active];
-        layer = (gfx.localMap[p.box.index(gx, gy, p.w, p.h)] >> (8 * gfx.maskIndex())) & 255;
+    int grid = gfx.studyAt(gx, gy);
+    if (grid >= 0 && gfx.studies[grid].version) {
+        auto& p = patches[grid];
+        layer =
+            (gfx.studies[grid].flags[p.box.index(gx, gy, p.w, p.h)] >> (8 * gfx.studies[grid].version)) & 255;
     }
     Str meaning = water[mid] ? tr(L"Water surface") : tr(L"Ground");
     int hydrology = activeRegion(gx, gy);
@@ -141,7 +143,11 @@ void profile(bool overlay) {
                                   L"Channel trace"};
         meaning = tr(zones[min(layer, 5)]);
     }
-    bool usesPast = hydrology || kameniBox.contains(gx, gy) ||
+    double localBed = 0;
+    int basinRow = gfx.lakeAt(gx, gy, localBed);
+    if (water[mid] == 3)
+        meaning = tr(L"Indicative route");
+    bool usesPast = basinRow >= 0 || water[mid] == 3 || hydrology || kameniBox.contains(gx, gy) ||
                     (layer || ice || (local && gfx.scenario) || water[mid] == 1 || refWater != water[mid]);
     para(meaning + L"    " + decimal(z[mid]) + L" m   ·   " + (usesPast ? tr(L"Model") : tr(L"Reference")),
          gold, 15, 600);
@@ -150,7 +156,16 @@ void profile(bool overlay) {
                  decimal(baseZ[mid]) + L" m",
              muted, 13);
     }
-    if (hydrology) {
+    if (basinRow >= 0) {
+        auto& stage = gfx.historicalLakes[basinRow];
+        para(tr(stage.exposed ? L"Exposed bed scenario" : L"Lake scenario") + L"   ·   " +
+                 labelYear(stage.start) + L" – " + labelYear(stage.end),
+             mint, 13);
+        if (!stage.exposed)
+            para(tr(L"Model stage") + L"    " + decimal(stage.level, 1) + L" m", muted, 13);
+    } else if (water[mid] == 3) {
+        para(tr(L"Indicative surface follows local relief. Channel depth and banks are unknown."), mint, 13);
+    } else if (hydrology) {
         para(waterCaption(hydrology), mint, 13);
         if (hydrology == 13 && gfx.bedGap[titicacaBox.index(gx, gy, 660, 600)])
             para(tr(L"Small gap estimated from adjacent soundings."), gold, 13);

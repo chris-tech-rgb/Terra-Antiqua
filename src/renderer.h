@@ -17,7 +17,7 @@ struct Renderer {
     ComPtr<ID3D11VertexShader> vs, skyVs;
     ComPtr<ID3D11PixelShader> ps, skyPs;
     ComPtr<ID3D11Buffer> meshes[2], constants;
-    ComPtr<ID3D11ShaderResourceView> tex[38];
+    ComPtr<ID3D11ShaderResourceView> tex[77];
     ComPtr<ID3D11SamplerState> samplers[2];
     ComPtr<IWICImagingFactory> imaging;
     ComPtr<ID2D1Factory> d2;
@@ -29,9 +29,9 @@ struct Renderer {
     int active = -2, area = -2, scenario = -2, iceIdx = -2;
     bool warp = false;
     static constexpr unsigned nearGrid = 896, farGrid = 480;
-    vector<short> heights, regional, datum, old, waterLevel, iceDelta;
+    vector<short> heights, datum, old, waterLevel, iceDelta;
     vector<unsigned char> wet, transitions;
-    vector<unsigned> localMap;
+
     Camera camera;
     Scene args;
     Str adapter;
@@ -183,6 +183,7 @@ struct Renderer {
 #include "hydrology.h"
 #include "drainage.h"
 #include "margins.h"
+#include "river_history.h"
     void load() {
         heights = binary<short>(L"earth.i16", 14400 * 7200);
         texture(0, DXGI_FORMAT_R16_SNORM, 14400, 7200, 2, heights.data());
@@ -208,44 +209,23 @@ struct Renderer {
         loadEnvironment();
         loadHydrology();
         loadDrainage();
+        readHistory();
         loadMargins();
         fineSea = fs::exists(dataRoot / L"relief/15_15_45.i16");
         worldSea = fs::exists(dataRoot / L"relief/30_0_0.i16");
     }
+#include "studies.h"
     void updateRegion() {
         auto& t = state.camera;
-        int p = state.patch();
-        if (p != active) {
-            active = p;
-            coastVersion = -1;
-            detailShore.clear();
-            for (int i = 6; i <= 8; i++)
-                tex[i].Reset();
-            regional.clear();
-            localMap.clear();
-            if (active >= 0) {
-                auto& item = patches[active];
-                if (item.unit > 0) {
-                    regional = binary<short>(item.file + L".i16", item.w * item.h);
-                    texture(6, DXGI_FORMAT_R16_SNORM, item.w, item.h, 2, regional.data());
-                }
-                if (!item.mask && item.unit > 0) {
-                    vector<unsigned char> coast(item.w * item.h);
-                    for (int i = 0; i < item.w * item.h; i++)
-                        coast[i] = regional[i] == 0;
-                    detailShore = contour(move(coast), item.w, item.h);
-                    texture(8, DXGI_FORMAT_R8_SNORM, item.w, item.h, 1, detailShore.data());
-                }
-                if (item.mask) {
-                    localMap = binary<unsigned>(item.file + L".rgba", item.w * item.h);
-                    texture(7, DXGI_FORMAT_R8G8B8A8_UINT, item.w, item.h, 4, localMap.data());
-                }
-            }
-        }
+        selectPhases();
+        updateStudies();
         updateCoasts();
-        pageMargins();
         updateWater();
-        int a = state.history(), v = state.historyIndex();
+        int a = t.dist > 530000                   ? 0
+                : hasBay && visible(mobileBox)    ? 1
+                : hasPlain && visible(ravennaBox) ? 2
+                                                  : 0;
+        int v = state.historyIndex(a);
         if (a != area || v != scenario) {
             area = a;
             scenario = v;
@@ -265,7 +245,7 @@ struct Renderer {
                 texture(10, DXGI_FORMAT_R16_SNORM, w, h, 2, datum.data());
             }
         }
-        int next = hasIce && (iceBox.contains(t.x, t.y) || t.dist > 2000000)
+        int next = hasIce && (visible(iceBox) || t.dist > 2000000)
                        ? clamp(int(round((2000 - state.year - (state.year < 0 ? 1 : 0)) / 50.)), 30, 60)
                        : -1;
         if (next != iceIdx) {
@@ -329,11 +309,6 @@ struct Renderer {
         auto at = [&](int a, int b) { return marine[clamp(b, 0, 7199) * 14400 + (a + 14400) % 14400] / 255.; };
         return lerp(lerp(at(i, j), at(i + 1, j), u - i), lerp(at(i, j + 1), at(i + 1, j + 1), u - i), v - j);
     }
-    int maskIndex() const {
-        if (active < 0 || state.direct || patches[active].date != state.year)
-            return 0;
-        return patches[active].file == L"tyre" && state.variant % 2 == 1 ? 2 : 1;
-    }
     double relativeSea(double x, double y) const {
         double u = (180 + x) * 5, v = (90 - y) * 5;
         int i = (int)u, j = (int)v;
@@ -381,19 +356,22 @@ struct Renderer {
                     water = basin.shore[k] < 0;
             }
         }
-        if (active >= 0) {
-            auto& p = patches[active];
-            if (p.box.contains(x, y)) {
-                int k = p.box.index(x, y, p.w, p.h);
-                if (!regional.empty())
-                    z = regional[k] * p.unit;
-                if (!localMap.empty()) {
-                    water = modern ? (localMap[k] & 255) : detailShore[k] < 0;
-                    level = inland && maskIndex() == 0 ? z : modern ? 0 : relativeSea(x, y);
-                } else if (!detailShore.empty()) {
-                    water = detailShore[k] < 0;
-                    level = modern ? 0 : relativeSea(x, y);
-                }
+        for (int slot = int(patches.size()) - 1; slot >= 0; --slot) {
+            auto& page = studies[slot];
+            auto& p = patches[slot];
+            if (page.weight <= 0 || !p.box.contains(x, y))
+                continue;
+            int k = p.box.index(x, y, p.w, p.h);
+            double f = edge(p.box, x, y) * page.weight;
+            if (!page.z.empty())
+                z = lerp(z, page.z[k] * p.unit, f);
+            if (!page.edge.empty()) {
+                double local = modern && !page.flags.empty() && p.file != L"nile" && p.file != L"canopic"
+                                   ? (page.flags[k] & 255 ? -.5 : .5)
+                                   : field(page.edge, p.box, x, y, p.w, p.h) * (10.58 / 127.);
+                coast = lerp(coast, local * 127. / 4., f);
+                water = coast < 0 ? (inland && !page.version ? 2 : 1) : 0;
+                level = inland && !page.version ? z : modern ? 0 : relativeSea(x, y);
             }
         }
         if (area) {
@@ -409,7 +387,7 @@ struct Renderer {
         }
         if (!modern && kameniBox.contains(x, y)) {
             bool remnant =
-                state.year > 47 && x < 25.3857 && y < 36.4025 && (!regional.empty() || basin.includes(x, y));
+                state.year > 47 && x < 25.3857 && y < 36.4025 && (detailAt(x, y) >= 0 || basin.includes(x, y));
             water = !remnant || z <= 42;
             level = relativeSea(x, y);
             double a = clamp((z - 42.) / 34., 0., 1.);
@@ -426,6 +404,17 @@ struct Renderer {
         }
         if (!modern)
             sampleHydrology(x, y, z, water, level);
+        if (!modern) {
+            double bedZ = 0;
+            int id = lakeAt(x, y, bedZ);
+            if (id >= 0) {
+                level = historicalLakes[id].level;
+                z = bedZ;
+                water = !historicalLakes[id].exposed && z <= level + .001 ? 2 : 0;
+            }
+        }
+        if (reference == -1)
+            dateSurface(x, y, z, water);
         if (surfaceType)
             *surfaceType = water;
         return water ? level : z;
@@ -444,6 +433,7 @@ struct Renderer {
         int lod = t.dist < 1800000 ? 1 : 0;
         unsigned density = lod ? nearGrid : farGrid;
         args = {};
+        lakeConstants();
         pageDrainage();
         args.eye = {camera.eye, max(.2, t.dist * .0002)};
         args.right = {camera.right, camera.aspect};
@@ -453,11 +443,21 @@ struct Renderer {
         args.grid = {k, scale, state.gain, t.dist};
         args.dates = {double(state.year), double(state.frame()), double(state.direct), double(state.material)};
         args.region = {-180, -90, 180, 90};
-        if (active >= 0) {
-            auto& a = patches[active];
-            auto& b = a.box;
-            args.region = {b.w, b.s, b.e, b.n};
-            args.local = {1, a.unit * 32767., a.mask ? 1. : -1., double(maskIndex())};
+        for (int i = 0; i < int(patches.size()); ++i) {
+            auto& p = patches[i];
+            auto& r = studies[i];
+            if (r.weight <= 0)
+                continue;
+            args.studyBox[i] = {p.box.w, p.box.s, p.box.e, p.box.n};
+            args.studyInfo[i] = {r.weight, p.unit * 32767.,
+                                 p.file == L"nile" || p.file == L"canopic" ? 2.
+                                 : p.mask                                  ? 1.
+                                                                           : -1.,
+                                 double(r.version)};
+        }
+        if (lightingGrid >= 0) {
+            args.region = args.studyBox[lightingGrid];
+            args.local = args.studyInfo[lightingGrid];
         }
         args.history = {double(area), double(scenario), double(scenario > 0), 0};
         args.ice = {double(!iceDelta.empty()), double(iceIdx), 3276.7, double(!surround.empty())};
@@ -469,6 +469,9 @@ struct Renderer {
         args.options = {double(relief.side), double(basin.side), double(tex[5] != nullptr), double(state.bp())};
         args.water = {double(seaAge), levelNow(), double(!survey.empty()), plateauLevel()};
         args.window = {double(width), double(height), double(density), 0};
+        args.window.w = float(state.contourMetres);
+        auto controls = state.themeSettings();
+        args.themeSettings = {controls[0], controls[1], controls[2], controls[3]};
         ctx->UpdateSubresource(constants.Get(), 0, nullptr, &args, 0, 0);
         ctx->OMSetRenderTargets(1, target.GetAddressOf(), depthView.Get());
         ctx->ClearDepthStencilView(depthView.Get(), D3D11_CLEAR_DEPTH, 0, 0);
@@ -483,8 +486,8 @@ struct Renderer {
         ctx->VSSetShader(skyVs.Get(), nullptr, 0);
         ctx->PSSetShader(skyPs.Get(), nullptr, 0);
         ctx->Draw(3, 0);
-        ID3D11ShaderResourceView* views[38];
-        for (int i = 0; i < 38; i++)
+        ID3D11ShaderResourceView* views[77];
+        for (int i = 0; i < 77; i++)
             views[i] = tex[i].Get();
         ID3D11SamplerState* states[] = {samplers[0].Get(), samplers[1].Get()};
         ctx->PSSetSamplers(0, 2, states);
@@ -492,8 +495,8 @@ struct Renderer {
         int first = min(5, int(state.forestFrame()));
         views[18] = tex[18 + first].Get();
         views[19] = tex[19 + first].Get();
-        ctx->VSSetShaderResources(0, 38, views);
-        ctx->PSSetShaderResources(0, 38, views);
+        ctx->VSSetShaderResources(0, 77, views);
+        ctx->PSSetShaderResources(0, 77, views);
         ctx->IASetIndexBuffer(meshes[lod].Get(), DXGI_FORMAT_R32_UINT, 0);
         ctx->VSSetShader(vs.Get(), nullptr, 0);
         ctx->PSSetShader(ps.Get(), nullptr, 0);

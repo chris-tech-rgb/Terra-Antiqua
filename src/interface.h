@@ -52,6 +52,10 @@ void loadSources() {
     if (fs::exists(extra))
         rows(extra.wstring(), 7,
              [](auto& a) { sources.push_back({a[0], a[1], a[2], a[3], a[4], a[5], a[6]}); });
+    auto current = researchRoot / L"edition-sources.tsv";
+    if (fs::exists(current))
+        rows(current.wstring(), 7,
+             [](auto& a) { sources.push_back({a[0], a[1], a[2], a[3], a[4], a[5], a[6]}); });
 }
 struct UI {
     enum Action {
@@ -106,6 +110,18 @@ struct UI {
         MapClear,
         MapEarlier,
         MapLater,
+        MapControls,
+        MapReset,
+        MapSmooth,
+        MapRaw,
+        MapAuto,
+        DialDown,
+        DialEdit,
+        DialUp,
+        DialDown2,
+        DialEdit2,
+        DialUp2,
+        DialApply,
         GroupName = 80,
         Layer = 100,
         Tab = 160,
@@ -153,7 +169,9 @@ struct UI {
             });
         loadSources();
         checkData();
+        directory.load();
         loadNames();
+        groupDirectory();
     }
     bool enabled(int i) const {
         static const int ids[] = {0, 1, -1, -1, -1, 2, 4, 3, 7, 6, 1, 9, 8};
@@ -266,6 +284,7 @@ struct UI {
         gfx.chain->Present(1, 0);
     }
 #include "map_menu.h"
+#include "reference.h"
     void toolbar() {
         float x = W / 2 - 180;
         if (state.camera.dist < 4000000)
@@ -277,6 +296,9 @@ struct UI {
         text(L"Terra Antiqua", 66, 15, 210, 48, 24, white, 2);
         mapToggle();
         x = W - (windowMode.full ? 402 : 326);
+        box(x - 102, 18, 94, 44, 12, base, .95f, true);
+        button(BookToggle, x - 100, 22, 90, 36, tr(L"Directory"), bookOpen, 14, 600,
+               tr(L"Geographic directory  /  Ctrl+F"));
         box(x, 18, 258, 44, 12, base, .95f, true);
         button(Explore, x + 5, 23, 88, 34, tr(L"Explore"),
                panel == Tours || panel == Places || panel == Site || panel == Case);
@@ -293,7 +315,7 @@ struct UI {
               tr(windowMode.full ? L"Exit full screen  /  F11" : L"Full screen  /  F11"));
         if (windowMode.full)
             glyph(ExitApp, x + 40, 23, 34, 34, L"\uE8BB", tr(L"Close Terra Antiqua  /  Alt+F4"));
-        x = W - 64;
+        x = W - 64 - (bookOpen ? panelW + 10 : 0);
         float y = (H - 281) * .5f;
         box(x, y - 53, 44, 44, 12, base, .96f, true);
         button(NameMenu, x + 3, y - 49, 38, 36, L"Aa", panel == Names || nameBits != 0, 16, 600,
@@ -388,11 +410,15 @@ struct UI {
     }
     void info() {
         if (state.material >= 4 && panel == Closed) {
-            themeLegend(20, 82, true);
+            float h = themeLegend(20, 82, true);
+            mapControls(20, 82 + h + 6, 330, true);
             return;
         }
-        if (state.material == 0 && state.camera.dist > 3000000 && !state.direct && state.gain == 1)
+        if (state.material == 0 && state.camera.dist > 3000000 && !state.direct && state.gain == 1) {
+            if (panel == Closed)
+                mapControls(20, 82, 315, true);
             return;
+        }
         if (panel != Closed) {
             if (state.camera.dist > 3000000)
                 return;
@@ -423,6 +449,46 @@ struct UI {
                                 : tr(L"Sea model") + L"   " + to_wstring(state.epoch() * 500) + L" BP";
         if (activeRegion(state.camera.x, state.camera.y) && state.camera.dist < 900000)
             head = tr(L"Local reconstruction");
+        Str interpretation;
+        if (state.camera.dist < 1250000) {
+            auto& cam = state.camera;
+            for (auto& item : gfx.historicalLakes)
+                if (item.box.contains(cam.x, cam.y)) {
+                    head = tr(L"Lake scenario");
+                    interpretation = tr(L"No dated shoreline in this window");
+                    if (item.includes(state.year)) {
+                        if (item.exposed)
+                            head = tr(L"Exposed bed scenario");
+                        else
+                            head += L"   ·   " + decimal(item.level, 1) + L" m";
+                        interpretation = labelYear(item.start) + L" – " + labelYear(item.end);
+                        break;
+                    }
+                }
+            if (!state.direct && gfx.showDrainage)
+                for (int ph : gfx.currentPhases) {
+                    auto& p = gfx.phases[ph];
+                    if (p.mask.empty() || !p.box.contains(cam.x, cam.y))
+                        continue;
+                    head = tr(L"Indicative route");
+                    interpretation =
+                        tr(L"Water phases") + L"   ·   " + labelYear(p.start) + L" – " + labelYear(p.end);
+                    int lo = p.start, hi = p.end;
+                    for (auto& q : gfx.phases)
+                        if (q.id == p.id) {
+                            if (q.includes(state.year)) {
+                                lo = max(lo, q.start);
+                                hi = min(hi, q.end);
+                            }
+                            if (q.end < state.year)
+                                lo = max(lo, fromIndex(yearIndex(q.end) + 1));
+                            if (q.start > state.year)
+                                hi = min(hi, fromIndex(yearIndex(q.start) - 1));
+                        }
+                    interpretation = tr(L"Water phases") + L"   ·   " + labelYear(lo) + L" – " + labelYear(hi);
+                    break;
+                }
+        }
         text(head, x, y, 212, 22, 13, gold, 600);
         text(tr(L"Key") + L"  ›", x + 238, y, 53, 22, 13, muted, 600);
         y += 25;
@@ -440,7 +506,9 @@ struct UI {
         }
         if (state.material == 2)
             row(tr(L"Blue • lower    Orange • higher"), mint);
-        if (activeRegion(state.camera.x, state.camera.y) && state.camera.dist < 900000)
+        if (!interpretation.empty())
+            row(interpretation, mint);
+        else if (activeRegion(state.camera.x, state.camera.y) && state.camera.dist < 900000)
             row(waterCaption(activeRegion(state.camera.x, state.camera.y)), mint);
         else if (calderaBox.contains(state.camera.x, state.camera.y) && state.camera.dist < 90000)
             row(kameniLabel(), mint);
@@ -456,6 +524,7 @@ struct UI {
         else
             row(tr(L"Estimated land cover and sea"), muted);
         row(coordinate(state.camera.x, state.camera.y) + L"    ·    " + decimal(state.gain, 1) + L"×", muted);
+        mapControls(20, 82 + 36 + 22.f * lines + 6, 315, true);
     }
     void paint() {
         setup();
@@ -465,13 +534,17 @@ struct UI {
             return;
         if (panel == Point)
             profile(true);
+        bookActions.clear();
         paintNames();
         pins();
+        bookPin();
         info();
         toolbar();
         timeline();
         if (panel != Closed)
             drawer();
+        if (bookOpen)
+            bookDrawer();
         if (mapOpen)
             drawMaps();
         if (!hint.empty() && !drag && !edit && !mapOpen) {

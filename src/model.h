@@ -4,7 +4,7 @@ using Microsoft::WRL::ComPtr;
 namespace fs = std::filesystem;
 using Str = wstring;
 constexpr double PI = 3.141592653589793, Rad = PI / 180., Earth = 6371000.;
-fs::path dataRoot, preferences, reconstruction;
+fs::path dataRoot, preferences, reconstruction, researchRoot;
 void ensure(bool, const char*);
 map<unsigned, unsigned> changedGround;
 // Sparse edits in source-grid coordinates are applied before any contours,
@@ -263,6 +263,66 @@ struct State {
     int year = -300, material = 0, selected = -1, speed = 2, variant = 0;
     bool playing = false, direct = false;
     int bookmark = -1000, ridgeChoice = -1;
+    // Display controls are independent of time, camera pose and terrain geometry.
+    int contourMetres = 0; // zero selects automatic spacing
+    struct Dial {
+        const wchar_t* title = nullptr;
+        int low = 0, high = 0, step = 1, initial = 0;
+    };
+    static Dial dial(int mode, int field) {
+        bool second = field == 1;
+        switch (mode) {
+        case 0: return {second ? L"Reflections (%)" : L"Texture (%)", 0, 200, 10, 100};
+        case 1: return {second ? L"Depth scale (%)" : L"Height scale (%)", 10, 400, 10, 100};
+        case 2: return second ? Dial{L"Local change (%)", 0, 100, 10, 100}
+                              : Dial{L"Sea colour limit (m)", 1, 50, 1, 12};
+        case 4: return {L"Interval", 1, 5000, 1, 0};
+        case 5: return second ? Dial{L"Light elevation", 1, 90, 5, 45}
+                              : Dial{L"Light azimuth", 0, 359, 15, 315};
+        case 7: return {L"Aspect sector", 0, 8};
+        case 9: return {L"Surface class", 0, 3};
+        case 14: return {L"Biome group", 0, 9};
+        case 17: return {L"Radius (km)", 1, 100, 1, 5};
+        }
+        auto range = [&](const wchar_t* a, const wchar_t* b, int lo, int hi, int step) {
+            return Dial{second ? b : a, lo, hi, step, second ? hi : lo};
+        };
+        switch (mode) {
+        case 6: return range(L"Min slope (deg)", L"Max slope (deg)", 0, 90, 5);
+        case 8: return range(L"Min depth (m)", L"Max depth (m)", 0, 12000, 100);
+        case 10: return range(L"Min change (cm)", L"Max change (cm)", -10000, 10000, 10);
+        case 11:
+        case 12: return range(L"Min temp. (°C)", L"Max temp. (°C)", -100, 60, 1);
+        case 13: return range(L"Min precip. (mm/yr)", L"Max precip. (mm/yr)", 0, 30000, 100);
+        case 15: return range(L"Min forest (%)", L"Max forest (%)", 0, 100, 5);
+        case 16: return range(L"Min gap (°C)", L"Max gap (°C)", 0, 100, 1);
+        }
+        return {};
+    }
+    static bool hasRange(int mode) {
+        return mode == 6 || mode == 8 || (mode >= 10 && mode <= 16 && mode != 14);
+    }
+    static bool hasClass(int mode) { return mode == 7 || mode == 9 || mode == 14; }
+    static array<int, 2> defaults(int mode) {
+        return {dial(mode, 0).initial, mode == 14 ? 1 : dial(mode, 1).initial};
+    }
+    array<array<int, 2>, 18> mapValues = [] {
+        array<array<int, 2>, 18> values{};
+        for (int i = 0; i < int(values.size()); ++i)
+            values[i] = defaults(i);
+        return values;
+    }();
+    int contourInterval() const {
+        if (contourMetres)
+            return contourMetres;
+        auto d = camera.dist;
+        return d < 60000 ? 50 : d < 250000 ? 100 : d < 1000000 ? 250 : d < 4000000 ? 500 : 1000;
+    }
+    array<double, 4> themeSettings() const {
+        auto v = mapValues[material];
+        auto d = defaults(material);
+        return {double(v[0]), double(v[1]), double(v[0] != d[0]), double(v[1] != d[1])};
+    }
     int bp() const { return 1950 - year - (year < 0); }
     double climateFrame() const { return clamp((3000. - bp()) / 500., 0., 3.); }
     double forestFrame() const { return clamp((3000. - bp()) / 250., 0., 6.); }
@@ -295,10 +355,11 @@ struct State {
             return 2;
         return 0;
     }
-    int historyIndex() const {
-        if (history() == 1)
+    int historyIndex(int loaded=-1) const {
+        if (loaded<0) loaded=history();
+        if (loaded == 1)
             return year <= -350 ? variant % 3 + 1 : 0;
-        if (history() == 2)
+        if (loaded == 2)
             return year <= -451 ? 1 : 2;
         return 0;
     }
@@ -355,6 +416,7 @@ struct V4 {
 struct Scene {
     V4 eye, right, up, look, center, grid, dates, region, local, history, ice, environment, window, relief,
         basin, options, water, channels, lakeBox, lakeArgs;
+    V4 studyBox[10], studyInfo[10], themeSettings, stageBox[8], stageInfo[8];
 };
 struct Camera {
     V3 eye, right, up, look;

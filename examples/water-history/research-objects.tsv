@@ -1,0 +1,4 @@
+id	category	lon	lat	en	zh	region	aliases	source
+basin-lop	2	90.55	40.25	Lop Nur		Asia	Lop Nor|Lop Lake|Puchang Sea	Shao et al.
+volcano-kameni	4	25.397	36.403	Kameni islands		Europe	Kameni|Santorini	GVP 212040
+plain-ravenna	7	11.95	44.4	Ravenna coastal plain		Europe	Ravenna	Published surface grids

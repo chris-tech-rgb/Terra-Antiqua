@@ -1,6 +1,6 @@
 # Terra Antiqua
 
-Terra Antiqua is a native 64-bit Windows globe for exploring physical geography from **1000 BCE through 500 CE**. It opens at **300 BCE**, facing the eastern Mediterranean. Zoom from the globe to a coastal plain, select a point for a terrain profile, then press **C** to compare two ancient dates from the same camera.
+Terra Antiqua is a native 64-bit Windows globe for exploring physical geography from **1000 BCE through 500 CE**. It opens at **300 BCE**, facing the eastern Mediterranean. Zoom from the globe to a coastal plain, hold Ctrl and click a point for a terrain profile, then press **C** to compare two ancient dates from the same camera.
 
 Natural view uses modelled vegetation, pollen-based forest estimates, terrain, waterways and optional palaeoclimate to suggest how the landscape may have looked. The renderer generates colour and lighting from these fields. Modern elevation and bathymetry remain the physical reference where no dated surface is available. The evidence catalog links individual places to their sources.
 
@@ -64,6 +64,12 @@ The following commands are optional. They add the three [climate fields](docs/cl
 | Interpreted regional coasts, including two readings of Tyre | The [converter](docs/geometry.md#regional-inputs-for-the-extended-installation) needs separately obtained digitisations. The public build works without the earlier web edition. |
 | Languages | The public interface opens in English. An optional matching translation pack enables a language switch in Settings. |
 
+## Directory and water history
+
+**Directory** opens the right-hand catalogue. Select **Geographic changes** to compare published stages, or press **Ctrl+F** to find features, aliases or recorded historical forms. The [water history guide](docs/water-history.md) describes the comparisons and the supporting data. See [offline editions](docs/editions.md) for preparation, validation, preview, installation and rollback. The feature index, research editions and multilingual files are optional local data.
+
+Reading or following an internal link keeps the camera, time and playback. Use **Locate** to move explicitly. Selecting a comparison date in an article pauses playback and shows the study area. The catalogue and text remain static as the map changes. The left profile supplies live measurements. Feature names and approximate reference extents do not establish their ancient use or shape.
+
 ## Using the globe
 
 - With the [optional physical geography pack](docs/engineering.md), select **Aa** on the right for ten categories of names. **L** toggles your selection. Names are off at launch. They are contemporary orientation aids.
@@ -74,8 +80,8 @@ Each launch fills the monitor under the pointer, including the taskbar area. **F
 
 - **Drag** to turn the globe. Use the wheel or **+ / −** to zoom. Camera distance runs from **8.5 to 22,000 km** in every view and location. **Right-drag** or **Shift-drag** to orbit and tilt. The up and down arrows adjust tilt. The **N** button restores an overhead, north-up view. **Home** restores the opening camera and true vertical scale while keeping the date.
 - **Explore** opens guided landscapes and searchable records. **Sources** opens the research register. The question mark opens the map key. Scroll within a panel to read more.
-- **Click terrain** to draw an A–B profile across the selected location. The gold trace shows the reference surface. Nearby records are ranked by distance to their study coordinates. A nearby study may cover only part of the area.
-- Open **Maps** or press **M** for the [18-map picker](docs/map-themes.md). It groups physical views, water, terrain, climate and vegetation. Click the search field to filter by a map name in English or the active language. Enter opens the first result. Escape dismisses the menu. The map key gives units, periods and limitations.
+- **Click a mapped feature or label** to read it in the directory. Overlapping results list the candidates. **Ctrl+click terrain** to draw an A–B profile across the selected location. The gold trace shows the reference surface. Nearby records are ranked by distance to their study coordinates. A nearby study may cover only part of the area.
+- Open **Maps** or press **M** for the [18-map picker](docs/map-themes.md). It groups physical views, water, terrain, climate and vegetation. Use **Map settings** to adjust the active theme. Click the search field to filter by a map name in English or the active language. Enter opens the first result. Escape dismisses the menu. The map key gives units, periods and limitations.
 - **1–4** select Natural, Relief, Water and Evidence within the same menu. All 18 views share terrain, date, camera, selection and playback. Evidence distinguishes sample sites from wider study areas and hatches interpreted features. **Sample sites only** filters study markers and suppresses local coastline interpretations. Other environmental models remain active.
 - **Space** plays or pauses. Cycle the speed control through 1, 10, 50, 100 and 250 years per second. Playback stops at 500 CE. Starting again returns to 1000 BCE. Drag the slider or step with **Left / Right**. The calendar has 1,500 positions and skips year zero.
 - **Select the year** to type a positive number. Choose BCE or CE using the era button or **B / C** while editing. Press **Enter** to apply.

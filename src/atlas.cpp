@@ -22,6 +22,7 @@
 #include "model.h"
 #include "renderer.h"
 #include "window.h"
+#include "gazetteer.h"
 #include "interface.h"
 
 bool dirty = true, ready = false;
@@ -121,6 +122,8 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     return DefWindowProc(h, msg, w, l);
 }
 #include "verify.h"
+#include "contour_test.h"
+#include "directory_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -143,6 +146,28 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
             reconstruction = fs::path(path);
     }
     try {
+        researchRoot = reconstruction;
+        auto editions = dataRoot / L"editions";
+        if (test) {
+            wchar_t path[32768] = {};
+            auto n = GetEnvironmentVariableW(L"TERRA_TEST_EDITIONS", path, 32768);
+            if (n && n < 32768)
+                editions = path;
+            n = GetEnvironmentVariableW(L"TERRA_TEST_OUTPUT", path, 32768);
+            if (n && n < 32768) {
+                base = path;
+                fs::create_directories(base);
+            }
+        }
+        string selected;
+        if (!test || reconstruction == dataRoot / L"engineering") {
+            ifstream(editions / L"current.txt") >> selected;
+            if (!selected.empty() &&
+                selected.find_first_not_of(
+                    "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_-") == string::npos &&
+                fs::exists(editions / selected / L"manifest.json"))
+                researchRoot = editions / selected;
+        }
         readEdits(L"scope", 14400 * 7200, [](unsigned i, unsigned v) {
             ensure(v >= 1 && v <= 4, "Unknown terrain edit");
             changedGround[i] = v;
@@ -158,6 +183,15 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         }
         if (!localeText.empty() && fs::exists(reconstruction / L"language.tsv"))
             rows((reconstruction / L"language.tsv").wstring(), 2, [](auto& a) { localeText[a[0]] = a[1]; });
+        if (test) {
+            wchar_t path[32768] = {};
+            auto count = GetEnvironmentVariableW(L"TERRA_TEST_RESEARCH", path, 32768);
+            if (count && count < 32768)
+                researchRoot = fs::path(path);
+        }
+        if (!localeText.empty() && fs::exists(researchRoot / L"directory-language.tsv"))
+            rows((researchRoot / L"directory-language.tsv").wstring(), 2,
+                 [](auto& a) { localeText[a[0]] = a[1]; });
         loadCatalog();
         ui.load();
         WNDCLASSW wc{};
@@ -185,7 +219,17 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         gfx.load();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-maps") != Str::npos)
+            if (Str(command).find(L"--verify-directory") != Str::npos)
+                verifyDirectory(base / L"Directory");
+            else if (Str(command).find(L"--verify-history") != Str::npos)
+                verifyHistory(base / L"History", false);
+            else if (Str(command).find(L"--verify-edition") != Str::npos)
+                verifyHistory(base / L"Edition", true);
+            else if (Str(command).find(L"--verify-settings") != Str::npos)
+                verifyContourSettings(base / L"Settings");
+            else if (Str(command).find(L"--verify-rivers") != Str::npos)
+                verifyRivers(base / L"Rivers");
+            else if (Str(command).find(L"--verify-maps") != Str::npos)
                 verifyMaps(base / L"Maps");
             else if (Str(command).find(L"--verify-lakes") != Str::npos)
                 verifyLakes(base / L"Lakes");

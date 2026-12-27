@@ -1,0 +1,411 @@
+#pragma once
+// The directory is independent of State. A witness dates a record, not a cursor.
+struct Gazetteer {
+    struct Entry {
+        Str key, en, zh, region, aliases, source, words;
+        int category = 0;
+        double x = 0, y = 0;
+        int sourceRow = -1;
+        vector<int> testimony, works, related;
+        int shapes = 0;
+        double west = 180., south = 90., east = -180., north = -90.;
+    };
+    struct Part {
+        unsigned row, kind, first, count;
+        int w, s, e, n;
+    };
+    struct XY {
+        int x, y;
+    };
+    static_assert(sizeof(Part) == 32 && sizeof(XY) == 8);
+    vector<Entry> all;
+    map<Str, int> byKey;
+    vector<unsigned> offsets, refs;
+    vector<Part> parts;
+    vector<XY> points;
+    vector<int> labels, river;
+    vector<vector<Str>> names, works, changes;
+    map<int, vector<pair<Str, int>>> links;
+    map<int, pair<Str, Str>> gauges;
+    int physical = 0;
+    static Str fold(const Str& raw) {
+        if (raw.empty())
+            return {};
+        Str text(raw.size() * 3 + 16, 0);
+        int n = LCMapStringEx(LOCALE_NAME_INVARIANT, LCMAP_LOWERCASE | LCMAP_HALFWIDTH, raw.c_str(),
+                              int(raw.size()), text.data(), int(text.size()), nullptr, nullptr, 0);
+        if (n)
+            text.resize(n);
+        else
+            text = lower(raw);
+        Str buf(text.size() * 4 + 8, 0);
+        if (any_of(text.begin(), text.end(), [](wchar_t c) { return c >= 0x3400 && c <= 0x9fff; })) {
+            int z = LCMapStringEx(L"zh-CN", LCMAP_SIMPLIFIED_CHINESE, text.c_str(), int(text.size()),
+                                  buf.data(), int(buf.size()), nullptr, nullptr, 0);
+            if (z)
+                text.assign(buf.data(), z);
+        }
+        int count = FoldStringW(MAP_COMPOSITE | MAP_FOLDCZONE, text.c_str(), int(text.size()), buf.data(),
+                                int(buf.size()));
+        if (count)
+            text.assign(buf.data(), count);
+        Str result;
+        for (auto c : text) {
+            if (c >= 0x300 && c <= 0x36f)
+                continue;
+            if (c < 128 && !iswalnum(c))
+                continue;
+            if (c == 0x2019 || c == 0x2018 || c == 0x2010 || c == 0x2013 || c == 0x00b7 || c == 0x3000)
+                continue;
+            switch (c) {
+            case 0x3c2:
+                c = 0x3c3;
+                break;
+            case 0xf8:
+                c = 'o';
+                break;
+            case 0x142:
+                c = 'l';
+                break;
+            case 0x131:
+                c = 'i';
+                break;
+            case 0xdf:
+                result += L"ss";
+                continue;
+            case 0xe6:
+                result += L"ae";
+                continue;
+            case 0x153:
+                result += L"oe";
+                continue;
+            }
+            result += c;
+        }
+        return result;
+    }
+    int find(const Str& id) const {
+        auto i = byKey.find(id);
+        return i == byKey.end() ? -1 : i->second;
+    }
+    static Str bi(const Str& value) {
+        auto bar = value.find(L'|');
+        if (bar == Str::npos)
+            return value;
+        return chinese ? value.substr(bar + 1) : value.substr(0, bar);
+    }
+    static Str localized(Str name) {
+        if (!chinese || name.empty())
+            return name;
+        Str buf(name.size() * 2 + 1, 0);
+        int n = LCMapStringEx(L"zh-CN", LCMAP_SIMPLIFIED_CHINESE, name.c_str(), int(name.size()), buf.data(),
+                              int(buf.size()), nullptr, nullptr, 0);
+        if (n)
+            name.assign(buf.data(), n);
+        return name;
+    }
+    static Str title(const Entry& e) {
+        auto& name = chinese && !e.zh.empty() ? e.zh : e.en;
+        if (name.starts_with(L"Unnamed "))
+            return tr(name) + L" · " + e.key;
+        return name.empty() ? tr(L"Unnamed feature") + L" · " + e.key : localized(name);
+    }
+    static Str kind(int k) {
+        static const wchar_t* group[] = {L"Oceans and seas",
+                                         L"Bays, straits and fjords",
+                                         L"Natural lakes",
+                                         L"Rivers and falls",
+                                         L"Islands and archipelagos",
+                                         L"Peninsulas, coasts and capes",
+                                         L"Mountain ranges",
+                                         L"Plateaus, plains and hills",
+                                         L"Valleys and basins",
+                                         L"Deserts, deltas and wetlands",
+                                         L"Evidence",
+                                         L"Water study",
+                                         L"Waterworks",
+                                         L"Landscape",
+                                         L"Geographic changes"};
+        return tr(group[clamp(k, 0, 14)]);
+    }
+    int add(Entry e) {
+        int i = int(all.size());
+        ensure(!e.key.empty() && abs(e.y) <= 90 && abs(e.x) <= 180 && e.category >= 0 && e.category <= 14 &&
+                   byKey.emplace(e.key, i).second,
+               "Invalid feature index");
+        e.words = L"|" + fold(e.en) + L"|" + fold(e.zh) + L"|" + fold(e.key) + L"|";
+        wistringstream in(e.aliases);
+        Str word;
+        while (getline(in, word, L'|'))
+            e.words += fold(word) + L"|";
+        all.push_back(std::move(e));
+        return i;
+    }
+    template <class T> static void take(ifstream& f, vector<T>& v, unsigned n) {
+        auto start = f.tellg();
+        f.seekg(0, ios::end);
+        ensure(start >= 0 && f.tellg() - start >= streamoff(size_t(n) * sizeof(T)), "Invalid feature block");
+        f.seekg(start);
+        v.resize(n);
+        if (n)
+            ensure(bool(f.read((char*)v.data(), size_t(n) * sizeof(T))), "Truncated feature block");
+    }
+    template <class F> void use(const Str& file, int n, F accept) {
+        auto path = (file == L"hydro-notes" ? reconstruction : researchRoot) / (file + L".tsv");
+        if (fs::exists(path))
+            rows(path.wstring(), n, accept);
+    }
+    void connect(int a, int b) {
+        if (a < 0 || b < 0 || a == b)
+            return;
+        for (auto [u, v] : {pair{a, b}, pair{b, a}}) {
+            auto& related = all[u].related;
+            if (std::find(related.begin(), related.end(), v) == related.end())
+                related.push_back(v);
+        }
+    }
+    void load() {
+        auto loadObject = [&](auto& a) {
+            Entry e;
+            e.key = a[0];
+            e.category = stoi(a[1]);
+            e.x = stod(a[2]);
+            e.y = stod(a[3]);
+            e.en = a[4];
+            e.zh = a[5];
+            e.region = a[6];
+            e.aliases = a[7];
+            e.source = a[8];
+            add(std::move(e));
+        };
+        use(L"objects", 9, loadObject);
+        physical = int(all.size());
+        if (physical) {
+            ifstream f(researchRoot / L"objects.bin", ios::binary);
+            unsigned h[5] = {};
+            ensure(bool(f.read((char*)h, sizeof(h))) && h[0] == 0x314f4154 && int(h[1]) == physical,
+                   "Feature geometry edition mismatch");
+            take(f, offsets, 64801);
+            take(f, refs, h[4]);
+            take(f, parts, h[2]);
+            take(f, points, h[3]);
+            ensure(offsets.front() == 0 && is_sorted(offsets.begin(), offsets.end()) &&
+                       offsets.back() == refs.size() && f.peek() == EOF,
+                   "Feature directory bounds");
+            for (auto i : refs)
+                ensure(i < parts.size(), "Invalid feature reference");
+            for (auto& p : parts)
+                ensure(p.row < h[1] && p.kind <= 2 && size_t(p.first) + p.count <= points.size(),
+                       "Invalid feature shape");
+            for (auto& p : parts) {
+                auto& e = all[p.row];
+                e.shapes++;
+                e.west = min(e.west, p.w * 1e-6);
+                e.east = max(e.east, p.e * 1e-6);
+                e.south = min(e.south, p.s * 1e-6);
+                e.north = max(e.north, p.n * 1e-6);
+            }
+            use(L"objects-labels", 1, [&](auto& a) { labels.push_back(find(a[0])); });
+            use(L"river-ids", 1, [&](auto& a) { river.push_back(find(a[0])); });
+        }
+        use(L"supplementary-objects", 9, loadObject);
+        use(L"research-objects", 9, loadObject);
+        map<Str, Str> titles[2];
+        for (int i : {0, 1}) {
+            Str path = i ? L"records.zh.tsv" : L"records.tsv";
+            if (fs::exists(dataRoot / path))
+                rows(path, 15, [&](auto& a) { titles[i][a[0]] = a[8]; });
+        }
+        for (auto& r : records) {
+            Entry e;
+            e.key = L"site-" + r.id;
+            e.category = 10;
+            e.x = r.x;
+            e.y = r.y;
+            e.en = titles[0][r.id];
+            e.zh = titles[1][r.id];
+            e.source = r.id;
+            add(std::move(e));
+        }
+        int row = 0;
+        use(L"hydro-notes", 10, [&](auto& a) {
+            Entry e;
+            e.sourceRow = row++;
+            e.x = stod(a[0]);
+            e.y = stod(a[1]);
+            e.key = L"study-" + a[0] + L"-" + a[1] + L"-" + a[3];
+            e.category = 11;
+            e.en = a[5];
+            e.zh = a[7];
+            e.source = a[9];
+            if (byKey.contains(e.key))
+                e.key += L"-" + to_wstring(row);
+            add(std::move(e));
+        });
+        use(L"changes", 16, [&](auto& a) {
+            Entry e;
+            e.sourceRow = int(changes.size());
+            e.key = a[0];
+            e.x = stod(a[2]);
+            e.y = stod(a[3]);
+            e.category = 14;
+            e.en = a[7];
+            e.zh = a[8];
+            e.source = a[15];
+            changes.push_back(a);
+            int index = add(std::move(e));
+            wistringstream refs(a[1]);
+            Str key;
+            while (getline(refs, key, L'|')) {
+                int target = find(key);
+                ensure(target >= 0, "Unknown change target");
+                connect(index, target);
+                all[index].words += fold(all[target].en) + L"|" + fold(all[target].zh) + L"|";
+            }
+        });
+        auto note = [&](auto& a) {
+            int j = find(a[0]);
+            ensure(j >= 0, "Unknown name reference");
+            all[j].testimony.push_back(int(names.size()));
+            for (int i : {1, 2})
+                all[j].words += fold(a[i]) + L"|";
+            names.push_back(a);
+        };
+        use(L"witnesses", 11, note);
+        use(L"attestations", 11, note);
+        use(L"hydraulic", 9, [&](auto& a) {
+            int j = find(a[0]);
+            ensure(j >= 0, "Unknown waterwork");
+            all[j].works.push_back(int(works.size()));
+            all[j].words += fold(a[3]) + L"|" + fold(a[4]) + L"|";
+            works.push_back(a);
+        });
+        use(L"gauge-sources", 3, [&](auto& a) { gauges[find(a[0])] = {a[1], a[2]}; });
+        use(L"object-links", 3, [&](auto& a) { connect(find(a[0]), find(a[2])); });
+        use(L"article-links", 3, [&](auto& a) {
+            int i = find(a[0]), j = find(a[2]);
+            if (i < 0 || j < 0 || i == j)
+                return;
+            links[i].push_back({a[1], j});
+            connect(i, j);
+        });
+        for (int i = 0; i < int(all.size()); ++i) {
+            auto scan = [&](const Str& text) {
+                size_t pos = 0;
+                while ((pos = text.find(L"[[", pos)) != Str::npos) {
+                    auto end = text.find_first_of(L"|:", pos + 2);
+                    if (end == Str::npos)
+                        break;
+                    connect(i, find(text.substr(pos + 2, end - pos - 2)));
+                    pos = end + 1;
+                }
+            };
+            for (int n : all[i].works) {
+                scan(works[n][5]);
+                scan(works[n][6]);
+            }
+            for (int n : all[i].testimony)
+                scan(names[n][10]);
+            if (all[i].category == 14) {
+                auto& a = changes[all[i].sourceRow];
+                scan(a[11]);
+                scan(a[12]);
+            }
+        }
+        auto year = [](const Str& value) { return value.empty() ? INT_MAX : stoi(value); };
+        for (auto& e : all) {
+            stable_sort(e.testimony.begin(), e.testimony.end(),
+                        [&](int a, int b) { return year(names[a][5]) < year(names[b][5]); });
+            stable_sort(e.works.begin(), e.works.end(),
+                        [&](int a, int b) { return year(works[a][1]) < year(works[b][1]); });
+        }
+    }
+    vector<int> search(const Str& query) const {
+        vector<int> result[4];
+        Str q = fold(query);
+        if (q.empty())
+            return {};
+        Str exact = L"|" + q + L"|", start = L"|" + q;
+        for (int i = 0; i < int(all.size()); ++i) {
+            auto& e = all[i];
+            if (e.words.find(q) == Str::npos)
+                continue;
+            int priority = e.words.find(exact) != Str::npos ? 0 : e.words.find(start) != Str::npos ? 2 : 3;
+            if (priority == 0 && e.category >= 10)
+                priority = 1;
+            result[priority].push_back(i);
+        }
+        for (int i = 1; i < 4; i++)
+            result[0].insert(result[0].end(), result[i].begin(), result[i].end());
+        return std::move(result[0]);
+    }
+    vector<int> nearby(double lon, double lat, double tolerance) const {
+        if (offsets.empty())
+            return {};
+        double aspect = max(.02, cos(lat * Rad)), dy = clamp(tolerance / 111195., .00025, .75),
+               dx = min(3., dy / aspect);
+        map<int, double> scores;
+        auto remember = [&](int row, double score) {
+            auto it = scores.find(row);
+            if (it == scores.end() || score < it->second)
+                scores[row] = score;
+        };
+        for (int y = max(0, int(90 - lat - dy)); y <= min(179, int(90 - lat + dy)); ++y)
+            for (int x = int(floor(180 + lon - dx)); x <= int(180 + lon + dx); ++x) {
+                int cell = y * 360 + (x + 360) % 360;
+                double px = (lon + (x < 0 ? 360 : x >= 360 ? -360 : 0)) * 1e6, py = lat * 1e6;
+                for (unsigned a = offsets[cell]; a < offsets[cell + 1]; a++) {
+                    auto& p = parts[refs[a]];
+                    if (px < p.w - dx * 1e6 || px > p.e + dx * 1e6 || py < p.s - dy * 1e6 ||
+                        py > p.n + dy * 1e6)
+                        continue;
+                    auto& e = all[p.row];
+                    double d = 1.e30;
+                    bool inside = false, prior = false;
+                    double ux = 0, uy = 0, fx = 0, fy = 0;
+                    auto edge = [&](double vx, double vy) {
+                        double u = vx - ux, v = vy - uy;
+                        if ((vy > 0) != (uy > 0) && ux - u * uy / v > 0)
+                            inside = !inside;
+                        double t = clamp(-(ux * u + uy * v) / max(1.e-12, u * u + v * v), 0., 1.);
+                        d = min(d, hypot(ux + t * u, uy + t * v));
+                    };
+                    for (unsigned k = 0; k < p.count; k++) {
+                        auto pt = points[p.first + k];
+                        if (pt.x == INT_MIN) {
+                            if (prior)
+                                edge(fx, fy);
+                            prior = false;
+                            continue;
+                        }
+                        double vx = (pt.x - px) * aspect, vy = pt.y - py;
+                        if (prior)
+                            edge(vx, vy);
+                        else {
+                            fx = vx;
+                            fy = vy;
+                            d = min(d, hypot(vx, vy));
+                        }
+                        ux = vx;
+                        uy = vy;
+                        prior = true;
+                    }
+                    if (p.kind == 2 && prior)
+                        edge(fx, fy);
+                    if (p.kind == 2 && inside)
+                        remember(p.row, (e.category == 2 ? 1.1 : 2.) +
+                                            log1p((p.e * 1. - p.w) * (p.n * 1. - p.s) * 1.e-12) * .1);
+                    else if (d <= dy * 1e6)
+                        remember(p.row, (p.kind == 2 ? 3. : 0.) + d / (dy * 1e6));
+                }
+            }
+        vector<pair<double, int>> order;
+        for (auto [row, score] : scores)
+            order.push_back({score, row});
+        sort(order.begin(), order.end());
+        vector<int> res;
+        for (auto [v, id] : order)
+            res.push_back(id);
+        return res;
+    }
+} directory;

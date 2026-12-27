@@ -5,12 +5,34 @@ struct DrainSegment {
     int rank;
     double startWidth, endWidth;
     unsigned reach = 0;
+    bool tentative = false;
 };
 vector<DrainSegment> drainage;
 vector<unsigned char> alluvial;
 Box riverBox{};
 double lastSpan = 0;
 bool showDrainage = true;
+// A surveyed bed is unavailable. Use the local relief on the centre of a
+// dated route as a cross-section datum, only where the channel resolves.
+// The two channels store radial support and support-weighted height.
+vector<short> datedWater;
+void dateSurface(double x, double y, double& z, int& wet) const {
+    if (datedWater.empty() || !showDrainage || state.direct || wet || !riverBox.contains(x, y) ||
+        state.camera.dist > 5200000)
+        return;
+    size_t k = 2 * riverBox.index(x, y, 3072, 3072);
+    short support = datedWater[k];
+    if (support < 16384)
+        return;
+    double dz = datedWater[k + 1] * 256. / support - z;
+    auto ease = [](double v) {
+        v = clamp(v, 0., 1.);
+        return v * v * (3. - 2. * v);
+    };
+    if (abs(dz) < 3)
+        z += dz * ease((3 - abs(dz)) * .5) * ease((support / 32767. - .5) * 4);
+    wet = 3;
+}
 // Short Natural Earth v5.0.0 Lake Centerline prefixes only. The key is
 // the exact screened TSV terminal in 1e-5 degrees. Comments give the
 // zero-based source centerline/lake rows. See docs/river-axes.md.
@@ -184,6 +206,8 @@ void lakeContact(double x, double y, int rank, double width, size_t tip, bool st
 int outletCount = 0, lakeCount = 0;
 void loadDrainage() {
     auto root = reconstruction / L"channel-form.tsv";
+    if (fs::exists(researchRoot / L"river-network.tsv"))
+        root = researchRoot / L"river-network.tsv";
     bool scaled = fs::exists(root);
     if (!scaled)
         root = reconstruction / L"river-axes.tsv";
@@ -220,6 +244,28 @@ void loadDrainage() {
     ifstream river(root);
     string row;
     unsigned reach = 0;
+    // Every end is a protected anchor, including ends lying on the interior
+    // of another path. Never move the main stem away from its tributary.
+    map<Mouth, unsigned> anchors;
+    while (getline(river, row)) {
+        auto tab = row.find('\t');
+        ensure(tab != string::npos && tab + 3 < row.size(), "Invalid river network");
+        auto end = row.find('\t', tab + 3);
+        string path = row.substr(tab + 3, end - tab - 3);
+        for (size_t offset : {size_t(0), path.rfind(' ') + 1}) {
+            istringstream input(path.substr(offset));
+            double a, b;
+            char sep;
+            ensure(bool(input >> a >> sep >> b) && sep == ',' && abs(a) <= 180 && abs(b) <= 90,
+                   "Invalid network end");
+            anchors[{int(lround(a * 100000)), int(lround(b * 100000))}]++;
+        }
+    }
+    river.clear();
+    river.seekg(0);
+    auto locked = [&](double x, double y) {
+        return anchors.contains({int(lround(x * 100000)), int(lround(y * 100000))});
+    };
     while (getline(river, row)) {
         ++reach;
         size_t head = drainage.size();
@@ -258,10 +304,13 @@ void loadDrainage() {
         for (size_t i = 1; i < vertices.size(); ++i) {
             auto [lon, lat] = vertices[i - 1];
             auto [e, n] = vertices[i];
-            double t = min(.19, .009 / max(1e-6, max(abs(e - lon), abs(n - lat))));
+            double t = min(.37, .012 / max(1e-6, max(abs(e - lon), abs(n - lat))));
+            double tail = locked(e, n) ? 0. : t;
+            if (locked(lon, lat))
+                t = 0;
             double u = i == 1 ? lon : lerp(lon, e, t), v = i == 1 ? lat : lerp(lat, n, t);
             double r = i == 1 ? scale.front() : lerp(scale[i - 1], scale[i], t);
-            if (i > 1) {
+            if (i > 1 && t > 0) {
                 // A short quadratic fillet stays inside the original corner
                 // triangle. The extra samples avoid rigid elbow joints.
                 double px = x, py = y, pw = previous;
@@ -276,9 +325,9 @@ void loadDrainage() {
                     pw = nw;
                 }
             }
-            x = i + 1 == vertices.size() ? e : lerp(e, lon, t);
-            y = i + 1 == vertices.size() ? n : lerp(n, lat, t);
-            previous = i + 1 == vertices.size() ? scale.back() : lerp(scale[i], scale[i - 1], t);
+            x = i + 1 == vertices.size() ? e : lerp(e, lon, tail);
+            y = i + 1 == vertices.size() ? n : lerp(n, lat, tail);
+            previous = i + 1 == vertices.size() ? scale.back() : lerp(scale[i], scale[i - 1], tail);
             drainage.push_back({u, v, x, y, rank, r, previous});
         }
         if (vertices.size() >= 2 && vertices.front() != vertices.back()) {
@@ -316,6 +365,8 @@ void pageDrainage() {
     // not a fixed-width screen stroke. The same outer margin encloses
     // both arms at a junction. No channel depth is carved from this proxy.
     vector<unsigned char> layer(n * n, 0);
+    datedWater.clear();
+    tex[76].Reset();
     // Distinct arms of a junction contribute once each, regardless of
     // how densely the reach was digitised. Restrict fairing to contacts.
     bool closeView = span <= 2;
@@ -324,60 +375,85 @@ void pageDrainage() {
     vector<int> junctions;
     const double metres = span * 111195 / n;
     const double margin = min(.2, 4300. / 111195 / max(.15, cos(y * Rad)));
-    for (auto& s : drainage) {
-        if (min(s.y, s.b) > b.n + margin || max(s.y, s.b) < b.s - margin || (span >= 64 && s.rank == 2))
-            continue;
-        double wrap = round((x - s.x) / 360) * 360;
-        if (min(s.x, s.a) + wrap > b.e + margin || max(s.x, s.a) + wrap < b.w - margin)
-            continue;
-        double u = (s.x + wrap - b.w) * n / span - .5, v = (b.n - s.y) * n / span - .5;
-        double du = (s.a - s.x) * n / span, dv = (s.y - s.b) * n / span;
-        double aspect = max(.15, cos((s.y + s.b) * .5 * Rad));
-        double floorRadius = 1.36 - .20 * s.rank;
-        double r0 = hypot(floorRadius, s.startWidth / (2 * metres));
-        double r1 = hypot(floorRadius, s.endWidth / (2 * metres));
-        double extra = 2 * max(r0, r1) / aspect + 2;
-        double norm = max(1e-9, du * du * aspect * aspect + dv * dv);
-        // Traverse along the major axis to avoid quadratic work on long diagonals.
-        bool horizontal = abs(du) > abs(dv);
-        double start = horizontal ? u : v, along = horizontal ? du : dv;
-        double base = horizontal ? v : u, across = horizontal ? dv : du;
-        int first = max(0, int(floor(start + min(0., along) - extra)));
-        int last = min(n - 1, int(ceil(start + max(0., along) + extra)));
-        for (int i = first; i <= last; ++i) {
-            double t = abs(along) < 1e-9 ? 0 : clamp((i - start) / along, 0., 1.);
-            double center = base + t * across;
-            int rowStart = max(0, int(floor(center - 1.5 * extra)));
-            int rowEnd = min(n - 1, int(ceil(center + 1.5 * extra)));
-            for (int j = rowStart; j <= rowEnd; ++j) {
-                int xx = horizontal ? i : j, yy = horizontal ? j : i;
-                double f = clamp(((xx - u) * du * aspect * aspect + (yy - v) * dv) / norm, 0., 1.);
-                double dx = (xx - u - du * f) * aspect, dy = yy - v - dv * f;
-                double radius = lerp(r0, r1, f);
-                double dist = (dx * dx + dy * dy) / (radius * radius);
-                if (dist >= 4)
-                    continue;
-                double lon = lerp(s.x, s.a, f), lat = lerp(s.y, s.b, f);
-                int k = globalBox.index(lon, lat, 14400, 7200);
-                if (wet[k] == 3 || wet[k] == 5 || deltaRisk(lon, lat))
-                    continue;
-                auto& value = layer[yy * n + xx];
-                unsigned char score = (unsigned char)int((1 - .5 * sqrt(dist)) * 255 + .5);
-                if (closeView) {
-                    int index = yy * n + xx;
-                    if (owner[index] && owner[index] != s.reach && min(value, score) > 0) {
-                        auto& second = other[index];
-                        if (!second)
-                            junctions.push_back(index);
-                        second = max(second, min(value, score));
+    auto render = [&](const vector<DrainSegment>& pieces) {
+        for (auto& s : pieces) {
+            if (min(s.y, s.b) > b.n + margin || max(s.y, s.b) < b.s - margin || (span >= 64 && s.rank == 2))
+                continue;
+            double wrap = round((x - s.x) / 360) * 360;
+            if (min(s.x, s.a) + wrap > b.e + margin || max(s.x, s.a) + wrap < b.w - margin)
+                continue;
+            double u = (s.x + wrap - b.w) * n / span - .5, v = (b.n - s.y) * n / span - .5;
+            double du = (s.a - s.x) * n / span, dv = (s.y - s.b) * n / span;
+            double aspect = max(.15, cos((s.y + s.b) * .5 * Rad));
+            // Keep far-view legibility separate from the physical footprint.
+            double r = s.startWidth / (2 * metres);
+            bool dated = !s.reach && r >= .55;
+            if (dated && datedWater.empty())
+                datedWater.resize(n * n * 2);
+            double floorRadius =
+                (.84 - .115 * s.rank) + (.5 - .06 * s.rank) * min(1., t.dist / (span * 42500.));
+            double r0 = hypot(floorRadius, s.startWidth / (2 * metres));
+            double r1 = hypot(floorRadius, s.endWidth / (2 * metres));
+            double extra = 2 * max(r0, r1) / aspect + 2;
+            double norm = max(1e-9, du * du * aspect * aspect + dv * dv);
+            // Traverse along the major axis to avoid quadratic work on long diagonals.
+            bool horizontal = abs(du) > abs(dv);
+            double start = horizontal ? u : v, along = horizontal ? du : dv;
+            double base = horizontal ? v : u, across = horizontal ? dv : du;
+            int first = max(0, int(floor(start + min(0., along) - extra)));
+            int last = min(n - 1, int(ceil(start + max(0., along) + extra)));
+            for (int i = first; i <= last; ++i) {
+                double t = abs(along) < 1e-9 ? 0 : clamp((i - start) / along, 0., 1.);
+                double center = base + t * across;
+                int rowStart = max(0, int(floor(center - 1.5 * extra)));
+                int rowEnd = min(n - 1, int(ceil(center + 1.5 * extra)));
+                for (int j = rowStart; j <= rowEnd; ++j) {
+                    int xx = horizontal ? i : j, yy = horizontal ? j : i;
+                    double f = clamp(((xx - u) * du * aspect * aspect + (yy - v) * dv) / norm, 0., 1.);
+                    double dx = (xx - u - du * f) * aspect, dy = yy - v - dv * f;
+                    double radius = lerp(r0, r1, f);
+                    double dist = (dx * dx + dy * dy) / (radius * radius);
+                    if (dist >= 4)
+                        continue;
+                    if (!currentPhases.empty() && superseded(s, lerp(s.x, s.a, f), lerp(s.y, s.b, f)))
+                        continue;
+                    if (dated && dist < 3) {
+                        double d = hypot(dx, dy) / r;
+                        if (d < 2) {
+                            int k = 2 * (yy * n + xx);
+                            double w = 1. - d * .5;
+                            if (datedWater[k] < w * 32767) {
+                                double level = heightAt(lerp(s.x, s.a, f), lerp(s.y, s.b, f), -2);
+                                if (abs(level) < 256) {
+                                    datedWater[k] = short(round(32767 * w));
+                                    datedWater[k + 1] = short(round(32767 * w * level / 256.));
+                                }
+                            }
+                        }
                     }
-                    if (score > value)
-                        owner[index] = s.reach;
+                    auto& value = layer[yy * n + xx];
+                    unsigned char score = (unsigned char)int((1 - .5 * sqrt(dist)) * 255 + .5);
+                    if (s.tentative)
+                        score = static_cast<unsigned char>(score * .74);
+                    if (closeView) {
+                        int index = yy * n + xx;
+                        if (owner[index] && owner[index] != s.reach && min(value, score) > 0) {
+                            auto& second = other[index];
+                            if (!second)
+                                junctions.push_back(index);
+                            second = max(second, min(value, score));
+                        }
+                        if (score > value)
+                            owner[index] = s.reach;
+                    }
+                    value = max(value, score);
                 }
-                value = max(value, score);
             }
         }
-    }
+    };
+    render(drainage);
+    for (auto i : currentPhases)
+        render(phases[i].links);
     for (int k : junctions) {
         // Rounded union near actual overlaps. Never connect separated
         // channels solely because their dry margins are close.
@@ -388,7 +464,7 @@ void pageDrainage() {
         bool overlap = false;
         for (int y0 = max(0, r - reach); !overlap && y0 <= min(n - 1, r + reach); y0 += max(1, reach / 6))
             for (int x0 = max(0, c - reach); x0 <= min(n - 1, c + reach); x0 += max(1, reach / 6)) {
-                if (other[y0 * n + x0] > 128) {
+                if (other[y0 * n + x0] >= 128) {
                     overlap = true;
                     break;
                 }
@@ -396,8 +472,39 @@ void pageDrainage() {
         if (!overlap)
             continue;
         double blend = max(0., 1. - (layer[k] - other[k]) / 128.);
-        double extra = blend * blend * 39 * min(1., other[k] / 80.);
+        // A wider inner curve at a confirmed confluence. Do not expand
+        // the opposite bank just because a tributary cap extends past it.
+        double extra = blend * blend * 50 * min(1., other[k] / 80.);
         layer[k] = (unsigned char)min(255., layer[k] + extra);
     }
+    if (closeView && !junctions.empty()) {
+        // Relax the shared outer margin using a bounded neighbourhood.
+        // Sampling the union, rather than each axis, removes cap-shaped
+        // protrusions and preserves wet cores and isolated thin reaches.
+        vector<pair<int, unsigned char>> edits;
+        int d = max(1, int(round(33. / metres)));
+        int e = max(1, int(round(d / max(.25, cos(y * Rad)))));
+        for (int k : junctions) {
+            int i = k % n, j = k / n;
+            if (i < e || j < d || i >= n - e || j >= n - d || layer[k] > 189 || layer[k] < 62 || other[k] < 20)
+                continue;
+            int sum = 0, strong = 0;
+            for (int dy : {-d, 0, d})
+                for (int dx : {-e, 0, e}) {
+                    int v = layer[k + dy * n + dx];
+                    sum += v;
+                    strong += v >= 128;
+                }
+            int delta = clamp(sum / 9 - int(layer[k]), -22, 25);
+            if (strong >= 5 && delta > 0)
+                edits.emplace_back(k, static_cast<unsigned char>(layer[k] + delta));
+            if (strong < 3 && delta < 0 && layer[k] < 152)
+                edits.emplace_back(k, static_cast<unsigned char>(layer[k] + delta));
+        }
+        for (auto [idx, v] : edits)
+            layer[idx] = v;
+    }
+    if (!datedWater.empty())
+        texture(76, DXGI_FORMAT_R16G16_SNORM, n, n, 4, datedWater.data());
     texture(34, DXGI_FORMAT_R8_UNORM, n, n, 1, layer.data(), true);
 }
