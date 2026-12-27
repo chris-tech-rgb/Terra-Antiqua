@@ -14,7 +14,7 @@ cbuffer Scene : register(b0) {
     float4 Ice;          // active, model index, multiplier, enabled
     float4 Environment; // climate and forest indices, climate and summer availability
     float4 Window;       // width, height, mesh count, terrain sampling level
-    float4 Relief, Basin, Options;
+    float4 Relief, Basin, Options, Hydro;
 };
 static const float R=6371000;
 static const float deg=57.2957795131;
@@ -41,6 +41,11 @@ Texture2D<float2> forestB : register(t19);
 Texture2D<float> terrainTile : register(t25);
 Texture2D<float> basinHeight : register(t26);
 Texture2D<float> basinEdge : register(t27);
+Texture2D<float2> archipelago : register(t28);
+Texture2D<float4> bedDepth : register(t29);
+Texture2D<float4> survey : register(t30);
+Texture2D<float2> upland : register(t31);
+Texture2D<float2> plateauTerrain : register(t32);
 SamplerState repeatX : register(s0);
 SamplerState bounded : register(s1);
 
@@ -88,7 +93,7 @@ Sample sampleWorld(float2 ll){
     uint wet=mask.Load(int3(coord(st,14400,7200),0));
     uint period=(uint)Dates.y;
     float rsl=sea.SampleLevel(repeatX,float2(st.x+.5/1800.,(st.y*900.+.5)/901.),0)[period]*327.67;
-    bool lake=wet==2;
+    bool lake=wet==2||wet==6;
     float level=lake?z:rsl;
     o.rsl=rsl;
     // The shelf grid gates a local elevation test. Never draw its raster cells.
@@ -174,6 +179,67 @@ Sample sampleWorld(float2 ll){
                 float weight=smoothstep(0,435,z)*smoothstep(0,3.1,max(0,coast.SampleLevel(repeatX,st,0)*4));
                 o.delta=dh*weight;z+=o.delta;o.kind=7;
             }
+        }
+    }
+    if(Hydro.x>0){
+        float2 b=here(ll,float4(14.5,58,19.5,60.5));
+        if(inside(b)){
+            float2 v=archipelago.SampleLevel(bounded,b,0);
+            float f=boundary(b);
+            shore=lerp(shore,v.x*10.58,f);
+            lake=v.y>.5;level=lake?max(0,z):0;
+            z=lerp(z,max(0,z),f);
+            o.kind=8;o.rsl=0;o.change=0;
+        }
+    }
+    if(Hydro.y>0){
+        float2 b=here(ll,float4(-69.1,-16.65,-68.55,-16.15));
+        if(inside(b)){
+            float4 a=bedDepth.SampleLevel(bounded,b,0);
+            if(a.z>.5&&ll.y< -16.217){shore=4;lake=false;}
+            // The near-shore land buffer keeps an unrelated coarse lake edge
+            // from shining through between the sounding grid and the slopes.
+            if(a.y>.5){
+                float floorZ=3810+a.x*327.67/a.y;
+                z=floorZ;level=Hydro.y;
+                o.bed=floorZ-level;
+                shore=clamp((floorZ-level)*1.7,-4,4);
+                lake=true;o.kind=9;o.rsl=0;o.change=0;
+            }
+        }
+    }
+    if(Hydro.z>0){
+        float2 b=here(ll,float4(31.14,21.71,31.54,22.26));
+        if(inside(b)){
+            float4 a=survey.SampleLevel(bounded,b,0);
+            z=lerp(z,a.x*3276.7,a.w);
+            if(a.w>.5){
+                lake=true;level=a.y*3276.7;
+                shore=a.z*327.67;
+                o.flow=1-smoothstep(0,20,shore);
+                o.kind=10;o.rsl=0;o.change=0;
+            }
+        }
+    }
+    if(Hydro.w>0){
+        float2 p=here(ll,float4(80,34,81,35));
+        if(Ice.w>0&&inside(p)){
+            float2 surround=plateauTerrain.SampleLevel(bounded,p,0);
+            z=lerp(z,5000+surround.x*3276.7,boundary(p));
+            if(ll.x>80.16&&ll.x<80.63&&ll.y>34.46&&ll.y<34.692){
+                shore=surround.y*10.58;
+                lake=true;level=z;
+            }
+        }
+        float2 b=here(ll,float4(80.30,34.54,80.60,34.70));
+        if(inside(b)){
+            float2 a=upland.SampleLevel(bounded,b,0);
+            float f=boundary(b);
+            float groundZ=5000+a.x*3276.7;
+            z=lerp(z,groundZ,f);
+            shore=lerp(shore,a.y*10.58,f);
+            lake=true;level=Hydro.w;
+            o.kind=11;o.rsl=0;o.change=0;
         }
     }
     o.shore=shore;o.water=shore<0?1:0;
@@ -305,10 +371,22 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
         o.y=.9/H;o.x=0;
         ny=(localZ.SampleLevel(bounded,b-o,0)-localZ.SampleLevel(bounded,b+o,0))*Local.y;
     }
+    if(Ice.w>0&&inside(here(ll,float4(80,34,81,35)))){
+        h=1./3600;
+        float2 b=here(ll,float4(80,34,81,35)),o=float2(h,0);
+        ex=(plateauTerrain.SampleLevel(bounded,b+o,0).x-plateauTerrain.SampleLevel(bounded,b-o,0).x)*3276.7;
+        ny=(plateauTerrain.SampleLevel(bounded,b-o.yx,0).x-plateauTerrain.SampleLevel(bounded,b+o.yx,0).x)*3276.7;
+    }
+    if(s.kind==10){
+        h=2./3600;float2 b=here(ll,float4(31.14,21.71,31.54,22.26)),o=float2(2./1440,0);
+        ex=(survey.SampleLevel(bounded,b+o,0).x-survey.SampleLevel(bounded,b-o,0).x)*3276.7;
+        o=float2(0,2./1980);
+        ny=(survey.SampleLevel(bounded,b-o,0).x-survey.SampleLevel(bounded,b+o,0).x)*3276.7;
+    }
     float2 gradient=float2(ex/max(.12,cos(ll.y/deg)),ny)/(2*h*111195.);
     float slope=min(.9,length(gradient));
     float3 smoothN=normalize(dir-float3(gradient,0)*min(4.,Grid.z));
-    float3 n=normalize(lerp(smoothN,normal,s.kind==6?.76:nearView*.20));
+    float3 n=normalize(lerp(smoothN,normal,s.kind==6?.76:s.kind>=9?.11:nearView*.20));
     float macroLight=.50+.56*saturate(dot(dir,sun));
     float light=lerp(macroLight,.53+.75*saturate(dot(n,sun)),nearView);
     light+=clamp(dot(smoothN-dir,sun)*1.26,-.24,.25)*(1-nearView);
@@ -317,6 +395,8 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     float fine=1-smoothstep(80000,510000,Grid.w);
     if(fine>0)textureDetail+=fine*(.56*rockNoise(p*2.25)+.26*rockNoise(p*22.5));
     float3 col=cover(ll,st,s,slope,textureDetail);
+    if(s.kind==9)col=lerp(col,float3(.61,.53,.36)*(1+.16*textureDetail),.33*smoothstep(0,4,3810-s.z));
+    if(s.kind==10)col=lerp(col,float3(.25,.335,.148)*(1+.18*textureDetail),s.flow*.74);
     float depth=max(0,-s.bed);
     float shelf=exp(-depth/58.);
     float3 deep=lerp(float3(.018,.063,.147),float3(.027,.148,.245),exp(-depth/1800.));
@@ -360,13 +440,23 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     // Unknown ancient water depth. Do not reveal a later island as a shoal.
     float3 unspecified=Dates.w==2?float3(.086,.306,.467):Dates.w==1?float3(.103,.342,.449):float3(.024,.124,.206);
     water=lerp(water,unspecified+textureDetail*.012,s.caldera);
+    if(s.kind==9)water=lerp(float3(.028,.159,.224),float3(.12,.382,.391),exp(-depth/5.))+textureDetail*.025;
+    if(s.kind==10)water=float3(.058,.254,.274)+textureDetail*.027;
+    if(s.kind==11)water=float3(.073,.292,.345)+textureDetail*.026;
+    if(Dates.w==2&&s.kind>=9)water=lerp(water,float3(.085,.38,.59),.35);
+    if(Dates.w==3&&s.kind>=8){
+        // Sparse diagonal ticks indicate the interpretation on the actual
+        // simulated water, without pretending the map window is a study limit.
+        float tick=1-smoothstep(.65,1.55,abs(frac((v.pos.x+v.pos.y)/15)-.5)*15);
+        water=lerp(water,float3(.28,.82,.78),.46*tick);
+    }
     float width=clamp(fwidth(s.shore)*.67,.002,1.2);
     float land=smoothstep(-width,width,s.shore);
     float3 lit=lerp(water*macroLight,col*light,land);
     float haze=pow(1-saturate(nd),3.3)*(1-nearView);
     lit=lerp(lit,float3(.18,.44,.76),haze*.58);
     lit+=float3(.13,.34,.57)*pow(1-saturate(nd),10)*(1-nearView);
-    float air=(1-exp(-length(Eye.xyz-v.rel)/360000.))*nearView;
+    float air=(1-exp(-length(Eye.xyz-v.rel)/640000.))*nearView;
     lit=lerp(lit,float3(.57,.69,.79),air*.65);
     return float4(saturate(lit),1);
 }

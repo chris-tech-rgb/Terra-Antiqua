@@ -218,7 +218,7 @@ void verify(fs::path root) {
         out << "Ravenna " << first << ", " << second << " m" << endl;
         pass(abs(first - 4.27) < .01 && abs(second - 10.53) < .01 && diff(a) > 1000,
              "Ravenna two buried horizons");
-        pass(abs(gfx.heightAt(11.95025,44.39975,1)-14.55)<.01,"Ravenna numeric control");
+        pass(abs(gfx.heightAt(11.95025, 44.39975, 1) - 14.55) < .01, "Ravenna numeric control");
     }
     if (ui.enabled(4)) {
         ui.visit(4);
@@ -242,7 +242,7 @@ void verify(fs::path root) {
         pass(gfx.maskIndex() == 2 && diff(a) > 0 && state.year == -332,
              "Tyre interpretations at the same date");
     }
-    for (int i = 6; i < (int)tours.size(); i++)
+    for (int i = 6; i < 13; i++)
         if (ui.enabled(i)) {
             ui.visit(i);
             frame();
@@ -276,80 +276,252 @@ void verify(fs::path root) {
         fs::remove(preferences);
     }
     ui.open(UI::Closed);
-    state=State{};
+    state = State{};
     // All navigation paths use the same inclusive camera interval.
-    for(auto location:vector<Pose>{{33.63,34.9},{-21.65,80.35},{-88,30.2},{116.75,43.43},{-68.92,-16.33}}){
-        for(int k=0;k<4;k++){
-            state.material=k;state.camera=location;
-            for(int year:{-1000,-1,1,500}){
-                state.changeYear(year);ui.zoom(200);
-                ensure(state.camera.dist==NearDistance,"Nonuniform near limit");
-                ui.key(VK_ADD);ensure(state.camera.dist==NearDistance,"Keyboard near limit");
-                ui.zoom(-200);ensure(state.camera.dist==FarDistance,"Nonuniform far limit");
+    for (auto location :
+         vector<Pose>{{33.63, 34.9}, {-21.65, 80.35}, {-88, 30.2}, {116.75, 43.43}, {-68.92, -16.33}}) {
+        for (int k = 0; k < 4; k++) {
+            state.material = k;
+            state.camera = location;
+            for (int year : {-1000, -1, 1, 500}) {
+                state.changeYear(year);
+                ui.zoom(200);
+                ensure(state.camera.dist == NearDistance, "Nonuniform near limit");
+                ui.key(VK_ADD);
+                ensure(state.camera.dist == NearDistance, "Keyboard near limit");
+                ui.zoom(-200);
+                ensure(state.camera.dist == FarDistance, "Nonuniform far limit");
             }
         }
     }
-    for(int i=0;i<(int)tours.size();++i)if(ui.enabled(i)){
-        ui.visit(i);ensure(state.camera.dist>=NearDistance&&state.camera.dist<=FarDistance,"Tour limit");
+    for (int i = 0; i < (int)tours.size(); ++i)
+        if (ui.enabled(i)) {
+            ui.visit(i);
+            ensure(state.camera.dist >= NearDistance && state.camera.dist <= FarDistance, "Tour limit");
+        }
+    for (int i = 0; i < (int)records.size(); ++i) {
+        ui.showSite(i);
+        ensure(state.camera.dist >= NearDistance && state.camera.dist <= FarDistance, "Site limit");
     }
-    for(int i=0;i<(int)records.size();++i){
-        ui.showSite(i);ensure(state.camera.dist>=NearDistance&&state.camera.dist<=FarDistance,"Site limit");
+    pass(true, "Uniform 8500 m to 22000000 m camera bounds across modes, places, tours and years");
+    ui.open(UI::Closed);
+    state = State{};
+    for (int k = 0; k < 4; k++) {
+        state.material = k;
+        state.camera = {33.63, 34.90, NearDistance, 28, 350};
+        frame(root / (L"cyprus-" + to_wstring(k) + L".png"));
+        state.camera = {25.426, 36.408, 16500, 42, 15};
+        frame(root / (L"caldera-" + to_wstring(k) + L".png"));
     }
-    pass(true,"Uniform 8500 m to 22000000 m camera bounds across modes, places, tours and years");
-    ui.open(UI::Closed);state=State{};
-    for(int k=0;k<4;k++){
-        state.material=k;
-        state.camera={33.63,34.90,NearDistance,28,350};
-        frame(root/(L"cyprus-"+to_wstring(k)+L".png"));
-        state.camera={25.426,36.408,16500,42,15};
-        frame(root/(L"caldera-"+to_wstring(k)+L".png"));
-    }
-    if(ui.enabled(11)){
-        int water=0;
-        auto dry=[&](double x,double y){gfx.heightAt(x,y,-1,&water);return !water;};
-        auto before=depth();
-        for(int yr:{-300,-197,46,47,48,500}){
-            state.changeYear(yr);state.material=0;frame();
-            ensure(!dry(25.397,36.404),"Younger Nea Kameni visible");
-            ensure(dry(25.382,36.3967)==(yr>47),"Wrong stage at Palea Kameni");
-            if(yr==500){
-                frame(root/L"caldera-late.png");
-                pass(diff(before)>75,"Kameni remnant changes mesh and transect after the 46-47 CE window");
+    if (ui.enabled(11)) {
+        int water = 0;
+        auto dry = [&](double x, double y) {
+            gfx.heightAt(x, y, -1, &water);
+            return !water;
+        };
+        auto before = depth();
+        state.material = 0;
+        state.changeYear(47);
+        frame();
+        before = depth();
+        for (int yr : {-300, -197, 46, 47, 48}) {
+            state.changeYear(yr);
+            state.material = 0;
+            frame();
+            ensure(!dry(25.397, 36.404), "Younger Nea Kameni visible");
+            ensure(dry(25.382, 36.3967) == (yr > 47), "Wrong stage at Palea Kameni");
+            if (yr == 48) {
+                frame();
+                pass(diff(before) > 75, "Kameni remnant changes mesh and transect after the 46-47 CE window");
                 synchronized();
             }
         }
     }
-    state=State{};state.camera={31.15,29.95,660000,23,0};frame(root/L"nile.png");
-    state=State{};
-    state.camera={25.428,36.413,NearDistance,41,15};
-    frame(root/L"island.png");synchronized();
-    state=State{};state.camera={30,35,1900000,0,0};frame(root/L"region.png");
-    state=State{};
-    vector<unsigned> earlier;double prevAge=9999;
-    for(int i=0;i<1500;i++){
+    if (ui.enabled(11)) {
+        state.changeYear(500);
+        frame(root / L"caldera-late.png");
+    }
+    for (int t = 13; t <= 16; t++)
+        if (ui.enabled(t)) {
+            state = State{};
+            ui.visit(t);
+            frame();
+            ui.open(UI::Closed);
+            Str stem = t == 13 ? L"titicaca" : t == 14 ? L"baltic" : t == 15 ? L"cataract" : L"longmu";
+            frame(root / (stem + L"-early.png"));
+            auto first = depth();
+            int low = 0, high = 0;
+            auto x = state.camera.x, y = state.camera.y;
+            double h = gfx.heightAt(x, y, -1, &low);
+            synchronized();
+            if (t == 16) {
+                pass(count(gfx.flooded.begin(), gfx.flooded.end(), 1) == 195675,
+                     "Longmu high connected component");
+                state.changeYear(-142);
+            } else
+                state.changeYear(500);
+            frame(root / (stem + L"-late.png"));
+            double z = gfx.heightAt(x, y, -1, &high);
+            out << "Regional terrain " << t << " from " << h << " to " << z << " water " << low << " to "
+                << high << endl;
+            if (t == 13)
+                pass(low == 0 && high == 2 && abs(h - 3800.58) < .1 && abs(z - 3805.22) < .1 &&
+                         diff(first) > 500,
+                     "Lago Menor shelf exposed then submerged");
+            if (t == 14)
+                pass(low == 1 && high == 0 && diff(first) > 100, "SGU local sea retreats from the bay");
+            if (t == 15)
+                pass(low == 2 && abs(h - 117) < .3, "Nubia channel elevation from corrected survey");
+            if (t == 16)
+                pass(count(gfx.flooded.begin(), gfx.flooded.end(), 1) == 172670 && abs(h - 5043) < .1 &&
+                         abs(z - 5030) < .1 && diff(first) > 100,
+                     "Two Longmu shoreline scenarios");
+            synchronized();
+            ui.open(UI::Case);
+            ui.currentTour = t;
+            frame();
+            if (t == 16) {
+                int j = gfx.ridge;
+                ui.action(UI::Variant);
+                frame();
+                pass(state.year == -142 && gfx.ridge != j, "Longmu alternative at a fixed cursor date");
+            }
+            ui.action(UI::Section);
+            frame(root / (stem + L"-profile.png"));
+            ui.open(UI::Closed);
+        }
+    if (gfx.hasBaltic) {
+        state = State{};
+        state.camera = {18.78, 59.78, NearDistance, 42, 0};
+        for (int age = 2900; age >= 1500; age -= 100) {
+            state.changeYear(age >= 1950 ? 1949 - age : 1950 - age);
+            frame();
+            ensure(gfx.seaAge == age, "SGU interval mismatch");
+            int w = 0;
+            gfx.heightAt(18.78, 59.78, -1, &w);
+            if (age == 2500 || age == 2400) {
+                ensure((age == 2500) == (w == 1), "Unexpected SGU local transition");
+                frame(root / (L"sgu-" + to_wstring(age) + L".png"));
+            }
+        }
+        pass(true, "15 SGU fields and nearest-scale bay crossing");
+    }
+    if (!gfx.levels.empty()) {
+        state = State{};
+        state.camera = {-69.00875, -16.5004167, NearDistance, 27, 20};
+        for (int i = 0; i < int(gfx.levels.size()); ++i) {
+            auto v = gfx.levels[i];
+            state.changeYear(v.label ? v.label : 1);
+            gfx.updateWater();
+            ensure(gfx.lakeRow == i, "Lake bin mismatch");
+        }
+        pass(true, "All 30 lake-level bins including the era boundary");
+    }
+    if (!gfx.survey.empty()) {
+        state = State{};
+        state.camera = {31.30625, 21.91264, NearDistance, 35, 0};
+        frame(root / L"cataract-near.png");
+        synchronized();
+    }
+    if (!gfx.plateau.empty()) {
+        state = State{};
+        state.camera = {80.36, 34.617, NearDistance, 44, 0};
+        int expected[] = {188949, 195675, 185226, 172670, 178465, 180209};
+        for (int j = 0; j < 6; j++) {
+            int age = ridges[j].age;
+            state.changeYear(age >= 1950 ? 1949 - age : 1950 - age);
+            frame();
+            ensure(gfx.ridge == j && count(gfx.flooded.begin(), gfx.flooded.end(), 1) == expected[j],
+                   "Lake connectivity");
+            if (j == 1 || j == 3)
+                frame(root / (L"longmu-" + Str(ridges[j].id) + L".png"));
+        }
+        pass(true, "All six shoreline levels use basin-connected water");
+        if (!gfx.surround.empty()) {
+            for (auto p :
+                 vector<Pose>{{80.24, 34.61, NearDistance, 0, 0}, {80.445, 34.50, NearDistance, 0, 0}}) {
+                state.camera = p;
+                frame();
+                int w = 0;
+                double sample = gfx.heightAt(p.x, p.y, -1, &w);
+                auto db = depth();
+                double z = gfx.camera.eye.z -
+                           gfx.args.eye.w / bit_cast<float>(db[(gfx.height / 2) * gfx.width + gfx.width / 2]);
+                out << "Neighbouring basin " << p.x << " E, " << p.y << " N, CPU " << sample << " m, GPU " << z
+                    << " m" << endl;
+                pass(w == 2 && sample > 5000 && abs(z - sample) < 1,
+                     "High-altitude neighbour retains its own datum");
+                state.camera.tilt = 49;
+                frame(root / (p.x < 80.3 ? L"sumxi-near.png" : L"south-near.png"));
+                synchronized();
+            }
+            state.camera = {80.30, 34.55, NearDistance, 57, 20};
+            frame(root / L"longmu-seam.png");
+        }
+    }
+    for (auto site : vector<Pose>{{32.75, 23.1}, {108.085, 30.353}}) {
+        int wet = gfx.wet[globalBox.index(site.x, site.y, 14400, 7200)];
+        ensure(wet == 3 || wet == 5, "Reservoir check");
+    }
+    pass(true, "Nasser and Three Gorges checkpoints retain no reservoir surface");
+    state = State{};
+    state.camera = {31.15, 29.95, 660000, 23, 0};
+    frame(root / L"nile.png");
+    state = State{};
+    state.camera = {25.428, 36.413, NearDistance, 41, 15};
+    frame(root / L"island.png");
+    synchronized();
+    state = State{};
+    state.camera = {30, 35, 1900000, 0, 0};
+    frame(root / L"region.png");
+    state = State{};
+    vector<unsigned> earlier;
+    double prevAge = 9999;
+    for (int i = 0; i < 1500; i++) {
         state.changeYear(fromIndex(i));
-        ensure(state.bp()==prevAge-1||i==0,"BP year gap");
-        prevAge=state.bp();
+        ensure(state.bp() == prevAge - 1 || i == 0, "BP year gap");
+        prevAge = state.bp();
     }
-    pass(true,"All 1500 cursor positions map to consecutive model ages");
-    for(int label:{-1000,-550,-1,1,250,500}){
-        state.changeYear(label);frame(root/(L"world-"+to_wstring(label)+L".png"));
-        out<<"Year "<<label<<", age "<<state.bp()<<" BP, sea "<<state.epoch()*500
-           <<" BP, climate position "<<state.climateFrame()<<", forest position "<<state.forestFrame()<<endl;
-        if(label==-1000){
-           gfx.draw(0); earlier=gfx.readback(false);gfx.canvas->EndDraw();
+    pass(true, "All 1500 cursor positions map to consecutive model ages");
+    for (int label : {-1000, -550, -1, 1, 250, 500}) {
+        state.changeYear(label);
+        frame(root / (L"world-" + to_wstring(label) + L".png"));
+        out << "Year " << label << ", age " << state.bp() << " BP, sea " << state.epoch() * 500
+            << " BP, climate position " << state.climateFrame() << ", forest position " << state.forestFrame()
+            << endl;
+        if (label == -1000) {
+            gfx.draw(0);
+            earlier = gfx.readback(false);
+            gfx.canvas->EndDraw();
         }
-        if(label==500){
-           gfx.draw(0); auto late=gfx.readback(false);gfx.canvas->EndDraw();
-           size_t changed=0;
-           for(size_t i=0;i<late.size();i++)changed+=late[i]!=earlier[i];
-           out<<"Different surface pixels without UI: "<<changed<<endl;
-           pass(changed>1000,"Ancient period changes the globe itself");
+        if (label == 500) {
+            gfx.draw(0);
+            auto late = gfx.readback(false);
+            gfx.canvas->EndDraw();
+            size_t changed = 0;
+            for (size_t i = 0; i < late.size(); i++)
+                changed += late[i] != earlier[i];
+            out << "Different surface pixels without UI: " << changed << endl;
+            pass(changed > 1000, "Ancient period changes the globe itself");
         }
     }
-    state=State{};
-    state.camera={27.32,37.565,47500,47,325};ui.gx=27.32;ui.gy=37.565;
-    ui.open(UI::Point);frame(root/L"field.png");
+    state = State{};
+    state.camera = {27.32, 37.565, 47500, 47, 325};
+    ui.gx = 27.32;
+    ui.gy = 37.565;
+    ui.open(UI::Point);
+    frame(root / L"field.png");
+    if (!localeText.empty()) {
+        ui.changeLanguage(true, false);
+        frame(root / L"field-zh.png");
+        if (ui.enabled(16)) {
+            ui.visit(16);
+            frame(root / L"longmu-zh.png");
+            ui.action(UI::Section);
+            frame(root / L"longmu-profile-zh.png");
+        }
+        ui.changeLanguage(false, false);
+    }
     ui.open(UI::Sources);
     frame();
     if (!sources.empty()) {

@@ -36,6 +36,8 @@ The basin builder requests one-degree Cloud Optimized GeoTIFFs from the [public 
 
 The name `Data/basin/{west}_{south}.i16` uses the **southwest** corner. For example, `25_36.i16` covers 25–26° E and 36–37° N. The script checks the source bounds and uses bilinear interpolation to place the surface on a uniform 1,200 × 1,200 grid for each degree. It multiplies heights by five, rounds and clips to the range −32,766 through 32,766. Multiply the resulting integers by 0.2 to recover nominal metres. To preserve exact zeros as possible flat water surfaces, any nonzero height that would round to zero receives the value +1. This convention can change the sign of a tiny negative height. Zero alone cannot determine whether a cell was sea, lake or dry land.
 
+The additional `--regional-only` pass writes 28 tiles into the same directory. Four cover the Titicaca area, 18 cover central Sweden and six cover the selected Nile reach. The renderer reads up to sixteen tiles in a moving window. The builder uses posting coordinates and an extra sample from neighbouring tiles along the east and south edges, extending the nearest sample if a neighbour is absent. It accounts for changes in longitude spacing at high latitudes. The output spacing does not improve the source resolution.
+
 GLO-90 is a digital surface model. It may include vegetation, infrastructure and buildings. It supplies no sea-floor depths. Cite [Copernicus DEM](https://doi.org/10.5270/ESA-c5d3d65) and retain the following modified-data notice from the [official licensing and citation guidelines](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM).
 
 > produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
@@ -58,7 +60,7 @@ Get-ChildItem ..\Data\relief\15_*.i16 | Group-Object Length | Select-Object Coun
 Get-ChildItem ..\Data\basin\*.i16 | Group-Object Length | Select-Object Count, Name
 ```
 
-The optional builders reuse cached inputs without a checksum manifest. The basin builder also skips output files of the expected length. To investigate a suspect file, use a fresh cache and output directory for that layer. File sizes establish structural consistency only.
+The optional builders reuse cached inputs without a checksum manifest. To investigate a suspect file, use a fresh cache and output directory for that layer. File sizes establish structural consistency only.
 
 ## Historical limits
 

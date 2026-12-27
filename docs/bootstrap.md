@@ -20,8 +20,8 @@ The build checks its output files. To verify an existing installation offline, r
 
 | Selection | First download | Generated files | Coverage |
 | --- | ---: | ---: | --- |
-| `--base-only` | 1.80 GB | 699 MB | Global relief, water and four sea-level slices, three global biome maps, seven European forest maps and three waterway grids |
-| Default | 1.93 GB | 811 MB | Base selection plus the extended Etna surface and water mask |
+| `--base-only` | 1.87 GB | 699 MB | Global relief, water and four sea-level slices, three global biome maps, seven European forest maps and three waterway grids |
+| Default | 2.00 GB | 811 MB | Base selection plus the extended Etna surface and water mask |
 | `--mountains` | Additional Copernicus tiles | 58 MB extra | Also builds elevation patches for Olympus, Santorini and the smaller Etna area |
 
 The estimates use decimal units and exclude Python packages. Allow several GB of disk space for originals, working files and outputs. The waterway build needs several GB of working memory in either configuration. The default builder runs the major conversions sequentially to limit peak memory use.
@@ -39,7 +39,7 @@ The offline `--check` operation confirms the required names and byte counts for 
 ## Sources and interpretation
 
 - [NOAA NCEI ETOPO 2022](https://doi.org/10.25921/fd45-gt74) supplies the modern ice surface, land relief and bathymetry. The builder resamples the [60 arcsecond grid](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/60s/60s_surface_elev_gtif/) to 90 arcseconds and rounds heights to metres.
-- [Natural Earth physical vectors](https://github.com/nvkelso/natural-earth-vector/tree/master/10m_physical) are public domain, at a 1:10 million scale. Land and selected lake classes supply the initial mask. The separate [waterways](waterways.md) step integrates HydroLAKES and GeoDAR, screens modern impoundments, and rasterises river and shore distances.
+- [Natural Earth physical vectors](https://github.com/nvkelso/natural-earth-vector/tree/master/10m_physical) are public domain, at a 1:10 million scale. Land and selected lake classes supply the initial mask. The separate [waterways](waterways.md) step integrates HydroLAKES, GeoDAR and Global Dam Watch, screens modern impoundments, and rasterises river and shore distances.
 - De Groeve et al., Universiteit van Amsterdam, [SLW140 2021](https://doi.org/10.21942/uva.20029220.v1) and [spatial relative sea level](https://doi.org/10.21942/uva.20029991.v2), both [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Shelf changes compare each selected model slice to the same model at 0 BP. Deep offshore cells lack a shelf classification. These models cannot resolve individual years, sediment accumulation or river migration.
 - [Global potential vegetation and European forest estimates](vegetation.md) use BIOME4 output and pollen reconstructions. Their windows and coverage differ. Files are supplied in both builds.
 - The default [Etna grids](imagery.md) use Copernicus GLO-30 elevation and the permanent-water class of ESA WorldCover. Their modern reference dates limit the interpretation of volcanic and coastal changes.

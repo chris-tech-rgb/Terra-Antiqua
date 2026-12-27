@@ -184,17 +184,16 @@ struct Patch {
     bool mask;
     int date;
 };
-const vector<Patch> patches = {
-    {L"etna2", {14.25, 37.2, 15.45, 38.4}, 4320, 4320, .2f, true, 0},
-    {L"aegean", {26.7, 37.2, 27.9, 38.25}, 4320, 3780, .1f, true, -300},
-    {L"tyre", {35.14, 33.21, 35.26, 33.33}, 1440, 1440, .1f, true, -332},
-    {L"pharos", {29.76, 31.12, 29.98, 31.30}, 1320, 1080, .1f, true, -331},
-    {L"pearl", {112.9, 21.90, 113.75, 22.65}, 3060, 2700, .1f, true, -550},
-    {L"mobile", {-88.7, 30.03, -87.3, 30.9}, 2800, 1740, 0, true, 0},
-    {L"canopic", {29.9, 30.95, 30.55, 31.54}, 1950, 1770, 0, true, -500},
-    {L"nile", {29.2, 30, 33, 31.95}, 3800, 1950, 0, true, -100},
-    {L"olympus", {22, 40, 23, 41}, 3600, 3600, .1f, false, 0},
-    {L"santorini", {25, 36, 26, 37}, 3600, 3600, .1f, false, 0}};
+const vector<Patch> patches = {{L"etna2", {14.25, 37.2, 15.45, 38.4}, 4320, 4320, .2f, true, 0},
+                               {L"aegean", {26.7, 37.2, 27.9, 38.25}, 4320, 3780, .1f, true, -300},
+                               {L"tyre", {35.14, 33.21, 35.26, 33.33}, 1440, 1440, .1f, true, -332},
+                               {L"pharos", {29.76, 31.12, 29.98, 31.30}, 1320, 1080, .1f, true, -331},
+                               {L"pearl", {112.9, 21.90, 113.75, 22.65}, 3060, 2700, .1f, true, -550},
+                               {L"mobile", {-88.7, 30.03, -87.3, 30.9}, 2800, 1740, 0, true, 0},
+                               {L"canopic", {29.9, 30.95, 30.55, 31.54}, 1950, 1770, 0, true, -500},
+                               {L"nile", {29.2, 30, 33, 31.95}, 3800, 1950, 0, true, -100},
+                               {L"olympus", {22, 40, 23, 41}, 3600, 3600, .1f, false, 0},
+                               {L"santorini", {25, 36, 26, 37}, 3600, 3600, .1f, false, 0}};
 const Box mobileBox = {-88.2205, 30.1595, -87.7795, 30.4105}, ravennaBox = {11.54, 44.11, 12.54, 44.65},
           iceBox = {-75, 59, -10, 84}, globalBox = {-180, -90, 180, 90};
 vector<bool> available;
@@ -210,7 +209,7 @@ void checkData() {
     hasBay = has(L"mobile-rs") && has(L"mobile-mp") && has(L"mobile-ph") && has(L"mobile-mp_ph");
     hasPlain = has(L"ravenna-modern") && has(L"ravenna-bronze") && has(L"ravenna-roman");
 }
-constexpr double NearDistance=8500.,FarDistance=22000000.;
+constexpr double NearDistance = 8500., FarDistance = 22000000.;
 struct Pose {
     double x = 29.4, y = 35.2, dist = 15300000, tilt = 0, heading = 0;
     void bound() {
@@ -222,16 +221,27 @@ struct Pose {
     }
 };
 // A work envelope inside the caldera, never an interpreted coastline.
-const Box kameniBox={25.366,36.387,25.417,36.421};
-const Box calderaBox={25.309,36.323,25.495,36.495};
+const Box kameniBox = {25.366, 36.387, 25.417, 36.421};
+const Box calderaBox = {25.309, 36.323, 25.495, 36.495};
+const Box longmuBox = {80.30, 34.54, 80.60, 34.70};
+struct Ridge {
+    const wchar_t* id;
+    int age, span, z;
+};
+constexpr Ridge ridges[] = {{L"LMC7", 2546, 1070, 5033}, {L"LMC8", 2216, 1059, 5037},
+                            {L"LMC6", 2199, 413, 5031},  {L"LMC2", 2091, 347, 5024},
+                            {L"LMC4", 1834, 241, 5027},  {L"LMC5", 1660, 517, 5028}};
+const Box titicacaBox = {-69.1, -16.65, -68.55, -16.15};
+const Box nubiaBox = {31.14, 21.71, 31.54, 22.26};
+const Box balticBox = {14.5, 58, 19.5, 60.5};
 struct State {
     Pose camera;
     int year = -300, material = 0, selected = -1, speed = 2, variant = 0;
-    bool playing=false,direct=false;
-    int bookmark=-1000;
-    int bp()const{return 1950-year-(year<0);}
-    double climateFrame()const{return clamp((3000.-bp())/500.,0.,3.);}
-    double forestFrame()const{return clamp((3000.-bp())/250.,0.,6.);}
+    bool playing = false, direct = false;
+    int bookmark = -1000, ridgeChoice = -1;
+    int bp() const { return 1950 - year - (year < 0); }
+    double climateFrame() const { return clamp((3000. - bp()) / 500., 0., 3.); }
+    double forestFrame() const { return clamp((3000. - bp()) / 250., 0., 6.); }
     float gain = 1;
     double fractions = 0;
     int epoch() const { return clamp(int(round((1950 - year - (year < 0 ? 1 : 0)) / 500.)), 3, 6); }
@@ -265,7 +275,7 @@ struct State {
         if (history() == 1)
             return year <= -350 ? variant % 3 + 1 : 0;
         if (history() == 2)
-            return year<=-451?1:2;
+            return year <= -451 ? 1 : 2;
         return 0;
     }
     int rate() const {
@@ -273,6 +283,8 @@ struct State {
         return rates[speed];
     }
     void changeYear(int v) {
+        if (year != v)
+            ridgeChoice = -1;
         if (v != 0)
             year = clamp(v, -1000, 500);
         fractions = 0;
@@ -292,6 +304,7 @@ struct State {
         if (steps == 0)
             return false;
         fractions -= steps;
+        ridgeChoice = -1;
         year = fromIndex(yearIndex(year) + steps);
         if (year == 500) {
             playing = false;
@@ -316,7 +329,8 @@ struct V4 {
     V4(V3 v, double d) : V4(v.x, v.y, v.z, d) {}
 };
 struct Scene {
-    V4 eye, right, up, look, center, grid, dates, region, local, history, ice, environment, window, relief, basin, options;
+    V4 eye, right, up, look, center, grid, dates, region, local, history, ice, environment, window, relief,
+        basin, options, water;
 };
 struct Camera {
     V3 eye, right, up, look;

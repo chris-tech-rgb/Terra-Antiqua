@@ -24,7 +24,13 @@ NE = "https://naturalearth.s3.amazonaws.com/10m_physical/"
 LAKES = "HydroLAKES_polys_v10_shp.zip"
 SHAPE = "!HydroLAKES_polys_v10_shp/HydroLAKES_polys_v10.shp"
 GEODAR = "GeoDAR_v10_v11.zip"
+GDW = "GDW_v1_0_shp.zip"
 SOURCES = {
+    GDW: (
+        "https://ndownloader.figshare.com/files/47913754",
+        69745749,
+        "2fe0b367ed3fcfb299160cd9652b16a8a19338951026ee2ac91edfebf1f3b7ae",
+    ),
     "ne_10m_land.zip": (
         NE + "ne_10m_land.zip",
         3269070,
@@ -55,6 +61,8 @@ SOURCES = {
 # Modern diversions and evaporation ponds. Evidence for each override is in
 # docs/waterways.md. IDs are pinned to the specific version of HydroLAKES.
 EXCLUDE = (
+    13922,
+    13929,
     743,
     55,
     144,
@@ -142,6 +150,43 @@ def features(path, columns, where=None):
     return shapely.from_wkb(wkb), values
 
 
+# Outlet controls on documented pre-existing lakes. Sources in waterways.md.
+NATURAL = (61, 730, 735, 738, 765, 772, 777, 788, 9096, 9106, 13078)
+
+
+def dam_inventory(archive):
+    # Use only matched reservoir footprints. A barrier point conveys no area.
+    folder = str(archive) + "!GDW_v1_0_shp/"
+    fields = ["GDW_ID", "DAM_TYPE", "LAKE_CTRL", "YEAR_DAM", "PRE_YEAR", "YEAR_SRC"]
+    info, _, _, data = read(
+        folder + "GDW_barriers_v1_0.shp", columns=fields, read_geometry=False
+    )
+    barrier, kind, control, year, before, source = data
+    reservoirs, (links,) = features(folder + "GDW_reservoirs_v1_0.shp", ["GDW_ID"])
+    if (
+        list(info["fields"]) != fields
+        or len(np.unique(barrier)) != 41145
+        or len(np.unique(links)) != 35295
+        or not np.isin(links, barrier).all()
+    ):
+        raise ValueError("Unexpected Global Dam Watch identifier join")
+    order = np.argsort(barrier)
+    match = order[np.searchsorted(barrier[order], links)]
+    keep = np.isin(control, ["Yes", "Maybe", "Enlarged"]) | (kind == "Lake Control Dam")
+    # PRE_YEAR alone gives only a latest possible date. Exclude unmatched
+    # dates, unknown source codes, sentinel values and older structures.
+    modern = (kind == "Dam") & ~keep & (year >= 1800) & (year <= 2024) & (before == -99)
+    modern &= np.isin(source, ["GRanD", "Estimated", "JRC-GSW", "NID", "Other"])
+    print(
+        "GDW modern dam footprints",
+        modern[match].sum(),
+        "lake controls",
+        keep[match].sum(),
+        flush=True,
+    )
+    return reservoirs[modern[match]], reservoirs[keep[match]]
+
+
 def polygons(files):
     # Natural Earth's land has one interior ring at the Caspian Sea.
     # Fill it here so that HydroLAKES controls the entire lake and islands.
@@ -171,7 +216,8 @@ def polygons(files):
     geo = shapely.transform(shapely.from_wkb(geo_wkb), to_lonlat)
     if len(geo) != 21515:
         raise ValueError("Unexpected GeoDAR version")
-    impoundments = np.concatenate((ne, geo))
+    modern, controlled = dam_inventory(files[GDW])
+    impoundments = np.concatenate((ne, geo, modern))
     interior = shapely.point_on_surface(lakes)
 
     def matches(features):
@@ -180,8 +226,13 @@ def polygons(files):
 
     # GeoDAR also contains dammed natural lakes. Retain these where
     # independent Natural Earth classification supports a natural basin.
-    preserve = (types == 3) | ((types == 1) & matches(ne_lakes))
-    removed = (types == 2) | np.isin(ids, EXCLUDE) | (matches(impoundments) & ~preserve)
+    natural = matches(controlled) | np.isin(ids, NATURAL) | (types == 3)
+    preserve = natural | ((types == 1) & matches(ne_lakes))
+    removed = (
+        ((types == 2) & ~natural)
+        | np.isin(ids, EXCLUDE)
+        | (matches(impoundments) & ~preserve)
+    )
     print("Excluding", int(removed.sum()), "HydroLAKES features", flush=True)
     layers = [
         (land, 0),
@@ -355,6 +406,13 @@ def verify(output):
         ("Tishrin", 38.2454, 36.5775, (3, 5)),
         ("Tharthar", 43.2009, 34.0493, (3, 5)),
         ("Manicouagan", -68.298, 51.3869, (3, 5)),
+        ("Lower Red Lake", -95.088, 48.04, (2,)),
+        ("Flathead", -114.127, 47.877, (2,)),
+        ("Utah Lake", -111.81, 40.187, (2,)),
+        ("Upper Klamath", -121.89, 42.41, (2,)),
+        ("Three Gorges", 108.085, 30.353, (3, 5)),
+        ("Gatun", -79.81, 9.17, (3,)),
+        ("Canyon Ferry", -111.571, 46.513, (3, 5)),
         ("Nasser", 32.75, 23.1, (3, 5)),
         ("Salton", -115.82, 33.31, (3, 5)),
         ("Southern salt pans", 35.405, 31.17, (3, 5)),
@@ -362,6 +420,16 @@ def verify(output):
         c = classes[int((90 - lat) * 40), int((180 + lon) * 40)]
         if c not in allowed:
             raise ValueError(f"Unexpected {name} class {c}")
+    for lon, lat in [
+        (32.30, 30.96),
+        (31.9, 30.56),
+        (-79.81, 9.17),
+        (-79.64, 9.05),
+        (44.1, 48.61),
+        (-5.07, 56.86),
+    ]:
+        if axes[int((90 - lat) * 40), int((180 + lon) * 40)] != 255:
+            raise ValueError(f"Artificial river axis near {lon}, {lat}")
     print("Verified water classes", np.bincount(classes.ravel()), flush=True)
 
 

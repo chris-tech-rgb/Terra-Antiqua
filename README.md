@@ -22,7 +22,29 @@ Copy-Item -LiteralPath docs\sources.tsv,docs\field.tsv -Destination ..\TerraDesk
 & "..\TerraDesktop\Terra Antiqua.exe"
 ```
 
-The default bootstrap downloads about 1.93 GB and writes about 811 MB. Allow several GB of working memory and extra disk space for the cache. The [build guide](docs/bootstrap.md) explains the smaller `--base-only` build, optional mountain grids, network requirements and offline checks. After preparation the executable reads its sibling `Data` directory offline. Source links open in your browser. Startup errors are written to `error.log` beside the executable.
+The default bootstrap downloads about 2.00 GB and writes about 811 MB. Allow several GB of working memory and extra disk space for the cache. The [build guide](docs/bootstrap.md) explains the smaller `--base-only` build, optional mountain grids, network requirements and offline checks. After preparation the executable reads its sibling `Data` directory offline. Source links open in your browser. Startup errors are written to `error.log` beside the executable.
+
+### Optional regional reconstructions
+
+Install any of the following after the global build. The first command supplies fine surrounding relief for the lake, bay and river. Run it alongside the regional studies for best results.
+
+```powershell
+..\TerraEnv\Scripts\python.exe tools\basin.py --regional-only --cache ..\TerraCache\basin --output ..\TerraDesktop\Data\basin
+..\TerraEnv\Scripts\python.exe tools\titicaca.py --cache ..\TerraCache\titicaca --output ..\TerraDesktop\Data\titicaca
+..\TerraEnv\Scripts\python.exe tools\baltic.py --cache ..\TerraCache\baltic --output ..\TerraDesktop\Data\baltic
+..\TerraEnv\Scripts\python.exe tools\longmu.py --cache ..\TerraCache\longmu --output ..\TerraDesktop\Data\longmu
+..\TerraEnv\Scripts\python.exe tools\nubia.py --cache ..\TerraCache\nubia --output ..\TerraDesktop\Data\nubia
+```
+
+Open **Explore → Landscapes**. Study views are listed only when their data are installed.
+
+| Place | What to compare |
+| --- | --- |
+| [Lago Menor](docs/titicaca.md) | Compare 800 BCE with 500 CE. The same shelf first lies above the simulated water and then below it. The 30 mean levels use one bed and an approximate height alignment. |
+| [Norrtalje Bay](docs/baltic.md) | Move between 950 BCE and 500 CE. The Swedish model shows changing coastal connections across 15 stages. |
+| [Longmu Co](docs/longmu.md) | Compare shore markers whose age ranges cover the same date. Each of six possible lake levels is tested for connection to the basin. Automatic selection follows the nearest central age. |
+| [Second Cataract](docs/nubia.md) | Inspect the channel profile and the relief beneath the reservoir. A pre-dam survey guides the valley shape across all dates. |
+| [Santorini](docs/kameni.md) | Compare the open caldera at 300 BCE with the schematic remnant at 500 CE. A reported early islet remains unlocated. |
 
 ### Add detail
 

@@ -81,11 +81,16 @@ void browse() {
     if (panel == Study)
         url = sources[currentSource].url;
     if (panel == Case)
-        url = currentTour == 2   ? L"https://zenodo.org/records/15681862"
-              : currentTour == 3 ? L"https://doi.org/10.5281/zenodo.14534157"
-              : currentTour == 4 ? L"https://doi.org/10.5066/P9WGJO0S"
-               : currentTour == 11 ? L"https://doi.org/10.1038/s41561-024-01392-7"
-                                 : L"https://doi.org/10.5270/ESA-c5d3d65";
+        url = currentTour == 2    ? L"https://zenodo.org/records/15681862"
+              : currentTour == 3  ? L"https://doi.org/10.5281/zenodo.14534157"
+              : currentTour == 4  ? L"https://doi.org/10.5066/P9WGJO0S"
+              : currentTour == 13 ? L"https://doi.org/10.1073/pnas.2215882120"
+              : currentTour == 14
+                  ? L"https://resource.sgu.se/dokument/produkter/strandforskjutningsmodell-beskrivning.pdf"
+              : currentTour == 15 ? L"https://doi.org/10.57804/8zx7-dg82"
+              : currentTour == 16 ? L"https://doi.org/10.1177/09596836241254474"
+              : currentTour == 11 ? L"https://doi.org/10.1038/s41561-024-01392-7"
+                                  : L"https://doi.org/10.5270/ESA-c5d3d65";
     if (url.starts_with(L"https://") || url.starts_with(L"http://"))
         ShellExecuteW(gfx.hwnd, L"open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
 }
@@ -185,11 +190,14 @@ void action(int id) {
         drag = 3;
         slider();
         break;
-    case Compare:{
-        int previous=state.year;
-        state.playing=false;
-        if(state.year==state.bookmark)state.bookmark=state.year==-1000?500:-1000;
-        state.changeYear(state.bookmark);state.bookmark=previous;reading=-1;
+    case Compare: {
+        int previous = state.year;
+        state.playing = false;
+        if (state.year == state.bookmark)
+            state.bookmark = state.year == -1000 ? 500 : -1000;
+        state.changeYear(state.bookmark);
+        state.bookmark = previous;
+        reading = -1;
         break;
     }
     case Settings:
@@ -243,7 +251,6 @@ void action(int id) {
         state.direct = !state.direct;
         if (state.direct) {
             state.material = 3;
-
         }
         scroll = 0;
         break;
@@ -272,13 +279,20 @@ void action(int id) {
         browse();
         break;
     case Older:
-        sampleDate(-1000);
+        sampleDate(currentTour == 13 ? -800 : currentTour == 14 ? -950 : -1000);
         break;
     case Younger:
-        sampleDate(100);
+        sampleDate(currentTour >= 13 ? 500 : 100);
         break;
     case Variant:
-        if (panel == Case) {
+        if (panel == Case && currentTour == 16) {
+            state.playing = false;
+            for (int j = 1; j <= 6; j++)
+                if (gfx.applies((gfx.ridge + j) % 6)) {
+                    state.ridgeChoice = (gfx.ridge + j) % 6;
+                    break;
+                }
+        } else if (panel == Case) {
             state.variant = (state.variant + 1) % 3;
             sampleDate(min(state.year, -350));
         } else {

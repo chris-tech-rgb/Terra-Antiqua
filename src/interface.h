@@ -10,7 +10,12 @@ struct Tour {
 const vector<Tour> tours{
     {L"Mount Etna", L"Volcanic relief  /  Sicily", {14.996, 37.749, 14600, 64, 338}, 1.5f, 0, {}},
     {L"Latmian Gulf", L"Delta growth  /  300 BCE", {27.32, 37.565, 47500, 47, 325}, 2, -300, L"miletus"},
-    {L"Northeast Greenland", L"Ice surface  /  31 model steps", {-21.65, 80.35, 96000, 61, 252}, 1.5f, -1000, {}},
+    {L"Northeast Greenland",
+     L"Ice surface  /  31 model steps",
+     {-21.65, 80.35, 96000, 61, 252},
+     1.5f,
+     -1000,
+     {}},
     {L"Ravenna plain", L"Buried land  /  1000 BCE & 100 CE", {11.95025, 44.39975, 5800, 70, 30}, 30, -1000, {}},
     {L"Mobile Bay",
      L"Three coastal scenarios  /  3500–2300 BP",
@@ -25,7 +30,11 @@ const vector<Tour> tours{
     {L"Canopic mouth", L"River mouth  /  500 BCE", {30.26, 31.34, 44000, 35, 0}, 2, -500, L"canopic"},
     {L"Gulf of Ephesus", L"Delta growth  /  300 BCE", {27.312, 37.965, 19500, 40, 0}, 2, -300, L"ephesus"},
     {L"Santorini", L"Volcanic caldera  /  Aegean", {25.42, 36.4, 19800, 56, 20}, 2, 0, {}},
-    {L"Mount Olympus", L"Mountain slopes  /  Greece", {22.36, 40.085, 22000, 62, 285}, 1.5f, 0, {}}};
+    {L"Mount Olympus", L"Mountain slopes  /  Greece", {22.36, 40.085, 22000, 62, 285}, 1.5f, 0, {}},
+    {L"Lago Menor", L"Titicaca  /  30 lake levels", {-69.00875, -16.5004167, 32000, 38, 340}, 3, -800, {}},
+    {L"Norrtalje Bay", L"Swedish coastal uplift  /  15 stages", {18.78, 59.78, 20500, 32, 9}, 3, -950, {}},
+    {L"Second Cataract", L"Nile valley before impoundment", {31.30625, 21.91264, 16400, 43, 338}, 3, 0, {}},
+    {L"Longmu Co", L"Tibetan shoreline alternatives", {80.46, 34.61, 21800, 40, 326}, 2.5f, -267, {}}};
 struct Source {
     Str status, title, period, grid, limits, rights, url;
 };
@@ -114,6 +123,14 @@ struct UI {
     }
     bool enabled(int i) const {
         static const int ids[] = {0, 1, -1, -1, -1, 2, 4, 3, 7, 6, 1, 9, 8};
+        if (i == 13)
+            return !gfx.bed.empty();
+        if (i == 14)
+            return gfx.hasBaltic;
+        if (i == 15)
+            return !gfx.survey.empty();
+        if (i == 16)
+            return !gfx.plateau.empty();
         if (i == 2)
             return hasIce;
         if (i == 3)
@@ -248,7 +265,7 @@ struct UI {
         float y = (H - 281) * .5f;
         box(x, y, 44, 268, 13, base, .93f, true);
         glyph(Home, x + 4, y + 4, 36, 36, L"\uE774", tr(L"Globe  /  Home"));
-        y-=37;
+        y -= 37;
         line(x + 10, y + 82, x + 34, y + 82, stroke);
         glyph(In, x + 4, y + 87, 36, 36, L"\uE710", tr(L"Zoom in"));
         glyph(Out, x + 4, y + 124, 36, 36, L"\uE738", tr(L"Zoom out"));
@@ -291,8 +308,9 @@ struct UI {
         text(labelYear(1), trackX + trackW * 1000 / 1499 - 40, y + 34, 80, 19, 11, muted, 600, true);
         text(labelYear(500), end - 66, y + 34, 86, 19, 11, muted, 600, true);
         hit(trackX - 9, y + 5, trackW + 18, 52, Slider);
-        int other=state.bookmark==state.year?(state.year==-1000?500:-1000):state.bookmark;
-        button(Compare,x+w-118,y+13,107,36,L"⇄  "+labelYear(other),false,13,600,tr(L"Swap dates  /  C"),true);
+        int other = state.bookmark == state.year ? (state.year == -1000 ? 500 : -1000) : state.bookmark;
+        button(Compare, x + w - 118, y + 13, 107, 36, L"⇄  " + labelYear(other), false, 13, 600,
+               tr(L"Swap dates  /  C"), true);
         if (invalid) {
             box(x + 100, y - 42, 268, 34, 7, 0x723829, 1);
             text(tr(L"Enter 1–1000 BCE or 1–500 CE"), x + 100, y - 42, 268, 34, 13, white, 600, true);
@@ -343,10 +361,12 @@ struct UI {
             if (hasIce && iceBox.contains(state.camera.x, state.camera.y))
                 s = tr(L"Ice model") + L"   ·   " + to_wstring(gfx.iceIdx * 50) + tr(L" years before 2000");
             if (state.history() == 2)
-                s = tr(L"Buried surface model")+L"  ~"+labelYear(state.historyIndex()==1?-1000:100);
+                s = tr(L"Buried surface model") + L"  ~" + labelYear(state.historyIndex() == 1 ? -1000 : 100);
             if (state.history() == 1)
                 s = state.historyIndex() ? tr(L"Mobile Bay  /  scenario") + L"   ·   " + variantName()
                                          : tr(L"Mobile Bay  /  control");
+            if (int local = activeRegion(state.camera.x, state.camera.y))
+                s = waterCaption(local);
             if (gfx.maskIndex())
                 s = tr(L"Generalised coast") + L"   ·   " + labelYear(state.year);
             s += L"    /    " + decimal(state.gain, 1) + L"×";
@@ -360,7 +380,10 @@ struct UI {
         hit(x, y, 315, 36 + 22.f * lines, Legend, tr(L"Map key"));
         x += 15;
         y += 8;
-        Str head=state.direct?tr(L"Sites only"):tr(L"Sea model")+L"   "+to_wstring(state.epoch()*500)+L" BP";
+        Str head = state.direct ? tr(L"Sites only")
+                                : tr(L"Sea model") + L"   " + to_wstring(state.epoch() * 500) + L" BP";
+        if (activeRegion(state.camera.x, state.camera.y) && state.camera.dist < 900000)
+            head = tr(L"Local reconstruction");
         text(head, x, y, 212, 22, 13, gold, 600);
         text(tr(L"Key") + L"  ›", x + 238, y, 53, 22, 13, muted, 600);
         y += 25;
@@ -378,14 +401,17 @@ struct UI {
         }
         if (state.material == 2)
             row(tr(L"Blue • lower    Orange • higher"), mint);
-        if(calderaBox.contains(state.camera.x,state.camera.y)&&state.camera.dist<90000)
-            row(kameniLabel(),mint);
-        else if(gfx.maskIndex())
+        if (activeRegion(state.camera.x, state.camera.y) && state.camera.dist < 900000)
+            row(waterCaption(activeRegion(state.camera.x, state.camera.y)), mint);
+        else if (calderaBox.contains(state.camera.x, state.camera.y) && state.camera.dist < 90000)
+            row(kameniLabel(), mint);
+        else if (gfx.maskIndex())
             row(tr(L"Generalised coast") + L"   ·   " + labelYear(state.year), mint);
         else if (state.history() == 1)
             row(state.historyIndex() ? tr(L"Mobile Bay  /  scenario") : tr(L"Mobile Bay  /  control"), mint);
         else if (state.history() == 2)
-            row(tr(L"Buried surface model")+L"  ~"+labelYear(state.historyIndex()==1?-1000:100),mint);
+            row(tr(L"Buried surface model") + L"  ~" + labelYear(state.historyIndex() == 1 ? -1000 : 100),
+                mint);
         else if (hasIce && iceBox.contains(state.camera.x, state.camera.y))
             row(tr(L"Ice model") + L"   ·   " + to_wstring(gfx.iceIdx * 50) + tr(L" years before 2000"), mint);
         else

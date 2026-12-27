@@ -16,8 +16,8 @@ struct Renderer {
     ComPtr<ID3D11RasterizerState> raster;
     ComPtr<ID3D11VertexShader> vs, skyVs;
     ComPtr<ID3D11PixelShader> ps, skyPs;
-    ComPtr<ID3D11Buffer> meshes[2],constants;
-    ComPtr<ID3D11ShaderResourceView> tex[28];
+    ComPtr<ID3D11Buffer> meshes[2], constants;
+    ComPtr<ID3D11ShaderResourceView> tex[33];
     ComPtr<ID3D11SamplerState> samplers[2];
     ComPtr<IWICImagingFactory> imaging;
     ComPtr<ID2D1Factory> d2;
@@ -28,7 +28,7 @@ struct Renderer {
     int width = 0, height = 0;
     int active = -2, area = -2, scenario = -2, iceIdx = -2;
     bool warp = false;
-    static constexpr unsigned nearGrid=896,farGrid=480;
+    static constexpr unsigned nearGrid = 896, farGrid = 480;
     vector<short> heights, regional, datum, old, waterLevel, iceDelta;
     vector<unsigned char> wet, transitions;
     vector<unsigned> localMap;
@@ -74,21 +74,21 @@ struct Renderer {
         check(device->CreateVertexShader(SkyVS, sizeof SkyVS, nullptr, &skyVs));
         check(device->CreatePixelShader(SkyPS, sizeof SkyPS, nullptr, &skyPs));
         D3D11_BUFFER_DESC bd{};
-        for(int lod=0;lod<2;lod++){
-        unsigned density=lod?nearGrid:farGrid;
-        vector<unsigned> triangles;
-        triangles.reserve(density * density * 6);
-        for (unsigned y = 0; y < density; y++)
-            for (unsigned x = 0; x < density; x++) {
-                unsigned a = y * (density + 1) + x, b = a + density + 1;
-                triangles.insert(triangles.end(), {a, a + 1, b, b, a + 1, b + 1});
-            }
-        bd.ByteWidth = UINT(triangles.size() * 4);
-        bd.BindFlags = D3D11_BIND_INDEX_BUFFER;
-        bd.Usage = D3D11_USAGE_IMMUTABLE;
-        D3D11_SUBRESOURCE_DATA sd{};
-        sd.pSysMem = triangles.data();
-        check(device->CreateBuffer(&bd,&sd,&meshes[lod]));
+        for (int lod = 0; lod < 2; lod++) {
+            unsigned density = lod ? nearGrid : farGrid;
+            vector<unsigned> triangles;
+            triangles.reserve(density * density * 6);
+            for (unsigned y = 0; y < density; y++)
+                for (unsigned x = 0; x < density; x++) {
+                    unsigned a = y * (density + 1) + x, b = a + density + 1;
+                    triangles.insert(triangles.end(), {a, a + 1, b, b, a + 1, b + 1});
+                }
+            bd.ByteWidth = UINT(triangles.size() * 4);
+            bd.BindFlags = D3D11_BIND_INDEX_BUFFER;
+            bd.Usage = D3D11_USAGE_IMMUTABLE;
+            D3D11_SUBRESOURCE_DATA sd{};
+            sd.pSysMem = triangles.data();
+            check(device->CreateBuffer(&bd, &sd, &meshes[lod]));
         }
         bd.ByteWidth = sizeof(Scene);
         bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
@@ -180,35 +180,49 @@ struct Renderer {
         }
     }
 #include "landscape.h"
-    void load(){
+#include "hydrology.h"
+    void load() {
         heights = binary<short>(L"earth.i16", 14400 * 7200);
         texture(0, DXGI_FORMAT_R16_SNORM, 14400, 7200, 2, heights.data());
         wet = binary<unsigned char>(L"waterways/waterways.u8", 14400 * 7200);
+        // A continuous shoreline can cross a dry cell before the nearest
+        // water class changes. Class 6 extends the datum, never the wet area.
+        for (int k = 14401; k < int(wet.size()) - 14401; k++) {
+            if (wet[k] != 2)
+                continue;
+            for (int offset : {-14401, -14400, -14399, -1, 1, 14399, 14400, 14401})
+                if (wet[k + offset] == 0 && abs(k % 14400 - (k + offset) % 14400) <= 1)
+                    wet[k + offset] = 6;
+        }
         texture(1, DXGI_FORMAT_R8_UINT, 14400, 7200, 1, wet.data());
         transitions = binary<unsigned char>(L"changes.u8", 10797 * 5400);
         vector<unsigned> support(transitions.size());
-        for(size_t i=0;i<support.size();i++)for(unsigned j=0;j<4;j++){
-            int k=(transitions[i]>>(j*2))&3;
-            support[i]|=(k==1?127u:k==2?129u:0u)<<(j*8);
-        }
-        texture(2,DXGI_FORMAT_R8G8B8A8_SNORM,10797,5400,4,support.data());
+        for (size_t i = 0; i < support.size(); i++)
+            for (unsigned j = 0; j < 4; j++) {
+                int k = (transitions[i] >> (j * 2)) & 3;
+                support[i] |= (k == 1 ? 127u : k == 2 ? 129u : 0u) << (j * 8);
+            }
+        texture(2, DXGI_FORMAT_R8G8B8A8_SNORM, 10797, 5400, 4, support.data());
         waterLevel = binary<short>(L"rsl.i16", 1800 * 901 * 4);
         texture(3, DXGI_FORMAT_R16G16B16A16_SNORM, 1800, 901, 8, waterLevel.data());
-        shore=binary<signed char>(L"waterways/distance.i8",14400*7200);
-        texture(4,DXGI_FORMAT_R8_SNORM,14400,7200,1,shore.data());
-        if(fs::exists(dataRoot/L"waterways/rivers.u8")){
-            auto flow=binary<unsigned char>(L"waterways/rivers.u8",14400*7200);
-            texture(5,DXGI_FORMAT_R8_UNORM,14400,7200,1,flow.data());
+        shore = binary<signed char>(L"waterways/distance.i8", 14400 * 7200);
+        texture(4, DXGI_FORMAT_R8_SNORM, 14400, 7200, 1, shore.data());
+        if (fs::exists(dataRoot / L"waterways/rivers.u8")) {
+            auto flow = binary<unsigned char>(L"waterways/rivers.u8", 14400 * 7200);
+            texture(5, DXGI_FORMAT_R8_UNORM, 14400, 7200, 1, flow.data());
         }
         loadEnvironment();
-        fineSea=fs::exists(dataRoot/L"relief/15_15_45.i16");
-        worldSea=fs::exists(dataRoot/L"relief/30_0_0.i16");
+        loadHydrology();
+        fineSea = fs::exists(dataRoot / L"relief/15_15_45.i16");
+        worldSea = fs::exists(dataRoot / L"relief/30_0_0.i16");
     }
     void updateRegion() {
         auto& t = state.camera;
         int p = state.patch();
         if (p != active) {
-            active = p;coastVersion=-1;detailShore.clear();
+            active = p;
+            coastVersion = -1;
+            detailShore.clear();
             for (int i = 6; i <= 8; i++)
                 tex[i].Reset();
             regional.clear();
@@ -219,11 +233,12 @@ struct Renderer {
                     regional = binary<short>(item.file + L".i16", item.w * item.h);
                     texture(6, DXGI_FORMAT_R16_SNORM, item.w, item.h, 2, regional.data());
                 }
-                if(!item.mask&&item.unit>0){
-                    vector<unsigned char> coast(item.w*item.h);
-                    for(int i=0;i<item.w*item.h;i++)coast[i]=regional[i]==0;
-                    detailShore=contour(move(coast),item.w,item.h);
-                    texture(8,DXGI_FORMAT_R8_SNORM,item.w,item.h,1,detailShore.data());
+                if (!item.mask && item.unit > 0) {
+                    vector<unsigned char> coast(item.w * item.h);
+                    for (int i = 0; i < item.w * item.h; i++)
+                        coast[i] = regional[i] == 0;
+                    detailShore = contour(move(coast), item.w, item.h);
+                    texture(8, DXGI_FORMAT_R8_SNORM, item.w, item.h, 1, detailShore.data());
                 }
                 if (item.mask) {
                     localMap = binary<unsigned>(item.file + L".rgba", item.w * item.h);
@@ -232,6 +247,7 @@ struct Renderer {
             }
         }
         updateCoasts();
+        updateWater();
         int a = state.history(), v = state.historyIndex();
         if (a != area || v != scenario) {
             area = a;
@@ -289,22 +305,27 @@ struct Renderer {
     double heightAt(double x, double y, int reference = -1, int* surfaceType = nullptr) const {
         int i = globalBox.index(x, y, 14400, 7200);
         double z = heights[i];
-        bool modern=reference==1;
-        double coast=field(shore,globalBox,x,y,14400,7200);
-        if(relief.includes(x,y)){
-            auto h=relief.z[relief.bounds.index(x,y,relief.side,relief.side)];
-            if(h!=-32768)z=h*.5;
+        bool modern = reference == 1;
+        double coast = field(shore, globalBox, x, y, 14400, 7200);
+        if (relief.includes(x, y)) {
+            auto h = relief.z[relief.bounds.index(x, y, relief.side, relief.side)];
+            if (h != -32768)
+                z = h * .5;
         }
-        int water=coast<0?(wet[i]==2?2:1):0;
-        double level=water==2?z:modern?0:relativeSea(x,y);
-        int d=difference(x,y);
-        if(!modern&&d&&water!=2&&abs(z-level)<12)water=d==1;
-        if(relief.includes(x,y)&&abs(y)>59&&water!=2&&abs(coast)<44)water=z<level;
-        if(basin.includes(x,y)){
-            int k=basin.bounds.index(x,y,basin.side,basin.side);
-            if(basin.z[k]!=-32768){
-                z=basin.z[k]*.2;
-                if(water!=2)water=basin.shore[k]<0;
+        bool inland = wet[i] == 2 || wet[i] == 6;
+        int water = coast < 0 ? (inland ? 2 : 1) : 0;
+        double level = water == 2 ? z : modern ? 0 : relativeSea(x, y);
+        int d = difference(x, y);
+        if (!modern && d && !inland && abs(z - level) < 12)
+            water = d == 1;
+        if (relief.includes(x, y) && abs(y) > 59 && water != 2 && abs(coast) < 44)
+            water = z < level;
+        if (basin.includes(x, y)) {
+            int k = basin.bounds.index(x, y, basin.side, basin.side);
+            if (basin.z[k] != -32768) {
+                z = basin.z[k] * .2;
+                if (!inland && abs(coast) < 127)
+                    water = basin.shore[k] < 0;
             }
         }
         if (active >= 0) {
@@ -314,9 +335,12 @@ struct Renderer {
                 if (!regional.empty())
                     z = regional[k] * p.unit;
                 if (!localMap.empty()) {
-                    water=modern?(localMap[k]&255):detailShore[k]<0;
-                    level=wet[i]==2?z:modern?0:relativeSea(x,y);
-                }else if(!detailShore.empty()){water=detailShore[k]<0;level=modern?0:relativeSea(x,y);}
+                    water = modern ? (localMap[k] & 255) : detailShore[k] < 0;
+                    level = inland && maskIndex() == 0 ? z : modern ? 0 : relativeSea(x, y);
+                } else if (!detailShore.empty()) {
+                    water = detailShore[k] < 0;
+                    level = modern ? 0 : relativeSea(x, y);
+                }
             }
         }
         if (area) {
@@ -330,19 +354,25 @@ struct Renderer {
                 }
             }
         }
-        if(!modern&&kameniBox.contains(x,y)){
-            bool remnant=state.year>47&&x<25.3857&&y<36.4025&&(!regional.empty()||basin.includes(x,y));
-            water=!remnant||z<=42;
-            level=relativeSea(x,y);
-            double a=clamp((z-42.)/34.,0.,1.);
-            if(!water)z*=a*a*(3.-2.*a);
+        if (!modern && kameniBox.contains(x, y)) {
+            bool remnant =
+                state.year > 47 && x < 25.3857 && y < 36.4025 && (!regional.empty() || basin.includes(x, y));
+            water = !remnant || z <= 42;
+            level = relativeSea(x, y);
+            double a = clamp((z - 42.) / 34., 0., 1.);
+            if (!water)
+                z *= a * a * (3. - 2. * a);
         }
-        if (!modern && !iceDelta.empty() && iceBox.contains(x, y) && !water)
-            {
-           auto ease=[](double x){x=clamp(x,0.,1.);return x*x*(3.-2.*x);};
-           double weight=ease(coast*4./127./3.1)*ease(z/435.);
-           z+=field(iceDelta,iceBox,x,y,650,250)*.1*weight;
+        if (!modern && !iceDelta.empty() && iceBox.contains(x, y) && !water) {
+            auto ease = [](double x) {
+                x = clamp(x, 0., 1.);
+                return x * x * (3. - 2. * x);
+            };
+            double weight = ease(coast * 4. / 127. / 3.1) * ease(z / 435.);
+            z += field(iceDelta, iceBox, x, y, 650, 250) * .1 * weight;
         }
+        if (!modern)
+            sampleHydrology(x, y, z, water, level);
         if (surfaceType)
             *surfaceType = water;
         return water ? level : z;
@@ -358,7 +388,8 @@ struct Renderer {
         // Close views concentrate vertices near the target while outer rings reach the horizon.
         double k = clamp(log(2.0 * Earth / t.dist) + 2.3, 1., 14.);
         double scale = 1.2 / (exp(k) - 1);
-        int lod=t.dist<1800000?1:0;unsigned density=lod?nearGrid:farGrid;
+        int lod = t.dist < 1800000 ? 1 : 0;
+        unsigned density = lod ? nearGrid : farGrid;
         args = {};
         args.eye = {camera.eye, max(.2, t.dist * .0002)};
         args.right = {camera.right, camera.aspect};
@@ -366,20 +397,21 @@ struct Renderer {
         args.look = {camera.look, offset};
         args.center = {t.x, t.y, sin(t.y * Rad), cos(t.y * Rad)};
         args.grid = {k, scale, state.gain, t.dist};
-        args.dates = {double(state.year), double(state.frame()), double(state.direct),
-                      double(state.material)};
+        args.dates = {double(state.year), double(state.frame()), double(state.direct), double(state.material)};
         args.region = {-180, -90, 180, 90};
         if (active >= 0) {
             auto& a = patches[active];
             auto& b = a.box;
             args.region = {b.w, b.s, b.e, b.n};
-            args.local = {1, a.unit * 32767., a.mask?1.:-1., double(maskIndex())};
+            args.local = {1, a.unit * 32767., a.mask ? 1. : -1., double(maskIndex())};
         }
         args.history = {double(area), double(scenario), double(scenario > 0), 0};
-        args.ice = {double(!iceDelta.empty()), double(iceIdx), 3276.7, 0};
-        args.environment={state.climateFrame(),state.forestFrame(),double(climateReady),double(hasWarm)};
-        args.relief=relief.box();args.basin=basin.box();
-        args.options={double(relief.side),double(basin.side),double(tex[5]!=nullptr),double(state.bp())};
+        args.ice = {double(!iceDelta.empty()), double(iceIdx), 3276.7, double(!surround.empty())};
+        args.environment = {state.climateFrame(), state.forestFrame(), double(climateReady), double(hasWarm)};
+        args.relief = relief.box();
+        args.basin = basin.box();
+        args.options = {double(relief.side), double(basin.side), double(tex[5] != nullptr), double(state.bp())};
+        args.water = {double(seaAge), levelNow(), double(!survey.empty()), plateauLevel()};
         args.window = {double(width), double(height), double(density), 0};
         ctx->UpdateSubresource(constants.Get(), 0, nullptr, &args, 0, 0);
         ctx->OMSetRenderTargets(1, target.GetAddressOf(), depthView.Get());
@@ -395,16 +427,17 @@ struct Renderer {
         ctx->VSSetShader(skyVs.Get(), nullptr, 0);
         ctx->PSSetShader(skyPs.Get(), nullptr, 0);
         ctx->Draw(3, 0);
-        ID3D11ShaderResourceView* views[28];
-        for (int i = 0; i < 28; i++)
+        ID3D11ShaderResourceView* views[33];
+        for (int i = 0; i < 33; i++)
             views[i] = tex[i].Get();
         ID3D11SamplerState* states[] = {samplers[0].Get(), samplers[1].Get()};
         ctx->PSSetSamplers(0, 2, states);
         ctx->VSSetSamplers(0, 2, states);
-        int first=min(5,int(state.forestFrame()));
-        views[18]=tex[18+first].Get();views[19]=tex[19+first].Get();
-        ctx->VSSetShaderResources(0,28,views);
-        ctx->PSSetShaderResources(0, 28, views);
+        int first = min(5, int(state.forestFrame()));
+        views[18] = tex[18 + first].Get();
+        views[19] = tex[19 + first].Get();
+        ctx->VSSetShaderResources(0, 33, views);
+        ctx->PSSetShaderResources(0, 33, views);
         ctx->IASetIndexBuffer(meshes[lod].Get(), DXGI_FORMAT_R32_UINT, 0);
         ctx->VSSetShader(vs.Get(), nullptr, 0);
         ctx->PSSetShader(ps.Get(), nullptr, 0);

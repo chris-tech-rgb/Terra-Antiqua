@@ -34,27 +34,19 @@ The [global shelf methods](https://doi.org/10.1111/geb.13573), [Greenland model 
 
 ## Terrain
 
-### Local historical heights
-
 | Source and period | Position, reference and scale | Interpretation and limits | Reuse |
 | --- | --- | --- | --- |
 | [Ravenna palaeosurfaces · Abballe (2025)](https://doi.org/10.5281/zenodo.14534157) · c. 1000 BCE and c. 100 CE | Northern Italy, 11.54–12.54° E, 44.11–44.65° N. About 10 m UTM 32N grids averaged to 0.0005°. Heights in the modern study reference. | Buried terrain interpolated from field evidence and simulated points. Subsidence and compaction affect heights. Sea level cannot be inferred. | CC BY 4.0 |
 | [Mobile Bay ADCIRC scenarios · Passeri & Smith (2020)](https://doi.org/10.5066/P9WGJO0S) · 3500–2300 BP, c. 1550–350 BCE | Alabama, 88.22–87.78° W, 30.16–30.41° N. NAD83 nodes gridded to 0.001°. Metres above NAVD88. | Control, breach, land bridge and both changes represent one period. The control is a model input. Water drawn at zero NAVD88 is a display assumption. | USGS public domain. Retain attribution. |
-| [Greenland ice surface · Lauritzen et al. (2025)](https://doi.org/10.5281/zenodo.15681862) · 3000–1500 years before 2000 CE, 50-year outputs | Greenland, 75–10° W, 59–84° N. PISM member 366 at 10 km. Surface height differences in metres. | One ice-core-constrained model run. Uses end-of-interval surface differences on ice grounded at both times. Fjord shorelines remain modern. | CC BY 4.0 |
+| [Greenland ice surface · Lauritzen et al. (2025)](https://doi.org/10.5281/zenodo.15681862) · 3000–1500 years before 2000 CE, 50-year outputs | Greenland, 75–10° W, 59–84° N. PISM member 366 at 10 km. Surface height differences in metres. | One ice-core-constrained model run. Uses end-of-interval surface differences on ice grounded at both times. Fjord edges are estimates from relief, not ice fronts. | CC BY 4.0 |
+| [Kameni eruptive sequence · Global Volcanism Program](https://volcano.si.edu/volcano.cfm?vn=212040) · Around 197 BCE, 46–47 CE and later eruptions | Central Santorini. Only the high core of Palea is retained after 47 CE. | The first islet has no secure position. Later flanks and Nea Kameni are suppressed. The remaining shape is an elevation proxy. | Smithsonian Institution. Text reference only. |
 
 ## Water
-
-### Global sea level and shelf
 
 | Source and period | Position, reference and scale | Interpretation and limits | Reuse |
 | --- | --- | --- | --- |
 | [Global relative sea level (RSL) v1 · De Groeve et al. (2022)](https://doi.org/10.21942/uva.20029991.v1) · 3000, 2500, 2000 and 1500 BP | Worldwide, 0.2° WGS 84, 500-year steps. Metres relative to present local sea level. | SELEN4 with ICE-5G (VM2). Only the relative water level changes. No cell measures the burial or erosion of the ground. | CC BY 4.0 |
 | [Global shelf masks (SLW140 2021) v1 · De Groeve et al. (2022)](https://doi.org/10.21942/uva.20029220.v1) · 3000, 2500, 2000 and 1500 BP against 0 BP | Global, about 2 arcminutes. GEBCO 2021 and modelled sea level. Land and shelf to 140 m below that sea surface. | Only land-to-shelf and shelf-to-land changes enter the global mask. Deeper water lacks a class. Local study masks take priority. | CC BY 4.0 |
-
-### Local water and landscape masks
-
-| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
-| --- | --- | --- | --- |
 | [Latmian Gulf · Brückner, Urz & Seeliger (2013), Fig. 2](https://webdoc.sub.gwdg.de/ebook/serien/qa/GeoRS/01.pdf#page=92) · Around 300 BCE | Miletus, 27.32° E, 37.56° N. Gulf-scale interpretation aligned to hills and delta front. | The mapped area includes possible lagoons. Ancient seabed height is unknown. | Verify data and figure reuse terms before redistribution. |
 | [Ephesus estuary · Brückner, Urz & Seeliger (2013), Figs. 5 and 7d](https://webdoc.sub.gwdg.de/ebook/serien/qa/GeoRS/01.pdf#page=96) · Around 300 BCE | Küçük Menderes, 27.31° E, 37.97° N. Partial gulf outline aligned to hills. | The southeastern margin has better support. The northern edge ends where the evidence runs out. Small channels are omitted. | Verify data and figure reuse terms before redistribution. |
 | [Tyre · Brocard et al. (2024), Fig. 9A and Table S1-1](https://www.ancientportsantiques.com/wp-content/uploads/Documents/AUTHORS/AdG/TyreCauseway-Brocard2024.pdf#page=10) · Before 332 BCE | Lebanon, 35.20° E, 33.27° N. Generalised island from bathymetry, cores and sea-level indicators. | The short northern extent is one interpretation. Low areas may have divided the island. Seven core locations have no single assigned age. | Verify data and figure reuse terms before redistribution. |
@@ -63,18 +55,15 @@ The [global shelf methods](https://doi.org/10.1111/geb.13573), [Greenland model 
 | [Canopic branch · Stanley & Warne (2007), Fig. 2.10C](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/NileDelta/NileDelta-Stanley2007.pdf#page=12) · Around 500 BCE | Northwestern Nile delta, 30.26° E, 31.34° N. Channels, lagoons and marshes at subdelta scale. | River lines describe approximate axes. Width and depth are unresolved. Marshes are a separate class. | Verify data and figure reuse terms before redistribution. |
 | [Northern Nile delta · Stanley & Warne (2007), Fig. 2.9B](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/NileDelta/NileDelta-Stanley2007.pdf#page=11) · Around 100 BCE | Egypt, 30.97° E, 31.20° N. Delta-scale reconstruction matched to coastal landmarks. | Five major channel courses, lagoons and marshes. Omitted branches and shifting outlets prevent interpolation to the Canopic snapshot. | Verify data and figure reuse terms before redistribution. |
 | [Pearl River, Modaomen · Lin et al. (2022), Fig. 7C](https://doi.org/10.3389/fmars.2022.1031456) · About 2500 years ago, c. 550 BCE | Southern delta, 113.31° E, 22.28° N. Estuary mask aligned to the figure graticule. | Water-dominated areas only. Straight boundaries can be map edges. Shoals and tidal channels remain uncertain. | Article under CC BY 4.0. Check separate data terms. |
-
-### Waterways and reservoir screening
-
-| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
-| --- | --- | --- | --- |
-| [Natural Earth river courses](https://github.com/nvkelso/natural-earth-vector/blob/master/10m_physical/ne_10m_rivers_lake_centerlines.README.html) · Contemporary reference | Global 1:10 million river centre lines classified as River. Distances sampled on the 90 arcsecond grid. | The network provides a reference for channels. Migration, discharge and exact widths in antiquity remain unknown. A distance to a line cannot give water depth. | Natural Earth public domain. |
 | [HydroLAKES v1.0 · Messager et al. (2016)](https://www.hydrosheds.org/products/hydrolakes) · Modern lake and reservoir inventory | Worldwide. 38,179 polygons selected from lakes of at least 5 km² plus all other lake types. Raster output 90 arcseconds. | Natural lake outlines approximate areas without dated maps. Some present-day shorelines, drainage changes and missing small lakes remain unresolved. | CC BY 4.0 |
 | [GeoDAR v1.1 · Wang et al. (2022)](https://doi.org/10.5281/zenodo.6163413) · Modern reservoir inventory | Global, 21,515 reservoir polygons. Equal-area coordinates transformed to longitude and latitude for screening. | Identifies modern impoundments during map preparation. A natural lake may also have a dam. Removing a reservoir does not reveal the original valley floor. | CC BY 4.0 |
+| [Swedish shoreline displacement model · SGU](https://resource.sgu.se/dokument/produkter/strandforskjutningsmodell-beskrivning.pdf) · 2900–1500 BP, 15 model dates at 100-year intervals | Stockholm and Lake Mälaren, 14.5–19.5° E, 58–60.5° N. Swedish terrain input 50 m. Sea and inland lakes sampled at about 80 m. | The model includes land uplift. No extra sea-level correction applies. Lakes are estimated by filling depressions. The time step does not establish the age of a particular shoreline. | CC0 1.0 |
+| [Longmu Co shoreline levels · Lin et al. (2024), Table 1 and Fig. 4](https://doi.org/10.1177/09596836241254474) · Six uranium–thorium ages centred on 2546–1660 BP | Western shore, Tibetan Plateau, near 80.46° E, 34.61° N. Six carbonate markers lie 20–33 m above the study reference. Only connected terrain floods on the one-arcsecond grid. | The age ranges overlap. These are alternative lake levels. Matching the 5004 m study reference to the 5010 m terrain surface preserves relative heights. It supplies no depth below the present lake. | Published values only. Check article reuse rights. Copernicus DEM terms apply to the terrain. |
+| [Lake Titicaca levels · Guédron (2023), Mendeley Data v1](https://doi.org/10.17632/9fkdt5j35v.1) · 1000 BCE to 500 CE, 30 estimates | Southern basin, near 68.92° W, 16.33° S. Eight sediment-core models give mean heights above sea level and error bounds. The first average spans 100 years, the others 50. | Comparison uses a fixed modern bed. The error bounds omit uncertainty in the bed shape and the height alignment. The averages cannot resolve annual flooding. | CC BY 4.0 |
+| [Global Dam Watch v1.0 · Lehner et al. (2024)](https://doi.org/10.6084/m9.figshare.25988293.v1) · Modern inventory, selected dam dates 1800–2024 CE | Worldwide. Of 35,295 mapped reservoir polygons, 15,032 with dated dam records inform screening. Lake controls help identify regulated natural lakes. | A date may refer to refurbishment or be estimated. Removing a reservoir outline leaves the former channel and bed unresolved. A dam point alone cannot delimit a reservoir. | CC BY 4.0 |
+| [Natural Earth river courses](https://github.com/nvkelso/natural-earth-vector/blob/master/10m_physical/ne_10m_rivers_lake_centerlines.README.html) · Contemporary reference | Global 1:10 million river axes and selected lake connectors across screened reservoirs. Distances sampled on the 90 arcsecond grid. | Selected modern canals and intermittent channels are omitted. A connector only indicates drainage continuity. The route, discharge and width in antiquity remain unknown. | Natural Earth public domain. |
 
 ## Environment
-
-### Modelled vegetation and climate
 
 | Source and period | Position, reference and scale | Interpretation and limits | Reuse |
 | --- | --- | --- | --- |
@@ -83,8 +72,6 @@ The [global shelf methods](https://doi.org/10.1111/geb.13573), [Greenland model 
 | [CHELSA-TraCE21k centennial bioclimate · Karger (2025)](https://www.chelsa-climate.org/datasets/chelsa-trace21k-centennial-bioclim) · 3.0, 2.5, 2.0 and 1.5 ka BP. Each field averages one century. | Global annual and warmest-quarter temperatures and annual precipitation. Thirty arcseconds averaged to five arcminutes. | Downscaled climate simulation. The coverage mask excludes the high northern edge and problematic polar and date-line precipitation. Snow or vegetation inferred from climate remains interpretive. | Product page CC0. Credit the source archive and verify its separate licence terms. |
 
 ## Evidence
-
-### Dated evidence families
 
 | Source and period | Position, reference and scale | Interpretation and limits | Reuse |
 | --- | --- | --- | --- |
@@ -102,54 +89,36 @@ The [global shelf methods](https://doi.org/10.1111/geb.13573), [Greenland model 
 | [French Polynesian microatolls · Hallmann et al. (2017)](https://doi.org/10.1594/PANGAEA.883844) · 16 selected ages, 2.90–1.47 ka BP | Bora Bora and Tikehau. Porites elevations in the NGPF datum, plus modern-to-fossil differences. BOB-214 uses an island locator. | Uplift and subsidence are uncorrected. Some offsets are estimates from nearby living coral. The observations do not locate ancient reefs continuously. | CC BY 3.0 |
 | [Lake Taupō eruption age · Piva et al. (2023)](https://doi.org/10.1038/s41598-023-42602-3) · 222–242 CE for the eruption | North Island, New Zealand. Lake-wide marker with independent volcanic glass evidence in the West Antarctic RICE core. | The chronology constrains ash deposition. Outlet obstruction, lake rise and eventual drainage require separate timing. | Verify data and figure reuse terms before redistribution. |
 | [Western Crete uplift · Ott et al. (2021)](https://doi.org/10.1029/2020AV000315) · 66 and 365 CE in a two-stage hypothesis | Phalasarna, western Crete. Eight coastal fossil samples share the published Ph location. Source heights refer to modern conditions. | Compare the competing single event in Shaw et al. (2008) in the site catalog. Neither hypothesis defines an uplift raster. | Verify data and figure reuse terms before redistribution. |
-| [Lake Titicaca water-level evidence · Guédron et al. (2023)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9926255/) · c. 700 BCE to 500 CE selection | Southern basin, 68.92° W, 16.33° S. Regional marker for multi-core estimates using a modern mean of 3810 m above sea level. | Sediment gaps can reflect erosion or low water. The synthesis cannot establish annual shorelines or the present depth reference of another product. | Verify data and figure reuse terms before redistribution. |
+| [Kameni caldera infill · Karstens et al. (2024), Fig. 5](https://doi.org/10.1038/s41561-024-01392-7) · Post-Minoan sequence including 197 BCE and 46–47 CE | Seismic profiles, boreholes and mapped lava units in central Santorini. | An attribution of a submerged flow to the early island is tentative. The study does not establish a complete early shoreline. | Article citation only. Check original rights before reuse. |
 
 ## Reference
-
-### Modern heights and water masks
 
 | Source and period | Position, reference and scale | Interpretation and limits | Reuse |
 | --- | --- | --- | --- |
 | [ETOPO 2022 · NOAA NCEI](https://doi.org/10.25921/fd45-gt74) · Modern compilation, 2022 edition | Global 60-arcsecond surface grid, repacked to 14,400 × 7200 at 90 arcseconds. Heights in metres. | The broad terrain reference remains modern outside supported height changes. Resampling smooths peaks, deep trenches and coasts. | Cite NOAA NCEI and review source notices. |
-| [Copernicus DEM GLO-30 Public](https://registry.opendata.aws/copernicus-dem/) · Modern, 2021 release on AWS | Selected Mediterranean and Pearl River patches. About 30 m, WGS 84 and EGM2008 heights. | Surface elevations can include buildings and vegetation. Etna, Olympus and Santorini show modern relief. There is no ancient eruption model here. | Copernicus DEM licence. Retain the required modified-data notice. |
 | [LocalDEM+ Ravenna · Abballe (2025)](https://doi.org/10.5281/zenodo.10497762) · Modern comparison surface | Northern Italy, ETRS89 / UTM 32N at about 10 m. Output 0.0005° on the common historical footprint. | Modelled from filtered ground points. Removing modern structures improves comparison but cannot undo later burial. | CC BY 4.0 |
 | [Natural Earth land and inland water](https://github.com/nvkelso/natural-earth-vector/tree/master/10m_physical) · Modern cartographic compilation | Worldwide land polygons and selected lake and reservoir classes. Source scale 1:10 million, rasterised at 90 arcseconds. | Small islands and channels may disappear. Modern reservoirs can persist when no earlier outline is known. | Natural Earth public domain. |
 | [WorldCover v200 water · ESA (2021)](https://doi.org/10.5281/zenodo.7254221) · 2021 annual classification | Selected study areas, nominal 10 m WGS 84. Class 80 identifies permanent water. | Modern permanent-water flags only. Tides, seasonal wetlands and narrow inlets can be misclassified. | CC BY 4.0 |
-
-### Optional high-resolution relief
-
-| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
-| --- | --- | --- | --- |
 | [Copernicus DEM GLO-90 · Eastern Mediterranean](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM) · Modern surface, 2021 release on AWS | 18–38° E, 30–43° N. Three arcseconds, about 90 m. WGS 84 coordinates and EGM2008 heights. | Surface heights can include vegetation and buildings. Offshore tiles may be absent. Additional detail cannot date a riverbed or coastal feature. | Copernicus DEM licence. Preserve the modified-data notice for GLO-90. |
 | [ETOPO 2022 regional surface · NOAA NCEI](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/15s/15s_surface_elev_gtif/) · Modern compilation | 0–60° E, 15–60° N. Twelve 15° tiles of 15 arcsecond land and sea-floor relief, in half-metre storage units. | An optional finer reference for regional topography and bathymetry. Modern depths do not account for ancient delta deposition. Encoding precision exceeds survey accuracy in many places. | Cite NOAA NCEI and review source notices. |
 | [ETOPO 2022 global surface · NOAA NCEI](https://www.ngdc.noaa.gov/mgg/global/relief/ETOPO2022/data/30s/30s_surface_elev_gtif/) · Modern compilation | Global 30 arcsecond elevation and bathymetry, divided into 288 tiles of 15° each. Heights stored in half metres. | An optional refinement of the 90 arcsecond reference using the same source family. Ice-covered terrain is represented by the modern ice surface. | Cite NOAA NCEI and review source notices. |
+| [Titicaca small-basin bathymetry · Bess et al. (2023), raster by Sheri Briggs](https://zenodo.org/records/7730452) · Modern file labelled 2020, survey date uncertain | Lago Menor, Peru and Bolivia, 69.10–68.55° W, 16.65–16.15° S. Relative bed heights from a 90 m UTM 19S grid resampled to three arcseconds. | The scenario places the bathymetric zero at 3810 m using the lake-level study. The two surveys lack a precise vertical tie. Coverage is partial and isolated depressions may remain dry. | CC0 1.0 |
+| [Nile at the Second Cataract · Johansson (2014), SND 0944-001](https://doi.org/10.57804/8zx7-dg82) · 1950s maps, 1955 river outline before Lake Nasser | Northern Sudan, 31.14–31.54° E, 21.71–22.26° N. Egypt New Series 1:25,000. Banks, spot heights and 5 or 10 m contours interpolated to one arcsecond. | The merged catalogue links to the original v1.0 vectors. The mapped river and relief replace reservoir water locally. Neither ancient channel migration nor bed depth was measured. | Open access. Verify map and data reuse terms before redistribution. |
+| [Copernicus DEM GLO-30 Public](https://registry.opendata.aws/copernicus-dem/) · Modern, 2021 release on AWS | Selected Mediterranean, Pearl River and Longmu Co patches. About 30 m, WGS 84 and EGM2008 heights. | The surface includes vegetation, buildings and levelled water. Separate evidence constrains the Kameni islets and Longmu Co shorelines. The DEM alone cannot reveal lake beds or date volcanic landforms. | Copernicus DEM licence. Retain the required modified-data notice. |
 
 ## Candidate
 
-### Europe
-
 | Source and period | Position, reference and scale | Interpretation and limits | Reuse |
 | --- | --- | --- | --- |
-| [Swedish shoreline displacement model · SGU](https://resource.sgu.se/dokument/produkter/strandforskjutningsmodell-beskrivning.pdf) · 1500–2900 BP at 100-year intervals, 15 relevant model dates | Sweden and surrounding sea. Swedish elevation input 50 m. Collections bp1000-1900 and bp2000-2900, code 1 for sea. | Regional land and sea alternative. The model already includes uplift and shoreline motion. Applying another RSL correction would count the change twice. | CC0 1.0 |
 | [Rhine–Meuse levees · Pierik (2017)](https://doi.org/10.17026/dans-zg9-nqfx) · Maps for 100, 500 and 900 CE. Elevations only for 100 and 900 CE. | Central and upper Dutch delta. Regional palaeoDEM. Zero in the 100 CE reconstruction represents groundwater at 2000 BP. | Only the 100 CE height grid lies in scope. Absolute elevations would require a reconstructed groundwater surface on a known datum. | CC0 1.0 |
 | [Baltic shore-level database · Rosentau et al. (2021)](https://doi.org/10.5880/gfz.1.3.2020.003) · Holocene, with an earlier lake and transitional subset | Baltic coasts, 1099 indicators including 867 marine observations and 232 lake or transitional entries. | Test the predicted uplift history against individual dates. Separate the early lake phase and check regional gaps, especially Sweden. | CC BY 4.0 |
 | [Atlantic Europe sea-level database · García-Artola et al. (2018)](https://doi.org/10.17632/xkzvzsdpv9.1) · Holocene | European Atlantic margin. Site-level sea-level data assembled from source studies. | Screen individual ages and local tidal references. Remove overlap with existing sea-level series before comparison. | CC BY 4.0 |
 | [Pompeii tephra · Luongo et al. (2003)](https://doi.org/10.1016/S0377-0273(03)00146-X) · 79 CE eruption | Vesuvius, Italy. Local sections in Pompeii report up to 2.8 m of pumice fallout. | Layers vary with relief, shelter and erosion. They do not supply the complete ground surface before or after the eruption. | Verify data and figure reuse terms before redistribution. |
 | [Ravenna ArchaeoMAPs · Abballe (2025)](https://doi.org/10.5281/zenodo.8043378) · c. 1000 BCE, 100, 1200 and 1400 CE | Northern Italy. Burial-depth rasters derived from PalaeoDEM+ and LocalDEM+. | Excluded as a second source of height changes. The calculation imposes a minimum burial depth of 0.5 m to allow for ploughing. | CC BY 4.0 |
 | [Ravenna image traces · Abballe (2023)](https://doi.org/10.5281/zenodo.8043357) · Historical and modern aerial imagery, traces of different ages | Northern Italy. GeoPackage with 994 mapped fluvial and human-made traces. | Potential checks on abandoned river courses. Separate natural features and establish dates independently before drawing a channel. | CC BY 4.0 |
-
-### Africa
-
-| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
-| --- | --- | --- | --- |
 | [Lake Chad basin outline · Armitage et al. (2015), supplement p. 25](https://doi.org/10.1073/pnas.1417655112) · 2.4 ± 0.1 ka, sample CH62 | Bahr el Ghazal, 18.02833° E, 16.68422° N. Delta sand at about 185 m, dated by luminescence. | The catalog includes the sample. A full lake outline remains unbuilt. Surface flow into the Bodélé basin cannot fix the level across Lake Chad. | Verify data and figure reuse terms before redistribution. |
 | [Lake Naivasha · Van der Meeren et al. (2019), NOAA](https://www.ncei.noaa.gov/pub/data/paleo/paleolimnology/eastafrica/naivasha2019salinity.txt) · 355–500 CE subset, 37 valid depths | Crescent Island Crater, Kenya, 36.41° E, 0.765° S. Reconstructed water depth at the core site, metres. | Treat −999 as missing. Do not add the depth field to a site elevation. The linked study reconstructs local conditions within the crater. | Check terms for each contributing archive. |
 | [Lake Turkana shore deposits (2015)](https://doi.org/10.1016/j.gloplacha.2015.06.006) · Last 15 ka. The main fall predates the target period. | Western shore, Kalokol and Lothagam, Kenya. Radiocarbon-dated shoreline sediment sequences. | The major early Holocene highstands cannot be assigned to classical times. A later low phase gives only regional context. | Verify data and figure reuse terms before redistribution. |
-
-### Asia
-
-| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
-| --- | --- | --- | --- |
 | [Coastal China relative sea level · Lin et al. (2025)](https://doi.org/10.1038/s41586-025-09600-z) · 39 central ages between 1461 and 2898 BP in the target period | Eastern and southeastern China. Data worksheet, latitude, longitude, local RSL in metres and individual age ranges. | Distinguish reported values from corrected RSL. Tectonic and compaction terms appear separately. Do not apply a correction twice. | Article CC BY 4.0. Verify the workbook terms. |
 | [Lake Dali alternative chronology · Zhen et al. (2021)](https://doi.org/10.1016/j.quaint.2021.03.003) · Last 4.2 ka with a separate fit from about 1.8 ka | Inner Mongolia, China. Remote sensing and dated beach ridges, century-scale analysis. | Check for shared ridge samples with Han before comparing fits. The inferred relation with groundwater recharge limits rainfall-based extrapolation. | Verify data and figure reuse terms before redistribution. |
 | [Ganges avulsion · Bengal Basin study (2024)](https://doi.org/10.1038/s41467-024-47786-4) · About 2500 years ago | Bangladesh. Abandoned meander belt, sediment sections and luminescence dates at local exposures. | The proposed earthquake and channel shift constrain an event. Continuous courses, widths and bed elevations on either side of it require additional evidence. | Verify data and figure reuse terms before redistribution. |
@@ -158,43 +127,17 @@ The [global shelf methods](https://doi.org/10.1111/geb.13573), [Greenland model 
 | [Singapore microatolls · Tan et al. (2024)](https://doi.org/10.21979/n9/brbzqc) · 2.8–0.6 ka BP | Singapore, Sunda Shelf. Twelve sea-level index points and three marine limiting observations. | Coral growth responds to local exposure and tidal conditions. Retain limiting observations separately and use actual sampled intervals. | CC BY-NC 4.0 |
 | [Phra Thong Island beach ridges · Kumar (2025)](https://doi.org/10.21979/n9/6om7b4) · Late Holocene | Thailand, Andaman coast. 100 MHz ground-penetrating radar profiles through beach ridges. | Profiles require independent age ties and a local elevation reference before they can constrain a past shoreline. | CC BY-NC 4.0 |
 | [Sunda Shelf sea-level sequence · Sathiamurthy & Voris](https://doi.org/10.5281/zenodo.3929568) · 21,000–450 BP | Southeast Asia. Extracted regional sea-level sequence from the 2006 transgression maps. | A regional sequence cannot resolve local tectonic movement, sediment burial or the elevations of submerged lake beds. | CC BY 4.0 |
-
-### North America
-
-| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
-| --- | --- | --- | --- |
 | [Tabasco delta HOLSEA workbook · Nooren et al. (2020)](https://doi.org/10.5281/zenodo.20341854) · Late Holocene | Southern Mexico. Georeferenced local relative sea-level data assembled from field seasons in 2011–2016 and 2019. | Assess differential subsidence and sample context before comparing adjacent delta sectors. Depths cannot be transferred across the delta. | CC BY 4.0 |
 | [Mississippi delta lobes · USGS Open-File Report 98-036, Fig. 3](https://pubs.usgs.gov/of/1998/of98-036/) · St. Bernard c. 3.5–2 ka and Lafourche c. 2–1 ka | Louisiana. Regional map of five major delta complexes, with detailed marsh evidence at smaller scale. | The broad growth periods and mapped envelopes cannot define simultaneous shorelines. The report notes uncertainty in absolute ages. | Check source rights for the adapted figure. |
 | [Lake Atitlán bathymetry · Bess et al.](https://doi.org/10.5061/dryad.f7m0cfz0x) · Modern file labelled 2014 | Guatemala. Atitlan_2014_Bathymetry, 304 × 240 grid, ESRI:103598, about 60.8 m cells. | A modern lake-bed grid alone cannot specify earlier lake levels. Confirm its water-surface reference and sediment history before modelling. | CC0 1.0 |
-
-### South America
-
-| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
-| --- | --- | --- | --- |
-| [Titicaca small-basin bathymetry · Bess et al.](https://zenodo.org/records/7730452) · Modern file labelled 2020 | Peru and Bolivia. Titicaca_2020_Bathymetry_Small_Basin, 588 × 510 cells, EPSG:32719, 90 m spacing. | Align the bathymetric zero to a known lake surface before comparing ancient levels. Applying a historical level to the modern bed would yield a scenario only. | CC0 1.0 |
 | [Southwestern Atlantic sea levels · Rubio-Sandoval et al. (2026)](https://doi.org/10.1016/j.gloplacha.2026.105315) · Holocene | Brazil, Uruguay, Argentina and Chilean Tierra del Fuego. 1108 standardised relative sea-level data points. | Filter for the atlas period and retain regional differences in uplift and sedimentation. The mid-Holocene highstand falls earlier. | Article under CC BY 4.0. Check separate data terms. |
-
-### Oceania and Pacific islands
-
-| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
-| --- | --- | --- | --- |
 | [Taupō highstand · Riggs et al. (2009)](https://doi.org/10.1002/9781444304251.ch8) · After the eruption around 232 CE. Peak and drainage ages uncertain. | North Island, New Zealand. Marginal sediment sections indicate a temporary highstand about 34 m above the modern lake. | Outlet blockage imposed a temporary boundary. The catalog marks the event. Drawing a permanent 34 m rise across the basin would overstate the evidence. | Verify data and figure reuse terms before redistribution. |
 | [Taupō ignimbrite · Lowe & Pittari (2021)](https://doi.org/10.5026/jgeography.130.117) · 232 ± 10 CE | Central North Island, New Zealand. Deposit maps, valley fills and thin veneers across higher terrain. | Valleys trap thicker deposits. Treating the eruption footprint as a uniform thickness would flatten the original relief incorrectly. | Verify data and figure reuse terms before redistribution. |
 | [Mauna Loa northwest flank · Trusdell & Lockwood (2024)](https://doi.org/10.3133/sim2932E) · Lava units of different ages, including late Holocene | Hawaiʻi. 1:50,000 geologic mapping, flow boundaries and age groups. | Some ages use stratigraphic correlation. A flow boundary gives no basal surface or thickness at every location. | USGS public domain. Retain attribution. |
 | [Mid-Pacific island RSL · Tan et al. (2023)](https://doi.org/10.21979/n9/xhdrfu) · Holocene | Five HOLSEA workbooks for the Cook Islands, Tuamotu, Kiritimati, Gilbert Islands and Fiji. | Check island-specific uplift, indicative ranges and overlap with the catalog's coral samples. Retain each local reference. | CC BY-NC 4.0 |
 | [Eastern Ningaloo Reef · WAMSI 3.4.1](https://researchdata.edu.au/wamsi-node-341-western-australia/3980189) · 7.93–5.8 ka BP | Exmouth Gulf, Western Australia. Dated coral cores and vertical reef accretion rates. | Outside the atlas period. Do not project the measured older growth rates into the last three millennia. | Verify data and figure reuse terms before redistribution. |
-
-### Antarctica
-
-| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
-| --- | --- | --- | --- |
 | [Antarctic Ice Sheet paleo-constraint database · AntICE2 (2023)](https://doi.org/10.5194/essd-15-3573-2023) · Last glacial cycle, including the Holocene | Antarctic sites and transects. Evidence for grounded ice, floating ice, ice thickness and relative sea level. | A compilation of constraints. Select dates and distinguish marine contact, exposure ages and inferred ice heights before testing an ice model. | Article under CC BY 4.0. Check separate data terms. |
 | [West Antarctic grounding-line reversal · Kingslake et al. (2018)](https://doi.org/10.1038/s41586-018-0208-x) · Holocene | Ross Sea sector. Radiocarbon in subglacial cores and radar observations beneath the West Antarctic Ice Sheet. | Past marine exposure supports a retreat and re-advance interpretation. Exact boundaries during 1000 BCE–500 CE require a dated spatial model. | Verify data and figure reuse terms before redistribution. |
-
-### Global comparison and exclusions
-
-| Source and period | Position, reference and scale | Interpretation and limits | Reuse |
-| --- | --- | --- | --- |
 | [PaleoMIST 1.0 · Gowan et al.](https://doi.org/10.1594/PANGAEA.905800) · Last 80,000 years, every 2500 years | Global 1° and 0.25° grids. Ice thickness, deformation, sea level and palaeotopography. | Only 2500 BP falls inside the atlas. Suitable for a coarse comparison. Reconcile vertical reference and avoid adding the atlas RSL twice. | CC BY 4.0 |
 | [GAPSLIP and PaleoMIST comparisons · Gowan (2023)](https://doi.org/10.5281/zenodo.7923553) · Model comparisons at 500-year resolution | Global sea-level proxy comparisons. Three reports with six alternative runs each. | Useful for comparing model sensitivity. The reports cannot supply an independently observed global ground surface. | CC BY 4.0 |
 | [PALEOMAP PaleoDEMs · Scotese & Wright (2018)](https://doi.org/10.5281/zenodo.5460860) · 540 million years, nominal 5-million-year steps | Worldwide elevation and bathymetry, 117 deep-time reconstructions. | Excluded for temporal scale. Even the youngest geological intervals cannot resolve differences over the atlas centuries. | CC BY 4.0 |
