@@ -306,10 +306,15 @@ void environmentNote() {
             (!wet && (abs(gy) > 20 || gfx.packAt(gx, gy, false) > .001))) {
             double value = gfx.packAt(gx, gy, wet != 0);
             tag(tr(L"Ice and snow") + L"   ·   " + tr(state.march ? L"March" : L"September"));
-            para(wet ? tr(L"Regional marine ice fraction") + L"   " + decimal(value * 100., 0) + L"%"
-                     : tr(L"Regional snow water equivalent") + L"   " + decimal(value * 1000., 0) + L" mm",
-                 mint, 13);
-            if (value < .0005)
+            if (wet && gfx.shelfAt(gx, gy))
+                para(tr(L"Possible floating shelf. Ancient front and ice thickness unknown."), mint, 13);
+            else if (wet && gfx.iceUnsupported(gx, gy))
+                para(tr(L"No local marine cell. Nearby ice guides colour where supported."), gold, 13);
+            else
+                para(wet ? tr(L"Regional marine ice fraction") + L"   " + decimal(value * 100., 0) + L"%"
+                         : tr(L"Regional snow water equivalent") + L"   " + decimal(value * 1000., 0) + L" mm",
+                     mint, 13);
+            if (value < .0005 && !(wet && (gfx.iceUnsupported(gx, gy) || gfx.shelfAt(gx, gy))))
                 para(tr(L"A zero can also mean insufficient land or sea in the model cell."), muted, 13);
             para(tr(L"Model grid near 3.75 degrees. A typical month, independent of the exact year. No local "
                     L"ice edge is known."),

@@ -27,6 +27,22 @@ SEASONAL_GRIDS = {
     for field in ("ice", "snow")
     for month in ("march", "september")
 }
+CLIMATE_EXTENSION = {
+    **{
+        f"{field}-{month}.rgba": 360 * 180 * 4
+        for field in ("snow-light", "near-ice")
+        for month in ("march", "september")
+    },
+    "marine-gap.u8": 360 * 180,
+    "shelf-support.u8": 1440 * 120,
+}
+DRAINAGE = {
+    "drainage-lines.tsv": "row start end",
+    "drainage-links.tsv": (
+        "upstream downstream kind lon lat from to basis "
+        "up_row up_vertex down_row down_vertex"
+    ),
+}
 CORE = {
     "objects.tsv",
     "objects.bin",
@@ -35,6 +51,7 @@ CORE = {
     "river-ids.tsv",
 }
 HEADERS = {
+    **DRAINAGE,
     "ice-notes.tsv": "id en zh",
     "lake-suggestions.tsv": "id lon lat coarse near",
     "surface-modes.tsv": "id from to mode feature source url",
@@ -269,6 +286,24 @@ class Index:
                     f"{name}: expected 259200 bytes",
                 )
             self.files.update(seasonal)
+        extra = {name for name in CLIMATE_EXTENSION if exists(root / name)}
+        if extra:
+            require(seasonal, "Climate extension requires the seasonal grids")
+            require(
+                extra == CLIMATE_EXTENSION.keys(),
+                "Missing climate extension grids: "
+                + ", ".join(sorted(CLIMATE_EXTENSION.keys() - extra)),
+            )
+            for name, size in CLIMATE_EXTENSION.items():
+                require(
+                    safe(root / name).stat().st_size == size,
+                    f"{name}: expected {size} bytes",
+                )
+            self.files.update(extra)
+        require(
+            len(self.files.intersection(DRAINAGE)) in (0, len(DRAINAGE)),
+            "Supply drainage-lines.tsv and drainage-links.tsv together",
+        )
         require(
             CORE <= self.files,
             "Missing core files: " + ", ".join(sorted(CORE - self.files)),
@@ -356,6 +391,7 @@ class Index:
             re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]{0,150}\." + suffix, name)
             and not DEVICES.fullmatch(name.split(".")[0])
             and ".." not in name
+            and name.lower() not in CLIMATE_EXTENSION
             and name.lower()
             not in {
                 "floodplains.u8",
@@ -559,6 +595,103 @@ class Index:
             count += 1
         self.counts[name] = count
 
+    def drainage(self):
+        # The graph points into the original zero-based route vertices. Keep
+        # only reach endpoints in memory, including both ends of split rows.
+        lines, links = "drainage-lines.tsv", "drainage-links.tsv"
+        if lines not in self.files:
+            return
+        river_ids = [a[0] for _, a in rows(self.root / "river-ids.tsv", "id")]
+        spans = collections.defaultdict(list)
+        for line, a in rows(self.root / lines, HEADERS[lines]):
+            r, i, j = map(integer, a)
+            require(
+                0 <= r < len(river_ids) and i != j and min(i, j) >= 0,
+                f"{lines}:{line}: invalid row or reach",
+            )
+            spans[r].append((min(i, j), max(i, j), i, j, line))
+        self.counts[lines] = sum(map(len, spans.values()))
+        starts, ends = {}, {}
+        successors = collections.defaultdict(list)
+        degree = collections.Counter()
+        for no, a in rows(self.root / "river-network.tsv", None):
+            r = no - 1
+            if r not in spans:
+                continue
+            vertices = a[2].split()
+            previous = -1
+            for lo, hi, i, j, line in sorted(spans[r]):
+                require(
+                    previous <= lo and hi < len(vertices),
+                    f"{lines}:{line}: overlapping or out-of-bounds reach",
+                )
+                previous = hi
+                p = starts[r, i] = coordinate(*vertices[i].split(","))
+                q = ends[r, j] = coordinate(*vertices[j].split(","))
+                successors[p].append(q)
+                degree[q] += 1
+        ready = [p for p in successors if not degree[p]]
+        while ready:
+            for q in successors.get(ready.pop(), ()):
+                degree[q] -= 1
+                if not degree[q]:
+                    ready.append(q)
+        require(not any(degree.values()), f"{lines}: cycle in directed reaches")
+
+        contacts = collections.defaultdict(list)
+        for line, a in rows(self.root / links, HEADERS[links]):
+            up, down, kind, x, y, left, right, basis = a[:8]
+            pos = coordinate(x, y)
+            u, v, d, w = map(integer, a[8:])
+            where = f"{links}:{line}"
+            require(
+                kind in ("tributary", "inlet", "outlet", "mouth")
+                and basis in ("source", "topology", "dated")
+                and up != down,
+                f"{where}: invalid drainage relation",
+            )
+            if kind == "outlet":
+                require(
+                    (u, v) == (-1, -1) and self.ids.get(up) == 2,
+                    f"{where}: expected a lake outlet",
+                )
+            else:
+                require(
+                    ends.get((u, v)) == pos and river_ids[u] == up,
+                    f"{where}: wrong incoming river ID, endpoint or coordinates",
+                )
+            if kind in ("tributary", "outlet"):
+                require(
+                    starts.get((d, w)) == pos and river_ids[d] == down,
+                    f"{where}: wrong outgoing river ID, endpoint or coordinates",
+                )
+            else:
+                marine = down == "ocean" or (
+                    down.startswith("marine-") and self.ids.get(down) in (0, 1)
+                )
+                receiver = marine if kind == "mouth" else self.ids.get(down) == 2
+                require(
+                    (d, w) == (-1, -1) and receiver,
+                    f"{where}: invalid receiving lake or marine object",
+                )
+            if basis == "dated":
+                window = years(left, right, required=True, screen=True)
+                if "marine-19" in (up, down):
+                    require(
+                        ("caspian", *window) in self.stages,
+                        f"{where}: no matching Caspian stage",
+                    )
+            else:
+                require(not left and not right, f"{where}: unexpected dates")
+                window = (-1000, 500)
+            contacts[up, down, kind, pos].append((*window, line))
+        self.counts[links] = sum(map(len, contacts.values()))
+        for windows in contacts.values():
+            last = -1001
+            for start, end, line in sorted(windows):
+                require(start > last, f"{links}:{line}: overlapping contact dates")
+                last = end
+
     def scan(self):
         self.table("objects.tsv")
         self.physical = set(self.ids)
@@ -584,8 +717,9 @@ class Index:
             for i in filter(None, row[14].split("|")):
                 self.target(i)
         for name in HEADERS:
-            if name not in self.counts:
+            if name not in self.counts and name not in DRAINAGE:
                 self.table(name)
+        self.drainage()
         require(
             self.masks <= self.channels,
             f"Exclusion without matching channel phase {self.masks - self.channels}",

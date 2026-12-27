@@ -55,6 +55,8 @@ Texture2D<float> lakeMargin : register(t36);
 // Samples carry four model ages. The selected month is bound by the renderer.
 Texture2D<float4> seaIce : register(t77);
 Texture2D<float4> landSnow : register(t78);
+Texture2D<float4> snowLight : register(t79);
+Texture2D<float> shelfSupport : register(t80);
 Texture2D<float2> datedWater : register(t76);
 Texture2D<float4> stageTerrain[8] : register(t68);
 SamplerState repeatX : register(s0);
@@ -453,6 +455,10 @@ float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
         // A coarse model cell can average away a wet mountain summit.
         // This low-temperature upland indication is an appearance estimate.
         float highland=smoothstep(1100.,2550.,s.z)*smoothstep(180.,950.,rain);
+        // Average a bounded response over individual monthly stores.
+        // This keeps thin, repeated snow visible without treating one deep
+        // snow year as continuous snow for the whole interval.
+        if(LakeArgs.z>0)pack=timeSample(snowLight.SampleLevel(repeatX,st,0));
         pack=max(pack,highland);
         snow=max(snow,max(caps,winter*cold*pack*.94));
     }
@@ -553,6 +559,15 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
         float fraction=saturate(concentration+textureDetail*.64*concentration*(1-concentration));
         float3 pack=lerp(float3(.55,.752,.812),float3(.84,.923,.952),fraction);
         water=lerp(water,pack+textureDetail*.055,s.marine*fraction);
+        if(LakeArgs.z>0&&ll.y< -60.){
+            // Broad shelf support is contextual. No grounding line or
+            // dated front is implied. Preserve the marine surface.
+            float shelf=shelfSupport.SampleLevel(repeatX,float2(st.x,(-60.-ll.y)/30.),0);
+            float top=ground.SampleLevel(repeatX,st,0)*32767.;
+            float store=timeSample(landSnow.SampleLevel(repeatX,st,0));
+            float interior=smoothstep(0.,.72,shelf)*max(smoothstep(0.,42.,top),smoothstep(.05,.35,store));
+            water=lerp(water,float3(.82,.88,.938)+textureDetail*.019,s.marine*interior);
+        }
     }
     if(Dates.w==1){
         col=ramp(s.z*100/max(1,ThemeSettings.x));

@@ -145,7 +145,7 @@ void bookTravel(bool back) {
     from.pop_back();
     navigate(dest, false);
 }
-bool bookPick(double x, double y, int explicitId = -1) {
+bool bookPick(double x, double y, int explicitId = -1, vector<int>* candidates = nullptr) {
     double mpp = state.camera.dist * 2 * gfx.camera.angle / max(1, gfx.height);
     auto found = directory.nearby(x, y, clamp(mpp * 7.5, 45., 65000.));
     auto append = [&](int i) {
@@ -257,6 +257,10 @@ bool bookPick(double x, double y, int explicitId = -1) {
                 if (directory.all[linked].category == 2 || directory.all[linked].category == 8 ||
                     directory.all[linked].category == 15)
                     append(linked);
+    }
+    if (candidates) {
+        *candidates = std::move(found);
+        return !candidates->empty();
     }
     if (found.empty())
         return false;

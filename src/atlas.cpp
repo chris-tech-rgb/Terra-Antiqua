@@ -135,6 +135,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "motion_test.h"
 #include "export.h"
 #include "export_test.h"
+#include "flow_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -228,9 +229,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
             ui.splash();
         }
         gfx.load();
+        ui.loadTrace();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-export") != Str::npos)
+            if (Str(command).find(L"--verify-flow") != Str::npos)
+                verifyFlow(base / L"Flow");
+            else if (Str(command).find(L"--verify-export") != Str::npos)
                 verifyExport(base / L"Exports");
             else if (Str(command).find(L"--verify-motion") != Str::npos)
                 verifyMotion(base / L"Motion");

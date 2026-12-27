@@ -68,6 +68,12 @@ void naturalKey() {
     keyItems({tr(L"Exposed rock"), 0x837465}, {tr(L"Land snow and ice"), 0xEEF4F9});
     if (gfx.hasFloe)
         keyItems({tr(L"Sea ice") + L"   ·   " + tr(state.march ? L"March" : L"September"), 0xD7E9EE});
+    if (gfx.hasIceSupport && state.camera.y - state.camera.dist / 80000. < -60) {
+        keyItems({tr(L"Possible ice shelf"), 0xD1E1EF});
+        para(tr(L"Shelf tint uses broad modern support. Ancient edges are unknown. Neighbouring seas guide "
+                L"gaps."),
+             muted, 12);
+    }
     para(tr(L"Colours blend modelled vegetation, moisture and terrain. Seasonal snow is estimated from coarse "
             L"climate and local temperatures."),
          muted, 13);

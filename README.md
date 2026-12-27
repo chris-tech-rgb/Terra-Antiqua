@@ -4,6 +4,14 @@ Terra Antiqua is a native 64-bit Windows globe for exploring physical geography 
 
 Natural view uses modelled vegetation, pollen-based forest estimates, terrain, waterways and optional palaeoclimate to suggest how the landscape may have looked. The renderer generates colour and lighting from these fields. Modern elevation and bathymetry remain the physical reference where no dated surface is available. The evidence catalog links individual places to their sources.
 
+## Follow water and inspect relief
+
+**Flow** (F) opens a left panel. Choose a river or lake on the globe, open a directory entry and choose **Water connections**, or try an example and press **Locate**. Light blue marks contributing reaches, gold the selection and orange the receiving system. A contact row takes you to its coordinates. Lower entries switch to the connected feature. Violet traces a period system with lighter possible routes. These are [directed reach connections](docs/drainage-links.md). Their footprint is not a watershed. Unlinked rivers, uncertain old outlets and potential divides remain open questions.
+
+**Section** (T) lets you click A and B on the globe. Drag to pan between clicks. Scrub the plot or use its minus and plus buttons to move the gold marker. Lock the height range around one station for the same 50 m scale across dates. Higher and lower elevations then fall outside the plot. A new section clears this lock. Close with Escape and reopen with T to resume. **New section** clears both points. The automatic profile at a single site remains available. The [sampling notes](docs/section-data.md) explain water levels, missing depths and reference grids.
+
+Try western Lake Geneva at 6.1333° E, 46.2046° N. Compare the lower Yellow River around 116.08° E, 36.5° N at 50 BCE, 50 CE and 120 CE. At Lake Fucino, draw across the depression from 13.424° E to 13.676° E at 42.005° N and compare 100 BCE with 300 CE. These examples require matching optional research tables. The reader can remain open while the tools update.
+
 ## Seasonal views and map images
 
 With the [seasonal pack](docs/sea-ice.md) installed, choose **March** or **September** beside the year. Natural opens in September. It shows opposite seasonal conditions in the northern and southern high latitudes. A different month does not change the river network, lake level, year or open reference article. See [ice evidence](docs/land-ice.md) for point evidence and [climate grid coverage](docs/climate.md) for field limits.

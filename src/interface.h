@@ -128,6 +128,18 @@ struct UI {
         HarbourNames = 75,
         StudyNames,
         GroupName = 80,
+        TraceTool = 90,
+        CutTool,
+        CutReset,
+        CutFlip,
+        CutMinus,
+        CutPlus,
+        CutInspect,
+        TraceClear,
+        TraceBack,
+        TraceView,
+        CutRange = 150,
+        TraceRow = 40000,
         Layer = 100,
         Tab = 160,
         Tour0 = 200,
@@ -135,7 +147,21 @@ struct UI {
         Paper = 10000,
         Marker = 20000
     };
-    enum Panel { Closed, Tours, Places, Sources, Options, Key, Site, Study, Point, Case, Names };
+    enum Panel {
+        Closed,
+        Tours,
+        Places,
+        Sources,
+        Options,
+        Key,
+        Site,
+        Study,
+        Point,
+        Case,
+        Names,
+        Trace,
+        Transect
+    };
     struct Button {
         float x, y, w, h;
         int action;
@@ -300,6 +326,12 @@ struct UI {
         line(23, 46, 55, 34, gold, 1.6f);
         dot(51, 35, 2.6f, gold);
         text(L"Terra Antiqua", 66, 15, 210, 48, 24, white, 2);
+        float toolsW = min(192.f, min(W * .5f, W - (windowMode.full ? 402 : 326) - 270) - 398);
+        box(236, 18, toolsW, 44, 11, base, .96f, true);
+        button(TraceTool, 240, 22, toolsW * .51f - 4, 36, tr(L"Flow"), panel == Trace, 14, 600,
+               tr(L"Water connections  /  F"));
+        button(CutTool, 236 + toolsW * .51f, 22, toolsW * .49f - 4, 36, toolsW < 149 ? L"A–B" : tr(L"Section"),
+               panel == Transect, 14, 600, tr(L"Draw a section  /  T"));
         mapToggle();
         x = W - (windowMode.full ? 402 : 326);
         box(x - 102, 18, 94, 44, 12, base, .95f, true);
@@ -570,6 +602,10 @@ struct UI {
             return;
         if (panel == Point)
             profile(true);
+        if (panel == Transect)
+            paintCut();
+        if (panel == Trace)
+            paintTrace();
         bookActions.clear();
         paintNames();
         pins();
@@ -592,6 +628,8 @@ struct UI {
         }
     }
 #include "profile.h"
+#include "transect.h"
+#include "connections.h"
 #include "drawer.h"
 #include "input.h"
 } ui;

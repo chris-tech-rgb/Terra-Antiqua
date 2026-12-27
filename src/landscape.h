@@ -22,7 +22,16 @@ vector<signed char> shore;
 vector<unsigned> biome[3];
 vector<unsigned char> forest[7], climateCoverage;
 vector<short> climate[3];
-vector<unsigned char> polar[4];
+vector<unsigned char> polar[4], marineGap, shelfSupport;
+bool iceUnsupported(double x, double y) const {
+    if (marineGap.empty())
+        return false;
+    return marineGap[clamp(int(90 - y), 0, 179) * 360 + clamp(int(180 + x), 0, 359)] != 0;
+}
+bool shelfAt(double x, double y) const {
+    return y < -60 && !shelfSupport.empty() &&
+           shelfSupport[clamp(int((-60 - y) * 4), 0, 119) * 1440 + clamp(int((x + 180) * 4), 0, 1439)] >= 64;
+}
 bool climateReady = false, hasWarm = false;
 double packAt(double x, double y, bool sea) const {
     const auto& data = polar[(sea ? 0 : 2) + int(state.march)];
@@ -146,6 +155,20 @@ void loadEnvironment() {
             polar[i] = binary<unsigned char>((researchRoot / pack[i]).wstring(), 360 * 180 * 4);
             texture(77 + i, DXGI_FORMAT_R8G8B8A8_UNORM, 360, 180, 4, polar[i].data());
         }
+    const wchar_t* supportFiles[] = {L"snow-light-september.rgba", L"snow-light-march.rgba",
+                                     L"near-ice-september.rgba",   L"near-ice-march.rgba",
+                                     L"shelf-support.u8",          L"marine-gap.u8"};
+    hasIceSupport = hasFloe && all_of(begin(supportFiles), end(supportFiles),
+                                      [](auto file) { return fs::exists(researchRoot / file); });
+    if (hasIceSupport) {
+        for (int k = 0; k < 4; k++) {
+            auto input = binary<unsigned char>((researchRoot / supportFiles[k]).wstring(), 360 * 180 * 4);
+            texture(81 + k, DXGI_FORMAT_R8G8B8A8_UNORM, 360, 180, 4, input.data());
+        }
+        shelfSupport = binary<unsigned char>((researchRoot / supportFiles[4]).wstring(), 1440 * 120);
+        marineGap = binary<unsigned char>((researchRoot / supportFiles[5]).wstring(), 360 * 180);
+        texture(85, DXGI_FORMAT_R8_UNORM, 1440, 120, 1, shelfSupport.data());
+    }
     climateReady = fs::exists(dataRoot / L"climate/temperature.i16") &&
                    fs::exists(dataRoot / L"climate/precipitation.i16");
     hasWarm = climateReady && fs::exists(dataRoot / L"climate/warmest.i16");

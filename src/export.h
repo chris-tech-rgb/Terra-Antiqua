@@ -82,6 +82,10 @@ void exportPng(const fs::path& file) {
     gfx.draw(ui.shift());
     try {
         if (!ui.hidden) {
+            if (sheet.panel == UI::Transect)
+                sheet.paintCut();
+            if (sheet.panel == UI::Trace)
+                sheet.paintTrace();
             sheet.paintNames();
             sheet.pins();
             sheet.paintPorts();
@@ -123,6 +127,21 @@ void exportPng(const fs::path& file) {
         if (ui.hidden)
             sheet.visiblePorts.clear();
         sheet.keyPanel();
+        if (!ui.hidden && ui.panel == UI::Trace && ui.traceId >= 0) {
+            sheet.tag(sheet.entryTitle(sheet.traceId));
+            if (sheet.traceSeed >= 0)
+                sheet.keyItems({tr(L"Upstream"), UI::blueIn, UI::KeyMark::River},
+                               {tr(L"Downstream"), UI::amberOut, UI::KeyMark::River});
+            if (!sheet.traceDates.empty())
+                sheet.keyItems({tr(L"Period routes"), UI::phased, UI::KeyMark::River});
+            sheet.para(tr(L"Mapped reaches only. The drainage divide and ancient flow are unresolved."),
+                       UI::muted, 13);
+        }
+        if (!ui.hidden && ui.panel == UI::Transect && ui.cut.size() > 1) {
+            sheet.tag(tr(L"Terrain section") + L"   ·   " + UI::lengthLabel(ui.cutLength));
+            for (int i : {0, int(ui.cut.size()) - 1})
+                sheet.para((i ? L"B   " : L"A   ") + coordinate(ui.cut[i].x, ui.cut[i].y), UI::muted, 13);
+        }
         if (state.material == 16)
             sheet.para(tr(sheet.themes()[16].notes), UI::muted, 13);
         if (state.material > 0 && gfx.hasFloe)
@@ -133,6 +152,9 @@ void exportPng(const fs::path& file) {
         sheet.top += 17;
         sheet.tag(tr(L"Sources"));
         sheet.para(mapCredits(), 0xc6d6dd, 13);
+        if (state.material == 0 && gfx.hasIceSupport && state.camera.y - state.camera.dist / 80000. < -60)
+            sheet.para(L"SCAR Antarctic Digital Database 7.12, Gerrish et al. (2026), CC BY 4.0", UI::muted,
+                       12);
         // Match dated citations to the applied lake model and the map footprint.
         auto stages = researchRoot / L"surface-modes.tsv";
         if (fs::exists(stages))

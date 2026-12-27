@@ -348,9 +348,19 @@ void drawer() {
     panelH = H - panelY - 96;
     box(panelX, panelY, panelW, panelH, 15, base, .98f, true);
     hit(panelX, panelY, panelW, panelH, None);
-    const wchar_t* names[] = {L"",         L"Explore",   L"Explore",         L"Research library",
-                              L"Settings", L"Map key",   L"Evidence",        L"Research library",
-                              L"Location", L"Landscape", L"Geographic names"};
+    const wchar_t* names[] = {L"",
+                              L"Explore",
+                              L"Explore",
+                              L"Research library",
+                              L"Settings",
+                              L"Map key",
+                              L"Evidence",
+                              L"Research library",
+                              L"Location",
+                              L"Landscape",
+                              L"Geographic names",
+                              L"Water connections",
+                              L"Terrain section"};
     bool back = panel == Site || panel == Study || panel == Case;
     if (back)
         glyph(Back, left() - 6, panelY + 8, 32, 34, L"\uE72B", tr(L"Back"));
@@ -364,6 +374,10 @@ void drawer() {
         lists();
     else {
         beginClip();
+        if (panel == Transect)
+            cutPanel();
+        if (panel == Trace)
+            tracePanel();
         if (panel == Names)
             labelControls();
         if (panel == Options)

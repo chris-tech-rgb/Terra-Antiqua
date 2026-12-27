@@ -59,6 +59,12 @@ An optional local record has category 16 in the research object table. The tab-s
 
 Run tools/check_seasons.py with --climate pointing to the installed climate directory and --pack pointing to the copy. Follow the normal tools/editions.py create, validate, preview, install and verify steps. When restoring a program that predates category 16, roll the edition back first.
 
+## Optional thin snow and shelf context
+
+The [display support pack](snow-support.md) adds six files as a set alongside the original four. With this pack present, the viewer uses a bounded monthly response in place of the earlier 2 to 65 mm smoothstep for seasonal ground colour. The reported water equivalent still comes from the original mean. The warm-season survival term continues to use the original store.
+
+The optional field estimates concentration in gaps with neighbouring marine support. South of 60 degrees S, broad modern shelf support is combined with a positive surface or a snow store. A pale, less textured tint signals possible floating ice. This static interpretive aid cannot identify the ice front, a polynya or a grounding line in a given year. A [snow petrel deposit study](https://doi.org/10.1017/S0954102026100662) suggests summer foraging close to the eastern Weddell pack edge at approximately 1730 to 1370 cal BP. Only the portion starting around 220 CE and ending at the atlas limit of 500 CE overlaps the selected window. It supplies qualitative context for the open ocean.
+
 ## Rendering choices
 
 The natural globe blends the four age channels between neighbouring reference ages and holds the nearest end outside the brackets. Texture breaks up the edge colour at intermediate concentrations. The model supplies no individual floes. Sea ice appears only over marine water poleward of 35 degrees. Neither the sea mask nor the water surface elevation changes with the month.

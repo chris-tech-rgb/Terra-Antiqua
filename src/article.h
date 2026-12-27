@@ -129,6 +129,12 @@ void renderArticle(int row) {
                true);
     }
     articleTop += 43;
+    if (traceable(row)) {
+        if (articleTop + 32 > clipTop && articleTop < clipBottom)
+            button(TraceRow, x, articleTop, panelW - 42, 32, tr(L"Water connections"), false, 13, 600, {},
+                   true);
+        articleTop += 41;
+    }
     if (auto record = directory.polarNotes.find(e.key); record != directory.polarNotes.end()) {
         bookTag(tr(L"Ice record"));
         articleParagraph(chinese ? record->second.second : record->second.first);

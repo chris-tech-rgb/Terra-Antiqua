@@ -1,5 +1,9 @@
 # Desktop interaction and evidence checks
 
+## Flow and section checks
+
+With the matching network, seasonal support and local records installed, run the hidden executable with --verify-flow and a fresh TERRA_TEST_OUTPUT folder. Review the Flow directory. The replay selects a lake, a western contact and an Ohio confluence, checks a dated Caspian connection and changes the lower Yellow River period. It compares A and B on both sides of an era and checks for missing depths, earlier exposure, fixed scale, localization, camera movement and static reading state. It also exports the map with contact highlights or section endpoints. Continue to run the map, directory, motion and export replays. Updated inputs can change the expected contacts. Check their provenance before changing an assertion.
+
 ## Compare two builds
 
 Keep the same hardware, power settings, display dimensions, DPI and input data. Run sequentially. Use a separate new output folder for each run. Build both executables with the [same replay harness](../src/motion_test.h). For the initial comparison, the control was commit `961f58a` with the motion harness, timing hooks and dispatch entry added. It retained the previous production terrain shaders. The new build also displays seasonal ice by default where available. Seasonal colouring has no effect on the geometry.

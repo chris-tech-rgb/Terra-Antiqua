@@ -19,7 +19,7 @@ struct Renderer {
     ComPtr<ID3D11VertexShader> vs, skyVs;
     ComPtr<ID3D11PixelShader> ps, skyPs;
     ComPtr<ID3D11Buffer> meshes[2], constants;
-    ComPtr<ID3D11ShaderResourceView> tex[81];
+    ComPtr<ID3D11ShaderResourceView> tex[86];
     ComPtr<ID3D11SamplerState> samplers[2];
     ComPtr<IWICImagingFactory> imaging;
     ComPtr<ID2D1Factory> d2;
@@ -29,7 +29,7 @@ struct Renderer {
     map<pair<int, int>, ComPtr<IDWriteTextFormat>> fonts;
     int width = 0, height = 0;
     int active = -2, area = -2, scenario = -2, iceIdx = -2;
-    bool warp = false, hasFloe = false;
+    bool warp = false, hasFloe = false, hasIceSupport = false;
     static constexpr unsigned nearGrid = 896, farGrid = 480;
     vector<short> heights, datum, old, waterLevel, iceDelta;
     vector<unsigned char> wet, transitions;
@@ -426,6 +426,7 @@ struct Renderer {
             *surfaceType = water;
         return water ? level : z;
     }
+#include "section_sample.h"
     ID3D11Query *beginGPU = nullptr, *endGPU = nullptr;
     double regionElapsed = 0, riverElapsed = 0;
     bool probeCoverage = false;
@@ -484,7 +485,8 @@ struct Renderer {
         args.relief = relief.box();
         args.basin = basin.box();
         args.lakeBox = {margins.box.w, margins.box.s, margins.box.e, margins.box.n};
-        args.lakeArgs = {margins.weight, hasFloe ? (state.march ? 1. : -1.) : 0., 0, double(probeCoverage)};
+        args.lakeArgs = {margins.weight, hasFloe ? (state.march ? 1. : -1.) : 0., double(hasIceSupport),
+                         double(probeCoverage)};
         args.options = {double(relief.side), double(basin.side), double(tex[5] != nullptr), double(state.bp())};
         args.water = {double(seaAge), levelNow(), double(!survey.empty()), plateauLevel()};
         args.window = {double(width), double(height), double(density), 0};
@@ -505,7 +507,7 @@ struct Renderer {
         ctx->VSSetShader(skyVs.Get(), nullptr, 0);
         ctx->PSSetShader(skyPs.Get(), nullptr, 0);
         ctx->Draw(3, 0);
-        ID3D11ShaderResourceView* views[79];
+        ID3D11ShaderResourceView* views[81];
         for (int i = 0; i < 77; i++)
             views[i] = tex[i].Get();
         ID3D11SamplerState* states[] = {samplers[0].Get(), samplers[1].Get()};
@@ -514,10 +516,12 @@ struct Renderer {
         int first = min(5, int(state.forestFrame()));
         views[18] = tex[18 + first].Get();
         views[19] = tex[19 + first].Get();
-        views[77] = tex[77 + int(state.march)].Get();
+        views[77] = tex[(hasIceSupport ? 83 : 77) + int(state.march)].Get();
+        views[79] = tex[81 + int(state.march)].Get();
+        views[80] = tex[85].Get();
         views[78] = tex[79 + int(state.march)].Get();
-        ctx->VSSetShaderResources(0, 79, views);
-        ctx->PSSetShaderResources(0, 79, views);
+        ctx->VSSetShaderResources(0, 81, views);
+        ctx->PSSetShaderResources(0, 81, views);
         ctx->IASetIndexBuffer(meshes[lod].Get(), DXGI_FORMAT_R32_UINT, 0);
         ctx->VSSetShader(vs.Get(), nullptr, 0);
         ctx->PSSetShader(ps.Get(), nullptr, 0);

@@ -198,6 +198,63 @@ void accept() {
     invalid = false;
 }
 void action(int id) {
+    if (id == TraceTool || id == CutTool) {
+        if (id == TraceTool && panel != Trace && bookOpen && traceable(pageState.id)) {
+            focusNetwork(pageState.id, false);
+            return;
+        }
+        toggle(id == CutTool ? Transect : Trace);
+        return;
+    }
+    if (id >= TraceRow && id < BookToggle) {
+        traceAction(id - TraceRow);
+        return;
+    }
+    if (id == TraceClear) {
+        traceId = -1;
+        traceCandidates.clear();
+        traceHistory.clear();
+        traceMiss = false;
+        scroll = 0;
+        return;
+    }
+    if (id == TraceBack) {
+        if (!traceHistory.empty()) {
+            auto p = traceHistory.back();
+            traceHistory.pop_back();
+            focusNetwork(p.first, false, p.second);
+        }
+        return;
+    }
+    if (id == TraceView) {
+        fitTrace();
+        return;
+    }
+    if (id == CutRange) {
+        if (isfinite(cutDatum))
+            cutDatum = NAN;
+        else if (!cut.empty())
+            cutDatum = cut[cutIndex].value.z;
+        return;
+    }
+    if (id == CutReset) {
+        clearCut();
+        return;
+    }
+    if (id == CutInspect) {
+        cutCursor();
+        drag = 5;
+        return;
+    }
+    if (id == CutMinus || id == CutPlus) {
+        cutIndex = clamp(cutIndex + (id == CutMinus ? -1 : 1), 0, int(cut.size()) - 1);
+        return;
+    }
+    if (id == CutFlip) {
+        reverse(cut.begin(), cut.end());
+        cutIndex = int(cut.size()) - 1 - cutIndex;
+        return;
+    }
     if (id == ExportMap) {
         exportRequested = true;
         return;
@@ -546,6 +603,16 @@ void down(int x, int y, bool right) {
         dismissMaps();
         return;
     }
+    if (id >= BookEntry && id < BookEntry + int(directory.all.size()) && (!bookOpen || mx < bookX()) &&
+        (panel == Closed || mx > panelX + panelW)) {
+        if (panel == Transect && cutArmed)
+            id = -1;
+        if (panel == Trace) {
+            if (gfx.pick(x, y, gx, gy))
+                tracePick(gx, gy, id - BookEntry);
+            return;
+        }
+    }
     if (id >= 0) {
         action(id);
         return;
@@ -560,6 +627,10 @@ void down(int x, int y, bool right) {
 bool move(int x, int y) {
     mx = x / scale;
     my = y / scale;
+    if (drag == 5) {
+        cutCursor();
+        return true;
+    }
     if (drag == 4) {
         bookBar();
         return true;
@@ -606,7 +677,11 @@ bool move(int x, int y) {
 }
 void up(int x, int y) {
     if (drag == 1 && !moved && gfx.pick(x, y, gx, gy)) {
-        if ((GetKeyState(VK_CONTROL) & 0x8000) || !bookPick(gx, gy))
+        if (panel == Transect && cutArmed)
+            placeCut(gx, gy);
+        else if (panel == Trace)
+            tracePick(gx, gy);
+        else if ((GetKeyState(VK_CONTROL) & 0x8000) || !bookPick(gx, gy))
             open(Point);
     }
     drag = 0;
@@ -633,6 +708,14 @@ void wheel(int x, int y, double d) {
 void key(int k) {
     if (k == 'E' && GetKeyState(VK_CONTROL) < 0 && !edit && !mapOpen) {
         exportRequested = true;
+        return;
+    }
+    if (k == VK_ESCAPE && !hidden && !mapOpen && !edit && (panel == Transect || panel == Trace)) {
+        open(Closed);
+        return;
+    }
+    if (!edit && !mapOpen && !hidden && GetKeyState(VK_CONTROL) >= 0 && (k == 'T' || k == 'F')) {
+        action(k == 'T' ? CutTool : TraceTool);
         return;
     }
     if (!hidden && !mapOpen && bookKey(k))

@@ -8,6 +8,13 @@ struct DrainSegment {
     bool tentative = false;
 };
 vector<DrainSegment> drainage;
+// Index into the rounded path at every source vertex. A row ends before
+// the optional lake and mouth corrections, which have separate evidence.
+struct NetworkPath {
+    vector<unsigned> offsets;
+    unsigned end = 0;
+};
+vector<NetworkPath> networkPaths;
 vector<unsigned> pageReaches;
 vector<unsigned char> alluvial;
 Box riverBox{};
@@ -299,10 +306,13 @@ void loadDrainage() {
             }
             ensure(!(widths >> metres), "Reach scale count mismatch");
         }
+        auto& source = networkPaths.emplace_back();
+        source.offsets.reserve(vertices.size());
         double previous = 0;
         // A single round of corner cutting reduces the angularity of the
         // cartographic line. It must not invent tributaries or cross gaps.
         for (size_t i = 1; i < vertices.size(); ++i) {
+            source.offsets.push_back(unsigned(drainage.size()));
             auto [lon, lat] = vertices[i - 1];
             auto [e, n] = vertices[i];
             double t = min(.37, .012 / max(1e-6, max(abs(e - lon), abs(n - lat))));
@@ -331,6 +341,7 @@ void loadDrainage() {
             previous = i + 1 == vertices.size() ? scale.back() : lerp(scale[i], scale[i - 1], tail);
             drainage.push_back({u, v, x, y, rank, r, previous});
         }
+        source.offsets.push_back(unsigned(drainage.size()));
         if (vertices.size() >= 2 && vertices.front() != vertices.back()) {
             size_t last = drainage.size() - 1;
             outlet(vertices.front().first, vertices.front().second, rank, scale.front());
@@ -338,6 +349,7 @@ void loadDrainage() {
             lakeContact(vertices.front().first, vertices.front().second, rank, scale.front(), head, true);
             lakeContact(vertices.back().first, vertices.back().second, rank, scale.back(), last, false);
         }
+        source.end = unsigned(drainage.size());
         for (size_t i = head; i < drainage.size(); ++i)
             drainage[i].reach = reach;
     }
