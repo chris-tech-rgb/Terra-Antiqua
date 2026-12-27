@@ -75,7 +75,8 @@ Each launch fills the monitor under the pointer, including the taskbar area. **F
 - **Drag** to turn the globe. Use the wheel or **+ / −** to zoom. Camera distance runs from **8.5 to 22,000 km** in every view and location. **Right-drag** or **Shift-drag** to orbit and tilt. The up and down arrows adjust tilt. The **N** button restores an overhead, north-up view. **Home** restores the opening camera and true vertical scale while keeping the date.
 - **Explore** opens guided landscapes and searchable records. **Sources** opens the research register. The question mark opens the map key. Scroll within a panel to read more.
 - **Click terrain** to draw an A–B profile across the selected location. The gold trace shows the reference surface. Nearby records are ranked by distance to their study coordinates. A nearby study may cover only part of the area.
-- **1–4** select Natural, Relief, Water and Evidence. All four share the same terrain and camera. Evidence distinguishes sample sites from wider study areas and hatches interpreted features. **Sample sites only** filters study markers and suppresses local coastline interpretations. Other environmental models remain active.
+- Open **Maps** or press **M** for the [18-map picker](docs/map-themes.md). It groups physical views, water, terrain, climate and vegetation. Click the search field to filter by a map name in English or the active language. Enter opens the first result. Escape dismisses the menu. The map key gives units, periods and limitations.
+- **1–4** select Natural, Relief, Water and Evidence within the same menu. All 18 views share terrain, date, camera, selection and playback. Evidence distinguishes sample sites from wider study areas and hatches interpreted features. **Sample sites only** filters study markers and suppresses local coastline interpretations. Other environmental models remain active.
 - **Space** plays or pauses. Cycle the speed control through 1, 10, 50, 100 and 250 years per second. Playback stops at 500 CE. Starting again returns to 1000 BCE. Drag the slider or step with **Left / Right**. The calendar has 1,500 positions and skips year zero.
 - **Select the year** to type a positive number. Choose BCE or CE using the era button or **B / C** while editing. Press **Enter** to apply.
 - **C** outside text entry pauses playback and swaps the current date with the date shown at the right end of the timeline. The initial comparison year is 1000 BCE. To compare any pair, select the first date, press **C**, select the second date and press **C** again. Subsequent presses alternate between the pair.
@@ -90,6 +91,8 @@ Fine surface texture, snow and riverbank shading are visual estimates. Potential
 See the [geometry and timing notes](docs/geometry.md), [research register](docs/research-register.md) and [catalog methods](docs/catalog.md) for interpretation, attribution and data rights. Each source retains its own terms.
 
 ## Verification
+
+Use **--verify-maps** to exercise the map picker, bilingual legends, search, all material depth buffers and time-varying land and climate fields. **--verify-lakes** includes close and distant views of the northern Dead Sea. Keep each run with its input pack in a separate working directory. The [lake contact review](docs/river-axes.md) distinguishes demonstrated source connections from remaining gaps.
 
 A separate **--verify-zoom** run captures attention points and a sequence of camera distances under a Zoom subdirectory beside the test executable. Use a different output folder per round. See the [offline terrain audit](docs/terrain-audit.md) for checks on imagery, elevation edits and linked evidence. Numerical checks supplement visual inspection. A successful scan cannot establish historical accuracy.
 

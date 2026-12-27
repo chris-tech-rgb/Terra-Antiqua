@@ -366,6 +366,7 @@ float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
     col*=1+.235*variation;
     return lerp(col,float3(.886,.924,.956),snow);
 }
+#include "themes.hlsl"
 float4 EarthPS(SurfaceVertex v):SV_TARGET{
     float3 dir=normalize(v.dir);
     float3 eyeDir=normalize(Eye.xyz-v.rel);
@@ -489,6 +490,7 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     float width=clamp(fwidth(s.shore)*.67,.002,1.2);
     float land=smoothstep(-width,width,s.shore);
     float3 lit=lerp(water*macroLight,col*light,land);
+    if(Dates.w>=4)lit=mapTheme(ll,st,s,dir,water,col,sun,nearView,land,normal);
     if(Channels.z>Channels.x && s.kind==0 && land>.001){
         float2 riverUV=tileUV(ll,Channels);
         float lod=log2(max(.5,3072*max(length(ddx(riverUV)),length(ddy(riverUV)))));
@@ -520,6 +522,8 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
             channel+=detail*(.024*rockNoise(p*9.7)+.009*rockNoise(p*27.));
             channel+=.018*textureDetail+.055*fresnel;
             channel=lerp(channel,water,1-smoothstep(0,.12,s.shore));
+            if(Dates.w>=4)channel=float3(.115,.365,.55);
+            if(Dates.w==9)channel=float3(.251,.733,.757);
             if(Dates.w==2)channel=lerp(float3(.18,.60,.74),float3(.06,.32,.52),a);
             if(Dates.w==1)channel=float3(.08,.30,.45);
             if(Dates.w==3){
@@ -530,6 +534,7 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
             lit=lerp(lit,channel*macroLight,fill*view*land);
         }
     }
+    if(Dates.w>=4)return float4(saturate(lit),1);
     float haze=pow(1-saturate(nd),3.3)*(1-nearView);
     lit=lerp(lit,float3(.18,.44,.76),haze*.58);
     lit+=float3(.13,.34,.57)*pow(1-saturate(nd),10)*(1-nearView);

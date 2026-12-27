@@ -17,7 +17,7 @@ struct Renderer {
     ComPtr<ID3D11VertexShader> vs, skyVs;
     ComPtr<ID3D11PixelShader> ps, skyPs;
     ComPtr<ID3D11Buffer> meshes[2], constants;
-    ComPtr<ID3D11ShaderResourceView> tex[37];
+    ComPtr<ID3D11ShaderResourceView> tex[38];
     ComPtr<ID3D11SamplerState> samplers[2];
     ComPtr<IWICImagingFactory> imaging;
     ComPtr<ID2D1Factory> d2;
@@ -483,8 +483,8 @@ struct Renderer {
         ctx->VSSetShader(skyVs.Get(), nullptr, 0);
         ctx->PSSetShader(skyPs.Get(), nullptr, 0);
         ctx->Draw(3, 0);
-        ID3D11ShaderResourceView* views[37];
-        for (int i = 0; i < 37; i++)
+        ID3D11ShaderResourceView* views[38];
+        for (int i = 0; i < 38; i++)
             views[i] = tex[i].Get();
         ID3D11SamplerState* states[] = {samplers[0].Get(), samplers[1].Get()};
         ctx->PSSetSamplers(0, 2, states);
@@ -492,8 +492,8 @@ struct Renderer {
         int first = min(5, int(state.forestFrame()));
         views[18] = tex[18 + first].Get();
         views[19] = tex[19 + first].Get();
-        ctx->VSSetShaderResources(0, 37, views);
-        ctx->PSSetShaderResources(0, 37, views);
+        ctx->VSSetShaderResources(0, 38, views);
+        ctx->PSSetShaderResources(0, 38, views);
         ctx->IASetIndexBuffer(meshes[lod].Get(), DXGI_FORMAT_R32_UINT, 0);
         ctx->VSSetShader(vs.Get(), nullptr, 0);
         ctx->PSSetShader(ps.Get(), nullptr, 0);

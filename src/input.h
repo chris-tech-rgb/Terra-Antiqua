@@ -1,4 +1,5 @@
 void open(Panel p) {
+    dismissMaps();
     panel = p;
     scroll = maxScroll = 0;
     hot = edit = 0;
@@ -110,6 +111,32 @@ void accept() {
     invalid = false;
 }
 void action(int id) {
+    if (id == MapPicker) {
+        if (mapOpen)
+            dismissMaps();
+        else {
+            edit = 0;
+            invalid = false;
+            mapOpen = true;
+            hint.clear();
+        }
+        return;
+    }
+    if (id == MapSearch || id == MapClear) {
+        if (id == MapClear)
+            mapQuery.clear();
+        edit = 3;
+        mapPage = 0;
+        return;
+    }
+    if (id == MapEarlier || id == MapLater) {
+        mapPage = clamp(mapPage + (id == MapLater ? 1 : -1), 0, mapPages - 1);
+        return;
+    }
+    if (mapOpen && id == None)
+        return;
+    if (mapOpen)
+        dismissMaps();
     if (id == Screen) {
         windowMode.toggle(gfx.hwnd);
         hint.clear();
@@ -157,7 +184,11 @@ void action(int id) {
         return;
     }
     if (id >= Layer) {
+        if (id >= Layer + int(themes().size()))
+            return;
         state.material = id - Layer;
+        if (panel == Key)
+            scroll = 0;
         return;
     }
     switch (id) {
@@ -367,6 +398,10 @@ void down(int x, int y, bool right) {
     my = y / scale;
     int id = under();
     hint.clear();
+    if (mapOpen && id < 0) {
+        dismissMaps();
+        return;
+    }
     if (id >= 0) {
         action(id);
         return;
@@ -430,6 +465,10 @@ void up(int x, int y) {
 void wheel(int x, int y, double d) {
     mx = x / scale;
     my = y / scale;
+    if (mapOpen) {
+        mapPage = clamp(mapPage - (d > 0 ? 1 : -1), 0, mapPages - 1);
+        return;
+    }
     if (panel != Closed && !hidden && mx >= panelX && mx < panelX + panelW && my >= panelY &&
         my < panelY + panelH)
         scroll = clamp(scroll - float(d) * 75, 0.f, maxScroll);
@@ -438,6 +477,29 @@ void wheel(int x, int y, double d) {
     hint.clear();
 }
 void key(int k) {
+    if (mapOpen) {
+        if (k == VK_ESCAPE || (edit != 3 && k == 'M')) {
+            dismissMaps();
+            return;
+        }
+        if (k == VK_RETURN && !matchedMaps.empty()) {
+            action(Layer + matchedMaps.front());
+            return;
+        }
+        if (k == VK_BACK && !mapQuery.empty()) {
+            mapQuery.pop_back();
+            mapPage = 0;
+        }
+        if (k == VK_NEXT)
+            action(MapLater);
+        if (k == VK_PRIOR)
+            action(MapEarlier);
+        return;
+    }
+    if (k == 'M' && !edit && !hidden) {
+        action(MapPicker);
+        return;
+    }
     if (k == VK_ESCAPE) {
         if (hidden)
             hidden = false;
@@ -492,6 +554,11 @@ void key(int k) {
         zoom(-1);
 }
 void character(wchar_t c) {
+    if (mapOpen && edit == 3 && c >= 32 && mapQuery.size() < 34) {
+        mapQuery.push_back(c);
+        mapPage = 0;
+        return;
+    }
     if (edit == 1) {
         if (c >= '0' && c <= '9' && typed.size() < 5) {
             typed.push_back(c);

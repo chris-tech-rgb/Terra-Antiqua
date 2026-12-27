@@ -34,6 +34,8 @@ void verify(fs::path root) {
         auto a = depth();
         auto s = state;
         for (int i = 1; i <= 4; i++) {
+            click(UI::MapPicker);
+            frame();
             click(UI::Layer + i % 4);
             frame();
             ensure(depth() == a, "Different geometry across map materials");
@@ -280,7 +282,7 @@ void verify(fs::path root) {
     // All navigation paths use the same inclusive camera interval.
     for (auto location :
          vector<Pose>{{33.63, 34.9}, {-21.65, 80.35}, {-88, 30.2}, {116.75, 43.43}, {-68.92, -16.33}}) {
-        for (int k = 0; k < 4; k++) {
+        for (int k = 0; k < int(ui.themes().size()); k++) {
             state.material = k;
             state.camera = location;
             for (int year : {-1000, -1, 1, 500}) {
@@ -679,6 +681,8 @@ void verifyLakes(fs::path root) {
     inspect("rift", {35.587, 32.844, 39000, 0, 0});
     inspect("rift-mouth", {35.59, 32.892, 9400, 47, 0});
     inspect("salt", {35.48, 31.34, 49000, 55, 0});
+    inspect("jordan-wide", {35.555, 31.757, 72000, 0, 0});
+    inspect("jordan", {35.558, 31.762, 8500, 0, 0}, true);
     inspect("valley", {7.217, 45.721, 8500, 5, 0});
     inspect("alpine", {7.265, 45.728, 42000, 42, 317});
     inspect("confluence", {19.068, 47.470, 8500, 19, 0}, true);
@@ -713,4 +717,94 @@ void verifyLakes(fs::path root) {
         audit << "PASS  Shore heights at " << y << "   " << a << " / " << b << " m" << endl;
     }
     audit << "PASS  Material depth agreement" << endl;
+}
+
+void verifyMaps(fs::path root) {
+    fs::create_directories(root);
+    ofstream report(root / L"checks.txt");
+    auto click = [&](int id) {
+        auto it = find_if(ui.buttons.begin(), ui.buttons.end(), [&](auto b) { return b.action == id; });
+        ensure(it != ui.buttons.end(), "Map button not drawn");
+        int x = int((it->x + .5 * it->w) * ui.scale), y = int((it->y + .5 * it->h) * ui.scale);
+        ui.down(x, y, false);
+        ui.up(x, y);
+    };
+    state = State{};
+    state.camera = {22.89, 39.22, 2050000, 22, 335};
+    state.selected = 1;
+    state.fractions = .625;
+    state.playing = true;
+    auto start = state;
+    frame();
+    auto original = gfx.readback(true);
+    click(UI::MapPicker);
+    frame(root / L"menu.png");
+    ensure(ui.mapOpen && ui.matchedMaps.size() == ui.themes().size(), "Menu coverage");
+    if (!localeText.empty()) {
+        ui.changeLanguage(true, false);
+        frame(root / L"menu-zh.png");
+        ui.changeLanguage(false, false);
+        frame();
+    }
+    click(UI::MapSearch);
+    for (auto c : Str(L"precip"))
+        ui.character(c);
+    frame(root / L"search.png");
+    ensure(ui.matchedMaps.size() == 1 && ui.matchedMaps[0] == 13, "Search result");
+    ui.key(VK_RETURN);
+    ensure(!ui.mapOpen && state.material == 13, "Search selection");
+    frame();
+    ui.key('M');
+    ui.key(VK_ESCAPE);
+    ensure(!ui.mapOpen && state.material == 13, "Dismiss maps");
+    report << "PASS  Map picker, search, Enter, M and Escape" << endl;
+    for (int i = 0; i < int(ui.themes().size()); ++i) {
+        click(UI::MapPicker);
+        frame();
+        click(UI::Layer + i);
+        frame(root / (L"map-" + to_wstring(i) + L".png"));
+        auto p = state.camera, q = start.camera;
+        ensure(!ui.mapOpen && state.material == i && state.selected == start.selected &&
+                   state.year == start.year && state.playing && state.fractions == start.fractions &&
+                   p.x == q.x && p.y == q.y && p.dist == q.dist && p.tilt == q.tilt && p.heading == q.heading &&
+                   gfx.readback(true) == original,
+               "Map switch changed view, date, playback or geometry");
+        report << "PASS  Shared depth and state for map " << i << endl;
+    }
+    state.playing = false;
+    state.material = 4;
+    state.camera = {23.44, 38.828, 114000, 32, 296};
+    frame(root / L"contours.png");
+    if (!localeText.empty()) {
+        ui.changeLanguage(true, false);
+        state.material = 14;
+        state.camera = {15, 46, 4200000, 0, 0};
+        frame(root / L"biome-zh.png");
+        click(UI::Legend);
+        frame(root / L"key-zh.png");
+        ui.open(UI::Closed);
+        ui.changeLanguage(false, false);
+    }
+    state.camera = {22, 43, 5600000, 0, 0};
+    for (int id : {11, 12, 13, 14, 15, 16}) {
+        if ((id == 12 || id == 16) && !gfx.hasWarm)
+            continue;
+        if (id != 14 && id != 15 && !gfx.climateReady)
+            continue;
+        state.material = id;
+        state.changeYear(-1000);
+        frame();
+        auto early = gfx.readback(false);
+        state.changeYear(500);
+        frame();
+        auto later = gfx.readback(false);
+        int changed = 0;
+        for (int j = gfx.height / 4; j < gfx.height * 3 / 4; ++j)
+            for (int i = gfx.width / 3; i < gfx.width * 2 / 3; ++i)
+                if (early[j * gfx.width + i] != later[j * gfx.width + i])
+                    ++changed;
+        report << "Changed centre pixels for map " << id << "   " << changed << endl;
+        ensure(changed > 200, "Time field did not change");
+    }
+    report << "PASS  Thematic map verification completed." << endl;
 }

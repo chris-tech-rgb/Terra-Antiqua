@@ -185,7 +185,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         gfx.load();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-lakes") != Str::npos)
+            if (Str(command).find(L"--verify-maps") != Str::npos)
+                verifyMaps(base / L"Maps");
+            else if (Str(command).find(L"--verify-lakes") != Str::npos)
                 verifyLakes(base / L"Lakes");
             else if (Str(command).find(L"--verify-zoom") != Str::npos)
                 verifyZoom(base / L"Zoom");

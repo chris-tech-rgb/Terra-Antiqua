@@ -306,6 +306,15 @@ void location() {
          muted);
 }
 void keyPanel() {
+    if (state.material >= 4) {
+        top += themeLegend(left(), top, false);
+        top += 14;
+        para(tr(themes()[state.material].notes));
+        para(tr(L"Colour follows the data scale. Small channels show estimated widths. Grey marks missing or "
+                L"inapplicable coverage."),
+             muted, 13);
+        command(MapPicker, tr(L"Choose map"));
+    }
     tag(tr(L"Evidence view"));
     para(tr(L"Filled mint points locate samples. Hollow gold circles locate a study area without tracing its "
             L"boundary. Grey marks are undated or fall outside the selected year. Zoom in or search Records to "
@@ -325,10 +334,9 @@ void keyPanel() {
          muted, 13);
     tag(tr(L"River corridors"));
     command(RiverVisibility, tr(L"Indicative rivers  /  R"), gfx.showDrainage);
-    para(
-        tr(L"Possible channels follow relief. Widths use matched GRWL river reaches or indicative sizes. "
-           L"Ancient widths, banks and courses remain uncertain. Evidence uses dashes."),
-        muted, 13);
+    para(tr(L"Possible channels follow relief. Widths use matched GRWL river reaches or indicative sizes. "
+            L"Ancient widths, banks and courses remain uncertain. Evidence uses dashes."),
+         muted, 13);
     para(tr(L"Screened deltas and reservoirs omit reference strokes. A missing line does not imply a dry "
             L"river."),
          muted, 13);

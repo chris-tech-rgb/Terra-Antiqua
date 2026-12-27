@@ -106,6 +106,14 @@ void loadEnvironment() {
         }
         texture(15 + i, DXGI_FORMAT_R8G8B8A8_UNORM, 720, 360, 4, values.data());
     }
+    // Three categorical snapshots. The padded cells used in natural
+    // shading have alpha zero and are excluded from quantitative maps.
+    vector<unsigned> classes(720 * 360);
+    for (int i = 0; i < 3; ++i)
+        for (size_t j = 0; j < classes.size(); ++j)
+            if (biome[i][j] >> 24)
+                classes[j] |= (biome[i][j] & 255) << (8 * i);
+    texture(37, DXGI_FORMAT_R8G8B8A8_UINT, 720, 360, 4, classes.data());
     for (int i = 0; i < 7; i++) {
         forest[i] =
             binary<unsigned char>(L"vegetation/forest-" + to_wstring(3000 - i * 250) + L".u8", 648 * 510);

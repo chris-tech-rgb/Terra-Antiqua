@@ -101,9 +101,14 @@ struct UI {
         NameMenu,
         NamesAll,
         NamesNone,
+        MapPicker,
+        MapSearch,
+        MapClear,
+        MapEarlier,
+        MapLater,
         GroupName = 80,
         Layer = 100,
-        Tab = 110,
+        Tab = 160,
         Tour0 = 200,
         Place = 1000,
         Paper = 10000,
@@ -260,6 +265,7 @@ struct UI {
         gfx.canvas->EndDraw();
         gfx.chain->Present(1, 0);
     }
+#include "map_menu.h"
     void toolbar() {
         float x = W / 2 - 180;
         if (state.camera.dist < 4000000)
@@ -269,10 +275,7 @@ struct UI {
         line(23, 46, 55, 34, gold, 1.6f);
         dot(51, 35, 2.6f, gold);
         text(L"Terra Antiqua", 66, 15, 210, 48, 24, white, 2);
-        box(x - 5, 18, 370, 44, 12, base, .94f, true);
-        const wchar_t* names[] = {L"Natural", L"Relief", L"Water", L"Evidence"};
-        for (int i = 0; i < 4; i++)
-            button(Layer + i, x + 90 * i, 23, 90, 34, tr(names[i]), state.material == i);
+        mapToggle();
         x = W - (windowMode.full ? 402 : 326);
         box(x, 18, 258, 44, 12, base, .95f, true);
         button(Explore, x + 5, 23, 88, 34, tr(L"Explore"),
@@ -384,6 +387,10 @@ struct UI {
                     pin(i);
     }
     void info() {
+        if (state.material >= 4 && panel == Closed) {
+            themeLegend(20, 82, true);
+            return;
+        }
         if (state.material == 0 && state.camera.dist > 3000000 && !state.direct && state.gain == 1)
             return;
         if (panel != Closed) {
@@ -465,7 +472,9 @@ struct UI {
         timeline();
         if (panel != Closed)
             drawer();
-        if (!hint.empty() && !drag && !edit) {
+        if (mapOpen)
+            drawMaps();
+        if (!hint.empty() && !drag && !edit && !mapOpen) {
             float w = min(370.f, max(110.f, float(hint.size()) * (chinese ? 14.2f : 7.4f) + 24));
             float x = clamp(mx - w / 2, 6.f, W - w - 6), y = my > H - 70 ? my - 46 : my + 23;
             box(x, y, w, 30, 7, 0x263848, 1, true);
