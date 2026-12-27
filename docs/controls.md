@@ -8,7 +8,7 @@ Keyboard cues appear beside their controls or along the lower edge. The lower st
 | --- | --- |
 | T | Start or resume a terrain section. Click A, pan if needed, then click B to finish. Use **Start again** to replace it. |
 | F | Inspect water connections. A traceable article can provide the starting object. |
-| Ctrl+F | Search the directory. |
+| Ctrl+F | Search all directory entries, including from a filtered list. |
 | M | Open the maps menu. Press M again outside its search box, or Esc, to close. |
 | 1, 2, 3, 4 | Natural, Relief, Water, Evidence. All 18 maps remain in Maps. |
 | L | Hide or restore the label selection. |
@@ -25,6 +25,8 @@ Keyboard cues appear beside their controls or along the lower edge. The lower st
 | F11, Alt+F4 | Toggle full screen or close the application. |
 
 Esc first leaves an active map menu or editor, or restores hidden controls. A tracing or section panel takes precedence over the directory. Otherwise the directory closes before the left panel. The badge indicates the next action.
+
+In full screen the two controls at the top right switch to a window and close the app. The normal Windows title bar in windowed mode includes minimize. The lower command row emphasizes keys 1 through 3. The quieter **4 Evidence** command opens the same thematic map as its entry in **Maps**. This key does not control annotations.
 
 ## When a field has focus
 
@@ -61,6 +63,8 @@ The independent per-user setting is stored in the TerraAntiqua application data 
 
 Use a hidden test instance with a writable `TERRA_TEST_OUTPUT` folder. Each command runs separately. Full checks require the relevant optional data and language pack.
 
+* `--verify-chrome` exercises visible controls, the two window styles, five viewport and scale combinations in both interface languages, menu rows, timeline, edge hits and focus.
+* `--verify-catalogue` checks [directory navigation, bilingual article composition and internal links](catalogue-navigation.md) with the complete local edition.
 * `--verify-hints` checks editing, cue visibility, map selection, playback, navigation, directory history, tracing and A–B sampling.
 * `--verify-label-menu` uses actual hit regions and a resized hidden viewport in both languages. It checks group membership, scrolling, combined selections, overlay isolation and keyboard restoration.
 * `--verify-sea-visibility` checks the seasonal display toggle, independent data and settings, the active key and PNG exports. Compare same-view on, off and restored captures.

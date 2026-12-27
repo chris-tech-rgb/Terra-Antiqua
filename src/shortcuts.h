@@ -84,16 +84,24 @@ float cueWidth(const Str& label, int size = 12) {
     return w;
 }
 bool cueOverflow = false;
-void keycap(float x, float y, float width, const Str& name, int k = 0, bool ctrl = false, int size = 12) {
+void keycap(float x, float y, float width, const Str& name, int k = 0, bool ctrl = false, int size = 12,
+            bool plain = false) {
     if (printing)
         return;
-    while (size > 10 && cueWidth(name, size) > width)
+    while (size > 10 && cueWidth(name, size) > width - 4)
         --size;
     if (x < -.1f || x + width > W + .1f || y < 0 || y + 19 > H + .1f || cueWidth(name, size) > width + .1f)
         cueOverflow = true;
     markKey(k, ctrl);
-    box(x, y, width, 19, 4, 0x243b4b, 1, true);
-    paintCaption(name, x, y - .5f, width, 19, size, 0xc7e3ed);
+    const bool primary = k >= '1' && k <= '3';
+    const bool chosen = primary && state.material == k - '1';
+    if (!plain)
+        box(x, y, width, 19, 5, chosen ? 0x564731 : primary ? 0x305268 : 0x203846);
+    paintCaption(name, x, y - .5f, width, 19, size,
+                 chosen    ? gold
+                 : primary ? white
+                 : plain   ? 0xaac1cd
+                           : 0xc3dce6);
 }
 struct Cue {
     int key;
@@ -118,12 +126,13 @@ void cueRow(const vector<Cue>& row, float x, float y, float width, bool compact 
     float pos = x + (width - space - gap * (row.size() - 1)) * .5f;
     for (auto& a : row) {
         float w = cueWidth(a.cap, size) + 10;
-        keycap(pos, y, w, a.cap, a.key, a.ctrl, size);
+        keycap(pos, y, w, a.cap, a.key, a.ctrl, size, a.key == '4');
         pos += w;
         if (!a.meaning.empty()) {
             pos += 5;
             float t = cueWidth(a.meaning, size);
-            paintCaption(a.meaning, pos, y - 1, t, 21, size, 0xc5d4db, false);
+            paintCaption(a.meaning, pos, y - 1, t, 21, size,
+                         a.key == '4' ? (state.material == 3 ? gold : 0xa5bdca) : 0xc5d4db, false);
             pos += t;
         }
         pos += gap;
@@ -229,7 +238,8 @@ void keyStrip() {
         add(0, tr(L"Shift+drag / right / middle"), L"Orbit");
     }
     if (!windowMode.full || hidden) {
-        add(VK_F11, L"F11", windowMode.full ? L"Window" : L"Full screen");
+        if (hidden)
+            add(VK_F11, L"F11", windowMode.full ? L"Window" : L"Full screen");
         add(VK_F4, L"Alt+F4", L"Quit");
     }
     if (keyStripHeight() > 30) {
@@ -246,16 +256,17 @@ void keyStrip() {
 }
 void toolButton(int id, float x, float width, const Str& title, int k, bool on) {
     bool available = toolKeys();
-    float w = width - (available ? 32.f : 0.f);
+    const float reserve = available ? 32.f : 0.f;
     if (on || hot == id)
-        box(x, 22, width, 36, 7, on ? active : raised, 1);
+        box(x, 21, width, 38, 8, on ? active : raised);
     int size = 14;
-    while (size > 11 && cueWidth(title, size) > w - 2)
+    while (size > 11 && cueWidth(title, size) + reserve + 12 > width)
         --size;
-    if (cueWidth(title, size) > w)
+    const float label = cueWidth(title, size), start = x + (width - label - reserve) * .5f;
+    if (label + reserve + 8 > width)
         cueOverflow = true;
-    paintCaption(title, x, 22, w, 36, size, on ? gold : white);
+    paintCaption(title, start, 21, label, 38, size, on ? gold : white);
     if (available)
-        keycap(x + width - 31, 30.5f, 24, Str(1, wchar_t(k)), k);
-    hit(x, 22, width, 36, id, title);
+        keycap(start + label + 8, 30.5f, 24, Str(1, wchar_t(k)), k);
+    hit(x, 21, width, 38, id, title);
 }

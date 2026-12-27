@@ -102,7 +102,6 @@ struct UI {
         NextPage,
         Section,
         Screen,
-        MinimizeApp,
         ExitApp,
         RiverVisibility,
         NameMenu,
@@ -333,7 +332,7 @@ struct UI {
 #include "shortcuts.h"
     bool exportRequested = false, printing = false;
     void toolbar() {
-        bool brand = W >= 1330;
+        bool brand = W >= 1380;
         if (state.camera.dist < 4000000)
             box(17, 18, brand ? 211.f : 44.f, 44, 12, base, .85f);
         dot(39, 40, 13, gold, true);
@@ -343,114 +342,116 @@ struct UI {
         if (brand)
             text(L"Terra Antiqua", 66, 15, 210, 48, 24, white, 2);
         float tx = brand ? 236.f : 69.f;
-        box(tx, 18, 244, 44, 11, base, .96f, true);
-        toolButton(TraceTool, tx + 4, 105, tr(L"Water flow"), 'F', panel == Trace);
-        toolButton(CutTool, tx + 110, 130, tr(L"Terrain section"), 'T', panel == Transect);
-        mapToggle();
-        float x = W - (windowMode.full ? 402 : 326);
-        box(x - 102, 18, 94, 44, 12, bookOpen ? active : hot == BookToggle ? raised : base, .95f, true);
-        text(tr(L"Directory"), x - 100, 18, 90, directoryKeys() ? 22.f : 44.f, 14, bookOpen ? gold : white, 600,
-             true);
+        box(tx, 16, 277, 48, 12, base, .96f, true);
+        toolButton(TraceTool, tx + 5, 117, tr(L"Water flow"), 'F', panel == Trace);
+        toolButton(CutTool, tx + 124, 148, tr(L"Terrain section"), 'T', panel == Transect);
+        const float controls = windowMode.full ? 106.f : 50.f;
+        float x = W - 16 - controls - 10 - 258;
+        mapToggle(tx + 289, x - 140);
+        box(x - 128, 16, 118, 48, 12, bookOpen ? active : hot == BookToggle ? raised : base, .95f, true);
+        text(tr(L"Directory"), x - 123, directoryKeys() ? 19.f : 16.f, 108, directoryKeys() ? 21.f : 48.f, 14,
+             bookOpen ? gold : white, 600, true);
         if (directoryKeys())
-            keycap(x - 97, 40, 84, L"Ctrl+F  " + tr(L"Find"), 'F', true, 11);
-        hit(x - 100, 20, 90, 40, BookToggle, tr(L"Directory"));
-        box(x, 18, 258, 44, 12, base, .95f, true);
+            keycap(x - 120, 39, 102, L"Ctrl+F  " + tr(L"Find"), 'F', true, 11, true);
+        hit(x - 128, 16, 118, 48, BookToggle, tr(L"Directory"));
+        box(x, 16, 258, 48, 12, base, .95f, true);
         button(Explore, x + 5, 23, 88, 34, tr(L"Explore"),
                panel == Tours || panel == Places || panel == Site || panel == Case);
         button(Library, x + 95, 23, 82, 34, tr(L"Sources"), panel == Sources || panel == Study);
         glyph(Legend, x + 178, 23, 36, 34, L"\uE897", tr(L"Map key"), panel == Key);
         glyph(Settings, x + 217, 23, 36, 34, L"\uE713", tr(L"Settings"), panel == Options);
         x += 268;
-        box(x, 18, windowMode.full ? 114.f : 38.f, 44, 11, base, .95f, true);
+        box(x, 16, controls, 48, 12, base, .95f, true);
+        auto windowButton = [&](int id, float start, float width, const wchar_t* icon, Str cap, int key,
+                                Str note) {
+            if (hot == id)
+                box(start + 3, 19, width - 6, 42, 8, id == ExitApp ? 0x723b37 : raised);
+            text(icon, start, 19, width, 22, 14, white, 1, true);
+            keycap(start + 3, 39, width - 6, cap, key, false, 11, true);
+            hit(start, 16, width, 48, id, note);
+        };
+        windowButton(Screen, x, 50, windowMode.full ? L"\uE73F" : L"\uE740", L"F11", VK_F11,
+                     tr(windowMode.full ? L"Exit full screen  /  F11" : L"Full screen  /  F11"));
         if (windowMode.full) {
-            glyph(MinimizeApp, x + 2, 23, 34, 34, L"\uE921", tr(L"Minimize"));
-            x += 38;
+            line(x + 50, 27, x + 50, 53, stroke);
+            windowButton(ExitApp, x + 50, 56, L"\uE8BB", L"Alt+F4", VK_F4,
+                         tr(L"Close Terra Antiqua  /  Alt+F4"));
         }
-        if (windowMode.full) {
-            text(L"\uE73F", x + 1, 18, 32, 23, 14, white, 1, true);
-            text(L"\uE8BB", x + 37, 18, 35, 23, 14, white, 1, true);
-            keycap(x, 40, 31, L"F11", VK_F11, false, 11);
-            keycap(x + 33, 40, 43, L"Alt+F4", VK_F4, false, 10);
-            hit(x, 19, 33, 41, Screen, tr(L"Exit full screen  /  F11"));
-            hit(x + 33, 19, 43, 41, ExitApp, tr(L"Close Terra Antiqua  /  Alt+F4"));
-        } else
-            glyph(Screen, x + 2, 23, 34, 34, L"\uE740", tr(L"Full screen  /  F11"));
-        x = W - 99 - (bookOpen ? panelW + 10 : 0);
+        x = (bookOpen ? bookX() - 10 : W - 16) - 96;
         float y = (H - 300) * .5f;
         bool names =
             panel == Names || nameBits || portNames || waterworkNames || evidenceNames || oceanBits || platesOn;
-        box(x, y - 56, 82, 48, 10, hot == NameMenu ? raised : names ? active : base, .96f, true);
-        text(L"Aa", x, y - 54, 82, 22, 16, names ? gold : white, 600, true);
-        text(tr(L"Map labels"), x, y - 33, 82, 21, 12, white, 600, true);
-        hit(x, y - 56, 82, 48, NameMenu);
-        box(x, y, 82, 258, 12, base, .96f, true);
+        box(x, y - 56, 96, 48, 10, hot == NameMenu ? raised : names ? active : base, .96f, true);
+        text(L"Aa", x, y - 54, 96, 22, 16, names ? gold : white, 600, true);
+        text(tr(L"Map labels"), x, y - 33, 96, 21, 12, white, 600, true);
+        hit(x, y - 56, 96, 48, NameMenu);
+        box(x, y, 96, 258, 12, base, .96f, true);
         auto nav = [&](int id, float dy, const wchar_t* icon, const wchar_t* label, int k, const wchar_t* cap) {
             if (hot == id)
-                box(x + 3, y + dy, 76, 34, 7, raised);
-            text(icon, x + 2, y + dy, globeKeys() ? 23.f : 78.f, 34, 15, white, 1, true);
+                box(x + 4, y + dy, 88, 34, 7, raised);
+            text(icon, x + 6, y + dy, globeKeys() ? 24.f : 84.f, 34, 15, white, 1, true);
             if (globeKeys())
-                keycap(x + 25, y + dy + 7, 55, cap, k, false, 11);
-            hit(x + 3, y + dy, 76, 34, id, tr(label));
+                keycap(x + 33, y + dy + 7.5f, 56, cap, k, false, 11);
+            hit(x + 4, y + dy, 88, 34, id, tr(label));
         };
         nav(Home, 4, L"\uE774", L"Globe", VK_HOME, L"Home");
-        line(x + 10, y + 41, x + 72, y + 41, stroke);
+        line(x + 10, y + 41, x + 86, y + 41, stroke);
         nav(In, 45, L"\uE710", L"Zoom in", VK_OEM_PLUS, L"+ = Num+");
         nav(Out, 81, L"\uE738", L"Zoom out", VK_OEM_MINUS, L"− Num−");
         if (globeKeys()) {
             markKey(VK_ADD);
             markKey(VK_SUBTRACT);
         }
-        line(x + 10, y + 119, x + 72, y + 119, stroke);
+        line(x + 10, y + 119, x + 86, y + 119, stroke);
         nav(TiltUp, 123, L"\uE70E", L"Tilt towards horizon", VK_UP, L"↑");
-        text(decimal(state.camera.tilt, 0) + L"°", x, y + 157, 82, 21, 12, gold, 600, true);
+        text(decimal(state.camera.tilt, 0) + L"°", x, y + 157, 96, 21, 12, gold, 600, true);
         nav(TiltDown, 178, L"\uE70D", L"Tilt down", VK_DOWN, L"↓");
-        line(x + 10, y + 215, x + 72, y + 215, stroke);
-        button(North, x + 3, y + 219, 76, 34, tr(L"North up"), false, 13, 600, tr(L"North up  /  overhead"));
-        box(x, y + 266, 82, 48, 10, hot == ExportMap ? raised : base, .96f, true);
-        text(L"PNG", x, y + 268, 82, canExportKey() ? 21.f : 44.f, 13, white, 600, true);
+        line(x + 10, y + 215, x + 86, y + 215, stroke);
+        button(North, x + 4, y + 219, 88, 34, tr(L"North up"), false, 13, 600, tr(L"North up  /  overhead"));
+        box(x, y + 266, 96, 48, 10, hot == ExportMap ? raised : base, .96f, true);
+        text(L"PNG", x, y + 268, 96, canExportKey() ? 21.f : 44.f, 13, white, 600, true);
         if (canExportKey())
-            keycap(x + 10, y + 290, 62, L"Ctrl+E", 'E', true);
-        hit(x, y + 266, 82, 48, ExportMap, tr(L"Export map"));
+            keycap(x + 10, y + 289, 76, L"Ctrl+E", 'E', true, 11, true);
+        hit(x, y + 266, 96, 48, ExportMap, tr(L"Export map"));
     }
     void timeline() {
         float w = min(gfx.hasFloe ? 1074.f : 922.f, W - 170), x = (W - w) / 2, y = H - 100;
         box(x, y, w, 62, 15, base, .97f, true);
-        float cy = y + (globeKeys() ? 21 : 31);
-        dot(x + 32, cy, 16, hot == Start ? 0xffe3b2 : gold);
-        text(state.playing ? L"\uE769" : L"\uE768", x + 13, cy - 19, 39, 38, 14, 0x172734, 1, true);
+        const float play = x + (globeKeys() ? 27 : 51);
+        dot(play, y + 31, 15, hot == Start ? 0xffe3b2 : gold);
+        text(state.playing ? L"\uE769" : L"\uE768", play - 19, y + 12, 38, 38, 14, 0x172734, 1, true);
         if (globeKeys())
-            keycap(x + 10, y + 39, 44, tr(L"Space"), VK_SPACE, false, 11);
-        hit(x + 10, y + 5, 44, 54, Start, tr(state.playing ? L"Pause" : L"Play"));
-        button(Rate, x + 56, y + 13, 68, 36, to_wstring(state.rate()) + tr(L" yr/s"), false, 13, 600,
+            keycap(x + 50, y + 21.5f, 42, tr(L"Space"), VK_SPACE, false, 11);
+        hit(x + 6, y + 10, 91, 42, Start, tr(state.playing ? L"Pause" : L"Play"));
+        button(Rate, x + 99, y + 13, 68, 36, to_wstring(state.rate()) + tr(L" yr/s"), false, 13, 600,
                tr(L"Change playback speed"));
-        line(x + 130, y + 16, x + 130, y + 46, stroke);
-        if (globeKeys()) {
-            keycap(x + 137, y + 21, 25, L"←", VK_LEFT);
-            hit(x + 135, y + 13, 30, 36, Prev, tr(L"Previous year"));
-        } else
-            glyph(Prev, x + 135, y + 13, 30, 36, L"\uE76B", tr(L"Previous year"));
-        box(x + 166, y + 13, 105, 36, 7, invalid ? 0x783f34 : edit == 1 ? active : raised, 1);
-        float number = x + (chinese ? 218 : 167), era = x + (chinese ? 166 : 219);
-        text(edit == 1 ? typed + L"|" : to_wstring(abs(state.year)), number, y + 12, 53, 36, 18, white, 600,
+        line(x + 172, y + 16, x + 172, y + 46, stroke);
+        auto step = [&](int id, float dx, const wchar_t* cap, int key, const wchar_t* symbol, Str tip) {
+            if (globeKeys()) {
+                keycap(x + dx + 3, y + 21.5f, 24, cap, key);
+                hit(x + dx, y + 13, 30, 36, id, tip);
+            } else
+                glyph(id, x + dx, y + 13, 30, 36, symbol, tip);
+        };
+        step(Prev, 180, L"\u2190", VK_LEFT, L"\uE76B", tr(L"Previous year"));
+        box(x + 216, y + 13, 118, 36, 7, invalid ? 0x783f34 : edit == 1 ? active : raised);
+        float number = x + (chinese ? 275 : 216), era = x + (chinese ? 216 : 275);
+        text(edit == 1 ? typed + L"|" : to_wstring(abs(state.year)), number, y + 12, 59, 36, 18, white, 600,
              true);
-        hit(number, y + 13, 52, 36, Year, tr(L"Enter year, then press Enter"));
-        button(Era, era, y + 13, 52, 36, tr((edit == 1 ? ce : state.year > 0) ? L"CE" : L"BCE"), false, 13, 600,
+        hit(number, y + 13, 59, 36, Year, tr(L"Enter year, then press Enter"));
+        button(Era, era, y + 13, 59, 36, tr((edit == 1 ? ce : state.year > 0) ? L"CE" : L"BCE"), false, 13, 600,
                tr(L"Switch era"));
-        if (globeKeys()) {
-            keycap(x + 274, y + 21, 25, L"→", VK_RIGHT);
-            hit(x + 272, y + 13, 30, 36, Next, tr(L"Next year"));
-        } else
-            glyph(Next, x + 272, y + 13, 30, 36, L"\uE76C", tr(L"Next year"));
+        step(Next, 340, L"\u2192", VK_RIGHT, L"\uE76C", tr(L"Next year"));
         if (gfx.hasFloe) {
             Str tip =
                 tr(gfx.showSeaIce
                        ? L"Typical ice and snow in Natural Earth. The year and the water boundary stay fixed."
                        : L"Typical month. Sea ice cover is hidden. The year and water boundary stay fixed.");
-            button(MonthMarch, x + 308, y + 13, 55, 36, tr(L"March"), state.march, 12, 600, tip);
-            button(MonthSeptember, x + 367, y + 13, 83, 36, tr(L"September"), !state.march, 12, 600, tip);
+            button(MonthMarch, x + 376, y + 13, 59, 36, tr(L"March"), state.march, 12, 600, tip);
+            button(MonthSeptember, x + 440, y + 13, 87, 36, tr(L"September"), !state.march, 12, 600, tip);
         }
-        trackX = x + (gfx.hasFloe ? 469 : 321);
-        trackW = x + w - 142 - trackX;
+        trackX = x + (gfx.hasFloe ? 546 : 390);
+        trackW = x + w - 185 - trackX;
         float end = trackX + trackW, thumb = trackX + trackW * yearIndex(state.year) / 1499.f;
         line(trackX, y + 23, end, y + 23, stroke, 3);
         line(trackX, y + 23, thumb, y + 23, gold, 3);
@@ -465,14 +466,13 @@ struct UI {
         text(labelYear(500), end - 66, y + 34, 86, 19, 11, muted, 600, true);
         hit(trackX - 9, y + 5, trackW + 18, 52, Slider);
         int other = state.bookmark == state.year ? (state.year == -1000 ? 500 : -1000) : state.bookmark;
-        box(x + w - 118, y + 13, 107, 36, 7, hot == Compare ? raised : base, 1, true);
+        const Str swapped = L"\u21c4 " + labelYear(other);
+        const float cw = cueWidth(swapped, 12), start = x + w - 85 - (cw + (globeKeys() ? 30 : 0)) * .5f;
+        box(x + w - 158, y + 13, 146, 36, 8, hot == Compare ? raised : base, 1, true);
         if (globeKeys())
-            keycap(x + w - 112, y + 21, 21, L"C", 'C');
-        Str swapped = L"⇄ " + labelYear(other);
-        float swapW = globeKeys() ? 81.f : 107.f;
-        text(swapped, x + w - 11 - swapW, y + 13, swapW, 36, cueWidth(swapped, 12) > swapW ? 11 : 12, white,
-             600, true);
-        hit(x + w - 118, y + 13, 107, 36, Compare, tr(L"Swap dates"));
+            keycap(start, y + 21.5f, 22, L"C", 'C');
+        paintCaption(swapped, start + (globeKeys() ? 30 : 0), y + 13, cw, 36, 12, white);
+        hit(x + w - 158, y + 13, 146, 36, Compare, tr(L"Swap dates"));
         if (invalid) {
             box(x + 100, y - 42, 268, 34, 7, 0x723829, 1);
             text(tr(L"Enter 1–1000 BCE or 1–500 CE"), x + 100, y - 42, 268, 34, 13, white, 600, true);

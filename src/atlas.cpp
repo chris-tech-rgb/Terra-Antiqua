@@ -205,6 +205,9 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "label_menu_test.h"
 #include "sea_visibility_test.h"
 #include "overlay_test.h"
+#include "chrome_test.h"
+#include "catalogue_test.h"
+#include "world_index_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -316,7 +319,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         ui.loadTrace();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-overlays") != Str::npos)
+            if (Str(command).find(L"--verify-world-index") != Str::npos)
+                verifyWorldIndex(base / L"WorldIndex");
+            else if (Str(command).find(L"--verify-catalogue") != Str::npos)
+                verifyCatalogue(base / L"Catalogue");
+            else if (Str(command).find(L"--verify-chrome") != Str::npos)
+                verifyChrome(base / L"Chrome");
+            else if (Str(command).find(L"--verify-overlays") != Str::npos)
                 verifyOverlays(base / L"Overlays");
             else if (Str(command).find(L"--verify-sea-visibility") != Str::npos)
                 verifySeaVisibility(base / L"SeaIce");

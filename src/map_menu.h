@@ -138,21 +138,24 @@ void mapStrip(const Theme& t, float x, float y, float w, float h) {
     for (int k = 0; k < count; ++k)
         box(x + w * k / count, y, w / count + .3f, h, 0, t.colours[k], 1);
 }
-void mapToggle() {
-    float cx = min(W * .5f, W - (windowMode.full ? 402 : 326) - 270);
-    float x = cx - 153;
+void mapToggle(float left, float right) {
+    const float width = min(320.f, right - left);
+    const float x = clamp((W - width) * .5f, left, max(left, right - width));
     const auto& t = themes()[state.material];
-    box(x, 18, 306, 44, 12, mapOpen || hot == MapPicker ? raised : base, .97f, true);
+    box(x, 16, width, 48, 12, mapOpen || hot == MapPicker ? raised : base, .97f, true);
     if (toolKeys() || mapCloseKey())
-        keycap(x + 12, 30.5f, 25, L"M", 'M');
+        keycap(x + 11, 30.5f, 25, L"M", 'M');
     else
-        text(L"\uE81E", x + 9, 18, 32, 44, 17, gold, 1, true);
-    text(tr(L"Maps"), x + 44, 18, 57, 44, 14, muted, 600);
-    line(x + 95, 30, x + 95, 50, stroke, 1);
-    text(tr(t.title), x + 110, 17, 168, 40, 14, white, 600);
-    mapStrip(t, x + 110, 53, 80, 2.5f);
-    text(mapOpen ? L"\uE70E" : L"\uE70D", x + 267, 18, 33, 44, 14, mint, 1, true);
-    hit(x, 18, 306, 44, MapPicker, tr(L"Maps"));
+        text(L"\uE81E", x + 8, 16, 32, 48, 17, gold, 1, true);
+    text(tr(L"Maps"), x + 44, 16, 48, 48, 14, muted, 600);
+    line(x + 94, 29, x + 94, 51, stroke);
+    int size = 14;
+    while (size > 10 && cueWidth(tr(t.title), size) > width - 144)
+        --size;
+    paintCaption(tr(t.title), x + 108, 17, width - 144, 38, size, white, false);
+    mapStrip(t, x + 109, 53, 80, 2.5f);
+    text(mapOpen ? L"\uE70E" : L"\uE70D", x + width - 36, 16, 30, 48, 13, mint, 1, true);
+    hit(x, 16, width, 48, MapPicker, tr(L"Maps"));
 }
 static constexpr const wchar_t* mapFamilies[] = {L"Views and water", L"Landforms", L"Climate and vegetation"};
 int collectMaps(vector<int> (&groups)[3]) {
@@ -293,7 +296,7 @@ float mapControls(float x, float y, float w, bool compact) {
             if (mode == 4) {
                 button(MapAuto, leftEdge, row, 60, 30, tr(L"Auto"), !state.contourMetres, 13, 600,
                        tr(L"Follow zoom"), true);
-                text(tr(L"Interval"), leftEdge + 65, row, 66, 30, 13, white, 600, true);
+                text(tr(L"Interval"), leftEdge + 64, row, start - leftEdge - 68, 30, 13, white, 600, true);
                 caption = tr(L"Dense lines fade · zoom in for detail");
             } else
                 text(tr(d.title), leftEdge, row, inner - 165, 30, 13, white, 600);

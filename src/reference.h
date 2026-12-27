@@ -15,7 +15,9 @@ enum {
     BookEarlier,
     BookLater,
     BookHarbour,
+    BookParent,
     BookCategory = 50100,
+    BookGroup = 50200,
     BookExternal = 51000,
     BookEntry = 100000
 };
@@ -25,6 +27,7 @@ struct PageState {
     float scroll = 0;
     Str query;
     vector<int> candidates;
+    int branch = 0;
 };
 PageState pageState;
 vector<PageState> previousPages, nextPages;
@@ -52,7 +55,9 @@ static Str sortText(Str s) {
     auto bytes = reinterpret_cast<const unsigned char*>(key.data());
     return Str(bytes, bytes + size);
 }
+#include "catalogue_tree.h"
 void groupDirectory() {
+    catalogTree();
     auto& items = directory.all;
     totals.fill(0);
     categories.clear();
@@ -95,7 +100,7 @@ void rebuildBook() {
     Str term = Gazetteer::fold(pageState.query);
     for (int i : alphabet) {
         auto& e = directory.all[i];
-        if (pageState.category >= 0 && e.category != pageState.category)
+        if (pageState.category >= 0 && facets[i] != pageState.category)
             continue;
         if (term.empty() || e.words.find(term) != Str::npos)
             bookRows.push_back(i);
@@ -350,7 +355,19 @@ void bookAction(int id) {
         navigate(p);
         return;
     }
-    if (id == BookAll || id >= BookCategory) {
+    if (id == BookParent) {
+        moveUpDirectory();
+        return;
+    }
+    if (id >= BookGroup && id < BookGroup + BranchCount) {
+        PageState next;
+        next.branch = id - BookGroup;
+        if (pageState.id == -1 || pageState.id == -2)
+            next.query = pageState.query;
+        navigate(next);
+        return;
+    }
+    if (id == BookAll || (id >= BookCategory && id < BookCategory + FacetCount)) {
         PageState next;
         next.id = -2;
         next.category = id == BookAll ? -1 : id - BookCategory;
@@ -431,7 +448,7 @@ void bookAction(int id) {
                                                      : 320000.);
         state.camera.bound();
     }
-    if (id == BookProfile && pageState.id >= 0) {
+    if (id == BookProfile && pageState.id >= 0 && directory.all[pageState.id].category != 30) {
         auto& e = directory.all[pageState.id];
         gx = e.x;
         gy = e.y;
@@ -441,7 +458,8 @@ void bookAction(int id) {
 bool bookKey(int k, bool ctrl = false) {
     if (ctrl && k == 'F') {
         bookOpen = true;
-        pageState.category = -1;
+        if (pageState.category >= 0 || pageState.branch)
+            bookAction(BookAll);
         bookAction(BookSearch);
         rebuildBook();
         bookSelectAll = true;
@@ -521,36 +539,96 @@ bool bookKey(int k, bool ctrl = false) {
     return false;
 }
 #include "article.h"
+struct BookCaption {
+    Str value;
+    float width = 0;
+    bool editing = false;
+    ComPtr<IDWriteTextLayout> layout;
+} bookCaption;
+void drawBookSearch(Str value, float x, float y, float width, unsigned colour) {
+    // WM_CHAR can deliver a surrogate pair in two separate messages.
+    if (!value.empty() && value.back() >= 0xd800 && value.back() <= 0xdbff)
+        value.pop_back();
+    bool editing = edit == BookEdit;
+    auto& c = bookCaption;
+    if (!c.layout || c.value != value || c.width != width || c.editing != editing) {
+        auto style = font(14, 400);
+        style->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
+        ComPtr<IDWriteTextLayout> layout;
+        auto shape = [&](Str s) {
+            if (editing)
+                s += L'|';
+            check(gfx.write->CreateTextLayout(s.c_str(), UINT(s.size()), style, width, 36,
+                                              layout.ReleaseAndGetAddressOf()));
+            DWRITE_TEXT_METRICS metrics{};
+            check(layout->GetMetrics(&metrics));
+            return metrics.widthIncludingTrailingWhitespace <= width - 2;
+        };
+        if (!shape(value)) {
+            // Keep complete shaped clusters at the typing end when editing,
+            // or at the start of the query when the field loses focus.
+            vector<DWRITE_CLUSTER_METRICS> clusters(value.size() + 1);
+            UINT32 count = 0;
+            check(layout->GetClusterMetrics(clusters.data(), UINT32(clusters.size()), &count));
+            vector<size_t> edges{0};
+            for (UINT32 i = 0; i < count && edges.back() < value.size(); ++i)
+                edges.push_back(min(value.size(), edges.back() + clusters[i].length));
+            auto fit = [&](size_t cut) {
+                return shape(editing ? L"\u2026" + value.substr(edges[cut])
+                                     : value.substr(0, edges[edges.size() - 1 - cut]) + L"\u2026");
+            };
+            size_t lo = 1, hi = edges.size() - 1;
+            while (lo < hi) {
+                auto mid = (lo + hi) / 2;
+                if (fit(mid))
+                    hi = mid;
+                else
+                    lo = mid + 1;
+            }
+            fit(hi);
+        }
+        c = {std::move(value), width, editing, std::move(layout)};
+    }
+    gfx.canvas->DrawTextLayout(Point2F(x, y), c.layout.Get(), ink(colour), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+}
 void bookDrawer() {
     float x = bookX(), y = panelY, h = H - y - 112, w = panelW;
     box(x, y, w, h, 15, base, .98f, true);
     hit(x, y, w, h, None);
-    glyph(BookBack, x + 8, y + 10, 31, 31, L"\uE72B", tr(L"Back"), !previousPages.empty());
-    glyph(BookForward, x + 43, y + 10, 31, 31, L"\uE72A", tr(L"Forward"), !nextPages.empty());
-    button(BookIndex, x + 81, y + 9, w - 166, 34, tr(L"Browse by category"), pageState.id == -1, 14, 600);
+    const float leftEdge = x + 17, rightEdge = x + w - 17;
+    const float escWidth = cueWidth(L"Esc") + 8;
+    glyph(BookBack, leftEdge, y + 10, 32, 32, L"\uE72B", tr(L"Back"), !previousPages.empty());
+    glyph(BookForward, leftEdge + 37, y + 10, 32, 32, L"\uE72A", tr(L"Forward"), !nextPages.empty());
+    const float browseX = leftEdge + 77, escX = rightEdge - 37 - escWidth;
+    button(BookIndex, browseX, y + 10, escX - 8 - browseX, 32, tr(L"Browse by category"), pageState.id == -1,
+           14, 600);
     if (closeRightKey())
-        keycap(x + w - 80, y + 16, 34, L"Esc", VK_ESCAPE);
-    glyph(BookClose, x + w - 44, y + 10, 33, 31, L"\uE8BB", tr(L"Close"));
+        keycap(escX, y + 16.5f, escWidth, L"Esc", VK_ESCAPE);
+    glyph(BookClose, rightEdge - 32, y + 10, 32, 32, L"\uE8BB", tr(L"Close"));
     y += 53;
-    box(x + 17, y, w - 34, 36, 8, edit == BookEdit ? active : raised, 1, true);
-    text(L"\uE721", x + 24, y, 26, 36, 14, mint, 1, true);
-    auto& term = pageState.query;
-    Str q = term.empty() && edit != BookEdit ? tr(L"Find a place or historical name") : term;
-    if (edit == BookEdit)
-        q += L"|";
-    if (q.size() > 34 && edit == BookEdit)
-        q = L"…" + q.substr(q.size() - 32);
-    text(q, x + 54, y, w - 111, 36, 14, bookSelectAll ? gold : term.empty() ? muted : white);
-    hit(x + 17, y, w - 75, 36, BookSearch);
+    box(leftEdge, y, rightEdge - leftEdge, 36, 8, edit == BookEdit ? active : raised, 1, true);
+    text(L"\uE721", leftEdge + 5, y, 26, 36, 14, mint, 1, true);
+    const auto& term = pageState.query;
+    const float clearX = rightEdge - 34, inputX = leftEdge + 37;
+    drawBookSearch(term.empty() && edit != BookEdit
+                       ? tr(pageState.id == -2 && pageState.category >= 0 ? L"Filter here  /  Ctrl+F for all"
+                                                                          : L"Find a place or historical name")
+                       : term,
+                   inputX, y, (term.empty() ? rightEdge - 10 : clearX - 6) - inputX,
+                   bookSelectAll  ? gold
+                   : term.empty() ? muted
+                                  : white);
+    hit(leftEdge, y, (term.empty() ? rightEdge : clearX) - leftEdge, 36, BookSearch);
     if (!term.empty())
-        glyph(BookClear, x + w - 54, y + 2, 34, 31, L"\uE711", tr(L"Clear"));
+        glyph(BookClear, clearX, y + 2, 32, 32, L"\uE711", tr(L"Clear"));
     y += 48;
     float hintY = y - 6;
-    y += 21;
+    y += 23;
+    bookPath(x, y, w);
     if (pageState.id == -2 || pageState.id == -3) {
         Str name = pageState.id == -3       ? tr(L"At this location")
                    : pageState.category < 0 ? tr(L"All entries")
-                                            : Gazetteer::kind(pageState.category);
+                                            : facetName(pageState.category);
         text(name + L"  ·  " + to_wstring(bookRows.size()), x + 21, y, w - 108, 27, 13, mint, 600);
         if (pageState.category >= 0)
             button(BookAll, x + w - 86, y, 68, 27, tr(L"All"), false, 13, 600, {}, true);
@@ -560,25 +638,41 @@ void bookDrawer() {
     clipBottom = panelY + h - 12;
     bookView = clipBottom - clipTop;
     gfx.canvas->PushAxisAlignedClip(RectF(x + 6, y, x + w - 6, clipBottom), D2D1_ANTIALIAS_MODE_ALIASED);
+    if (!bookRows.empty() && pageState.id <= -2)
+        pageState.scroll = min(pageState.scroll,
+                               max(0.f, listPitch(pageState.category) * float(bookRows.size()) - bookView + 4));
     articleTop = clipTop - pageState.scroll;
     auto item = [&](int action, const Str& name, int count) {
         button(action, x + 18, articleTop, w - 36, 35, L"", hot == action, 13, 600, {}, true);
-        text(name, x + 29, articleTop, w - 120, 35, 14, white, 600);
-        text(to_wstring(count), x + w - 88, articleTop, 64, 35, 13, mint, 600, true);
+        int size = 14;
+        while (size > 11 && cueWidth(name, size) > w - 135)
+            --size;
+        paintCaption(name, x + 29, articleTop, w - 135, 35, size, white, false);
+        text(to_wstring(count), x + w - 102, articleTop, 56, 35, 13, mint, 600, true);
+        text(L"\uE76C", x + w - 48, articleTop, 22, 35, 10, muted, 1, true);
         articleTop += 41;
     };
     if (pageState.id == -1) {
-        item(BookAll, tr(L"All entries"), int(directory.all.size()));
-        for (int cat : categories)
-            item(BookCategory + cat, Gazetteer::kind(cat), totals[cat]);
-        articleParagraph(tr(L"Unnamed features follow named entries. Coordinates refer to index locations."),
-                         muted, 13);
+        articleTop += 2;
+        if (!pageState.branch) {
+            item(BookAll, tr(L"All entries"), int(directory.all.size()));
+            articleTop += 9;
+        }
+        for (int target : children[pageState.branch]) {
+            if (target >= BookGroup)
+                item(target, branchName(target - BookGroup), branchTotals[target - BookGroup]);
+            else
+                item(target, facetName(target - BookCategory), facetTotals[target - BookCategory]);
+        }
+        if (!pageState.branch)
+            articleParagraph(
+                tr(L"Unnamed features follow named entries. Coordinates refer to index locations."), muted, 13);
     } else if (pageState.id >= 0)
         renderArticle(pageState.id);
     else {
         if (bookRows.empty())
             articleParagraph(tr(L"No matches. Try another name or clear the filter."), muted);
-        const float r = 79;
+        const float r = listPitch(pageState.category);
         int i = max(0, int(pageState.scroll / r));
         for (int j = i; j < int(bookRows.size()) && articleTop + r * j < clipBottom; ++j) {
             int id = bookRows[j];
@@ -586,13 +680,25 @@ void bookDrawer() {
             float yy = articleTop + r * j;
             if (hot == BookEntry + id)
                 box(x + 13, yy, w - 29, r - 2, 7, raised);
+            if (pageState.category == 30 || pageState.category == Oceans) {
+                text(entryTitle(id), x + 21, yy + 1, w - 45, 25, 15, white, 600);
+                Str detail = chinese && !e.en.empty()
+                                 ? e.en
+                                 : (e.category == 30 ? tr(L"Directory only") : coordinate(e.x, e.y));
+                text(detail, x + 21, yy + 26, w - 45, 20, 12, muted);
+                line(x + 21, yy + r - 1, x + w - 21, yy + r - 1, stroke);
+                hit(x + 13, yy, w - 29, r - 1, BookEntry + id, entryTitle(id));
+                continue;
+            }
             text(entryTitle(id), x + 21, yy + 3, w - 45, 26, 15, white, 600);
             Str categoryLine = e.category >= 17 && e.category < 30 ? tr(directory.offshore.at(e.sourceRow).type)
-                                                                   : Gazetteer::kind(e.category);
+                                                                   : facetName(facets[id]);
             if (e.category != 30)
                 categoryLine += L"  ·  " + coordinate(e.x, e.y);
             text(categoryLine, x + 21, yy + 29, w - 45, 20, 12, mint);
             Str line3 = e.region.empty() ? e.key : tr(Gazetteer::bi(e.region)) + L" · " + e.key;
+            if (e.category == 30)
+                line3 = chinese ? e.en : tr(L"Directory only");
             if (!term.empty())
                 for (int index : e.testimony) {
                     auto& a = directory.names[index];

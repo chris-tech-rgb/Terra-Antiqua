@@ -45,6 +45,10 @@ void indexLabels() {
         if (i >= directory.physical && e.category == 2 &&
             (e.key.starts_with(L"basin-") || e.key == L"water-fucino"))
             continue;
+        if (e.category == 30)
+            continue; // A reading category, never a label at any scale.
+        if (e.key.starts_with(L"strait-") && e.category == 1)
+            labelRanks[i] = min(labelRanks[i], 2);
         if (e.category >= 17) {
             bool prominent = e.category == 17 || e.category == 18 || e.category == 19 || e.category == 28;
             labelRanks[i] = e.category == 17 || e.category == 28 ? 0 : prominent ? 2 : 4;

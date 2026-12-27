@@ -312,10 +312,6 @@ void action(int id) {
         PostMessageW(gfx.hwnd, WM_CLOSE, 0, 0);
         return;
     }
-    if (id == MinimizeApp) {
-        PostMessageW(gfx.hwnd, WM_SYSCOMMAND, SC_MINIMIZE, 0);
-        return;
-    }
     if (id != Year && id != Era && id != Find) {
         edit = 0;
         invalid = false;

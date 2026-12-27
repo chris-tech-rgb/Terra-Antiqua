@@ -103,16 +103,6 @@ void loadOcean() {
             }
         });
     }
-    // Reading only. Never offer a coordinate, hit target or map label.
-    if (!offshore.empty()) {
-        Entry e;
-        e.key = L"reading-eurasia";
-        e.category = 30;
-        e.en = L"Eurasian mainland";
-        e.zh = translatedKey(e.en);
-        e.aliases = L"Eurasia|" + translatedKey(L"Eurasian landmass");
-        add(std::move(e));
-    }
 }
 static bool containsWaterFeature(const MarineEntry& obj, double x, double y, double tolerance) {
     bool inside = false;

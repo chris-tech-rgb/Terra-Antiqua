@@ -3,22 +3,36 @@ struct BookRun {
     int target;
 };
 float articleTop = 0;
+// Read the exact post-localization paragraph stream in the offline catalogue check.
+function<void(const Str&, const vector<BookRun>&, int, int)> inspectParagraph;
 Str internal(int id, const Str& label) const {
     return L"[[" + directory.all[id].key + L":" + label + L"]]";
 }
-void articleParagraph(const Str& raw, unsigned colour = 0xdce7eb, int size = 14, int weight = 400) {
+// Only authored prose, titles and explicit cross-references accept links.
+// Preserve bibliographic text, attested forms, controls and index names literally.
+void articleParagraph(const Str& raw, unsigned colour = 0xdce7eb, int size = 14, int weight = 400,
+                      bool prose = false) {
     if (raw.empty())
         return;
     vector<BookRun> spans;
-    Str plain;
-    auto links = directory.links.find(pageState.id);
-    for (size_t i = 0; i < raw.size();) {
+    Str plain = prose ? Str{} : raw;
+    auto links = prose ? directory.links.find(pageState.id) : directory.links.end();
+    auto alpha = [](wchar_t c) {
+        // GetStringTypeW also recognises non-ASCII names in the C locale.
+        // Han text has no word spaces. Use only the phrases curated for this entry.
+        if (c >= 0x2fff)
+            return false;
+        WORD flags = 0;
+        return (c >= 0x300 && c <= 0x36f) ||
+               (GetStringTypeW(CT_CTYPE1, &c, 1, &flags) && (flags & (C1_ALPHA | C1_DIGIT)));
+    };
+    for (size_t i = 0; prose && i < raw.size();) {
         if (raw.compare(i, 2, L"[[") == 0) {
             size_t end = raw.find(L"]]", i + 2), sep = raw.find_first_of(L":|", i + 2);
             if (end != Str::npos && sep < end) {
                 int id = directory.find(raw.substr(i + 2, sep - i - 2));
                 auto label = raw.substr(sep + 1, end - sep - 1);
-                if (id >= 0 && id != pageState.id)
+                if (!label.empty() && id >= 0 && pageState.id >= 0 && id != pageState.id)
                     spans.push_back({unsigned(plain.size()), unsigned(label.size()), id});
                 plain += label;
                 i = end + 2;
@@ -28,7 +42,6 @@ void articleParagraph(const Str& raw, unsigned colour = 0xdce7eb, int size = 14,
         int ref = -1;
         size_t length = 0;
         if (links != directory.links.end()) {
-            auto alpha = [](wchar_t c) { return c < 0x2fff && iswalnum(c); };
             for (auto& [word, id] : links->second) {
                 if (word.size() <= length || raw.compare(i, word.size(), word) != 0)
                     continue;
@@ -40,12 +53,17 @@ void articleParagraph(const Str& raw, unsigned colour = 0xdce7eb, int size = 14,
                 ref = id;
             }
         }
-        if (ref >= 0) {
-            spans.push_back({unsigned(plain.size()), unsigned(length), ref});
+        if (length) {
+            if (ref >= 0)
+                spans.push_back({unsigned(plain.size()), unsigned(length), ref});
             plain.append(raw, i, length);
             i += length;
         } else
             plain += raw[i++];
+    }
+    if (inspectParagraph) {
+        inspectParagraph(plain, spans, size, weight);
+        return;
     }
     ComPtr<IDWriteTextLayout> layout;
     check(gfx.write->CreateTextLayout(plain.c_str(), UINT(plain.size()), font(size, weight), panelW - 44,
@@ -72,10 +90,18 @@ void articleParagraph(const Str& raw, unsigned colour = 0xdce7eb, int size = 14,
             continue;
         vector<DWRITE_HIT_TEST_METRICS> rects(count);
         check(layout->HitTestTextRange(span.start, span.length, x, y, rects.data(), count, &count));
-        for (auto& r : rects)
-            hit(r.left, r.top, r.width, r.height, BookEntry + span.target, entryTitle(span.target));
+        // DirectWrite returns a separate run on each wrapped line, also
+        // for fallback fonts. Never extend a hit into the next line or row.
+        for (UINT32 n = 0; n < count; ++n) {
+            auto& r = rects[n];
+            if (r.width > 0 && r.height > 0)
+                hit(r.left, r.top, r.width, r.height, BookEntry + span.target, entryTitle(span.target));
+        }
     }
     gfx.canvas->DrawTextLayout(Point2F(x, y), layout.Get(), ink(colour));
+}
+void articleProse(const Str& text, unsigned colour = 0xdce7eb, int size = 14, int weight = 400) {
+    articleParagraph(text, colour, size, weight, true);
 }
 void bookTag(const Str& s) {
     articleTop += 8;
@@ -116,13 +142,19 @@ Str languageName(const Str& text) {
     return tr(names.contains(text) ? names.at(text) : Gazetteer::bi(text));
 }
 void indexBlock(const Gazetteer::Entry& e) {
-    bookTag(tr(L"Index names and aliases"));
-    articleParagraph(directory.indexTitle(e), white, 15, 600);
+    auto forms = directory.alternativesFor(e);
+    auto primary = directory.indexTitle(e);
+    bool named = !e.en.empty() && !e.en.starts_with(L"Unnamed ");
+    bool pair = named && primary != Gazetteer::title(e);
+    if (pair || !forms.empty())
+        bookTag(tr(e.category == 16 ? L"Search terms" : L"Index names and aliases"));
+    if (pair)
+        articleParagraph(primary, white, 15, 600);
     if (e.referenceName)
         articleParagraph(tr(L"Modern reference name only. The older waters are documented separately."), gold,
                          13);
     Str other;
-    for (auto& term : directory.alternativesFor(e)) {
+    for (auto& term : forms) {
         if (chinese && term.find(L" · ") != Str::npos)
             articleParagraph(term, white, 14);
         else {
@@ -132,23 +164,82 @@ void indexBlock(const Gazetteer::Entry& e) {
         }
     }
     if (!other.empty())
-        articleParagraph(tr(L"Other index forms") + L"    " + other, muted, 13);
-    articleParagraph(tr(L"Index names identify the feature. They do not date the name."), muted, 13);
+        articleParagraph(other, muted, 13);
+    if (named && e.category < 10 && e.testimony.empty() && !e.referenceName)
+        articleParagraph(tr(L"No dated name is linked to this feature."), muted, 13);
+    else if ((pair || !forms.empty()) && e.category < 16 && !e.referenceName)
+        articleParagraph(tr(L"Index names identify the feature. They do not date the name."), muted, 13);
+}
+void nameReferences(const Gazetteer::Entry& e) {
+    if (!chinese || e.indexNames.empty())
+        return;
+    bookTag(tr(L"Chinese name references"));
+    vector<Str> cited;
+    for (int j : e.indexNames) {
+        auto& a = directory.indexNames[j];
+        if (find(cited.begin(), cited.end(), a[5]) != cited.end())
+            continue;
+        cited.push_back(a[5]);
+        bookSource(a[4], a[5]);
+    }
 }
 void renderArticle(int row) {
     auto& e = directory.all[row];
-    articleParagraph(entryTitle(row), white, 22, 600);
-    articleParagraph(Gazetteer::kind(e.category), mint, 13, 600);
+    if (e.category == 10 || e.category == 11 || e.category == 14 || e.category == 16)
+        articleProse(entryTitle(row), white, 22, 600);
+    else
+        articleParagraph(entryTitle(row), white, 22, 600);
+    auto geography = [&] {
+        auto found = directory.readings.find(row);
+        if (found == directory.readings.end())
+            return;
+        auto& r = found->second;
+        bookTag(tr(L"Physical geography reference"));
+        articleProse(tr(r.prose));
+        for (auto& [title, url] : r.references)
+            bookSource(tr(title), url);
+    };
+    const bool researchFeature = e.category < 10 && row >= directory.physical && !e.routed;
+    auto relatedEntries = [&] {
+        if (!e.related.empty()) {
+            bookTag(tr(L"Related entries"));
+            for (int n : e.related) {
+                auto contact = directory.contacts.find({min(row, n), max(row, n)});
+                Str kind = contact == directory.contacts.end() ? facetName(facets[n])
+                           : contact->second == L"headwaters"  ? tr(L"Headwaters")
+                           : contact->second == L"junction"    ? tr(L"Reference channel junction")
+                                                               : tr(L"Reference lake contact");
+                articleProse(internal(n, entryTitle(n)) + L"  ·  " + kind, muted, 13);
+                // Some research anchors carry only a short source identifier.
+                // Keep each citation attached to its specific linked study.
+                const auto& related = directory.all[n];
+                if (researchFeature && e.works.empty() && related.category == 14) {
+                    const auto& study = directory.changes[related.sourceRow];
+                    bookSource(study[13], study[14]);
+                }
+            }
+        }
+    };
     if (e.category == 30) {
+        geography();
         indexBlock(e);
-        articleParagraph(
-            tr(L"Continuous land stretches from the Atlantic to the Pacific. The Urals lie inland. This "
-               L"mainland spans multiple tectonic plates and has no single plate outline."));
-        bookSource(tr(L"Source"),
-                   L"https://www.fj.gov.cn/zwgk/ztzl/sxzygwzxsgzx/flsxkmh/202408/t20240809_6499769.htm");
+        for (int n : e.related) {
+            auto page = directory.readings.find(row);
+            if (page != directory.readings.end() &&
+                page->second.prose.find(L"[[" + directory.all[n].key + L":") != Str::npos)
+                continue;
+            articleProse(internal(n, entryTitle(n)) + L"  ·  " + facetName(facets[n]), muted, 13);
+        }
+        bookSource(tr(L"Mainland names and island distinction"),
+                   L"https://www.tup.tsinghua.edu.cn/upload/books/yz/069538-01.pdf#page=2");
+        if (e.key == L"reading-eurasia" && chinese)
+            bookSource(tr(L"Chinese name references"),
+                       L"https://www.fj.gov.cn/zwgk/ztzl/sxzygwzxsgzx/flsxkmh/202408/t20240809_6499769.htm");
         return;
     }
-    articleParagraph(coordinate(e.x, e.y) + L"   ·   " + e.key, muted, 12);
+    articleParagraph(coordinate(e.x, e.y) +
+                         (e.en.empty() || e.en.starts_with(L"Unnamed ") ? Str{} : L"   ·   " + e.key),
+                     muted, 12);
     if (!e.region.empty())
         articleParagraph(tr(Gazetteer::bi(e.region)), muted, 13);
     float x = bookX() + 20;
@@ -164,12 +255,24 @@ void renderArticle(int row) {
                    true);
         articleTop += 41;
     }
+    geography();
     if (e.category >= 17 && e.category <= 29) {
         auto& obj = directory.offshore.at(e.sourceRow);
         bookTag(chinese ? tr(Gazetteer::oceanTerm(obj.type)) : obj.type);
         indexBlock(e);
         if (e.category < 28) {
-            articleParagraph(tr(obj.paths.empty()
+            double south = 90, north = -90;
+            for (auto& path : obj.paths)
+                if (path.kind == L"line" || path.kind == L"area") {
+                    south = min(south, path.south);
+                    north = max(north, path.north);
+                }
+            if (north - south >= .02) {
+                auto lat = [](double y) { return decimal(abs(y), 2) + (y < 0 ? L"°S" : L"°N"); };
+                articleParagraph(tr(L"Reference latitudes") + L"   " + lat(south) + L" – " + lat(north), mint,
+                                 13);
+            }
+            articleParagraph(tr(south > north
                                     ? L"Catalogue position only. No extent or deepest point is implied."
                                     : L"Source coordinates support selection. The name anchor does not "
                                       L"establish an exact depth or ancient limit."));
@@ -188,15 +291,24 @@ void renderArticle(int row) {
                                 L"a rupture or give a local slip rate."));
         }
         bookSource(e.source, obj.url);
-        if (chinese)
-            for (int k : e.indexNames)
-                bookSource(directory.indexNames[k][4], directory.indexNames[k][5]);
+        nameReferences(e);
+        relatedEntries();
         return;
     }
     if (auto record = directory.polarNotes.find(e.key); record != directory.polarNotes.end()) {
         bookTag(tr(L"Ice record"));
-        articleParagraph(chinese ? record->second.second : record->second.first);
+        articleProse(chinese ? record->second.second : record->second.first);
         bookSource(tr(L"Source"), e.source);
+    }
+    if (e.key == L"river-111" && e.en == L"Ural") {
+        auto target = directory.find(L"region-714");
+        if (target >= 0 && directory.all[target].en == L"Ural Mountains" &&
+            directory.contacts.contains({min(row, target), max(row, target)}) &&
+            directory.contacts.at({min(row, target), max(row, target)}) == L"headwaters") {
+            articleProse(tr(L"The river rises in the southern [[region-714:Ural Mountains]]."));
+            bookSource(L"UNECE  /  Ch. 9",
+                       L"https://unece.org/DAM/env/epr/epr_studies/kazakhstan%20II.pdf#page=165");
+        }
     }
     if (e.category == 15) {
         auto& a = directory.ports[e.sourceRow];
@@ -208,21 +320,23 @@ void renderArticle(int row) {
         articleTop += 43;
         articleParagraph(
             tr(L"Display window only. It does not establish uninterrupted use or an opening date."), muted, 13);
-        articleParagraph(chinese ? a[13] : a[12]);
+        articleProse(chinese ? a[13] : a[12]);
         bookSource(a[15], a[16]);
         indexBlock(e);
         for (int n : e.testimony) {
             auto& form = directory.names[n];
             articleParagraph(bookDates(form[5], form[6]) + L"   ·   " + languageName(form[3]), mint, 13);
-            articleParagraph(directory.paired(e, form[1]) + L"   " + directory.paired(e, form[2]), white, 15,
-                             600);
-            articleParagraph(Gazetteer::bi(form[4]) + L"   ·   " + Gazetteer::bi(form[10]), muted, 13);
+            Str name = directory.paired(e, form[1]);
+            if (!form[2].empty() && form[2] != form[1])
+                name += (name.empty() ? L"" : L"   ") + directory.paired(e, form[2]);
+            articleParagraph(name, white, 15, 600);
+            articleProse(Gazetteer::bi(form[4]) + L"   ·   " + Gazetteer::bi(form[10]), muted, 13);
             bookSource(form[8], form[9]);
         }
     } else if (e.category == 14) {
         auto& a = directory.changes[e.sourceRow];
         bookTag(chinese ? a[10] : a[9]);
-        articleParagraph(chinese ? a[12] : a[11]);
+        articleProse(chinese ? a[12] : a[11]);
         if (!a[5].empty()) {
             bookTag(tr(L"View on globe"));
             int x0 = 0;
@@ -242,32 +356,32 @@ void renderArticle(int row) {
             articleParagraph(tr(L"Evidence record only. No dated geometry is available."), muted, 13);
         if (a[15] == L"nile" || a[15] == L"canopic")
             articleParagraph(tr(L"Use the water or evidence map for the study zones."), mint, 13);
-        bookSource(tr(a[13]), a[14]);
+        bookSource(a[13], a[14]);
     } else if (e.category == 10) {
         const auto& r = records.at(byId.at(e.source));
         bookTag(r.period);
-        articleParagraph(r.region + L"  ·  " + r.kind, muted, 13);
-        articleParagraph(r.text);
-        articleParagraph(r.location, muted);
+        articleProse(r.region + L"  ·  " + r.kind, muted, 13);
+        articleProse(r.text);
+        articleProse(r.location, muted);
         if (fieldNotes.contains(r.id))
-            articleParagraph(fieldNotes[r.id]);
+            articleProse(fieldNotes[r.id]);
         bookSource(r.source, r.url);
         if (!r.dates.empty()) {
             bookTag(tr(L"Dated observations") + L"  ·  " + to_wstring(r.dates.size()));
+            // Observation rows include bibliographic IDs such as a lake
+            // name embedded in a citation. They are literal source text.
             for (auto& d : r.dates)
                 articleParagraph(d.text, white, 13);
         }
     } else if (e.category == 11) {
         const auto& r = readings.at(e.sourceRow);
         bookTag(bookDates(to_wstring(r.start), to_wstring(r.end)));
-        articleParagraph(chinese ? r.local : r.note);
+        articleProse(chinese ? r.local : r.note);
         bookSource(tr(L"Original study"), r.link);
     } else {
         indexBlock(e);
-        bookTag(tr(L"Names in the sources"));
-        if (e.testimony.empty())
-            articleParagraph(tr(L"No dated name is linked to this feature."), muted);
-        else {
+        if (!e.testimony.empty()) {
+            bookTag(tr(L"Names in the sources"));
             articleParagraph(tr(L"Dates refer to the source or its assigned period. They do not establish "
                                 L"everyday speech, exclusive use or precise first and last use."),
                              muted, 13);
@@ -279,42 +393,31 @@ void renderArticle(int row) {
                 if (a[2] != a[1])
                     articleParagraph(directory.paired(e, a[2]), white, 15, 600);
                 articleParagraph(languageName(a[3]) + L"  ·  " + tr(Gazetteer::bi(a[4])), mint, 13);
-                articleParagraph(tr(Gazetteer::bi(a[10])), muted, 13);
+                articleProse(tr(Gazetteer::bi(a[10])), muted, 13);
                 bookSource(a[8], a[9]);
             }
         }
         for (int k : e.works) {
             auto& a = directory.works[k];
             bookTag(bookDates(a[1], a[2]));
-            articleParagraph(chinese ? a[4] : a[3], white, 16, 600);
-            articleParagraph(chinese ? a[6] : a[5]);
+            articleProse(chinese ? a[4] : a[3], white, 16, 600);
+            articleProse(chinese ? a[6] : a[5]);
             bookSource(a[7], a[8]);
         }
     }
-    if (chinese && !e.indexNames.empty()) {
-        bookTag(tr(L"Chinese name references"));
-        vector<Str> cited;
-        for (int j : e.indexNames) {
-            auto& a = directory.indexNames[j];
-            if (find(cited.begin(), cited.end(), a[5]) != cited.end())
-                continue;
-            cited.push_back(a[5]);
-            bookSource(a[4], a[5]);
-        }
-    }
-    if (!e.related.empty()) {
-        bookTag(tr(L"Related entries"));
-        for (int n : e.related)
-            articleParagraph(internal(n, entryTitle(n)) + L"  ·  " + Gazetteer::kind(directory.all[n].category),
-                             muted, 13);
-    }
-    if (e.category < 10 && row >= directory.physical && !e.source.empty() &&
-        !directory.polarNotes.contains(e.key))
+    nameReferences(e);
+    relatedEntries();
+    if (e.key.starts_with(L"strait-") && directory.readings.contains(row))
+        articleParagraph(
+            tr(L"The point identifies the passage. It does not fix its former width, depth or shores."), muted,
+            13);
+    else if (researchFeature && !e.source.empty() && !directory.polarNotes.contains(e.key))
         articleParagraph(e.source, muted, 13);
-    if (row < directory.physical) {
+    if (row < directory.physical || e.routed) {
         bookTag(tr(L"Geometry and limits"));
         if (e.shapes) {
-            articleParagraph(tr(L"Indexed parts") + L"   " + to_wstring(e.shapes), mint, 13);
+            if (e.shapes > 1)
+                articleParagraph(tr(L"Indexed parts") + L"   " + to_wstring(e.shapes), mint, 13);
             if (e.east > e.west || e.north > e.south) {
                 auto length = [](double m) {
                     return m < 1000 ? decimal(m, 0) + L" m" : decimal(m / 1000, m > 100000 ? 0 : 1) + L" km";
@@ -327,25 +430,36 @@ void renderArticle(int row) {
                         tr(L"West to east") + L"   " +
                             length((e.east - e.west) * Rad * Earth * cos((e.north + e.south) * .5 * Rad)),
                         white, 13);
-                articleParagraph(tr(L"Index geometry may combine several reaches. These spans are not channel "
-                                    L"lengths or ancient boundaries."),
-                                 muted, 13);
-            } else
+                if (e.category == 3)
+                    articleParagraph(
+                        tr(L"Index geometry may combine several reaches. These spans are not channel "
+                           L"lengths or ancient boundaries."),
+                        muted, 13);
+            } else if (e.category != 3)
                 articleParagraph(tr(L"Reference point only. The extent cannot be inferred from it."), muted,
                                  13);
         }
         if (e.source == L"GAUGE") {
             articleParagraph(tr(L"This is a reference location on the watercourse. Its ancient course and "
                                 L"banks are unresolved."));
-        } else if (e.category == 3) {
+        } else if (e.category == 3 && e.source == L"NE-P") {
+            articleParagraph(tr(L"The point locates the falls. Their ancient position and drop are unknown."));
+        } else if (e.category == 3 && e.routed) {
             articleParagraph(
                 tr(L"The network estimates a drainage route. Coastal branches and reaches under later "
                    L"impoundments may have followed different paths. Local widths are indicative."));
-            bookSource(L"GRWL · Allen & Pavelsky", L"https://zenodo.org/records/18624542");
+            bookSource(tr(L"Width reference") + L"   ·   GRWL · Allen & Pavelsky",
+                       L"https://zenodo.org/records/18624542");
+        } else if (e.category == 3) {
+            articleParagraph(
+                tr(L"The reference identifies the river. Its course is missing from the routed network."));
+        } else if (e.category == 2 && e.source == L"NE-G") {
+            articleParagraph(tr(L"This area identifies a group of lakes. Each basin needs its own evidence for "
+                                L"ancient water levels and shores."));
         } else if (e.category == 2) {
-            articleParagraph(tr(L"A screened basin outline locates this lake. Its existence, level and margins "
-                                L"require separate evidence for each period."));
-        } else {
+            articleParagraph(tr(L"The reference outline locates the lake. Its presence, water level and "
+                                L"shoreline require evidence for each period."));
+        } else if (e.shapes && (e.east > e.west || e.north > e.south)) {
             articleParagraph(tr(L"The mapped extent or anchor identifies a geographic feature. Its ancient "
                                 L"limits and local conditions are unresolved without dated evidence."));
         }

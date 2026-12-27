@@ -7,7 +7,7 @@ struct Gazetteer {
         double x = 0, y = 0;
         int sourceRow = -1;
         vector<int> testimony, works, related;
-        bool referenceName = false;
+        bool referenceName = false, routed = false;
         vector<int> indexNames;
         int shapes = 0;
         double west = 180., south = 90., east = -180., north = -90.;
@@ -98,6 +98,8 @@ struct Gazetteer {
                                          : L"Approximate harbour area");
     }
     map<int, vector<pair<Str, int>>> links;
+    // This is a reference-geometry contact, not a dated flow direction.
+    map<pair<int, int>, Str> contacts;
     map<int, pair<Str, Str>> gauges;
     int physical = 0;
     static Str fold(const Str& raw) {
@@ -161,10 +163,19 @@ struct Gazetteer {
         return i == byKey.end() ? -1 : i->second;
     }
     static Str bi(const Str& value) {
-        auto bar = value.find(L'|');
-        if (bar == Str::npos)
-            return value;
-        return chinese ? value.substr(bar + 1) : value.substr(0, bar);
+        // A caption may itself contain [[id|display name]].
+        bool inLink = false;
+        for (size_t i = 0; i < value.size(); ++i) {
+            if (value[i] == L'[' && value.compare(i, 2, L"[[") == 0)
+                inLink = true;
+            else if (value[i] == L']' && value.compare(i, 2, L"]]") == 0)
+                inLink = false;
+            else if (value[i] == L'|' && !inLink) {
+                auto translated = value.substr(i + 1);
+                return chinese && !translated.empty() ? translated : value.substr(0, i);
+            }
+        }
+        return value;
     }
     static Str localized(Str name) {
         if (!chinese || name.empty())
@@ -177,7 +188,7 @@ struct Gazetteer {
         return name;
     }
     static Str title(const Entry& e) {
-        auto& name = chinese && !e.zh.empty() ? e.zh : e.en;
+        auto& name = (chinese || e.en.empty()) && !e.zh.empty() ? e.zh : e.en;
         if (name.starts_with(L"Unnamed "))
             return tr(name) + L" · " + e.key;
         return name.empty() ? tr(L"Unnamed feature") + L" · " + e.key : localized(name);
@@ -253,6 +264,7 @@ struct Gazetteer {
         }
     }
 #include "ocean_index.h"
+#include "physical_readings.h"
     void load() {
         auto loadObject = [&](auto& a) {
             Entry e;
@@ -307,7 +319,12 @@ struct Gazetteer {
             ensure(find(a[0]) >= 0 && polarNotes.emplace(a[0], make_pair(a[1], a[2])).second,
                    "Invalid ice record");
         });
-        use(L"river-ids", 1, [&](auto& a) { river.push_back(find(a[0])); });
+        use(L"river-ids", 1, [&](auto& a) {
+            int row = find(a[0]);
+            river.push_back(row);
+            if (row >= 0)
+                all[row].routed = true;
+        });
         map<Str, Str> titles[2];
         for (int i : {0, 1}) {
             Str path = i ? L"records.zh.tsv" : L"records.tsv";
@@ -378,6 +395,7 @@ struct Gazetteer {
             }
         });
         loadOcean();
+        loadReadings();
         use(L"index-names", 6, [&](auto& a) {
             int i = find(a[0]);
             ensure(i >= 0 && hasHan(a[3]) && !a[4].empty() &&
@@ -413,23 +431,37 @@ struct Gazetteer {
             works.push_back(a);
         });
         use(L"gauge-sources", 3, [&](auto& a) { gauges[find(a[0])] = {a[1], a[2]}; });
-        use(L"object-links", 3, [&](auto& a) { connect(find(a[0]), find(a[2])); });
-        use(L"article-links", 3, [&](auto& a) {
+        use(L"object-links", 3, [&](auto& a) {
             int i = find(a[0]), j = find(a[2]);
             if (i < 0 || j < 0 || i == j)
                 return;
-            links[i].push_back({a[1], j});
+            connect(i, j);
+            if (a[1] == L"junction" || a[1] == L"lake-contact" || a[1] == L"headwaters")
+                contacts[{min(i, j), max(i, j)}] = a[1];
+        });
+        use(L"article-links", 3, [&](auto& a) {
+            int i = find(a[0]), j = find(a[2]);
+            if (i < 0 || j < 0 || i == j || a[1].empty())
+                return;
+            auto& rules = links[i];
+            auto prev = find_if(rules.begin(), rules.end(), [&](auto& r) { return r.first == a[1]; });
+            if (prev == rules.end())
+                rules.push_back({a[1], j});
+            else if (prev->second != j)
+                prev->second = -1; // no arbitrary choice between homonyms
             connect(i, j);
         });
         for (int i = 0; i < int(all.size()); ++i) {
             auto scan = [&](const Str& text) {
                 size_t pos = 0;
                 while ((pos = text.find(L"[[", pos)) != Str::npos) {
-                    auto end = text.find_first_of(L"|:", pos + 2);
+                    auto end = text.find(L"]]", pos + 2);
                     if (end == Str::npos)
                         break;
-                    connect(i, find(text.substr(pos + 2, end - pos - 2)));
-                    pos = end + 1;
+                    auto sep = text.find_first_of(L"|:", pos + 2);
+                    if (sep < end && sep + 1 < end)
+                        connect(i, find(text.substr(pos + 2, sep - pos - 2)));
+                    pos = end + 2;
                 }
             };
             for (int n : all[i].works) {
@@ -438,6 +470,10 @@ struct Gazetteer {
             }
             for (int n : all[i].testimony)
                 scan(names[n][10]);
+            if (auto note = polarNotes.find(all[i].key); note != polarNotes.end()) {
+                scan(note->second.first);
+                scan(note->second.second);
+            }
             if (all[i].category == 15) {
                 auto& a = ports[all[i].sourceRow];
                 scan(a[12]);

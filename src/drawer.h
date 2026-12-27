@@ -355,7 +355,15 @@ void drawer() {
     bool back = panel == Site || panel == Study || panel == Case;
     if (back)
         glyph(Back, left() - 6, panelY + 8, 32, 34, L"\uE72B", tr(L"Back"));
-    text(tr(names[panel]), left() + (back ? 32 : 0), panelY + 7, width() - 65, 38, 18, white, 600);
+    const float reserved = panel == Key                    ? 215.f
+                           : panel == Names && globeKeys() ? 182.f
+                           : closeLeftKey()                ? 84.f
+                                                           : 42.f;
+    const float titleWidth = width() - reserved - (back ? 32.f : 0.f);
+    int size = 18;
+    while (size > 12 && cueWidth(tr(names[panel]), size) > titleWidth)
+        --size;
+    paintCaption(tr(names[panel]), left() + (back ? 32 : 0), panelY + 7, titleWidth, 38, size, white, false);
     if (panel == Key)
         button(MapPicker, left() + width() - 206, panelY + 10, 125, 30, tr(L"Choose map"), false, 13, 600,
                tr(L"Maps"), true);
