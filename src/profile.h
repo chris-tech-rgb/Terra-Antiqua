@@ -156,6 +156,10 @@ void profile(bool overlay) {
                  decimal(baseZ[mid]) + L" m",
              muted, 13);
     }
+    if (gfx.formerBay(gx, gy)) {
+        para(tr(L"Possible tidal water and flats"), mint, 13);
+        para(tr(L"Generalized former coastal reach. No surveyed edge or depth."), muted, 13);
+    }
     if (basinRow >= 0) {
         auto& stage = gfx.historicalLakes[basinRow];
         para(tr(stage.mode == L"reference"                 ? L"Approximate water margin"
@@ -302,19 +306,52 @@ void environmentNote() {
     if (gfx.hasFloe) {
         int wet = 0;
         gfx.heightAt(gx, gy, -1, &wet);
-        if ((wet && gfx.marineAt(gx, gy) > .5 && abs(gy) > 35) ||
-            (!wet && (abs(gy) > 20 || gfx.packAt(gx, gy, false) > .001))) {
+        if (wet && (wet == 2 || gfx.marineAt(gx, gy) <= .5)) {
+            tag(tr(L"Ice and snow") + L"   ·   " + tr(state.march ? L"March" : L"September"));
+            para(tr(L"Inland water. Lake and river ice is not simulated. Dark water does not establish open "
+                    L"water."),
+                 muted, 13);
+        } else if ((wet && gfx.marineAt(gx, gy) > .5 && abs(gy) > 35) ||
+                   (!wet && (abs(gy) > 20 || gfx.packAt(gx, gy, false) > .001))) {
             double value = gfx.packAt(gx, gy, wet != 0);
             tag(tr(L"Ice and snow") + L"   ·   " + tr(state.march ? L"March" : L"September"));
+            auto origin = gfx.provenance(gx, gy);
             if (wet && gfx.shelfAt(gx, gy))
                 para(tr(L"Possible floating shelf. Ancient front and ice thickness unknown."), mint, 13);
-            else if (wet && gfx.iceUnsupported(gx, gy))
+            if (wet && !gfx.marineContext.empty()) {
+                if (origin.missing >= .5)
+                    para(tr(L"No marine estimate. Ice conditions unknown."), gold, 13);
+                else if (origin.nearby > 0 || origin.missing > 0)
+                    para(tr(L"Only partial or neighbouring support. No local ice edge can be placed."), gold,
+                         13);
+                else {
+                    if (origin.secondary > .999)
+                        para(tr(L"TraCE-21ka only. The primary run lacks marine coverage here."), gold, 13);
+                    else if (origin.secondary > 0)
+                        para(tr(L"Mixed marine support from TraCE-21K-II and TraCE-21ka."), gold, 13);
+                    else
+                        para(L"TraCE-21K-II", muted, 13);
+                    if (value <= 0)
+                        para(tr(origin.trace ? L"Trace ice below display precision."
+                                             : L"Model mean zero. Local freezing is unresolved."),
+                             mint, 13);
+                    else
+                        para(tr(L"Regional marine ice fraction") + L"   " +
+                                 (value < .005 ? Str(L"<1") : decimal(value * 100., 0)) + L"%",
+                             mint, 13);
+                    if (origin.footprint < .25)
+                        para(tr(L"Mostly land in the source grid. The marine fraction covers only a small "
+                                L"area."),
+                             muted, 13);
+                }
+            } else if (wet && gfx.iceUnsupported(gx, gy))
                 para(tr(L"No local marine cell. Nearby ice guides colour where supported."), gold, 13);
             else
                 para(wet ? tr(L"Regional marine ice fraction") + L"   " + decimal(value * 100., 0) + L"%"
                          : tr(L"Regional snow water equivalent") + L"   " + decimal(value * 1000., 0) + L" mm",
                      mint, 13);
-            if (value < .0005 && !(wet && (gfx.iceUnsupported(gx, gy) || gfx.shelfAt(gx, gy))))
+            if (value < .0005 &&
+                !(wet && (!gfx.marineContext.empty() || gfx.iceUnsupported(gx, gy) || gfx.shelfAt(gx, gy))))
                 para(tr(L"A zero can also mean insufficient land or sea in the model cell."), muted, 13);
             para(tr(L"Model grid near 3.75 degrees. A typical month, independent of the exact year. No local "
                     L"ice edge is known."),

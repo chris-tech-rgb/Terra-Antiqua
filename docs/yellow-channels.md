@@ -1,5 +1,7 @@
 # Lower Yellow River stages
 
+This page describes the earlier limited reach. The [coastal extension](yellow-mouths.md) replaces both eastern tables and adds a separate tidal scene.
+
 The optional pack shows a change of the main route near Puyang. Use a regional view centered on 115.3 E, 35.95 N. Compare 10 CE and 70 CE. A northern course passes near 115.114 E, 36.125 N in the first view. The later course bends east toward Yanggu, near 115.758 E, 35.968 N. These are display checkpoints, not surveyed sites.
 
 ## Chronology

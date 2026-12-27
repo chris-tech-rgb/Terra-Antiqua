@@ -324,6 +324,27 @@ void action(int id) {
         adjustDial((id - DialDown) / 3, (id - DialDown) % 3 - 1);
         return;
     }
+    if (id == PlateSwitch) {
+        platesOn = !platesOn;
+        return;
+    }
+    if (id == OceanMenu) {
+        oceanMenu = !oceanMenu;
+        return;
+    }
+    if (id == OceanMap) {
+        state.material = 8;
+        return;
+    }
+    if (id == OceanAll || (id >= OceanGroup && id < OceanGroup + 11)) {
+        if (id == OceanAll)
+            oceanBits = oceanBits == allOcean ? 0 : allOcean;
+        else
+            oceanBits ^= 1u << (id - OceanGroup);
+        if (oceanBits)
+            previousOcean = oceanBits;
+        return;
+    }
     if (id >= GroupName && id < GroupName + 10) {
         nameBits ^= 1u << (id - GroupName);
         if (nameBits)
@@ -443,11 +464,14 @@ void action(int id) {
         portNames = !portNames;
         break;
     case NamesAll:
+        previousOcean = oceanBits = directory.marineCount ? allOcean : 0;
         evidenceNames = true;
         portNames = !directory.ports.empty();
         previousNames = nameBits = 1023;
         break;
     case NamesNone:
+        previousOcean = oceanBits = 0;
+        platesOn = false;
         evidenceNames = false;
         portNames = false;
         nameBits = 0;
@@ -795,7 +819,9 @@ void key(int k) {
     if (k == 'R')
         action(RiverVisibility);
     if (k == 'L') {
-        if (nameBits || portNames || evidenceNames) {
+        if (nameBits || portNames || evidenceNames || oceanBits) {
+            previousOcean = oceanBits;
+            oceanBits = 0;
             previousEvidence = evidenceNames;
             evidenceNames = false;
             previousNames = nameBits;
@@ -804,6 +830,7 @@ void key(int k) {
             portNames = false;
         } else {
             nameBits = previousNames;
+            oceanBits = previousOcean;
             portNames = previousPorts;
             evidenceNames = previousEvidence;
         }

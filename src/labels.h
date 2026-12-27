@@ -38,7 +38,9 @@ void loadNames() {
     });
     stable_sort(labels.begin(), labels.end(), [](auto& a, auto& b) { return a.rank < b.rank; });
 }
+#include "ocean_layers.h"
 void labelControls() {
+    oceanControls();
     command(RiverVisibility, tr(L"Indicative rivers  /  R"), gfx.showDrainage);
     if (!directory.ports.empty()) {
         command(HarbourNames, tr(L"Ancient harbours") + L"   ·   " + to_wstring(directory.ports.size()),
@@ -69,9 +71,11 @@ void labelControls() {
                                L"Deserts, deltas and wetlands"};
     float w = width() * .5f;
     button(NamesAll, left(), top, w - 3, 32, tr(L"Show all"),
-           nameBits == 1023 && evidenceNames && (portNames || directory.ports.empty()), 13, 600, {}, true);
+           nameBits == 1023 && (!directory.marineCount || oceanBits == allOcean) && evidenceNames &&
+               (portNames || directory.ports.empty()),
+           13, 600, {}, true);
     button(NamesNone, left() + w + 3, top, w - 3, 32, tr(L"Hide all"),
-           !nameBits && !portNames && !evidenceNames, 13, 600, {}, true);
+           !nameBits && !portNames && !evidenceNames && !oceanBits && !platesOn, 13, 600, {}, true);
     top += 43;
     for (int i = 0; i < 10; ++i) {
         bool on = (nameBits & (1 << i)) != 0;

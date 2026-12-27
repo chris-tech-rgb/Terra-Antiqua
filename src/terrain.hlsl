@@ -15,7 +15,7 @@ cbuffer Scene : register(b0) {
     float4 Environment; // climate and forest indices, climate and summer availability
     float4 Window;       // width, height, mesh count, terrain sampling level
     float4 Relief, Basin, Options, Hydro, Channels, LakeBox, LakeArgs;
-    float4 StudyBox[10], StudyInfo[10], ThemeSettings, StageBox[8], StageInfo[8];
+    float4 StudyBox[10], StudyInfo[10], ThemeSettings, StageBox[8], StageInfo[8], EstuaryBox;
 };
 static const float R=6371000;
 static const float deg=57.2957795131;
@@ -57,6 +57,9 @@ Texture2D<float4> seaIce : register(t77);
 Texture2D<float4> landSnow : register(t78);
 Texture2D<float4> snowLight : register(t79);
 Texture2D<float> shelfSupport : register(t80);
+Texture2D<float4> iceOrigin : register(t81);
+Texture2D<float> lakeProximity : register(t82);
+Texture2D<float> tidalEdge : register(t83);
 Texture2D<float2> datedWater : register(t76);
 Texture2D<float4> stageTerrain[8] : register(t68);
 SamplerState repeatX : register(s0);
@@ -312,6 +315,27 @@ Sample sampleWorld(float2 ll){
             }
         }
     }
+    // A broad tidal reach before later delta growth, never a measured bed.
+    // Preserve existing water and fade the interpretation into the open sea.
+    [branch] if(EstuaryBox.z>EstuaryBox.x && inside(here(ll,EstuaryBox))){
+        float d=tidalEdge.SampleLevel(bounded,here(ll,EstuaryBox),0)*4.;
+        if(d<3.99 && o.kind==0){
+            float overlap=lerp(1.,smoothstep(-3.5,0.,shore),marine);
+            o.estimate=.86*overlap*(1.-smoothstep(-.8,.85,d));
+            // Eliminate the old shore gradient under later delta deposits.
+            // Otherwise both the old and the inferred water edge are lit.
+            if(shore<=0 && d<0){
+                shore=min(shore,d);
+                if(marine<.5){o.kind=14;o.bed=0;}
+                level=rsl;marine=1.;
+            }
+            if(shore>0 && d<shore){
+                z=lerp(rsl,z,smoothstep(0.,1.,d));
+                shore=d;
+                if(d<=0){level=rsl;marine=1;o.kind=14;o.bed=0;}
+            }
+        }
+    }
     if(Channels.z>Channels.x && shore>0 && o.kind==0){
         float2 p=tileUV(ll,Channels);
         if(inside(p)){
@@ -558,7 +582,19 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
         float concentration=timeSample(seaIce.SampleLevel(repeatX,st,0));
         float fraction=saturate(concentration+textureDetail*.64*concentration*(1-concentration));
         float3 pack=lerp(float3(.55,.752,.812),float3(.84,.923,.952),fraction);
-        water=lerp(water,pack+textureDetail*.055,s.marine*fraction);
+        // R is the supplemental simulation weight, G a neighbour estimate,
+        // B unresolved water. Colour is categorical context, never a revised
+        // concentration. Source masks are spatially continuous on the sphere.
+        float4 origin=iceOrigin.SampleLevel(repeatX,st,0);
+        float context=saturate(origin.r+origin.g);
+        float contact=lakeProximity.SampleLevel(repeatX,st,0);
+        float coastal=smoothstep(0.,.85,contact);
+        float blend=lerp(fraction,concentration,context)*(1.-smoothstep(0.,.5,origin.b));
+        float3 provisional=lerp(float3(.17,.39,.48),float3(.64,.807,.87),concentration*concentration);
+        float3 shade=lerp(pack+textureDetail*.055,provisional,context);
+        float seaOnly=smoothstep(.50,1.,s.marine);
+        water=lerp(water,shade,seaOnly*blend*(1.-.9*coastal));
+        water=lerp(water,float3(.146,.254,.308),origin.b*seaOnly*.72);
         if(LakeArgs.z>0&&ll.y< -60.){
             // Broad shelf support is contextual. No grounding line or
             // dated front is implied. Preserve the marine surface.

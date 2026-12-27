@@ -243,12 +243,24 @@ float3 mapTheme(float2 ll,float2 st,Sample s,float3 dir,float3 water,float3 natu
     } else if (mode==8 || mode==10) {
         // Inland water, unverified marine margins and dry land carry no value.
         wet = missing;
-        if (s.marine>.5 && oceanSupport.SampleLevel(repeatX,st,0)>.5) {
+        if (s.kind!=14 && s.marine>.5 && oceanSupport.SampleLevel(repeatX,st,0)>.5) {
             if (mode==8) {
                 float depth = -metricHeight(ll,st);
                 if (depth>=0.) wet = atlasScale(depth,0,50,200,1000,3000,6000,
                     0xB4E7DA,0x66C7C8,0x329BBF,0x2463A6,0x1B3872,0x101D42);
-                if (depth>=0.) wet = atlasRange(wet,depth);
+                if (depth>=0.) {
+                    wet = lerp(wet,atlasRGB(0x080D21),saturate((depth-6000.)/5000.));
+                    // Slope lighting of the actual bed. Do not displace the sea
+                    // surface or substitute catalogue depths and place markers.
+                    float2 pitch = float2(.025,.025);
+                    float2 east = float2(pitch.x,0), north = float2(0,pitch.y);
+                    float2 slopes = float2(
+                        metricHeight(ll+east,uv(ll+east))-metricHeight(ll-east,uv(ll-east)),
+                        metricHeight(ll+north,uv(ll+north))-metricHeight(ll-north,uv(ll-north)));
+                    slopes /= 2.*R/deg*pitch*float2(max(.09,cos(ll.y/deg)),1.);
+                    float lighting = dot(normalize(float3(-slopes*6.,1.)).xy,float2(-.707,.707));
+                    wet = atlasRange(wet*(1.+.38*lighting),depth);
+                }
             } else {
                 float2 p = float2(st.x+.5/1800.,(st.y*900.+.5)/901.);
                 float rel = sea.SampleLevel(repeatX,p,0)[(uint)Dates.y]*327.67;

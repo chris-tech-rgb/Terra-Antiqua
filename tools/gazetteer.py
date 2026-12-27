@@ -174,7 +174,9 @@ def labels(pack, names):
         key = keys[i]
         kind, en, zh = info
         cat = pn.CATEGORY[kind]
-        reg = r.get("region")
+        # The source label polygon for the Anatolian peninsula inherits
+        # the wrong continental index. This only changes the catalogue.
+        reg = "Asia" if key == "region-705" and en == "Anatolia" else r.get("region")
         item = objects.setdefault(
             key,
             Feature(

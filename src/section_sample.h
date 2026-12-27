@@ -456,6 +456,8 @@ SectionSample sectionSample(double lon, double lat) const {
         }
         return result(4, 22, spacing, true, seaZ, true);
     }
+    if ((!water || !marineHere) && formerBay(x, y))
+        return result(2, 0, spacing, true, seaZ, true);
     if (water) {
         if (!marineHere)
             return result(6, site, spacing, true, NAN, inferred);

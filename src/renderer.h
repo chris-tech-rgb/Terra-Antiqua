@@ -19,7 +19,7 @@ struct Renderer {
     ComPtr<ID3D11VertexShader> vs, skyVs;
     ComPtr<ID3D11PixelShader> ps, skyPs;
     ComPtr<ID3D11Buffer> meshes[2], constants;
-    ComPtr<ID3D11ShaderResourceView> tex[86];
+    ComPtr<ID3D11ShaderResourceView> tex[89];
     ComPtr<ID3D11SamplerState> samplers[2];
     ComPtr<IWICImagingFactory> imaging;
     ComPtr<ID2D1Factory> d2;
@@ -305,6 +305,18 @@ struct Renderer {
         };
         marine = distance(1);
         auto lakes = distance(2);
+        // Keep an appearance-only distance field on the marine side of lake contacts.
+        // The bathymetry, shoreline, sea fraction and original classifications never change.
+        if (fs::exists(researchRoot / L"marine-context.rgba")) {
+            vector<unsigned char> edge(W * H / 4);
+            for (int j = 0; j < H; j += 2)
+                for (int i = 0; i < W; i += 2) {
+                    int k = j * W + i;
+                    int d = lakes[k] + lakes[k + 1] + lakes[k + W] + lakes[k + W + 1];
+                    edge[(j / 2) * (W / 2) + i / 2] = static_cast<unsigned char>((24 - d) * 255 / 24);
+                }
+            texture(87, DXGI_FORMAT_R8_UNORM, W / 2, H / 2, 1, edge.data());
+        }
         for (int k = 0; k < N; ++k) {
             int sea = marine[k], strength = min(255, 85 * (6 - sea));
             marine[k] = (unsigned char)(sea > lakes[k] ? 0 : sea == lakes[k] ? (strength + 1) / 2 : strength);
@@ -420,11 +432,15 @@ struct Renderer {
                 water = !historicalLakes[id].exposed && z <= level + .001 ? 2 : 0;
             }
         }
+        if (!modern && water != 1 && formerBay(x, y)) {
+            water = 1;
+            level = relativeSea(x, y);
+        }
         if (reference == -1)
             dateSurface(x, y, z, water);
         if (surfaceType)
             *surfaceType = water;
-        return water ? level : z;
+        return water && water != 3 ? level : z;
     }
 #include "section_sample.h"
     ID3D11Query *beginGPU = nullptr, *endGPU = nullptr;
@@ -507,7 +523,7 @@ struct Renderer {
         ctx->VSSetShader(skyVs.Get(), nullptr, 0);
         ctx->PSSetShader(skyPs.Get(), nullptr, 0);
         ctx->Draw(3, 0);
-        ID3D11ShaderResourceView* views[81];
+        ID3D11ShaderResourceView* views[84];
         for (int i = 0; i < 77; i++)
             views[i] = tex[i].Get();
         ID3D11SamplerState* states[] = {samplers[0].Get(), samplers[1].Get()};
@@ -520,8 +536,11 @@ struct Renderer {
         views[79] = tex[81 + int(state.march)].Get();
         views[80] = tex[85].Get();
         views[78] = tex[79 + int(state.march)].Get();
-        ctx->VSSetShaderResources(0, 81, views);
-        ctx->PSSetShaderResources(0, 81, views);
+        views[81] = tex[86].Get();
+        views[82] = tex[87].Get();
+        views[83] = tex[88].Get();
+        ctx->VSSetShaderResources(0, 84, views);
+        ctx->PSSetShaderResources(0, 84, views);
         ctx->IASetIndexBuffer(meshes[lod].Get(), DXGI_FORMAT_R32_UINT, 0);
         ctx->VSSetShader(vs.Get(), nullptr, 0);
         ctx->PSSetShader(ps.Get(), nullptr, 0);

@@ -48,11 +48,14 @@ void verifyMotion(fs::path root) {
                                  {"survey", {30.48, 31.17, 190000, 8, 0}, 0, false, 60, 485, 60, 0},
                                  {"terrain", {22.48, 38.1, 410000, 30, 0}, 1, true, 60, 470, 170, 0},
                                  {"delta", {4.92, 52.01, 62000, 12, 0}, 0, false, 60, 405, 115, 0},
+                                 {"margin", {142.3, 11.3, 1100000, 12, 0}, 8, true, 60, 410, 108, 0},
                                  {"dateline", {179.89, 66.5, 440000, 0, 0}, 0, true, 60, 476, 130, 0}}) {
         state = State{};
         state.camera = path.pose;
         state.material = path.style;
         ui.nameBits = path.names ? 1023 : 0;
+        ui.oceanBits = path.names ? UI::allOcean : 0;
+        ui.platesOn = path.style == 8;
         ui.portNames = ui.evidenceNames = path.names;
         ui.hot = -1;
         ui.hint.clear();

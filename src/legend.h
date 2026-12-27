@@ -77,7 +77,13 @@ void naturalKey() {
     para(tr(L"Colours blend modelled vegetation, moisture and terrain. Seasonal snow is estimated from coarse "
             L"climate and local temperatures."),
          muted, 13);
-    if (gfx.hasFloe)
+    if (!gfx.marineContext.empty()) {
+        keyItems({tr(L"Supplemental ice estimate"), 0x477F94}, {tr(L"No marine estimate"), 0x213D4B});
+        para(tr(L"Blue-grey ice tint uses a second model or adjacent cells. The grid spans hundreds of "
+                L"kilometres. Colour changes at lake mouths cannot locate ice edges."),
+             muted, 13);
+        para(tr(L"Dark sea can indicate zero model ice. Inland ice is not simulated."), muted, 13);
+    } else if (gfx.hasFloe)
         para(tr(L"Paler water indicates more sea ice in a typical month. Ice-covered sea remains water."),
              muted, 13);
 }
@@ -201,6 +207,11 @@ void localWaterKey(int mode) {
         inferred |= inferredStage && margin;
         stage |= wet;
     }
+    if (gfx.currentEstuary >= 0 && keyFootprint(gfx.estuaries[gfx.currentEstuary].box, 0,
+                                                [&](double x, double y) { return gfx.formerBay(x, y); })) {
+        keyItems({tr(L"Possible tidal water and flats"), mode == 0 ? 0x497067u : 0x4A948Fu});
+        para(tr(L"Generalized former coastal reach. No surveyed edge or depth."), muted, 13);
+    }
     if (inferred)
         keyItems({tr(L"Grey-green · inferred water"), mode == 0 ? 0x497067u : 0x4A948Fu});
     if (unknown)
@@ -310,6 +321,24 @@ void keyPanel() {
         para(tr(L"Annual and warm-quarter fields extend to the South Pole. The rain model stops at 80° S."),
              muted, 13);
     localWaterKey(mode);
+    if (mode == 8)
+        para(tr(L"Bed shading shows relief from reference elevations. The sea surface stays in place."), muted,
+             13);
+    if (!hidden && oceanBits)
+        para(L"IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net", muted, 12);
+    if (!hidden && platesOn) {
+        tag(tr(L"Plate boundaries"));
+        for (auto pair : {std::pair{L"subduction zone", L"collision zone"},
+                          std::pair{L"spreading center", L"extension zone"},
+                          std::pair{L"dextral transform", L"sinistral transform"}})
+            keyItems({tr(pair.first), marginInk(pair.first), KeyMark::River},
+                     {tr(pair.second), marginInk(pair.second), KeyMark::River});
+        keyItems({tr(L"Inferred or conflicting"), 0xD4DECE, KeyMark::Dashes});
+        para(tr(L"Diffuse zones have distributed strain. Lines indicate a structural model, not individual "
+                L"ruptures."),
+             muted, 13);
+        para(L"Hasterok et al. 2022 · 10.5281/zenodo.6586972 · CC BY 4.0", muted, 12);
+    }
     overlayKey(mode);
     if (printing)
         return;

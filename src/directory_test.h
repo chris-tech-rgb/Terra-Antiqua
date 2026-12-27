@@ -402,3 +402,93 @@ void verifyHistory(fs::path root, bool simple) {
         }
     }
 }
+
+// Same right drawer, language switch and live renderer as the installed application.
+void verifyNames(fs::path root) {
+    fs::create_directories(root);
+    ofstream log(root / L"checks.txt");
+    auto test = [&](bool ok, const char* label) {
+        log << (ok ? "PASS " : "FAIL ") << label << endl;
+        ensure(ok, label);
+    };
+    const int id = directory.find(L"region-705");
+    test(id >= 0 && !chinese, "English startup with physical index");
+    state.camera = {34, 39, 2180000, 0, 0};
+    ui.nameBits = 1 << 5;
+    ui.bookArticle(id);
+    frame(root / L"anatolia.png");
+    auto cam = state.camera;
+    auto year = state.year;
+    ui.changeLanguage(true, false);
+    frame(root / L"anatolia-zh.png");
+    test(ui.pageState.id == id && state.camera.x == cam.x && state.camera.y == cam.y &&
+             state.camera.dist == cam.dist && state.year == year,
+         "Same entry, place and year");
+    ui.bookArticle(directory.find(L"river-120"));
+    frame(root / L"tigris-zh.png");
+    ui.bookArticle(directory.find(L"lake-535"));
+    frame(root / L"geneva-zh.png");
+    ui.bookArticle(directory.find(L"marine-19"));
+    frame(root / L"caspian-zh.png");
+    ui.bookArticle(directory.find(L"basin-lop"));
+    frame(root / L"lop-zh.png");
+    ui.bookArticle(directory.find(L"marine-100"));
+    frame(root / L"aegean-zh.png");
+    size_t entries = 0, rows = 0, missing = 0, translated = 0;
+    for (auto& e : directory.all) {
+        auto check = [&](const Str& s) {
+            if (s.empty())
+                return;
+            ++rows;
+            if (e.words.find(Gazetteer::fold(s)) == Str::npos) {
+                ++missing;
+                log << "unindexed row " << entries << endl;
+            }
+        };
+        ++entries;
+        check(e.en);
+        check(e.zh);
+        if (Gazetteer::hasHan(e.zh))
+            ++translated;
+        wistringstream aliases(e.aliases);
+        for (Str word; getline(aliases, word, L'|');)
+            check(word);
+        for (int a : e.testimony) {
+            auto& v = directory.names[a];
+            check(v[1]);
+            check(v[2]);
+        }
+        for (int a : e.indexNames) {
+            auto& v = directory.indexNames[a];
+            check(v[2]);
+            check(v[3]);
+        }
+    }
+    log << entries << " entries, " << rows << " searchable forms, " << missing << " missing, " << translated
+        << " titles with Han script" << endl;
+    test(!missing, "Search tokens for titles, aliases, testimony and paired forms");
+    auto& target = directory.all[id];
+    vector<Str> terms{target.en, target.zh};
+    for (int k : target.indexNames) {
+        auto& a = directory.indexNames[k];
+        if (a[1] == L"alias" && a[2] == L"Asia Minor") {
+            terms.push_back(a[2]);
+            terms.push_back(a[3]);
+        }
+    }
+    test(terms.size() == 4, "Paired title and alias");
+    for (bool lang : {false, true}) {
+        ui.changeLanguage(lang, false);
+        ui.bookAction(UI::BookAll);
+        for (auto& s : terms) {
+            ui.bookAction(UI::BookClear);
+            for (auto c : s)
+                ui.character(c);
+            test(!s.empty() && count(ui.bookRows.begin(), ui.bookRows.end(), id) == 1,
+                 "One matching article in language-independent search");
+        }
+        frame(root / (lang ? L"find-zh.png" : L"find.png"));
+    }
+    test(directory.all[directory.find(L"hydro-117")].referenceName,
+         "Present-day lake name indexed without old map label");
+}

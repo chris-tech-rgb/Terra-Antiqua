@@ -47,8 +47,8 @@ const vector<Theme>& themes() const {
          1},
         {L"Ocean depth",
          L"Depth (m)",
-         {0xB4E7DA, 0x66C7C8, 0x329BBF, 0x2463A6, 0x1B3872, 0x101D42},
-         {L"0", L"50", L"200", L"1000", L"3000", L"6000"},
+         {0xB4E7DA, 0x66C7C8, 0x329BBF, 0x2463A6, 0x1B3872, 0x101D42, 0x080D21},
+         {L"0", L"50", L"200", L"1000", L"3000", L"6000", L"11000"},
          L"Depth uses the reference seabed in modelled marine water. It cannot locate an ancient harbour "
          L"floor. Inland depths and positive reference beds are excluded.",
          0},

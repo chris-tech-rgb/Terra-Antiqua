@@ -127,6 +127,11 @@ struct UI {
         DialApply,
         HarbourNames = 75,
         StudyNames,
+        PlateSwitch = 77,
+        OceanMenu,
+        OceanAll,
+        OceanGroup = 120,
+        OceanMap = 131,
         GroupName = 80,
         TraceTool = 90,
         CutTool,
@@ -357,7 +362,7 @@ struct UI {
         float y = (H - 281) * .5f;
         box(x, y - 53, 44, 44, 12, base, .96f, true);
         button(NameMenu, x + 3, y - 49, 38, 36, L"Aa",
-               panel == Names || nameBits != 0 || portNames || evidenceNames, 16, 600,
+               panel == Names || nameBits != 0 || portNames || evidenceNames || oceanBits || platesOn, 16, 600,
                tr(L"Geographic names  /  L"));
         box(x, y, 44, 268, 13, base, .93f, true);
         glyph(Home, x + 4, y + 4, 36, 36, L"\uE774", tr(L"Globe  /  Home"));
@@ -556,6 +561,10 @@ struct UI {
                     interpretation = tr(L"Water phases") + L"   ·   " + labelYear(lo) + L" – " + labelYear(hi);
                     break;
                 }
+        }
+        if (gfx.formerBay(state.camera.x, state.camera.y)) {
+            head = tr(L"Possible tidal water and flats");
+            interpretation = tr(L"Grey-green · inferred water");
         }
         text(head, x, y, 212, 22, 13, gold, 600);
         text(tr(L"Key") + L"  ›", x + 238, y, 53, 22, 13, muted, 600);

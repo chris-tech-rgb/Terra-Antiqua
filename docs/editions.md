@@ -1,5 +1,16 @@
 # Offline research editions
 
+## Optional catalogue and coastal extensions
+
+Keep these files inside the candidate edition. They do not replace user preferences.
+
+- The UTF-8 file `index-names.tsv` has tab-separated fields `id role form zh source url` in that order. Each row binds to one object. A `title` pairs an exact catalogue heading with an attested localized name. A `reference` has the same requirements but makes a later name searchable only. An `alias` pairs one exact alternative with its equivalent. A `variant` leaves form empty and contributes a local search key. A translation cannot establish ancient usage. Preserve authentic unpaired forms and separate dated witnesses. Keep translations and third-party records outside the repository.
+- Import both [seabed tables](undersea.md) or both [tectonic tables](plates.md) before adding localized rows for those objects. Map labels and searches resolve the same identifiers.
+- Add the [marine source weights and trace flags](sea-ice.md) with the seasonal extension. The coastline and freshwater mask retain control of display.
+- [Tidal scenarios](yellow-mouths.md) use signed drawing distances. The ordinary historical lake grids use elevations. Keep them separate.
+
+With these optional data installed, use the individual test arguments `--verify-names`, `--verify-ocean` and `--verify-mouths`. Use a separate TERRA_TEST_OUTPUT directory for each release. Review the expected inventory for new snapshots. Tests cover every record's indexed forms, bilingual input, individual Trench labels, queries against source geometry, a seabed profile, changing water routes, playback, panning and terminal crossings. They cannot validate the historical accuracy of a shoreline.
+
 [editions.py](../tools/editions.py) packages a local research snapshot, checks it against the intended base data and switches between installed snapshots. It uses Python 3.11 or later and the standard library. It neither downloads data nor runs any program supplied by an edition.
 
 ## Prepare and inspect
@@ -73,3 +84,11 @@ The inventory uses fixed table names and follows only single-component grid name
 Keep the [port records and surface states](reading-the-water.md), article links, provenance and affected depth grids in the same candidate edition. A dated basin should agree with its row in `harbour-stages.tsv`. The file `surface-modes.tsv` distinguishes modelled, inferred, exposed and unknown stages. A grid used to identify a basin in an unknown period does not establish an exposed bed. Regenerate `lake-suggestions.tsv` after changing the underlying polygons. A candidate label anchor still has to fall on the active lake.
 
 Run the [year and screen checks](screen-coverage.md) and the [feature inventory](coverage-inventory.md). Review changes against the prior edition in separate output folders before activation. Keep the previous executable outside the application directory when a schema change also requires a newer reader. Selecting the previous edition restores research data only.
+
+## Reference acceptance run
+
+The offline build with the full optional catalogue contained 40,042 entries. The test read back 79,289 populated forms across titles, aliases, evidence and supplied index rows. These are not distinct strings. The four spellings used in the bilingual Anatolia check each matched the same ID once in both interfaces. An unverified translation stays absent. All 39 Trench entries could place an individual label at a 590 km camera distance without a selected record. A source point alone conveys neither a mapped channel nor an area.
+
+At each of four representative lower-river mouths the test followed the active links, checked the reconstructed downstream crossing and inspected the overlap with the marine surface. The 231 samples across those crossings included 143 channel and 88 tidal samples, with zero dry samples. These sums apply only to those four tests. A separate image check on the installed natural views tested for an eight-connected water-colour component between an upstream channel pixel and the interior of each interpreted tidal zone. This tests visible continuity, not the authenticity of a branch or precise shoreline.
+
+Compare the ten common motion paths independently of the additional plate path. In a hidden 1920 by 1080 hardware Direct3D run with a GeForce RTX 5050 Laptop GPU, both builds had a median interval around 16.7 ms and a 95th percentile around 16.8 ms across 624 common frames. Five frames in each run exceeded 33.33 ms. The longest intervals were about 99 ms before and 104 ms after. The separate 60-frame marine margin path stayed below 17 ms in this run. These timings include submission and presentation waits, not physical display latency. Local terrain loads can still cause long frames.

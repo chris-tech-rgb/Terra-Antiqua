@@ -28,6 +28,14 @@ vector<Str> axisIds;
 vector<int> currentPhases;
 array<int, 8> lakeSlots{};
 int phaseYear = 0;
+vector<WaterStage> estuaries;
+int currentEstuary = -1;
+bool formerBay(double x, double y) const {
+    for (auto& a : estuaries)
+        if (a.includes(state.year) && a.box.contains(x, y))
+            return field(a.grid, a.box, x, y, a.width, a.height) < 0;
+    return false;
+}
 void readHistory() {
     auto use = [&](Str f, int columns, auto fn) {
         auto path = researchRoot / (f + L".tsv");
@@ -40,6 +48,18 @@ void readHistory() {
                "Invalid phase grid name");
         return (researchRoot / filename).wstring();
     };
+    use(L"estuaries", 10, [&](auto& v) {
+        WaterStage s{v[0],       v[9],       stoi(v[1]),
+                     stoi(v[2]), 0,          {stod(v[3]), stod(v[4]), stod(v[5]), stod(v[6])},
+                     stoi(v[7]), stoi(v[8]), {}};
+        ensure(s.width > 1 && s.height > 1 && s.width <= 8192 && s.height <= 8192 && s.start && s.end &&
+                   s.start <= s.end,
+               "Invalid estuary grid");
+        for (auto& old : estuaries)
+            ensure(old.end < s.start || s.end < old.start, "Overlapping estuary grids");
+        s.grid = binary<short>(checkedFile(s.file), size_t(s.width) * s.height);
+        estuaries.push_back(std::move(s));
+    });
     lakeSlots.fill(-1);
     for (Str f : {L"basins", L"lakes-dated", L"harbour-stages"})
         use(f, 11, [&](auto& v) {
@@ -155,6 +175,19 @@ void selectPhases() {
     if (year == phaseYear)
         return;
     phaseYear = year;
+    int bay = -1;
+    for (int i = 0; i < int(estuaries.size()); ++i)
+        if (estuaries[i].includes(year))
+            bay = i;
+    if (bay != currentEstuary) {
+        currentEstuary = bay;
+        if (bay < 0)
+            tex[88].Reset();
+        else {
+            auto& a = estuaries[bay];
+            texture(88, DXGI_FORMAT_R16_SNORM, a.width, a.height, 2, a.grid.data());
+        }
+    }
     vector<int> activePhases;
     for (int i = 0; i < int(phases.size()); i++)
         if (phases[i].includes(year))
@@ -245,6 +278,11 @@ void selectPhases() {
     lakeSlots = next;
 }
 void lakeConstants() {
+    args.estuaryBox = {};
+    if (currentEstuary >= 0) {
+        auto& b = estuaries[currentEstuary].box;
+        args.estuaryBox = {b.w, b.s, b.e, b.n};
+    }
     for (int i = 0; i < 8; i++) {
         if (lakeSlots[i] < 0)
             break;

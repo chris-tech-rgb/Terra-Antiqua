@@ -115,10 +115,39 @@ Str languageName(const Str& text) {
     };
     return tr(names.contains(text) ? names.at(text) : Gazetteer::bi(text));
 }
+void indexBlock(const Gazetteer::Entry& e) {
+    bookTag(tr(L"Index names and aliases"));
+    articleParagraph(directory.indexTitle(e), white, 15, 600);
+    if (e.referenceName)
+        articleParagraph(tr(L"Modern reference name only. The older waters are documented separately."), gold,
+                         13);
+    Str other;
+    for (auto& term : directory.alternativesFor(e)) {
+        if (chinese && term.find(L" · ") != Str::npos)
+            articleParagraph(term, white, 14);
+        else {
+            if (!other.empty())
+                other += L"    /    ";
+            other += term;
+        }
+    }
+    if (!other.empty())
+        articleParagraph(tr(L"Other index forms") + L"    " + other, muted, 13);
+    articleParagraph(tr(L"Index names identify the feature. They do not date the name."), muted, 13);
+}
 void renderArticle(int row) {
     auto& e = directory.all[row];
     articleParagraph(entryTitle(row), white, 22, 600);
     articleParagraph(Gazetteer::kind(e.category), mint, 13, 600);
+    if (e.category == 30) {
+        indexBlock(e);
+        articleParagraph(
+            tr(L"Continuous land stretches from the Atlantic to the Pacific. The Urals lie inland. This "
+               L"mainland spans multiple tectonic plates and has no single plate outline."));
+        bookSource(tr(L"Source"),
+                   L"https://www.fj.gov.cn/zwgk/ztzl/sxzygwzxsgzx/flsxkmh/202408/t20240809_6499769.htm");
+        return;
+    }
     articleParagraph(coordinate(e.x, e.y) + L"   ·   " + e.key, muted, 12);
     if (!e.region.empty())
         articleParagraph(tr(Gazetteer::bi(e.region)), muted, 13);
@@ -134,6 +163,35 @@ void renderArticle(int row) {
             button(TraceRow, x, articleTop, panelW - 42, 32, tr(L"Water connections"), false, 13, 600, {},
                    true);
         articleTop += 41;
+    }
+    if (e.category >= 17 && e.category <= 29) {
+        auto& obj = directory.offshore.at(e.sourceRow);
+        bookTag(chinese ? tr(Gazetteer::oceanTerm(obj.type)) : obj.type);
+        indexBlock(e);
+        if (e.category < 28) {
+            articleParagraph(tr(obj.paths.empty()
+                                    ? L"Catalogue position only. No extent or deepest point is implied."
+                                    : L"Source coordinates support selection. The name anchor does not "
+                                      L"establish an exact depth or ancient limit."));
+            articleParagraph(tr(L"Modern reference name. Ocean depth shows the reference bed. Draw a terrain "
+                                L"section across the feature for elevations."));
+            if (e.category == 17)
+                articleParagraph(tr(L"A trench is a long, narrow depression. Compare its relief with the "
+                                    L"independent plate model. Their paths need not coincide."));
+        } else {
+            articleParagraph(tr(
+                e.category == 28
+                    ? L"Approximate plate geometry. A plate may carry both ocean floor and continental crust."
+                    : L"Deformation is distributed over a broad region. A single fault line cannot represent "
+                      L"the zone."));
+            articleParagraph(tr(L"The structural reference stays fixed throughout the timeline. It cannot date "
+                                L"a rupture or give a local slip rate."));
+        }
+        bookSource(e.source, obj.url);
+        if (chinese)
+            for (int k : e.indexNames)
+                bookSource(directory.indexNames[k][4], directory.indexNames[k][5]);
+        return;
     }
     if (auto record = directory.polarNotes.find(e.key); record != directory.polarNotes.end()) {
         bookTag(tr(L"Ice record"));
@@ -152,16 +210,12 @@ void renderArticle(int row) {
             tr(L"Display window only. It does not establish uninterrupted use or an opening date."), muted, 13);
         articleParagraph(chinese ? a[13] : a[12]);
         bookSource(a[15], a[16]);
-        bookTag(tr(L"Index names and aliases"));
-        articleParagraph(e.en + (!e.zh.empty() && e.zh != e.en ? L"  ·  " + e.zh : Str{}));
-        Str alt = e.aliases;
-        replace(alt.begin(), alt.end(), L'|', L'·');
-        articleParagraph(alt, muted, 13);
-        articleParagraph(tr(L"Index names identify the feature. They do not date the name."), muted, 13);
+        indexBlock(e);
         for (int n : e.testimony) {
             auto& form = directory.names[n];
             articleParagraph(bookDates(form[5], form[6]) + L"   ·   " + languageName(form[3]), mint, 13);
-            articleParagraph(form[1] + L"   " + form[2], white, 15, 600);
+            articleParagraph(directory.paired(e, form[1]) + L"   " + directory.paired(e, form[2]), white, 15,
+                             600);
             articleParagraph(Gazetteer::bi(form[4]) + L"   ·   " + Gazetteer::bi(form[10]), muted, 13);
             bookSource(form[8], form[9]);
         }
@@ -209,19 +263,7 @@ void renderArticle(int row) {
         articleParagraph(chinese ? r.local : r.note);
         bookSource(tr(L"Original study"), r.link);
     } else {
-        bookTag(tr(L"Index names and aliases"));
-        Str label = e.en;
-        if (e.en.empty() || e.en.starts_with(L"Unnamed "))
-            label = tr(L"No name in the source inventory.");
-        else if (!e.zh.empty() && e.en != e.zh)
-            label += L"  ·  " + Gazetteer::localized(e.zh);
-        articleParagraph(label);
-        if (!e.aliases.empty()) {
-            auto list = e.aliases;
-            replace(list.begin(), list.end(), L'|', L'·');
-            articleParagraph(list, muted, 13);
-        }
-        articleParagraph(tr(L"Index names identify the feature. They do not date the name."), muted, 13);
+        indexBlock(e);
         bookTag(tr(L"Names in the sources"));
         if (e.testimony.empty())
             articleParagraph(tr(L"No dated name is linked to this feature."), muted);
@@ -233,9 +275,9 @@ void renderArticle(int row) {
                 auto& a = directory.names[k];
                 articleParagraph(bookDates(a[5], a[6]) + L"  ·  " + tr(a[7]), gold, 13, 600);
                 if (!a[1].empty())
-                    articleParagraph(a[1], white, 18, 600);
+                    articleParagraph(directory.paired(e, a[1]), white, 18, 600);
                 if (a[2] != a[1])
-                    articleParagraph(a[2], white, 15, 600);
+                    articleParagraph(directory.paired(e, a[2]), white, 15, 600);
                 articleParagraph(languageName(a[3]) + L"  ·  " + tr(Gazetteer::bi(a[4])), mint, 13);
                 articleParagraph(tr(Gazetteer::bi(a[10])), muted, 13);
                 bookSource(a[8], a[9]);
@@ -247,6 +289,17 @@ void renderArticle(int row) {
             articleParagraph(chinese ? a[4] : a[3], white, 16, 600);
             articleParagraph(chinese ? a[6] : a[5]);
             bookSource(a[7], a[8]);
+        }
+    }
+    if (chinese && !e.indexNames.empty()) {
+        bookTag(tr(L"Chinese name references"));
+        vector<Str> cited;
+        for (int j : e.indexNames) {
+            auto& a = directory.indexNames[j];
+            if (find(cited.begin(), cited.end(), a[5]) != cited.end())
+                continue;
+            cited.push_back(a[5]);
+            bookSource(a[4], a[5]);
         }
     }
     if (!e.related.empty()) {

@@ -432,7 +432,7 @@ struct V4 {
 struct Scene {
     V4 eye, right, up, look, center, grid, dates, region, local, history, ice, environment, window, relief,
         basin, options, water, channels, lakeBox, lakeArgs;
-    V4 studyBox[10], studyInfo[10], themeSettings, stageBox[8], stageInfo[8];
+    V4 studyBox[10], studyInfo[10], themeSettings, stageBox[8], stageInfo[8], estuaryBox;
 };
 struct Camera {
     V3 eye, right, up, look;

@@ -7,6 +7,8 @@ struct Gazetteer {
         double x = 0, y = 0;
         int sourceRow = -1;
         vector<int> testimony, works, related;
+        bool referenceName = false;
+        vector<int> indexNames;
         int shapes = 0;
         double west = 180., south = 90., east = -180., north = -90.;
     };
@@ -25,7 +27,62 @@ struct Gazetteer {
     vector<Part> parts;
     vector<XY> points;
     vector<int> labels, river;
-    vector<vector<Str>> names, works, changes, ports;
+    vector<vector<Str>> names, works, changes, ports, indexNames;
+    static bool hasHan(const Str& s) {
+        return any_of(s.begin(), s.end(), [](wchar_t c) { return c >= 0x3400 && c <= 0x9fff; });
+    }
+    // Bind a translation to the full source spelling on this one object.
+    // Search folding is intentionally more permissive than translation.
+    Str paired(const Entry& e, const Str& raw) const {
+        if (chinese && !raw.empty())
+            for (int k : e.indexNames) {
+                auto& a = indexNames[k];
+                if (a[1] == L"alias" && lower(raw) == lower(a[2]))
+                    return raw + L" · " + a[3];
+            }
+        return raw;
+    }
+    Str indexTitle(const Entry& e) const {
+        if (e.en.empty() || e.en.starts_with(L"Unnamed "))
+            return tr(L"No name in the source inventory.");
+        return !hasHan(e.zh) || e.zh == e.en ? e.en : e.en + L" · " + localized(e.zh);
+    }
+    // Only deduplicate display variants, never historical evidence or the search index.
+    vector<Str> alternativesFor(const Entry& e) const {
+        vector<Str> seen{fold(e.en), fold(e.zh)}, display;
+        auto keep = [&](const Str& s) {
+            auto key = fold(s);
+            if (key.empty() || std::find(seen.begin(), seen.end(), key) != seen.end())
+                return false;
+            seen.push_back(key);
+            return true;
+        };
+        for (int j : e.testimony) {
+            auto& a = names[j];
+            keep(a[1]);
+            keep(a[2]);
+        }
+        for (int k : e.indexNames) {
+            auto& a = indexNames[k];
+            if (a[1] != L"alias")
+                continue;
+            if (keep(a[2]))
+                display.push_back(paired(e, a[2]));
+            keep(a[3]);
+        }
+        if (chinese)
+            for (int k : e.indexNames) {
+                auto& a = indexNames[k];
+                if (a[1] == L"variant" && keep(a[3]))
+                    display.push_back(a[3]);
+            }
+        wistringstream in(e.aliases);
+        Str word;
+        while (getline(in, word, L'|'))
+            if (keep(word))
+                display.push_back(word);
+        return display;
+    }
     vector<int> portIds;
     vector<pair<int, pair<double, double>>> alternatives;
     bool portVisible(const Entry& e, int year) const {
@@ -142,12 +199,26 @@ struct Gazetteer {
                                          L"Landscape",
                                          L"Geographic changes",
                                          L"Ancient harbours",
-                                         L"Ice records"};
-        return tr(group[clamp(k, 0, 16)]);
+                                         L"Ice records",
+                                         L"Trenches",
+                                         L"Ridges and rises",
+                                         L"Basins and plains",
+                                         L"Seamounts and hills",
+                                         L"Canyons and valleys",
+                                         L"Shelves, slopes and banks",
+                                         L"Troughs and rifts",
+                                         L"Plateaus and terraces",
+                                         L"Fracture zones",
+                                         L"Deeps and holes",
+                                         L"Other seabed features",
+                                         L"Tectonic plates",
+                                         L"Diffuse deformation",
+                                         L"Physical landmasses"};
+        return tr(group[clamp(k, 0, 30)]);
     }
     int add(Entry e) {
         int i = int(all.size());
-        ensure(!e.key.empty() && abs(e.y) <= 90 && abs(e.x) <= 180 && e.category >= 0 && e.category <= 16 &&
+        ensure(!e.key.empty() && abs(e.y) <= 90 && abs(e.x) <= 180 && e.category >= 0 && e.category <= 30 &&
                    byKey.emplace(e.key, i).second,
                "Invalid feature index");
         e.words = L"|" + fold(e.en) + L"|" + fold(e.zh) + L"|" + fold(e.key) + L"|";
@@ -181,6 +252,7 @@ struct Gazetteer {
                 related.push_back(v);
         }
     }
+#include "ocean_index.h"
     void load() {
         auto loadObject = [&](auto& a) {
             Entry e;
@@ -304,6 +376,24 @@ struct Gazetteer {
                 connect(index, target);
                 all[index].words += fold(all[target].en) + L"|" + fold(all[target].zh) + L"|";
             }
+        });
+        loadOcean();
+        use(L"index-names", 6, [&](auto& a) {
+            int i = find(a[0]);
+            ensure(i >= 0 && hasHan(a[3]) && !a[4].empty() &&
+                       (a[5].starts_with(L"https://") || a[5].starts_with(L"http://")),
+                   "Invalid name pairing");
+            auto& e = all[i];
+            if (a[1] == L"title" || a[1] == L"reference") {
+                ensure(e.en == a[2], "Mismatched title");
+                e.zh = a[3];
+                e.referenceName = a[1] == L"reference";
+            } else
+                ensure((a[1] == L"alias" && !a[2].empty()) || (a[1] == L"variant" && a[2].empty()),
+                       "Unknown name role");
+            e.indexNames.push_back(int(indexNames.size()));
+            e.words += fold(a[2]) + L"|" + fold(a[3]) + L"|";
+            indexNames.push_back(a);
         });
         auto note = [&](auto& a) {
             int j = find(a[0]);

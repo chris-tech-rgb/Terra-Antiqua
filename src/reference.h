@@ -32,7 +32,7 @@ bool bookOpen = false, bookSelectAll = false;
 float bookMax = 0, bookY = 0, bookView = 0, bookDrag = 0;
 vector<Str> bookActions;
 vector<int> bookRows, categories, alphabet;
-array<int, 17> totals{};
+array<int, 31> totals{};
 map<int, vector<int>> surveyNeighbors;
 float bookX() const {
     return W - panelW - 20;
@@ -154,6 +154,8 @@ bool bookPick(double x, double y, int explicitId = -1, vector<int>* candidates =
     };
     // Exclude an axis replaced by the selected edition in this area.
     erase_if(found, [&](int n) {
+        if (directory.all[n].referenceName)
+            return true;
         if (directory.all[n].category == 2) {
             int water = 0;
             gfx.heightAt(x, y, -1, &water);
@@ -198,6 +200,8 @@ bool bookPick(double x, double y, int explicitId = -1, vector<int>* candidates =
     }
     for (int i = directory.physical; i < int(directory.all.size()); ++i) {
         auto& e = directory.all[i];
+        if (e.category >= 17)
+            continue;
         if (e.category == 3 && find(directory.river.begin(), directory.river.end(), i) != directory.river.end())
             continue;
         if (e.category == 15 && (!portNames || !directory.portVisible(e, state.year)))
@@ -210,6 +214,18 @@ bool bookPick(double x, double y, int explicitId = -1, vector<int>* candidates =
         }
         if (separation(x, y, e.x, e.y) < clamp(8 * mpp, 55., 65000.))
             append(i);
+    }
+    if (platesOn || oceanBits || state.material == 8) {
+        double tol = clamp(8 * mpp, 55., 65000.);
+        for (auto& obj : directory.offshore) {
+            auto& item = directory.all[obj.id];
+            bool plate = item.category >= 28;
+            if (plate ? !platesOn : (!oceanEnabled(item.category) && state.material != 8))
+                continue;
+            if ((!plate && separation(x, y, item.x, item.y) < tol) ||
+                Gazetteer::containsWaterFeature(obj, x, y, tol))
+                append(obj.id);
+        }
     }
     if (explicitId >= 0) {
         append(explicitId);
@@ -280,7 +296,7 @@ void bookPin() {
     if (!bookOpen || pageState.id < 0)
         return;
     auto& e = directory.all[pageState.id];
-    if (e.category == 15 || e.category == 3 || e.category == 2)
+    if (e.category >= 17 || e.category == 15 || e.category == 3 || e.category == 2)
         return;
     float u, v;
     if (!gfx.camera.project(e.x, e.y, gfx.heightAt(e.x, e.y) * state.gain, u, v))
@@ -398,15 +414,23 @@ void bookAction(int id) {
     }
     if (id == BookLocate && pageState.id >= 0) {
         auto& e = directory.all[pageState.id];
+        if (e.category == 30)
+            return;
+        if (e.category >= 17 && e.category < 28)
+            oceanBits |= 1u << (e.category - 17);
+        if (e.category >= 28 && e.category <= 29)
+            platesOn = true;
         if (e.category == 15)
             portNames = true;
         state.camera.x = e.x;
         state.camera.y = e.y;
         state.camera.dist = clamp(state.camera.dist, NearDistance,
-                                  e.category == 15  ? 24000.
-                                  : e.category == 0 ? 2250000.
-                                  : e.category == 3 ? 145000.
-                                                    : 320000.);
+                                  e.category >= 28   ? 4900000.
+                                  : e.category == 17 ? 1650000.
+                                  : e.category == 15 ? 24000.
+                                  : e.category == 0  ? 2250000.
+                                  : e.category == 3  ? 145000.
+                                                     : 320000.);
         state.camera.bound();
     }
     if (id == BookProfile && pageState.id >= 0) {
@@ -562,17 +586,34 @@ void bookDrawer() {
             if (hot == BookEntry + id)
                 box(x + 13, yy, w - 29, r - 2, 7, raised);
             text(entryTitle(id), x + 21, yy + 3, w - 45, 26, 15, white, 600);
-            text(Gazetteer::kind(e.category) + L"  ·  " + coordinate(e.x, e.y), x + 21, yy + 29, w - 45, 20, 12,
-                 mint);
+            Str categoryLine = e.category >= 17 && e.category < 30 ? tr(directory.offshore.at(e.sourceRow).type)
+                                                                   : Gazetteer::kind(e.category);
+            if (e.category != 30)
+                categoryLine += L"  ·  " + coordinate(e.x, e.y);
+            text(categoryLine, x + 21, yy + 29, w - 45, 20, 12, mint);
             Str line3 = e.region.empty() ? e.key : tr(Gazetteer::bi(e.region)) + L" · " + e.key;
             if (!term.empty())
                 for (int index : e.testimony) {
                     auto& a = directory.names[index];
                     if (Gazetteer::fold(a[1] + L" " + a[2]).find(Gazetteer::fold(term)) != Str::npos) {
-                        line3 = bookDates(a[5], a[6]) + L"  ·  " + (a[1].empty() ? a[2] : a[1]);
+                        line3 =
+                            bookDates(a[5], a[6]) + L"  ·  " + directory.paired(e, a[1].empty() ? a[2] : a[1]);
                         break;
                     }
                 }
+            if (!term.empty() && chinese) {
+                Str q = Gazetteer::fold(term);
+                for (int k : e.indexNames) {
+                    auto& a = directory.indexNames[k];
+                    if (a[1] == L"alias" && (Gazetteer::fold(a[3]).find(q) != Str::npos ||
+                                             Gazetteer::fold(a[2]).find(q) != Str::npos)) {
+                        line3 = directory.paired(e, a[2]);
+                        break;
+                    }
+                    if (a[1] == L"variant" && Gazetteer::fold(a[3]).find(q) != Str::npos)
+                        line3 = tr(L"Other index forms") + L"  ·  " + a[3];
+                }
+            }
             text(line3, x + 21, yy + 49, w - 45, 22, 12, muted);
             line(x + 21, yy + r - 1, x + w - 21, yy + r - 1, stroke);
             hit(x + 13, yy, w - 29, r - 1, BookEntry + id, entryTitle(id));

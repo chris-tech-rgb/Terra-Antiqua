@@ -1,5 +1,11 @@
 # Terra Antiqua
 
+Use the [regional research checklist](docs/regional-research.md) to plan physical studies independently of bug reports. Each question has a stable identifier. The [longer-term plan](docs/direction.md) is separate from current capabilities.
+
+With the optional research edition, open **Aa**, expand **Seabed names**, then choose a family. **Ocean depth** shades the seafloor under the same sea surface. Search the **Directory**, choose **Locate**, then draw a **Section** to sample bed elevations. **Plate boundaries** has its own switch. Showing all names leaves this structural model off unless selected. Named areas have no perimeter overlay. Mainland reading entries have no map marker.
+
+See [undersea data](docs/undersea.md), [plates](docs/plates.md), [marine ice support](docs/sea-ice.md), [lower Yellow River outlets](docs/yellow-mouths.md) and [edition extensions](docs/editions.md).
+
 Terra Antiqua is a native 64-bit Windows globe for exploring physical geography from **1000 BCE through 500 CE**. It opens at **300 BCE**, facing the eastern Mediterranean. Zoom from the globe to a coastal plain, hold Ctrl and click a point for a terrain profile, then press **C** to compare two ancient dates from the same camera.
 
 Natural view uses modelled vegetation, pollen-based forest estimates, terrain, waterways and optional palaeoclimate to suggest how the landscape may have looked. The renderer generates colour and lighting from these fields. Modern elevation and bathymetry remain the physical reference where no dated surface is available. The evidence catalog links individual places to their sources.

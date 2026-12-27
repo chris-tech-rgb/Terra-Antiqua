@@ -22,7 +22,8 @@ void paintNames() {
     for (int i : eligible)
         labelSlots[i] = -1;
     eligible.clear();
-    if (!nameBits && !evidenceNames)
+    drawMargins();
+    if (!nameBits && !evidenceNames && !oceanBits && !platesOn)
         return;
     auto& items = directory.all;
     auto& t = state.camera;
@@ -41,7 +42,8 @@ void paintNames() {
     vector<MapName> names;
     auto& slots = labelSlots;
     auto enabled = [&](int c) {
-        return c < 10    ? bool(nameBits & (1u << c))
+        return c >= 17   ? oceanEnabled(c)
+               : c < 10  ? bool(nameBits & (1u << c))
                : c == 12 ? bool(nameBits & 8)
                          : (c <= 11 || c == 16) && evidenceNames;
     };
@@ -50,7 +52,7 @@ void paintNames() {
         if (i < 0)
             return false;
         auto& e = items[i];
-        if (!enabled(e.category))
+        if (e.referenceName || !enabled(e.category))
             return false;
         if (rank > maxRank && i != chosen)
             return false;
@@ -70,6 +72,8 @@ void paintNames() {
             if (lake >= 0 && gfx.historicalLakes[lake].feature != e.key)
                 return false;
         }
+        if (e.category >= 17 && e.category <= 27 && wet != 1 && i != chosen)
+            return false;
         if (e.category < 2 && !wet && t.dist < 1500000)
             return false;
         if (e.category == 4 && wet)
@@ -122,6 +126,44 @@ void paintNames() {
         if (locate(i, x, y, rank, activeWater, false, u, v))
             place(i, u, v, rank, activeWater, distanceToCentre(u, v));
     };
+    if (oceanBits || platesOn) {
+        double padding = t.dist / 26000. + 1.;
+        double span = abs(t.y) + padding >= 85. ? 180. : min(180., padding / cos((abs(t.y) + padding) * Rad));
+        for (auto& obj : directory.offshore) {
+            int i = obj.id;
+            auto& e = items[i];
+            if (!oceanEnabled(e.category))
+                continue;
+            int rank = labelRanks[i];
+            if (rank > maxRank && i != chosen)
+                continue;
+            if (abs(e.y - t.y) < padding && abs(remainder(e.x - t.x, 360.)) <= span)
+                offer(i, e.x, e.y, rank);
+            if (t.dist > 2000000 && slots[i] >= 0)
+                continue;
+            for (auto& path : obj.paths) {
+                if (e.category >= 28 || path.kind == L"area" || path.south > t.y + padding ||
+                    path.north < t.y - padding || !path.nearLongitude(t.x, span))
+                    continue;
+                size_t j = 0;
+                for (auto [x, y] : path.nodes) {
+                    if (j && t.dist < 350000) {
+                        auto [a, b] = path.nodes[j - 1];
+                        double dx = remainder(x - a, 360.);
+                        double d = dx * dx + (y - b) * (y - b);
+                        double k = clamp((remainder(t.x - a, 360.) * dx + (t.y - b) * (y - b)) / max(1.e-14, d),
+                                         0., 1.);
+                        offer(i, remainder(a + k * dx, 360.), lerp(b, y, k), rank);
+                    }
+                    offer(i, x, y, rank);
+                    j++;
+                }
+            }
+            if (slots[i] < 0 && t.dist < 2200000 && !obj.paths.empty() &&
+                Gazetteer::containsWaterFeature(obj, t.x, t.y, 0.))
+                offer(i, t.x, t.y, rank);
+        }
+    }
     // Both lists follow directory order, including the selected unnamed
     // lake exception. Only static membership and ranks are cached.
     bool selectedLake = chosen >= 0 && chosen < int(items.size()) && unnamedLake[chosen];
@@ -369,7 +411,10 @@ void paintNames() {
                     line(a, b, x, y, white, 1, .9f);
                     dot(a, b, 2, white);
                 }
-                unsigned color = e.category < 4 ? 0xc7ecfd : e.category >= 10 ? gold : 0xfff3d8;
+                unsigned color = e.category >= 17 && e.category <= 27 ? 0xADECFB
+                                 : e.category < 4                     ? 0xc7ecfd
+                                 : e.category >= 10                   ? gold
+                                                                      : 0xfff3d8;
                 if (offset || anon || i == chosen)
                     box(x - radius, y - 12, radius * 2, 24, 6, base, .81f);
                 for (auto [dx, dy] : {pair{0, 1}, pair{0, -1}, pair{1, 0}, pair{-1, 0}})

@@ -22,6 +22,8 @@ void verifyCoverage(fs::path root) {
         state.material = layer;
         if (chinese != bool(flags & 1))
             ui.changeLanguage(bool(flags & 1), false);
+        ui.oceanBits = flags & 2 ? UI::allOcean : 0;
+        ui.platesOn = bool(flags & 64);
         ui.nameBits = flags & 2 ? 1023 : flags & 4 ? 4 : 0;
         ui.portNames = ui.evidenceNames = (flags & 2) != 0;
         frame(root / (id + ".png"));

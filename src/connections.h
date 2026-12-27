@@ -451,7 +451,20 @@ void tracePanel() {
                 L"identify each branch."),
              muted, 13);
     }
-    if (traceStops || !traceDates.empty())
+    bool tidalOutlet = false;
+    for (int n : traceDates)
+        for (auto& reach : gfx.phases[n].links)
+            if (gfx.formerBay(reach.a, reach.b)) {
+                tidalOutlet = true;
+                break;
+            }
+    if (tidalOutlet) {
+        para(tr(L"Possible tidal water and flats"), mint, 13);
+        para(tr(L"The reconstructed route reaches a former coastal zone. Its exact mouth and branch widths are "
+                L"unknown."),
+             muted, 13);
+    }
+    if (!tidalOutlet && (traceStops || !traceDates.empty()))
         para(tr(L"Tracing stops at a replacement area. The new channel is not attached to old outlets "
                 L"automatically."),
              gold, 12);
@@ -460,7 +473,7 @@ void tracePanel() {
         keyItems({tr(L"Selected reach or lake"), gold, KeyMark::River});
         top += 6;
     }
-    if (traceSeed < 0)
+    if (traceSeed < 0 && !tidalOutlet)
         para(tr(L"No verified direction for this selection. The outlet and contributing area are unknown."),
              gold, 14);
     else {
@@ -468,13 +481,17 @@ void tracePanel() {
             para(tr(L"Dated contact inside the lake model. The mouth position is uncertain."), muted, 12);
         para(tr(L"Mapped reaches only. The drainage divide and ancient flow are unresolved."), muted, 13);
         for (int side : {1, 0}) {
+            if (tidalOutlet && traceContacts[side].empty() && traceOrder.empty())
+                continue;
             int count = 0;
             for (auto [n, d] : traceOrder)
                 if (d == side && spans[n].row >= 0)
                     count++;
             tag(tr(side ? L"Downstream" : L"Upstream") + L"   ·   " + to_wstring(count) + L" " +
                 tr(L"mapped reaches"));
-            if (traceContacts[side].empty())
+            if (tidalOutlet && side && traceContacts[side].empty())
+                para(tr(L"Possible tidal water and flats"), mint, 13);
+            else if (traceContacts[side].empty())
                 para(tr(side ? L"No further outlet established." : L"No further feeder established."), muted,
                      13);
             for (int k : traceContacts[side]) {

@@ -23,6 +23,35 @@ vector<unsigned> biome[3];
 vector<unsigned char> forest[7], climateCoverage;
 vector<short> climate[3];
 vector<unsigned char> polar[4], marineGap, shelfSupport;
+vector<unsigned char> marineContext, marineTrace;
+// Use exactly the four spatial taps of the material, retaining gaps and
+// trace signals which would otherwise be indistinguishable from open water.
+struct MarineReading {
+    double secondary = 0, nearby = 0, missing = 0, footprint = 0;
+    bool trace = false;
+};
+MarineReading provenance(double x, double y) const {
+    MarineReading r;
+    if (marineContext.empty())
+        return r;
+    double u = 179.5 + x, v = 89.5 - y, age = state.climateFrame();
+    int i = int(floor(u)), j = int(floor(v)), k = min(2, int(age));
+    for (int dx : {0, 1})
+        for (int dy : {0, 1}) {
+            double w = (dx ? u - i : 1 - u + i) * (dy ? v - j : 1 - v + j);
+            if (w <= 1e-8)
+                continue;
+            int cell = clamp(j + dy, 0, 179) * 360 + (i + dx + 360) % 360;
+            auto p = marineContext.data() + cell * 4;
+            r.secondary += p[0] * w / 255.;
+            r.nearby += p[1] * w / 255.;
+            r.missing += p[2] * w / 255.;
+            r.footprint += p[3] * w / 255.;
+            int bits = marineTrace[cell] >> (k + (state.march ? 0 : 4));
+            r.trace |= ((bits & 1) && age < k + 1) || ((bits & 2) && age > k);
+        }
+    return r;
+}
 bool iceUnsupported(double x, double y) const {
     if (marineGap.empty())
         return false;
@@ -168,6 +197,12 @@ void loadEnvironment() {
         shelfSupport = binary<unsigned char>((researchRoot / supportFiles[4]).wstring(), 1440 * 120);
         marineGap = binary<unsigned char>((researchRoot / supportFiles[5]).wstring(), 360 * 180);
         texture(85, DXGI_FORMAT_R8_UNORM, 1440, 120, 1, shelfSupport.data());
+        if (fs::exists(researchRoot / L"marine-context.rgba")) {
+            marineContext =
+                binary<unsigned char>((researchRoot / L"marine-context.rgba").wstring(), 360 * 180 * 4);
+            marineTrace = binary<unsigned char>((researchRoot / L"marine-trace.u8").wstring(), 360 * 180);
+            texture(86, DXGI_FORMAT_R8G8B8A8_UNORM, 360, 180, 4, marineContext.data());
+        }
     }
     climateReady = fs::exists(dataRoot / L"climate/temperature.i16") &&
                    fs::exists(dataRoot / L"climate/precipitation.i16");

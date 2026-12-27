@@ -12,6 +12,7 @@ import shutil
 import stat
 import struct
 import tempfile
+import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -43,6 +44,22 @@ DRAINAGE = {
         "up_row up_vertex down_row down_vertex"
     ),
 }
+MARINE_PAIRS = {
+    "seabed.tsv": "seabed-shapes.tsv",
+    "plates.tsv": "plate-shapes.tsv",
+}
+MARINE_OBJECTS = "id class lon lat name aliases source url"
+MARINE_SHAPES = "id kind path"
+BOUNDARIES = {
+    "dextral transform",
+    "collision zone",
+    "subduction zone",
+    "extension zone",
+    "sinistral transform",
+    "spreading center",
+    "inferred",
+    "conflicting",
+}
 CORE = {
     "objects.tsv",
     "objects.bin",
@@ -52,9 +69,13 @@ CORE = {
 }
 HEADERS = {
     **DRAINAGE,
+    **{key: MARINE_OBJECTS for key in MARINE_PAIRS},
+    **{key: MARINE_SHAPES for key in MARINE_PAIRS.values()},
+    "index-names.tsv": "id role form zh source url",
     "ice-notes.tsv": "id en zh",
     "lake-suggestions.tsv": "id lon lat coarse near",
     "surface-modes.tsv": "id from to mode feature source url",
+    "estuaries.tsv": "id from to w s e n cols rows file",
     "harbour-stages.tsv": LAKES,
     "ports.tsv": "id lon lat start end en zh region aliases precision period period_zh text text_zh targets source url",
     "objects.tsv": OBJECTS,
@@ -166,6 +187,16 @@ def source_url(value):
     _ = u.port
 
 
+def name_key(value):
+    return "".join(unicodedata.normalize("NFKC", value).casefold().split())
+
+
+def han(ch):
+    return unicodedata.name(ch, "").startswith(
+        ("CJK UNIFIED IDEOGRAPH-", "CJK COMPATIBILITY IDEOGRAPH-")
+    )
+
+
 def rows(path, header):
     width = len(header.split()) if header else 4
     with safe(path).open("r", encoding="utf-8-sig") as f:
@@ -245,6 +276,35 @@ def binary_objects(path, expected):
                     raise ValueError("Geometry point outside its bounds")
 
 
+def marine_path(text, kind):
+    # Arbitrarily long boundary records need no CSV field limit or vertex list.
+    first = previous = None
+    distinct = set()
+    count = 0
+    for token in re.finditer(r"[^ ]+", text):
+        fields = token[0].split(",", 2)
+        require(len(fields) == 2, "Expected a longitude,latitude pair")
+        point = coordinate(*fields)
+        if previous is None:
+            first = point
+        else:
+            require(previous != point, "Repeated consecutive coordinates")
+            require(abs(point[0] - previous[0]) < 180, "Unsplit antimeridian")
+        previous = point
+        if len(distinct) < 3:
+            distinct.add(point)
+        count += 1
+    if kind == "point":
+        require(count == 1, "Expected a single point")
+    elif kind == "area":
+        require(
+            count >= 4 and first == previous and len(distinct) == 3,
+            "Expected a closed ring with three distinct vertices",
+        )
+    else:
+        require(len(distinct) >= 2, "Expected a non-degenerate line")
+
+
 def route(text, widths=None):
     pts = text.split()
     require(len(pts) > 1, "Empty route")
@@ -286,6 +346,31 @@ class Index:
                     f"{name}: expected 259200 bytes",
                 )
             self.files.update(seasonal)
+        marine_context = {
+            "marine-context.rgba": 360 * 180 * 4,
+            "marine-trace.u8": 360 * 180,
+        }
+        if any(exists(root / key) for key in marine_context):
+            require(
+                exists(root / "marine-gap.u8"),
+                "Marine provenance requires the seasonal extension",
+            )
+            for key, size in marine_context.items():
+                require(
+                    safe(root / key).stat().st_size == size,
+                    "Invalid marine support grid",
+                )
+                self.files.add(key)
+            data = (root / "marine-context.rgba").read_bytes()
+            gaps = safe(root / "marine-gap.u8").read_bytes()
+            require(
+                len(gaps) == 360 * 180
+                and all(
+                    (a, b) in ((0, 0), (0, 255), (255, 0)) and a + b == 255 * g
+                    for a, b, g in zip(data[1::4], data[2::4], gaps, strict=True)
+                ),
+                "Inconsistent marine support",
+            )
         extra = {name for name in CLIMATE_EXTENSION if exists(root / name)}
         if extra:
             require(seasonal, "Climate extension requires the seasonal grids")
@@ -308,8 +393,17 @@ class Index:
             CORE <= self.files,
             "Missing core files: " + ", ".join(sorted(CORE - self.files)),
         )
+        for table, shapes in MARINE_PAIRS.items():
+            require(
+                (table in self.files) == (shapes in self.files),
+                f"Supply {table} and {shapes} together",
+            )
+        self.marine = {}
+        self.plate_areas = set()
+        self.shape_paths = set()
         self.ids = {}
         self.physical = set()
+        self.tides = []
         self.rivers = set()
         self.grids = {}
         self.channels = set()
@@ -324,6 +418,10 @@ class Index:
         self.gauges = set()
         self.ice_notes = set()
         self.labels = set()
+        self.primary = {}
+        self.name_forms = set()
+        self.variants = set()
+        self.paired_names = set()
         self.harbour_rows = []
         self.urls = set()
 
@@ -415,6 +513,95 @@ class Index:
         )
         self.files.add(name)
 
+    def marine_object(self, name, a):
+        key, kind, lon, lat, label, aliases, source, _ = a
+        require(
+            key not in self.ids and key not in self.marine,
+            f"Duplicate object {key!r}",
+        )
+        if name == "plates.tsv":
+            require(
+                re.fullmatch(r"plate-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", key)
+                and kind in ("Plate", "Diffuse zone"),
+                "Invalid plate ID or class",
+            )
+        else:
+            require(
+                re.fullmatch(r"seabed-[1-9][0-9]*", key)
+                and re.fullmatch(r"[A-Za-z][A-Za-z -]*", kind),
+                "Invalid seabed ID or class",
+            )
+        coordinate(lon, lat)
+        terms = [label, source] + (aliases.split("|") if aliases else [])
+        require(
+            all(v.isprintable() and v == v.strip() for v in a)
+            and all(v and not re.search(r"[<>|]|\[\[|\]\]", v) for v in terms),
+            "Invalid marine name, aliases or source",
+        )
+        # These names can be translated, but do not belong to objects.bin
+        # or the legacy object relations and river ID index.
+        self.marine[key] = name
+        if "index-names.tsv" in self.files:
+            self.primary[key] = label
+
+    def marine_shape(self, name, a):
+        key, kind, path = a
+        if name == "seabed-shapes.tsv":
+            require(
+                self.marine.get(key) == "seabed.tsv"
+                and kind in ("line", "area", "point"),
+                "Unknown seabed feature or shape kind",
+            )
+        elif key == "boundary":
+            require(kind in BOUNDARIES, "Invalid plate boundary type")
+        else:
+            require(
+                self.marine.get(key) == "plates.tsv" and kind == "area",
+                "Unknown plate or shape kind",
+            )
+            self.plate_areas.add(key)
+        marine_path(path, kind)
+        signature = (key, kind, hashlib.sha256(path.encode("utf-8")).digest())
+        require(signature not in self.shape_paths, "Duplicate marine path")
+        self.shape_paths.add(signature)
+
+    def index_name(self, a):
+        key, role, form, zh, source, url = a
+        require(key in self.primary, f"Unknown named object {key!r}")
+        require(role in ("title", "alias", "variant", "reference"), "Invalid name role")
+        require(
+            all(v.isprintable() and v == v.strip() for v in a)
+            and not any(re.search(r"[<>{}\[\]|\x60\\]", v) for v in a[2:5])
+            and not re.search(r"[<>{}|\x60]", url),
+            "Names and citations must be plain text",
+        )
+        require(any(map(han, zh)), "Expected a Chinese name")
+        require(any(c.isalnum() for c in source), "Missing source label")
+        term = (key, name_key(zh))
+        if role == "variant":
+            require(not form, "A Chinese variant requires an empty form")
+            require(
+                term not in self.variants and term not in self.paired_names,
+                "Duplicate Chinese variant",
+            )
+            self.variants.add(term)
+            return
+
+        if role in ("title", "reference"):
+            require(form and form == self.primary[key], "Title must match primary name")
+        else:
+            require(
+                any(c.isalpha() and not han(c) for c in form)
+                and name_key(form) != name_key(self.primary[key]),
+                "Expected a distinct foreign alias",
+            )
+        # More than one foreign spelling can have the same translation.
+        identity = (key, name_key(form))
+        require(identity not in self.name_forms, "Duplicate name form or title")
+        require(term not in self.variants, "Duplicate Chinese variant")
+        self.name_forms.add(identity)
+        self.paired_names.add(term)
+
     def read(self, name, a):
         hdr = HEADERS[name]
         key = a[0]
@@ -438,6 +625,14 @@ class Index:
                 source_url(a[8])
                 self.urls.add(a[8])
             self.add(key, category)
+            if "index-names.tsv" in self.files:
+                self.primary[key] = a[4]
+        elif hdr == MARINE_OBJECTS:
+            self.marine_object(name, a)
+        elif hdr == MARINE_SHAPES:
+            self.marine_shape(name, a)
+        elif name == "index-names.tsv":
+            self.index_name(a)
         elif hdr == "id":
             require(
                 (
@@ -458,6 +653,15 @@ class Index:
                 "Invalid lake label alternative",
             )
             coordinate(a[1], a[2])
+        elif name == "estuaries.tsv":
+            first, last = years(a[1], a[2], True, True)
+            require(
+                KEY.fullmatch(key)
+                and all(b < first or last < c for c, b in self.tides),
+                "Invalid or overlapping tidal windows",
+            )
+            self.tides.append((first, last))
+            self.grid([*a[:3], "0", *a[3:]], False)
         elif name == "surface-modes.tsv":
             stage = (key, *years(a[1], a[2], True, True))
             require(
@@ -486,6 +690,8 @@ class Index:
             coordinate(a[1], a[2])
             years(a[3], a[4], True, True)
             self.add(key, 15)
+            if "index-names.tsv" in self.files:
+                self.primary[key] = a[5]
             self.windows[key] = (int(a[3]), int(a[4]), a[9])
             self.harbour_rows.append(a)
         elif name == "changes.tsv":
@@ -719,6 +925,12 @@ class Index:
         for name in HEADERS:
             if name not in self.counts and name not in DRAINAGE:
                 self.table(name)
+        # Seabed entries may have just a gazetteer anchor. Plates require
+        # at least one area each, with any holes encoded as additional rings.
+        require(
+            len(self.plate_areas) == self.counts.get("plates.tsv", 0),
+            "Missing plate area",
+        )
         self.drainage()
         require(
             self.masks <= self.channels,
