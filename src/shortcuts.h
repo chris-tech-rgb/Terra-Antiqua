@@ -32,6 +32,41 @@ void markKey(int k, bool ctrl = false) {
     if (k > 0)
         shownKeys[k + (ctrl ? 256 : 0)] = true;
 }
+// DrawText would lay out each name five times (halo and foreground) on
+// every frame. Reuse only the shaped, single-line semibold text. Position,
+// colour, clipping, hit tests and visibility are still evaluated each frame.
+// Dimensions are logical pixels, so the current canvas transform sets DPI.
+struct CaptionSlot {
+    Str value;
+    int size = 0;
+    float width = 0, height = 0;
+    bool centred = false;
+    ComPtr<IDWriteTextLayout> layout;
+};
+vector<CaptionSlot> captionSlots;
+void paintCaption(const Str& value, float x, float y, float w, float h, int size, unsigned colour,
+                  bool centred = true) {
+    if (value.empty() || w <= 0)
+        return;
+    if (printing) {
+        text(value, x, y, w, h, size, colour, 600, centred);
+        return;
+    }
+    // Bounded even on a long tour of the world. A hash collision replaces
+    // one entry, never the whole working set. Check all layout inputs.
+    if (captionSlots.empty())
+        captionSlots.resize(1024);
+    auto& slot = captionSlots[(std::hash<Str>{}(value) + size * 31u) % captionSlots.size()];
+    if (!slot.layout || slot.size != size || slot.width != w || slot.height != h || slot.centred != centred ||
+        slot.value != value) {
+        auto format = font(size, 600);
+        format->SetTextAlignment(centred ? DWRITE_TEXT_ALIGNMENT_CENTER : DWRITE_TEXT_ALIGNMENT_LEADING);
+        ComPtr<IDWriteTextLayout> layout;
+        check(gfx.write->CreateTextLayout(value.c_str(), UINT(value.size()), format, w, h, &layout));
+        slot = {value, size, w, h, centred, std::move(layout)};
+    }
+    gfx.canvas->DrawTextLayout(Point2F(x, y), slot.layout.Get(), ink(colour), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+}
 // Measure a small, fixed vocabulary once per UI (including the local font fallback).
 map<pair<Str, int>, float> keyMetrics;
 float cueWidth(const Str& label, int size = 12) {
@@ -58,7 +93,7 @@ void keycap(float x, float y, float width, const Str& name, int k = 0, bool ctrl
         cueOverflow = true;
     markKey(k, ctrl);
     box(x, y, width, 19, 4, 0x243b4b, 1, true);
-    text(name, x, y - .5f, width, 19, size, 0xc7e3ed, 600, true);
+    paintCaption(name, x, y - .5f, width, 19, size, 0xc7e3ed);
 }
 struct Cue {
     int key;
@@ -88,7 +123,7 @@ void cueRow(const vector<Cue>& row, float x, float y, float width, bool compact 
         if (!a.meaning.empty()) {
             pos += 5;
             float t = cueWidth(a.meaning, size);
-            text(a.meaning, pos, y - 1, t, 21, size, 0xc5d4db, 600);
+            paintCaption(a.meaning, pos, y - 1, t, 21, size, 0xc5d4db, false);
             pos += t;
         }
         pos += gap;
@@ -219,7 +254,7 @@ void toolButton(int id, float x, float width, const Str& title, int k, bool on) 
         --size;
     if (cueWidth(title, size) > w)
         cueOverflow = true;
-    text(title, x, 22, w, 36, size, on ? gold : white, 600, true);
+    paintCaption(title, x, 22, w, 36, size, on ? gold : white);
     if (available)
         keycap(x + width - 31, 30.5f, 24, Str(1, wchar_t(k)), k);
     hit(x, 22, width, 36, id, title);

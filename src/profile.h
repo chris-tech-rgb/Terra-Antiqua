@@ -156,6 +156,14 @@ void profile(bool overlay) {
                  decimal(baseZ[mid]) + L" m",
              muted, 13);
     }
+    bool ocean = water[mid] && water[mid] != 2 && gfx.marineAt(gx, gy) > .5;
+    if (!water[mid] && gfx.layers.contours && state.material != 4)
+        para(lineCaption(false), muted, 13);
+    if (ocean && gfx.layers.isobaths)
+        para(tr(L"Depth below reference sea level. No lake depths or ancient soundings."), muted, 13);
+    if (gfx.layers.highlight && (layer || water[mid] == 3 || basinRow >= 0 || gfx.formerBay(gx, gy)))
+        para(tr(L"Gold hatching marks selected interpretations. Unmarked areas may also be uncertain."), muted,
+             13);
     if (gfx.formerBay(gx, gy)) {
         para(tr(L"Possible tidal water and flats"), mint, 13);
         para(tr(L"Generalized former coastal reach. No surveyed edge or depth."), muted, 13);
@@ -268,7 +276,9 @@ void kameniNote() {
 }
 void environmentNote() {
     tag(tr(L"Environment") + L"   ·   " + labelYear(state.year));
-    if (gx > 29.1 && gx < 33.7 && gy > 24 && gy < 31.8)
+    if (state.material == 0 && !gfx.layers.vegetation)
+        para(tr(L"Vegetation tint hidden. Brown terrain does not imply bare ground."), gold, 13);
+    if ((state.material != 0 || gfx.layers.vegetation) && gx > 29.1 && gx < 33.7 && gy > 24 && gy < 31.8)
         para(tr(L"Near the lower Nile the greener lowlands suggest seasonal water and alluvium. Valley height "
                 L"and river proximity guide colour. Only dated study drawings indicate former channels."),
              mint, 13);
@@ -315,6 +325,8 @@ void environmentNote() {
                    (!wet && (abs(gy) > 20 || gfx.packAt(gx, gy, false) > .001))) {
             double value = gfx.packAt(gx, gy, wet != 0);
             tag(tr(L"Ice and snow") + L"   ·   " + tr(state.march ? L"March" : L"September"));
+            if (!wet && state.material == 0 && !gfx.layers.snow)
+                para(tr(L"Seasonal snow hidden. Persistent snow and land ice remain visible."), gold, 13);
             if (wet && (state.material != 0 || !gfx.showSeaIce))
                 para(tr(state.material != 0
                             ? L"This map does not draw sea ice. Model values remain available."

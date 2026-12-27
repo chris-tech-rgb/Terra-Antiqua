@@ -292,10 +292,11 @@ template <class T> static void shiftBasin(vector<T>& plane, vector<T>& strip, in
 // detecting the seed and one for smoothing. A halo wider than both radii
 // lets each block reproduce the full sweeps, including the true page border.
 static constexpr int basinHalo = 30;
-static void basinMasks(Mosaic& m, int left, int top, int right, int bottom) {
-    constexpr int side = basinSize, block = 300;
+static constexpr int maskBlock = 300;
+static void basinRows(Mosaic& m, int left, int top, int right, int bottom, int stride) {
+    constexpr int side = basinSize, block = maskBlock;
     vector<unsigned char> support, wet;
-    for (int y = top; y < bottom; y += block)
+    for (int y = top; y < bottom; y += block * stride)
         for (int x = left; x < right; x += block) {
             int x1 = min(x + block, right), y1 = min(y + block, bottom);
             int u = max(0, x - basinHalo), v = max(0, y - basinHalo);
@@ -348,6 +349,28 @@ static void basinMasks(Mosaic& m, int left, int top, int right, int bottom) {
         }
 }
 
+// Adjacent blocks read the same immutable elevations, including their
+// halos, but write only disjoint interior scanlines. Complete all strips
+// before submitting the page so drawing and picking see one version.
+static void basinMasks(Mosaic& m, int left, int top, int right, int bottom) {
+    int workers = clamp(int(thread::hardware_concurrency()), 1, 4);
+    if ((bottom - top) * (right - left) < 900000)
+        workers = 1;
+    workers = min(workers, max(1, (bottom - top + maskBlock - 1) / maskBlock));
+    array<future<void>, 3> jobs;
+    for (int i = 1; i < workers; ++i) {
+        auto task = [&, i] { basinRows(m, left, top + i * maskBlock, right, bottom, workers); };
+        try {
+            jobs[i - 1] = async(launch::async, task);
+        } catch (const system_error&) {
+            task();
+        }
+    }
+    basinRows(m, left, top, right, bottom, workers);
+    for (auto& job : jobs)
+        if (job.valid())
+            job.get();
+}
 ComPtr<ID3D11ShaderResourceView> parkedBasin;
 void pageBasin(bool enabled) {
     constexpr int n = basinTile, side = basinSize;
@@ -549,8 +572,14 @@ void updateCoasts() {
     if (!preload.valid() && need[2] && !warp && t.dist < 9200000) {
         auto candidate = need;
         if (visible) {
-            double dx = t.x - need[0], dy = t.y - need[1];
-            if (abs(dx) > 6.4 && abs(dx) > abs(dy))
+            double dx = remainder(t.x - need[0], 360.), dy = t.y - need[1];
+            // Do not evict the near return page just because two nearby
+            // tile edges trade places. Actual requests always use need.
+            auto held = keyOf(reserveRelief.field);
+            bool adjacent = held[2] && abs(remainder(t.x - held[0], 360.)) < 9.2 && abs(t.y - held[1]) < 9.2;
+            if (adjacent && max(abs(dx), abs(dy)) < 7.1)
+                candidate = held;
+            else if (abs(dx) > 6.4 && abs(dx) > abs(dy))
                 candidate = reliefKey(remainder(need[0] + copysign(15., dx), 360.), t.y);
             else if (abs(dy) > 6.4)
                 candidate = reliefKey(t.x, clamp(need[1] + copysign(15., dy), -75., 75.));

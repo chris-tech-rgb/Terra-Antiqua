@@ -335,6 +335,23 @@ void action(int id) {
         iceSettingSaved = saveSeaIce();
         return;
     }
+    if (id >= SnowSwitch && id <= OverlaySpacing) {
+        auto& layer = gfx.layers;
+        if (id == OverlaySpacing) {
+            const auto& values = DisplayLayers::choices;
+            auto index = find(begin(values), end(values), layer.spacing);
+            layer.spacing = index == end(values) || index + 1 == end(values) ? values[0] : index[1];
+        } else {
+            if (id == SnowSwitch && !gfx.hasFloe)
+                return;
+            bool* options[] = {&layer.snow, &layer.vegetation, &layer.contours, &layer.isobaths,
+                               &layer.highlight};
+            bool& enabled = *options[id - SnowSwitch];
+            enabled = !enabled;
+        }
+        overlaySettingSaved = saveOverlays();
+        return;
+    }
     if (id == PlateText && platesOn) {
         rememberLabels();
         plateText = !plateText;
@@ -464,7 +481,7 @@ void action(int id) {
         break;
     case NameMenu:
         toggle(Names);
-        break;
+        return;
     case StudyNames:
         evidenceNames = !evidenceNames;
         break;
@@ -519,7 +536,7 @@ void action(int id) {
         break;
     case Close:
         open(Closed);
-        break;
+        return;
     case Back:
         open(panel == Site ? Places : panel == Study ? Sources : Tours);
         break;

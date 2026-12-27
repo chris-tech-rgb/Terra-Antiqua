@@ -24,6 +24,7 @@
 #include <stdexcept>
 #include <functional>
 #include <future>
+#include <thread>
 #include "model.h"
 double timeNow();
 #include "renderer.h"
@@ -36,23 +37,49 @@ void loadSeaIce() {
         ifstream(seaIcePreference) >> value;
     gfx.showSeaIce = value != "off";
 }
-bool saveSeaIce() {
-    if (seaIcePreference.empty())
+bool saveDisplaySetting(const fs::path& file, const string& value) {
+    if (file.empty())
         return true;
     error_code error;
-    fs::create_directories(seaIcePreference.parent_path(), error);
+    fs::create_directories(file.parent_path(), error);
     if (error)
         return false;
-    auto temp = seaIcePreference;
+    auto temp = file;
     temp += L"." + to_wstring(GetCurrentProcessId()) + L".tmp";
     ofstream out(temp);
-    out << (gfx.showSeaIce ? "on" : "off") << endl;
+    out << value << endl;
     out.close();
-    if (out &&
-        MoveFileExW(temp.c_str(), seaIcePreference.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+    if (out && MoveFileExW(temp.c_str(), file.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
         return true;
     fs::remove(temp, error);
     return false;
+}
+bool saveSeaIce() {
+    return saveDisplaySetting(seaIcePreference, gfx.showSeaIce ? "on" : "off");
+}
+
+fs::path overlayPreference;
+void loadOverlays() {
+    gfx.layers = {};
+    if (overlayPreference.empty())
+        return;
+    ifstream in(overlayPreference);
+    string version, extra;
+    DisplayLayers settings;
+    if (!(in >> version >> settings.snow >> settings.vegetation >> settings.contours >> settings.isobaths >>
+          settings.highlight >> settings.spacing) ||
+        version != "v1" || in >> extra)
+        return;
+    const auto& steps = DisplayLayers::choices;
+    if (find(begin(steps), end(steps), settings.spacing) != end(steps))
+        gfx.layers = settings;
+}
+bool saveOverlays() {
+    const auto& v = gfx.layers;
+    ostringstream out;
+    out << "v1 " << v.snow << ' ' << v.vegetation << ' ' << v.contours << ' ' << v.isobaths << ' '
+        << v.highlight << ' ' << v.spacing;
+    return saveDisplaySetting(overlayPreference, out.str());
 }
 #include "window.h"
 #include "gazetteer.h"
@@ -177,6 +204,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "hints_test.h"
 #include "label_menu_test.h"
 #include "sea_visibility_test.h"
+#include "overlay_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -231,6 +259,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         if (!test) {
             seaIcePreference = preferences.parent_path() / L"sea-ice.txt";
             loadSeaIce();
+            overlayPreference = preferences.parent_path() / L"overlays.txt";
+            loadOverlays();
         }
         if (fs::exists(dataRoot / L"language.tsv")) {
             rows(L"language.tsv", 2, [](auto& a) { localeText[a[0]] = a[1]; });
@@ -286,7 +316,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         ui.loadTrace();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-sea-visibility") != Str::npos)
+            if (Str(command).find(L"--verify-overlays") != Str::npos)
+                verifyOverlays(base / L"Overlays");
+            else if (Str(command).find(L"--verify-sea-visibility") != Str::npos)
                 verifySeaVisibility(base / L"SeaIce");
             else if (Str(command).find(L"--verify-label-menu") != Str::npos)
                 verifyLabelMenu(base / L"Labels");
@@ -302,7 +334,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
                 verifyFlow(base / L"Flow");
             else if (Str(command).find(L"--verify-export") != Str::npos)
                 verifyExport(base / L"Exports");
-            else if (Str(command).find(L"--verify-motion") != Str::npos)
+            else if (Str(command).find(L"--verify-motion-layers") != Str::npos) {
+                gfx.layers.contours = gfx.layers.isobaths = gfx.layers.highlight = true;
+                verifyMotion(base / L"Motion");
+            } else if (Str(command).find(L"--verify-motion") != Str::npos)
                 verifyMotion(base / L"Motion");
             else if (Str(command).find(L"--verify-harbours") != Str::npos)
                 verifyHarbours(base / L"Harbours");

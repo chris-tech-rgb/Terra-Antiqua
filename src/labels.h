@@ -47,6 +47,7 @@ static constexpr unsigned naturalMasks[] = {0x3c0u, 0x00cu, 0x033u};
 bool waterworkNames = false, previousWorks = false;
 int naturalSection = -1;
 bool iceSettingSaved = true;
+bool overlaySettingSaved = true;
 float naturalDetailHeight = 0;
 
 bool naturalAction(int id) {
@@ -85,15 +86,64 @@ void naturalHeading(int section, const wchar_t* titleText) {
     bool full = enabled == mask;
     int menu = seabed ? OceanMenu : NaturalMenu + section;
     float x = left(), w = width() - 92;
-    box(x, top, w, 32, 7, expanded ? active : hot == menu ? raised : base, 1, true);
-    text(expanded ? L"\u2212" : L"+", x, top, 28, 32, 17, mint, 600, true);
-    text(tr(titleText), x + 28, top, w - 83, 32, 14, expanded ? gold : white, 600);
-    text(to_wstring(popcount(enabled)) + L" / " + to_wstring(popcount(mask)), x + w - 54, top, 51, 32, 12,
+    box(x, top, w, 29, 7, expanded ? active : hot == menu ? raised : base, 1, true);
+    text(expanded ? L"\u2212" : L"+", x, top, 28, 29, 17, mint, 600, true);
+    text(tr(titleText), x + 28, top, w - 83, 29, 14, expanded ? gold : white, 600);
+    text(to_wstring(popcount(enabled)) + L" / " + to_wstring(popcount(mask)), x + w - 54, top, 51, 29, 12,
          enabled ? mint : muted, 600, true);
-    hit(x, top, w, 32, menu);
-    button(seabed ? OceanAll : NaturalGroup + section, x + w + 6, top, 86, 32,
+    hit(x, top, w, 29, menu);
+    button(seabed ? OceanAll : NaturalGroup + section, x + w + 6, top, 86, 29,
            tr(full ? L"Hide group" : L"Show group"), full, 13, 600, {}, true);
-    top += 35;
+    top += 32;
+}
+
+void overlayControls() {
+    const auto& layer = gfx.layers;
+    const float half = width() * .5f - 3;
+    auto row = [&](int first, const Str& title, bool on, int second = None, Str other = {},
+                   bool enabled = false) {
+        float y = top;
+        nameOption(first, title, on, 0, second == None ? width() : half);
+        if (second != None) {
+            top = y;
+            nameOption(second, other, enabled, half + 6, half);
+        }
+        top = y + 32;
+    };
+    text(tr(L"Map overlays"), left(), top, width() - 186, 29, 13, gold, 600);
+    Str step = tr(L"Line interval") + L"  ";
+    if (!layer.spacing)
+        step += tr(L"Auto") + L" \u00b7 ";
+    step += to_wstring(gfx.overlayPitch()) + L" m   \u203a";
+    button(OverlaySpacing, left() + width() - 182, top, 182, 28, step, false, 12, 600,
+           tr(L"Cycle line spacing in metres. Auto follows zoom."), true);
+    top += 33;
+    row(RiverVisibility, tr(globeKeys() ? L"River lines  /  R" : L"River lines"), gfx.showDrainage,
+        VegetationSwitch, tr(L"Vegetation tint"), layer.vegetation);
+    if (gfx.hasFloe)
+        row(SeaIceSwitch, tr(L"Sea ice cover"), gfx.showSeaIce, SnowSwitch, tr(L"Land snow cover"), layer.snow);
+    if (!directory.margins.empty())
+        row(PlateSwitch, tr(L"Plate boundaries"), platesOn, platesOn ? PlateText : None, tr(L"Plate names"),
+            plateText);
+    row(ContourSwitch, tr(L"Land contours"), layer.contours, DepthSwitch, tr(L"Depth contours"),
+        layer.isobaths);
+    row(HighlightSwitch, tr(L"Highlight inferred extents"), layer.highlight);
+    top += 6;
+    if (!overlaySettingSaved)
+        para(tr(L"Overlay settings could not be saved. They apply to this session."), gold, 13);
+    if (gfx.hasFloe && !iceSettingSaved)
+        para(tr(L"Sea ice setting could not be saved. It applies to this session."), gold, 13);
+    if (state.material == 4)
+        para(tr(L"The Contours map uses its own land interval. Depth contours use the overlay interval."), gold,
+             13);
+    if (gfx.hasFloe)
+        para(tr(L"Vegetation tint, land snow and sea ice apply to Natural only. Ice shelves and perennial ice "
+                L"remain visible."),
+             muted, 13);
+    else
+        para(tr(L"Vegetation tint applies to Natural only."), muted, 13);
+    if (layer.highlight)
+        para(tr(L"Emphasis shows mapped estimates. Their edges remain uncertain."), muted, 13);
 }
 
 void labelControls() {
@@ -102,11 +152,11 @@ void labelControls() {
                      (directory.ports.empty() || portNames) && (!totals[12] || waterworkNames);
     bool noNatural = !nameBits && !oceanBits;
     float w = width() * .5f;
-    button(NamesAll, left(), top, w - 3, 32, tr(L"Show all labels"), allLabels, 13, 600, {}, true);
-    button(NamesNone, left() + w + 3, top, w - 3, 32, tr(L"Hide all labels"),
+    button(NamesAll, left(), top, w - 3, 29, tr(L"Show all labels"), allLabels, 13, 600, {}, true);
+    button(NamesNone, left() + w + 3, top, w - 3, 29, tr(L"Hide all labels"),
            noNatural && !showingPlateText() && !portNames && !evidenceNames && !waterworkNames, 13, 600, {},
            true);
-    top += 36;
+    top += 32;
     if (labels.empty() && !directory.marineCount)
         para(tr(L"No local name index installed."), gold);
     else {
@@ -114,7 +164,7 @@ void labelControls() {
         button(NaturalAll, left() + width() - 170, top, 82, 28, tr(L"Select all"), allNatural, 13, 600, {},
                true);
         button(NaturalNone, left() + width() - 82, top, 82, 28, tr(L"Clear all"), noNatural, 13, 600, {}, true);
-        top += 32;
+        top += 30;
         static constexpr const wchar_t* sections[] = {L"Landforms", L"Rivers and lakes", L"Seas and coasts",
                                                       L"Seafloor relief"};
         naturalDetailHeight = 0;
@@ -137,12 +187,9 @@ void labelControls() {
 
     // Keep the overlay switches above the fold at minimum height with
     // the accordion closed, regardless of the selected language.
-    auto sectionTitle = [&](const wchar_t* key) {
-        text(tr(key), left(), top, width(), 26, 13, gold, 600);
-        top += 27;
-    };
     if (!directory.ports.empty() || totals[12]) {
-        sectionTitle(L"Human place names");
+        text(tr(L"Human place names"), left(), top, width(), 23, 13, gold, 600);
+        top += 23;
         const bool pair = !directory.ports.empty() && totals[12];
         float span = pair ? width() * .5f - 3 : width();
         if (!directory.ports.empty())
@@ -153,32 +200,9 @@ void labelControls() {
         if (totals[12])
             nameOption(WaterworkNames, tr(L"Waterworks"), waterworkNames, pair ? span + 6 : 0, span);
     }
-    sectionTitle(L"Research annotations");
-    nameOption(StudyNames, tr(L"Evidence site names"), evidenceNames);
-    sectionTitle(L"Map overlays");
-    nameOption(RiverVisibility, tr(globeKeys() ? L"Indicative river lines  /  R" : L"Indicative river lines"),
-               gfx.showDrainage);
-    if (gfx.hasFloe)
-        nameOption(SeaIceSwitch, tr(L"Sea ice cover") + L"   \u00b7   " + tr(L"Natural"), gfx.showSeaIce);
-    if (!directory.margins.empty()) {
-        if (!platesOn)
-            nameOption(PlateSwitch, tr(L"Plate boundaries"), false);
-        else {
-            float half = width() * .5f;
-            button(PlateSwitch, left(), top, half - 3, 29, L"\u2713  " + tr(L"Plate boundaries"), true, 13, 600,
-                   {}, true);
-            button(PlateText, left() + half + 3, top, half - 3, 29,
-                   (plateText ? L"\u2713  " : L"\u2013  ") + tr(L"Plate names"), plateText, 13, 600, {}, true);
-            top += 34;
-        }
-    }
-    top += 6;
-    if (gfx.hasFloe) {
-        if (!iceSettingSaved)
-            para(tr(L"Sea ice setting could not be saved. It applies to this session."), gold, 13);
-        para(tr(L"Sea ice cover affects the natural view only. Ice shelves and land snow remain visible."),
-             muted, 13);
-    }
+    text(tr(L"Research annotations"), left(), top, w - 3, 29, 13, gold, 600);
+    nameOption(StudyNames, tr(L"Evidence site names"), evidenceNames, w + 3, w - 3);
+    overlayControls();
     if (portNames && !directory.ports.empty())
         para(tr(L"Gold shows a model basin. Squares mark structures, dots mark sites and rings indicate an "
                 L"approximate area. Only records in the date window appear."),

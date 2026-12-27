@@ -15,7 +15,8 @@ struct BroadView {
     double x = 0, y = 0;
     vector<int> phases;
     vector<unsigned> reaches;
-    ComPtr<ID3D11ShaderResourceView> source;
+    ComPtr<ID3D11ShaderResourceView> source, tentative;
+    bool marked = false;
 } broad;
 
 void rememberBroad(double x, double y) {
@@ -42,6 +43,8 @@ void rememberBroad(double x, double y) {
     broad.y = y;
     broad.phases = currentPhases;
     broad.reaches = pageReaches;
+    broad.marked = layers.highlight;
+    broad.tentative = tex[89];
 }
 struct ChannelCompute {
     ComPtr<ID3D11ComputeShader> sections, pack;

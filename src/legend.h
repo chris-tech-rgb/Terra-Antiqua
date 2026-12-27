@@ -63,8 +63,11 @@ void keyItems(const KeyItem& first, const KeyItem& second = {L"", 0, KeyMark::Fi
     top += height + 7;
 }
 void naturalKey() {
-    keyItems({tr(L"Open water"), 0x0E354D}, {tr(L"Wooded land"), 0x2D4A3F});
-    keyItems({tr(L"Open vegetation"), 0x808044}, {tr(L"Dry ground"), 0xCAA576});
+    if (gfx.layers.vegetation) {
+        keyItems({tr(L"Open water"), 0x0E354D}, {tr(L"Wooded land"), 0x2D4A3F});
+        keyItems({tr(L"Open vegetation"), 0x808044}, {tr(L"Dry ground"), 0xCAA576});
+    } else
+        keyItems({tr(L"Open water"), 0x0E354D}, {tr(L"Terrain tint"), 0x958269});
     keyItems({tr(L"Exposed rock"), 0x837465}, {tr(L"Land snow and ice"), 0xEEF4F9});
     if (gfx.hasFloe && gfx.showSeaIce)
         keyItems({tr(L"Sea ice cover") + L"   ·   " + tr(state.march ? L"March" : L"September"), 0xD7E9EE});
@@ -74,9 +77,19 @@ void naturalKey() {
                 L"from seasonal sea ice."),
              muted, 12);
     }
-    para(tr(L"Colours blend modelled vegetation, moisture and terrain. Seasonal snow is estimated from coarse "
-            L"climate and local temperatures."),
-         muted, 13);
+    if (gfx.layers.vegetation && gfx.layers.snow && gfx.hasFloe)
+        para(tr(L"Colours blend modelled vegetation, moisture and terrain. Seasonal snow is estimated from "
+                L"coarse "
+                L"climate and local temperatures."),
+             muted, 13);
+    else {
+        if (!gfx.layers.vegetation)
+            para(tr(L"Vegetation tint hidden. Brown terrain does not imply bare ground."), gold, 13);
+        if (!gfx.layers.snow && gfx.hasFloe)
+            para(tr(L"Seasonal snow hidden. Persistent snow and land ice remain visible."), gold, 13);
+        if (gfx.layers.snow && gfx.hasFloe)
+            para(tr(L"Seasonal snow is estimated from model climate and terrain."), muted, 13);
+    }
     if (gfx.hasFloe && !gfx.showSeaIce) {
         para(tr(L"Sea ice cover hidden. Water colour cannot establish ice-free conditions."), gold, 13);
     } else if (!gfx.marineContext.empty()) {
@@ -294,12 +307,39 @@ void overlayKey(int mode) {
             keyItems({tr(L"Approximate harbour area"), 0x83F5E2, KeyMark::Ring});
     }
 }
+Str lineCaption(bool depth) {
+    return tr(depth ? L"Depth contour interval" : L"Land contour interval") + L"   /   " +
+           to_wstring(gfx.overlayPitch()) + L" m";
+}
+void displayKey(int mode) {
+    const auto& v = gfx.layers;
+    bool land = v.contours && mode != 4;
+    if (land)
+        keyItems({lineCaption(false), 0x63341A, KeyMark::River});
+    if (v.isobaths)
+        keyItems({lineCaption(true), 0x75ECFF, KeyMark::River});
+    if (land || v.isobaths) {
+        if (land)
+            para(tr(L"Land contours use surface heights before vertical exaggeration."), muted, 12);
+        if (v.isobaths)
+            para(tr(L"Depth below reference sea level. No lake depths or ancient soundings."), muted, 12);
+        para(tr(L"Every fifth line is stronger. Crowded lines fade."), muted, 12);
+        if (state.camera.dist / gfx.height > 2900.)
+            para(tr(L"At this scale the lines use locally averaged relief."), muted, 12);
+    }
+    if (v.highlight) {
+        keyItems({tr(L"Inferred water and channels"), 0xFFB83D, KeyMark::Hatch});
+        para(tr(L"Gold hatching marks selected interpretations. Unmarked areas may also be uncertain."), muted,
+             12);
+    }
+}
 void keyPanel() {
     int mode = state.material;
     auto& theme = themes()[mode];
     text(tr(theme.title), left(), top, width() - 117, 30, 17, gold, 600);
     text(labelYear(state.year), left() + width() - 112, top, 112, 30, 13, mint, 600, true);
     top += 37;
+    displayKey(mode);
     if (mode == 0)
         naturalKey();
     else if (mode == 1)

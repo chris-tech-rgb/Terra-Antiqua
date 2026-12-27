@@ -16,7 +16,8 @@ cbuffer Scene : register(b0) {
     float4 Window;       // width, height, mesh count, terrain sampling level
     float4 Relief, Basin, Options, Hydro, Channels, LakeBox, LakeArgs;
     float4 StudyBox[10], StudyInfo[10], ThemeSettings, StageBox[8], StageInfo[8], EstuaryBox;
-    float4 Overlays;   // x: seasonal marine ice, independent of snow and floating ice shelves
+    float4 Overlays;   // marine ice, seasonal land snow, vegetation tint, inference emphasis
+    float4 LineOptions; // interval in metres (land and sea), active tentative drainage page
 };
 static const float R=6371000;
 static const float deg=57.2957795131;
@@ -61,6 +62,7 @@ Texture2D<float> shelfSupport : register(t80);
 Texture2D<float4> iceOrigin : register(t81);
 Texture2D<float> lakeProximity : register(t82);
 Texture2D<float> tidalEdge : register(t83);
+Texture2D<float> possibleAxis : register(t84);
 Texture2D<float2> datedWater : register(t76);
 Texture2D<float4> stageTerrain[8] : register(t68);
 SamplerState repeatX : register(s0);
@@ -465,6 +467,12 @@ float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
     if(s.kind==4)col=lerp(col,float3(.20,.335,.16),.68);
     if(s.kind==5)col=float3(.085,.345,.45);
     col=lerp(col,float3(.23,.335,.20),s.damp*.38);
+    if(Dates.w==0 && Overlays.z==0 && s.kind!=5 && s.zone!=5){
+        // Keep aridity, exposed rock and lighting. This is a material
+        // treatment and never a second set of land cover observations.
+        float3 soil=lerp(float3(.795,.650,.44),float3(.40,.365,.31),moisture);
+        col=lerp(soil,lithology,stone);
+    }
     float snow=1-smoothstep(-4,4.2,summer+variation*3.1+6*slope);
     snow=max(snow,smoothstep(950,2550,s.z)*(1-smoothstep(.4,6.8,summer+variation*2.2+4*slope)));
     // Late-summer survival uses warmth and local relief. The snow-water
@@ -485,7 +493,7 @@ float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
         // snow year as continuous snow for the whole interval.
         if(LakeArgs.z>0)pack=timeSample(snowLight.SampleLevel(repeatX,st,0));
         pack=max(pack,highland);
-        snow=max(snow,max(caps,winter*cold*pack*.94));
+        snow=max(snow,max(caps,Overlays.y>0 ? winter*cold*pack*.94 : 0.));
     }
     if(ll.y< -68&&s.z>350)snow=max(snow,.96);
     if(s.kind==7)snow=max(snow,.93*smoothstep(0,30,abs(s.delta)));
@@ -493,6 +501,15 @@ float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
     return lerp(col,float3(.886,.924,.956),snow);
 }
 #include "themes.hlsl"
+
+// Evaluate the metric field before vertical exaggeration. Reject mixed
+// coast / lake quads and the zero level. Dense minor strokes fade first.
+float overlayStroke(float z,float pitch,float valid) {
+    float dz=length(float2(ddx(z),ddy(z)));
+    float insideField=valid;
+    float clearOfZero=smoothstep(.6,1.9,abs(z)/max(.001,dz));
+    return clearOfZero*insideField*max(.57*atlasContour(z,dz,pitch,.63),.86*atlasContour(z,dz,pitch*5.,.97));
+}
 float4 EarthPS(SurfaceVertex v):SV_TARGET{
     float3 dir=normalize(v.dir);
     float3 eyeDir=normalize(Eye.xyz-v.rel);
@@ -564,7 +581,7 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     if(Dates.w==0)textureDetail*=ThemeSettings.x*.01;
     float3 col=cover(ll,st,s,slope,textureDetail);
     if(s.kind==9)col=lerp(col,float3(.61,.53,.36)*(1+.16*textureDetail),.33*smoothstep(0,4,3810-s.z));
-    if(s.kind==10)col=lerp(col,float3(.25,.335,.148)*(1+.18*textureDetail),s.flow*.74);
+    if(s.kind==10 && (Dates.w!=0 || Overlays.z>0))col=lerp(col,float3(.25,.335,.148)*(1+.18*textureDetail),s.flow*.74);
     float depth=max(0,-s.bed);
     float shelf=exp(-depth/58.);
     float3 deep=lerp(float3(.018,.063,.147),float3(.027,.148,.245),exp(-depth/1800.));
@@ -674,6 +691,44 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
         lit=lerp(lit,tint,saturate(s.estimate)*.91);
     }
     if(s.estimate<0)lit=lerp(lit,float3(.498,.477,.389),-.46*s.estimate);
+    [branch] if(LineOptions.x>0 || LineOptions.y>0){
+        // At globe scale one pixel straddles many 90 arcsecond source
+        // cells. Filter the relief footprint before extracting isolines.
+        // Reject mixed / invalid support instead of averaging across it.
+        float field=s.z;
+        if(LineOptions.y>0 && land<.001) field=metricHeight(ll,st);
+        float farMix=smoothstep(2900.,11600.,Grid.w/Window.y);
+        float valid=0.;
+        bool dry=land>.999;
+        if(dry && LineOptions.x>0 && s.estimate==0 && abs(s.z)<10000.)valid=1.;
+        // Marine reference only, with the same zero as the bathymetric
+        // theme. Dry ancient bays and interpolated lake beds do not qualify.
+        if(land<.001 && LineOptions.y>0 && s.marine>.5 && s.kind==0 && s.zone==0 &&
+           s.caldera<.001 && s.estimate==0 && field<0 && field> -12000. &&
+           oceanSupport.SampleLevel(repeatX,st,0)>.5)valid=1.;
+        [branch] if(farMix>0 && s.kind==0){
+            float2 stepUV=float2(1./14400.,1./7200.)*clamp(Grid.w/Window.y/9300.,1.,3.);
+            float total=0.;
+            [unroll] for(int iy=0;iy<4;iy++){
+                [unroll] for(int ix=0;ix<4;ix++){
+                    float2 q=st+float2(ix-1.5,iy-1.5)*stepUV;
+                    float sampleZ=ground.SampleLevel(repeatX,q,0)*32767.;
+                    float shore=coast.SampleLevel(repeatX,q,0);
+                    float allowed=(dry ? shore : -shore);
+                    if(sampleZ< -12000 || sampleZ>10000 || allowed<=0)valid*=1.-farMix;
+                    total+=sampleZ;
+                }
+            }
+            field=lerp(field,total/16.,farMix);
+        }
+        float pitch=max(1.,dry ? LineOptions.x : LineOptions.y);
+        // Differentiating a common sign convention removes a seam at
+        // mixed land/sea quads. Reject those quads even at equal pitch.
+        float classified=valid*(1.-saturate(fwidth(land)+fwidth(valid)));
+        float lineAlpha=overlayStroke(field,pitch,classified);
+        float3 ink=dry ? float3(.182,.091,.042) : float3(.46,.926,1.);
+        lit=lerp(lit,ink,lineAlpha*(1.-.48*farMix));
+    }
     float channelCover=0;
     if(Channels.z>Channels.x && (s.kind==0 || s.kind==6 || s.kind==8 || s.kind==13 || s.kind==12 || s.kind==11 || s.kind==9) && land>.001){
         float2 riverUV=tileUV(ll,Channels);
@@ -707,7 +762,7 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
             // channel core across subpixel phase changes as the view moves.
             fill=max(fill,smoothstep(.20,.47,a)*smoothstep(.04,.16,aa));
             float fringe=smoothstep(.14,.45,bank)*(1-fill);
-            float3 edge=lerp(col*.65,float3(.12,.25,.105),.53);
+            float3 edge=Dates.w==0 && Overlays.z==0 ? col*.68 : lerp(col*.65,float3(.12,.25,.105),.53);
             edge=lerp(edge,float3(.64,.53,.36),(.46+margin)*smoothstep(.28,.42,bank)*detail);
             float3 channel=lerp(float3(.23,.42,.376),float3(.047,.225,.287),smoothstep(.43,.86,bank));
             channel=lerp(channel,float3(.255,.315,.223),.46*saturate(.52+rockNoise(p*.104)));
@@ -726,6 +781,20 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
             channelCover=fill*view*land;
             lit=lerp(lit,channel*macroLight,fill*view*land);
         }
+    }
+    [branch] if(Overlays.w>0){
+        // This mask is positive support for an interpreted extent only.
+        // In particular the negative unknown-state sentinel is never wet.
+        float area=saturate(s.estimate);
+        if(s.estimate>=0 && (s.zone==1 || s.zone==3 || s.zone==5 || s.kind==1 ||
+                            s.kind==3 || s.kind==5)) area=max(area,1.-land);
+        if(LineOptions.z>0 && Channels.z>Channels.x){
+            float2 q=tileUV(ll,Channels);
+            float maybe=smoothstep(.04,.54,possibleAxis.SampleLevel(bounded,q,0));
+            if(inside(q))area=max(area,maybe*max(channelCover,s.kind==13 ? 1.-land : 0.));
+        }
+        float tick=1.-smoothstep(.65,1.65,abs(frac((v.pos.x+v.pos.y)/13)-.5)*13.);
+        lit=lerp(lit,float3(1.,.72,.24),(.18+.67*tick)*area);
     }
     if(LakeArgs.w>0)return float4(channelCover,1-land,saturate(1-land+channelCover),1);
     if(Dates.w>=4)return float4(saturate(lit),1);

@@ -258,6 +258,12 @@ constexpr Ridge ridges[] = {{L"LMC7", 2546, 1070, 5033}, {L"LMC8", 2216, 1059, 5
 const Box titicacaBox = {-69.1, -16.65, -68.55, -16.15};
 const Box nubiaBox = {31.14, 21.71, 31.54, 22.26};
 const Box balticBox = {14.5, 58, 19.5, 60.5};
+struct DisplayLayers {
+    bool snow = true, vegetation = true, contours = false, isobaths = false, highlight = false;
+    int spacing = 0;
+    bool operator==(const DisplayLayers&) const = default;
+    static constexpr int choices[] = {0, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000};
+};
 struct State {
     Pose camera;
     int year = -300, material = 0, selected = -1, speed = 2, variant = 0;
@@ -327,9 +333,11 @@ struct State {
             values[i] = defaults(i);
         return values;
     }();
-    int contourInterval() const {
-        if (contourMetres)
-            return contourMetres;
+    int contourInterval(int spacing = -1) const {
+        if (spacing < 0)
+            spacing = contourMetres;
+        if (spacing)
+            return spacing;
         auto d = camera.dist;
         return d < 60000 ? 50 : d < 250000 ? 100 : d < 1000000 ? 250 : d < 4000000 ? 500 : 1000;
     }
@@ -432,7 +440,8 @@ struct V4 {
 struct Scene {
     V4 eye, right, up, look, center, grid, dates, region, local, history, ice, environment, window, relief,
         basin, options, water, channels, lakeBox, lakeArgs;
-    V4 studyBox[10], studyInfo[10], themeSettings, stageBox[8], stageInfo[8], estuaryBox, overlays;
+    V4 studyBox[10], studyInfo[10], themeSettings, stageBox[8], stageInfo[8], estuaryBox, overlays,
+        overlayLines;
 };
 struct Camera {
     V3 eye, right, up, look;

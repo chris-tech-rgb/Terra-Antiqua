@@ -360,6 +360,7 @@ bool deltaRisk(double x, double y) const {
 #include "channel_page.h"
 vector<unsigned> owner;
 vector<unsigned char> other, layer;
+bool pageHighlight = false;
 void pageDrainage() {
     auto& t = state.camera;
     if (!showDrainage || drainage.empty() || t.dist > 5200000 || state.direct) {
@@ -375,9 +376,12 @@ void pageDrainage() {
     double x = round(t.x * 4 / span) * span / 4, y = round(t.y * 4 / span) * span / 4;
     auto& b = riverBox;
     args.channels = {x - span * .5, y - span * .5, x + span * .5, y + span * .5};
-    if (lastSpan == span && b.w == x - span * .5 && b.s == y - span * .5)
+    if (lastSpan == span && pageHighlight == layers.highlight && b.w == x - span * .5 && b.s == y - span * .5)
         return;
     lastSpan = span;
+    pageHighlight = layers.highlight;
+    tex[89].Reset();
+    vector<unsigned char> inferred;
     pageReaches.clear();
     b = {x - span * .5, y - span * .5, x + span * .5, y + span * .5};
     constexpr int n = 3072;
@@ -391,9 +395,12 @@ void pageDrainage() {
     // how densely the reach was digitised. Restrict fairing to contacts.
     bool closeView = span <= 2;
     bool gpu = !closeView && setupChannels();
-    if (gpu && span == 128 && broad.source && broad.x == x && broad.y == y && broad.phases == currentPhases) {
+    if (gpu && (!layers.highlight || broad.marked) && span == 128 && broad.source && broad.x == x &&
+        broad.y == y && broad.phases == currentPhases) {
         pageReaches = broad.reaches;
         tex[34] = broad.source;
+        if (layers.highlight)
+            tex[89] = broad.tentative;
         return;
     }
     if (closeView) {
@@ -433,13 +440,21 @@ void pageDrainage() {
             bool horizontal = abs(du) > abs(dv);
             double start = horizontal ? u : v, along = horizontal ? du : dv;
             double base = horizontal ? v : u, across = horizontal ? dv : du;
-            int first = max(0, int(floor(start + min(0., along) - extra)));
-            int last = min(n - 1, int(ceil(start + max(0., along) + extra)));
+            // dist < 4 can never extend outside two maximum radii
+            // of the segment, with the longitude scale applied on X only.
+            // Reject excess scanlines before doing exact tapered distances.
+            double reach = 2. * max(r0, r1);
+            double alongPad = reach / (horizontal ? aspect : 1.) + 1.;
+            double acrossPad = reach / (horizontal ? 1. : aspect) + 1.;
+            int first = max(0, int(floor(start + min(0., along) - alongPad)));
+            int last = min(n - 1, int(ceil(start + max(0., along) + alongPad)));
+            int startBound = max(0, int(floor(base + min(0., across) - acrossPad)));
+            int endBound = min(n - 1, int(ceil(base + max(0., across) + acrossPad)));
             for (int i = first; i <= last; ++i) {
                 double t = abs(along) < 1e-9 ? 0 : clamp((i - start) / along, 0., 1.);
                 double center = base + t * across;
-                int rowStart = max(0, int(floor(center - 1.5 * extra)));
-                int rowEnd = min(n - 1, int(ceil(center + 1.5 * extra)));
+                int rowStart = max(startBound, int(floor(center - 1.5 * extra)));
+                int rowEnd = min(endBound, int(ceil(center + 1.5 * extra)));
                 for (int j = rowStart; j <= rowEnd; ++j) {
                     int xx = horizontal ? i : j, yy = horizontal ? j : i;
                     double f = clamp(((xx - u) * du * aspect * aspect + (yy - v) * dv) / norm, 0., 1.);
@@ -466,8 +481,15 @@ void pageDrainage() {
                     }
                     auto& value = layer[yy * n + xx];
                     unsigned char score = (unsigned char)int((1 - .5 * sqrt(dist)) * 255 + .5);
-                    if (s.tentative)
+                    if (s.tentative) {
                         score = static_cast<unsigned char>(score * .74);
+                        if (layers.highlight) {
+                            if (inferred.empty())
+                                inferred.resize(n * n);
+                            auto& pixel = inferred[yy * n + xx];
+                            pixel = max(pixel, score);
+                        }
+                    }
                     if (closeView) {
                         int index = yy * n + xx;
                         if (min(value, score) > 0 && owner[index] && owner[index] != s.reach) {
@@ -537,6 +559,8 @@ void pageDrainage() {
         for (auto [idx, v] : edits)
             layer[idx] = v;
     }
+    if (!inferred.empty())
+        texture(89, DXGI_FORMAT_R8_UNORM, n, n, 1, inferred.data());
     if (!datedWater.empty())
         texture(76, DXGI_FORMAT_R16G16_SNORM, n, n, 4, datedWater.data());
     if (!gpu && layer.empty())

@@ -7,6 +7,8 @@
 #include "PackPage.h"
 using namespace D2D1;
 struct Renderer {
+    DisplayLayers layers;
+    int overlayPitch() const { return state.contourInterval(layers.spacing); }
     HWND hwnd{};
     ComPtr<ID3D11Device> device;
     ComPtr<ID3D11DeviceContext> ctx;
@@ -19,7 +21,7 @@ struct Renderer {
     ComPtr<ID3D11VertexShader> vs, skyVs;
     ComPtr<ID3D11PixelShader> ps, skyPs;
     ComPtr<ID3D11Buffer> meshes[2], constants;
-    ComPtr<ID3D11ShaderResourceView> tex[89];
+    ComPtr<ID3D11ShaderResourceView> tex[90];
     ComPtr<ID3D11SamplerState> samplers[2];
     ComPtr<IWICImagingFactory> imaging;
     ComPtr<ID2D1Factory> d2;
@@ -509,7 +511,11 @@ struct Renderer {
         args.window.w = float(state.contourMetres);
         auto controls = state.themeSettings();
         args.themeSettings = {controls[0], controls[1], controls[2], controls[3]};
-        args.overlays = {double(showSeaIce), 0, 0, 0};
+        args.overlays = {double(showSeaIce), double(layers.snow), double(layers.vegetation),
+                         double(layers.highlight)};
+        args.overlayLines = {layers.contours && state.material != 4 ? double(overlayPitch()) : 0.,
+                             layers.isobaths ? double(overlayPitch()) : 0.,
+                             double(layers.highlight && tex[89].Get() != nullptr), 0.};
         ctx->UpdateSubresource(constants.Get(), 0, nullptr, &args, 0, 0);
         ctx->OMSetRenderTargets(1, target.GetAddressOf(), depthView.Get());
         ctx->ClearDepthStencilView(depthView.Get(), D3D11_CLEAR_DEPTH, 0, 0);
@@ -524,7 +530,7 @@ struct Renderer {
         ctx->VSSetShader(skyVs.Get(), nullptr, 0);
         ctx->PSSetShader(skyPs.Get(), nullptr, 0);
         ctx->Draw(3, 0);
-        ID3D11ShaderResourceView* views[84];
+        ID3D11ShaderResourceView* views[85];
         for (int i = 0; i < 77; i++)
             views[i] = tex[i].Get();
         ID3D11SamplerState* states[] = {samplers[0].Get(), samplers[1].Get()};
@@ -540,8 +546,9 @@ struct Renderer {
         views[81] = tex[86].Get();
         views[82] = tex[87].Get();
         views[83] = tex[88].Get();
-        ctx->VSSetShaderResources(0, 84, views);
-        ctx->PSSetShaderResources(0, 84, views);
+        views[84] = tex[89].Get();
+        ctx->VSSetShaderResources(0, 85, views);
+        ctx->PSSetShaderResources(0, 85, views);
         ctx->IASetIndexBuffer(meshes[lod].Get(), DXGI_FORMAT_R32_UINT, 0);
         ctx->VSSetShader(vs.Get(), nullptr, 0);
         ctx->PSSetShader(ps.Get(), nullptr, 0);

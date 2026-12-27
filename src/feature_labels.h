@@ -418,8 +418,8 @@ void paintNames() {
                 if (offset || anon || i == chosen)
                     box(x - radius, y - 12, radius * 2, 24, 6, base, .81f);
                 for (auto [dx, dy] : {pair{0, 1}, pair{0, -1}, pair{1, 0}, pair{-1, 0}})
-                    text(title, x - radius + dx, y - 13 + dy, radius * 2, 26, size, 0x102331, 600, true);
-                text(title, x - radius, y - 13, radius * 2, 26, size, color, 600, true);
+                    paintCaption(title, x - radius + dx, y - 13 + dy, radius * 2, 26, size, 0x102331);
+                paintCaption(title, x - radius, y - 13, radius * 2, 26, size, color);
                 hit(x - radius, y - 13, 2 * radius, 26, BookEntry + i, std::move(fullTitle));
                 labelled.push_back(i);
                 placed = true;
