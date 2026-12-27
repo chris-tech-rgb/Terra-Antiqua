@@ -15,6 +15,8 @@ void verifyCoverage(fs::path root) {
                "Invalid probe");
         state = State{};
         state.year = year;
+        state.march = bool(flags & 16);
+        ui.open(flags & 32 ? ui.Key : ui.Closed);
         state.camera = p;
         state.camera.bound();
         state.material = layer;
@@ -31,8 +33,14 @@ void verifyCoverage(fs::path root) {
         ids << "row\tid\tdrawn\n";
         for (int n : ui.eligible) {
             auto& key = directory.all[n].key;
-            ids << n << "\t" << string(key.begin(), key.end()) << "\t"
-                << int(find(ui.labelled.begin(), ui.labelled.end(), n) != ui.labelled.end()) << "\n";
+            ids << n << "\t" <<
+                [&]() {
+                    string u(key.size() * 4, 0);
+                    u.resize(WideCharToMultiByte(CP_UTF8, 0, key.c_str(), int(key.size()), u.data(),
+                                                 int(u.size()), nullptr, nullptr));
+                    return u;
+                }()
+                << "\t" << int(find(ui.labelled.begin(), ui.labelled.end(), n) != ui.labelled.end()) << "\n";
         }
         if (!(flags & 8)) {
             gfx.probeCoverage = true;

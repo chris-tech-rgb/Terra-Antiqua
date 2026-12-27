@@ -271,7 +271,7 @@ float3 mapTheme(float2 ll,float2 st,Sample s,float3 dir,float3 water,float3 natu
     } else if (mode==17) {
         dry = atlasScale(atlasLocalRange(ll),0,100,300,750,1500,3000,
             0xF4EDC9,0xBAD08A,0x62AB8E,0x3D8793,0x505F91,0x573965);
-    } else if (Environment.z>.5 && climateTerrain.Load(int3(coord(st,4320,2160),0)).y>.5) {
+    } else if (Environment.z>.5 && (mode==13 ? climateTerrain.Load(int3(coord(st,4320,2160),0)).y>.5 : coord(st,4320,2160).y>=72)) {
         // Climate themes show the model field directly. No fallback climate,
         // synthetic lapse correction, or seasonal snow modulation.
         if (mode==13) {

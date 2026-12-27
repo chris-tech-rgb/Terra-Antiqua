@@ -32,7 +32,7 @@ bool bookOpen = false, bookSelectAll = false;
 float bookMax = 0, bookY = 0, bookView = 0, bookDrag = 0;
 vector<Str> bookActions;
 vector<int> bookRows, categories, alphabet;
-array<int, 16> totals{};
+array<int, 17> totals{};
 map<int, vector<int>> surveyNeighbors;
 float bookX() const {
     return W - panelW - 20;
@@ -73,7 +73,7 @@ void groupDirectory() {
             return items[i].region < items[j].region;
         return items[i].key < items[j].key;
     });
-    for (int j = 0; j < 16; ++j)
+    for (int j = 0; j < int(totals.size()); ++j)
         if (totals[j])
             categories.push_back(j);
     sort(categories.begin(), categories.end(),

@@ -4,6 +4,14 @@ Terra Antiqua is a native 64-bit Windows globe for exploring physical geography 
 
 Natural view uses modelled vegetation, pollen-based forest estimates, terrain, waterways and optional palaeoclimate to suggest how the landscape may have looked. The renderer generates colour and lighting from these fields. Modern elevation and bathymetry remain the physical reference where no dated surface is available. The evidence catalog links individual places to their sources.
 
+## Seasonal views and map images
+
+With the [seasonal pack](docs/sea-ice.md) installed, choose **March** or **September** beside the year. Natural opens in September. It shows opposite seasonal conditions in the northern and southern high latitudes. A different month does not change the river network, lake level, year or open reference article. See [ice evidence](docs/land-ice.md) for point evidence and [climate grid coverage](docs/climate.md) for field limits.
+
+Use **PNG** on the right or **Ctrl+E** to save the current map. Choose a new file name. The export adds the current key and short credits outside the viewport. The visible map may contain a model year or interval different from the calendar date in the header. Read the local sources before citing a shoreline. No search text, book pages or desktop content are captured. Playback resumes after the dialog. The image is a perspective view and carries no georeferencing. Check source terms before redistributing a view.
+
+The [interaction checks](docs/interaction.md), [external comparison](docs/source-comparison.md) and [project direction](docs/direction.md) separate operational tests, historical comparisons and future work.
+
 ## Water, names and the offline directory
 
 Press **Ctrl+F** to browse or search. Linked records stay in the right-hand panel during playback. Use a record's dated view to move to a study explicitly. **Aa** controls place names and dated harbour markers. **M** opens the map list. See [Reading the water](docs/reading-the-water.md) for inferred lake extents, the Caspian shelf and ancient harbour locations.

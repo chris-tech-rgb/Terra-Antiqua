@@ -196,9 +196,12 @@ void profile(bool overlay) {
                  : tr(L"Buried surface model") + L"   ·   ~" + labelYear(gfx.scenario == 1 ? -1000 : 100),
              mint, 13);
     else if (!local) {
-        bool high = gfx.basin.includes(gx, gy) &&
-                    gfx.basin.z[gfx.basin.bounds.index(gx, gy, gfx.basin.side, gfx.basin.side)] != -32768;
-        int spacing = fine ? 1 : high ? 3 : gfx.relief.includes(gx, gy) ? gfx.relief.seconds : 90;
+        bool high = gfx.basin.includes(gx, gy) && gfx.basin.z[gfx.basin.cell(gx, gy)] != -32768;
+        int spacing = fine   ? 1
+                      : high ? 3
+                      : gfx.relief.includes(gx, gy) && gfx.relief.z[gfx.relief.cell(gx, gy)] != -32768
+                          ? gfx.relief.seconds
+                          : 90;
         para(tr(fine || high ? L"Modern surface  /  Copernicus DSM" : L"Modern grid  /  ETOPO 2022") +
                  L"   ·   " + to_wstring(spacing) + L"″",
              muted, 13);
@@ -296,7 +299,24 @@ void environmentNote() {
                  mint, 13);
     }
     int c = globalBox.index(gx, gy, 4320, 2160);
-    if (gfx.climateReady && gfx.climateCoverage[c] == 15) {
+    if (gfx.hasFloe) {
+        int wet = 0;
+        gfx.heightAt(gx, gy, -1, &wet);
+        if ((wet && gfx.marineAt(gx, gy) > .5 && abs(gy) > 35) ||
+            (!wet && (abs(gy) > 20 || gfx.packAt(gx, gy, false) > .001))) {
+            double value = gfx.packAt(gx, gy, wet != 0);
+            tag(tr(L"Ice and snow") + L"   ·   " + tr(state.march ? L"March" : L"September"));
+            para(wet ? tr(L"Regional marine ice fraction") + L"   " + decimal(value * 100., 0) + L"%"
+                     : tr(L"Regional snow water equivalent") + L"   " + decimal(value * 1000., 0) + L" mm",
+                 mint, 13);
+            if (value < .0005)
+                para(tr(L"A zero can also mean insufficient land or sea in the model cell."), muted, 13);
+            para(tr(L"Model grid near 3.75 degrees. A typical month, independent of the exact year. No local "
+                    L"ice edge is known."),
+                 muted, 13);
+        }
+    }
+    if (gfx.climateReady && c / 4320 >= 72) {
         double position = state.climateFrame();
         int j = min(2, int(position));
         auto at = [&](int f) {
@@ -308,9 +328,16 @@ void environmentNote() {
         else if (position > j)
             age += L"–" + to_wstring(2500 - 500 * j);
         para(L"CHELSA-TraCE21k   ·   " + age + L" BP    /    5′", gold, 13);
-        para(decimal(at(0) * .1, 1) + L" °C     /     " + decimal(at(1), 0) + L" mm    ·    " +
-                 tr(L"Annual means"),
+        para(decimal(at(0) * .1, 1) + L" °C     /     " +
+                 (gfx.climateCoverage[c] == 15 ? decimal(at(1), 0) + L" mm"
+                                               : tr(L"Precipitation outside model coverage")) +
+                 L"    ·    " + tr(L"Annual means"),
              mint);
+        if (gfx.hasWarm) {
+            para(tr(L"Warmest quarter") + L"    " + decimal(at(2) * .1, 1) + L" °C", mint, 13);
+            para(tr(L"Difference from annual mean") + L"    " + decimal((at(2) - at(0)) * .1, 1) + L" °C", mint,
+                 13);
+        }
         para(tr(L"Temperature and precipitation blend century averages spaced 500 years apart. The last field "
                 L"holds beyond 1500 BP. These are regional estimates, not annual observations."),
              muted, 13);

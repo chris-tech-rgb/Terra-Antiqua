@@ -129,6 +129,11 @@ void renderArticle(int row) {
                true);
     }
     articleTop += 43;
+    if (auto record = directory.polarNotes.find(e.key); record != directory.polarNotes.end()) {
+        bookTag(tr(L"Ice record"));
+        articleParagraph(chinese ? record->second.second : record->second.first);
+        bookSource(tr(L"Source"), e.source);
+    }
     if (e.category == 15) {
         auto& a = directory.ports[e.sourceRow];
         bookTag(Gazetteer::precision(e.source));
@@ -244,7 +249,8 @@ void renderArticle(int row) {
             articleParagraph(internal(n, entryTitle(n)) + L"  ·  " + Gazetteer::kind(directory.all[n].category),
                              muted, 13);
     }
-    if (e.category < 10 && row >= directory.physical && !e.source.empty())
+    if (e.category < 10 && row >= directory.physical && !e.source.empty() &&
+        !directory.polarNotes.contains(e.key))
         articleParagraph(e.source, muted, 13);
     if (row < directory.physical) {
         bookTag(tr(L"Geometry and limits"));

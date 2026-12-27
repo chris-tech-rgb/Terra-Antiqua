@@ -261,7 +261,7 @@ const Box balticBox = {14.5, 58, 19.5, 60.5};
 struct State {
     Pose camera;
     int year = -300, material = 0, selected = -1, speed = 2, variant = 0;
-    bool playing = false, direct = false;
+    bool playing = false, direct = false, march = false;
     int bookmark = -1000, ridgeChoice = -1;
     // Display controls are independent of time, camera pose and terrain geometry.
     int contourMetres = 0; // zero selects automatic spacing
@@ -272,30 +272,45 @@ struct State {
     static Dial dial(int mode, int field) {
         bool second = field == 1;
         switch (mode) {
-        case 0: return {second ? L"Reflections (%)" : L"Texture (%)", 0, 200, 10, 100};
-        case 1: return {second ? L"Depth scale (%)" : L"Height scale (%)", 10, 400, 10, 100};
-        case 2: return second ? Dial{L"Local change (%)", 0, 100, 10, 100}
-                              : Dial{L"Sea colour limit (m)", 1, 50, 1, 12};
-        case 4: return {L"Interval", 1, 5000, 1, 0};
-        case 5: return second ? Dial{L"Light elevation", 1, 90, 5, 45}
-                              : Dial{L"Light azimuth", 0, 359, 15, 315};
-        case 7: return {L"Aspect sector", 0, 8};
-        case 9: return {L"Surface class", 0, 3};
-        case 14: return {L"Biome group", 0, 9};
-        case 17: return {L"Radius (km)", 1, 100, 1, 5};
+        case 0:
+            return {second ? L"Reflections (%)" : L"Texture (%)", 0, 200, 10, 100};
+        case 1:
+            return {second ? L"Depth scale (%)" : L"Height scale (%)", 10, 400, 10, 100};
+        case 2:
+            return second ? Dial{L"Local change (%)", 0, 100, 10, 100}
+                          : Dial{L"Sea colour limit (m)", 1, 50, 1, 12};
+        case 4:
+            return {L"Interval", 1, 5000, 1, 0};
+        case 5:
+            return second ? Dial{L"Light elevation", 1, 90, 5, 45} : Dial{L"Light azimuth", 0, 359, 15, 315};
+        case 7:
+            return {L"Aspect sector", 0, 8};
+        case 9:
+            return {L"Surface class", 0, 3};
+        case 14:
+            return {L"Biome group", 0, 9};
+        case 17:
+            return {L"Radius (km)", 1, 100, 1, 5};
         }
         auto range = [&](const wchar_t* a, const wchar_t* b, int lo, int hi, int step) {
             return Dial{second ? b : a, lo, hi, step, second ? hi : lo};
         };
         switch (mode) {
-        case 6: return range(L"Min slope (deg)", L"Max slope (deg)", 0, 90, 5);
-        case 8: return range(L"Min depth (m)", L"Max depth (m)", 0, 12000, 100);
-        case 10: return range(L"Min change (cm)", L"Max change (cm)", -10000, 10000, 10);
+        case 6:
+            return range(L"Min slope (deg)", L"Max slope (deg)", 0, 90, 5);
+        case 8:
+            return range(L"Min depth (m)", L"Max depth (m)", 0, 12000, 100);
+        case 10:
+            return range(L"Min change (cm)", L"Max change (cm)", -10000, 10000, 10);
         case 11:
-        case 12: return range(L"Min temp. (°C)", L"Max temp. (°C)", -100, 60, 1);
-        case 13: return range(L"Min precip. (mm/yr)", L"Max precip. (mm/yr)", 0, 30000, 100);
-        case 15: return range(L"Min forest (%)", L"Max forest (%)", 0, 100, 5);
-        case 16: return range(L"Min gap (°C)", L"Max gap (°C)", 0, 100, 1);
+        case 12:
+            return range(L"Min temp. (°C)", L"Max temp. (°C)", -100, 60, 1);
+        case 13:
+            return range(L"Min precip. (mm/yr)", L"Max precip. (mm/yr)", 0, 30000, 100);
+        case 15:
+            return range(L"Min forest (%)", L"Max forest (%)", 0, 100, 5);
+        case 16:
+            return range(L"Min gap (°C)", L"Max gap (°C)", 0, 100, 1);
         }
         return {};
     }
@@ -355,8 +370,9 @@ struct State {
             return 2;
         return 0;
     }
-    int historyIndex(int loaded=-1) const {
-        if (loaded<0) loaded=history();
+    int historyIndex(int loaded = -1) const {
+        if (loaded < 0)
+            loaded = history();
         if (loaded == 1)
             return year <= -350 ? variant % 3 + 1 : 0;
         if (loaded == 2)

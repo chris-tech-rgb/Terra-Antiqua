@@ -67,6 +67,9 @@ struct UI {
         Prev,
         Next,
         Slider,
+        ExportMap,
+        MonthMarch,
+        MonthSeptember,
         Compare,
         Settings,
         Explore,
@@ -287,6 +290,7 @@ struct UI {
     }
 #include "map_menu.h"
 #include "reference.h"
+    bool exportRequested = false, printing = false;
     void toolbar() {
         float x = W / 2 - 180;
         if (state.camera.dist < 4000000)
@@ -333,10 +337,12 @@ struct UI {
         glyph(TiltUp, x + 4, y + 169, 36, 36, L"\uE70E", tr(L"Tilt towards horizon"));
         text(decimal(state.camera.tilt, 0) + L"°", x, y + 204, 44, 22, 12, gold, 600, true);
         glyph(TiltDown, x + 4, y + 225, 36, 36, L"\uE70D", tr(L"Tilt down"));
+        box(x, y + 315, 44, 39, 11, base, .96f, true);
+        button(ExportMap, x + 1, y + 317, 42, 35, L"PNG", false, 13, 600, tr(L"Export map as PNG  /  Ctrl+E"));
         button(North, x + 4, y + 263, 36, 36, L"N", false, 15, 600, tr(L"North up  /  overhead"));
     }
     void timeline() {
-        float w = min(922.f, W - 170), x = (W - w) / 2, y = H - 78;
+        float w = min(gfx.hasFloe ? 1074.f : 922.f, W - 170), x = (W - w) / 2, y = H - 78;
         box(x, y, w, 62, 15, base, .97f, true);
         dot(x + 32, y + 31, 19, hot == Start ? 0xffe3b2 : gold);
         text(state.playing ? L"\uE769" : L"\uE768", x + 13, y + 11, 39, 40, 15, 0x172734, 1, true);
@@ -353,8 +359,13 @@ struct UI {
         button(Era, era, y + 13, 52, 36, tr((edit == 1 ? ce : state.year > 0) ? L"CE" : L"BCE"), false, 13, 600,
                tr(L"Switch era"));
         glyph(Next, x + 272, y + 13, 30, 36, L"\uE76C", tr(L"Next year"));
-        trackX = x + 321;
-        trackW = w - 463;
+        if (gfx.hasFloe) {
+            Str tip = tr(L"Typical ice and snow in Natural Earth. The year and the water boundary stay fixed.");
+            button(MonthMarch, x + 308, y + 13, 55, 36, tr(L"March"), state.march, 12, 600, tip);
+            button(MonthSeptember, x + 367, y + 13, 83, 36, tr(L"September"), !state.march, 12, 600, tip);
+        }
+        trackX = x + (gfx.hasFloe ? 469 : 321);
+        trackW = x + w - 142 - trackX;
         float end = trackX + trackW, thumb = trackX + trackW * yearIndex(state.year) / 1499.f;
         line(trackX, y + 23, end, y + 23, stroke, 3);
         line(trackX, y + 23, thumb, y + 23, gold, 3);

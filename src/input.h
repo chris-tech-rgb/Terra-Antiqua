@@ -198,6 +198,15 @@ void accept() {
     invalid = false;
 }
 void action(int id) {
+    if (id == ExportMap) {
+        exportRequested = true;
+        return;
+    }
+    if (id == MonthMarch || id == MonthSeptember) {
+        if (gfx.hasFloe)
+            state.march = id == MonthMarch;
+        return;
+    }
     if (id >= BookToggle) {
         bookAction(id);
         return;
@@ -622,6 +631,10 @@ void wheel(int x, int y, double d) {
     hint.clear();
 }
 void key(int k) {
+    if (k == 'E' && GetKeyState(VK_CONTROL) < 0 && !edit && !mapOpen) {
+        exportRequested = true;
+        return;
+    }
     if (!hidden && !mapOpen && bookKey(k))
         return;
     if (mapOpen) {

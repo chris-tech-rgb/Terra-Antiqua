@@ -306,63 +306,7 @@ void location() {
             L"imply that water reached this point or that a lake changed by this amount."),
          muted);
 }
-void keyPanel() {
-    if (state.material >= 4)
-        top += themeLegend(left(), top, false) + 8;
-    top += mapControls(left(), top, width(), false) + 14;
-    if (state.material >= 4) {
-        para(tr(themes()[state.material].notes));
-        para(tr(L"Colour follows the data scale. Small channels show estimated widths. Grey marks missing or "
-                L"inapplicable coverage."),
-             muted, 13);
-        command(MapPicker, tr(L"Choose map"));
-    }
-    tag(tr(L"Evidence view"));
-    para(tr(L"Filled mint points locate samples. Hollow gold circles locate a study area without tracing its "
-            L"boundary. Grey marks are undated or fall outside the selected year. Zoom in or search Records to "
-            L"separate overlapping sites."));
-    para(tr(L"Hatching marks a diagram from a study. Cyan indicates water, sand indicates land, green "
-            L"indicates a lagoon or wetland and blue marks a channel. Unmarked ground has no local historical "
-            L"outline here."),
-         muted);
-    para(tr(L"Diagonal marks on regional water show modelled or interpreted outlines. A local study label "
-            L"identifies the source. Other areas may rely on shared regional estimates."),
-         muted, 13);
-    if (state.material != 3)
-        command(Only, tr(L"Sample sites only"), state.direct);
-    para(tr(L"Only located samples remain in the evidence layer. Generalised study outlines are hidden. The "
-            L"underlying terrain and regional models still estimate the selected period."),
-         muted);
-    para(tr(L"Gold hatching near fragmented pools marks an unresolved wet margin, not a surveyed shoreline."),
-         muted, 13);
-    tag(tr(L"River corridors"));
-    command(RiverVisibility, tr(L"Indicative rivers  /  R"), gfx.showDrainage);
-    para(tr(L"Possible channels follow relief. Widths use matched GRWL river reaches or indicative sizes. "
-            L"Ancient widths, banks and courses remain uncertain. Evidence uses dashes."),
-         muted, 13);
-    para(tr(L"Dated routes replace selected reference reaches. A gap does not prove a dry "
-            L"river."),
-         muted, 13);
-    tag(tr(L"Water view"));
-    para(
-        tr(L"Blue and orange show lower and higher relative sea level, respectively. Bright cyan and amber "
-           L"mark model support for a shift towards water or land. Within terrain experiments the colours show "
-           L"height differences where present."));
-    tag(tr(L"Natural and relief views"));
-    para(tr(L"Natural colour estimates potential vegetation, moisture and snow from dated models. Local forest "
-            L"estimates use pollen. Relief shades elevation from green through ochre to white. All views share "
-            L"one coast."));
-    tag(tr(L"Time and limits"));
-    para(tr(L"The year is a search cursor. Sea-level and land–water models use the nearest of four 500-year "
-            L"snapshots, in years before 1950. A frame change does not date a local event."));
-    para(tr(L"Local coastal drawings appear at their labelled snapshot only. They generalise cores and maps. "
-            L"Neither the shape nor the visible water surface establishes ancient depths."),
-         muted);
-    para(tr(L"Recent relief guides unmeasured slopes. River corridors and screened lake outlines are "
-            L"approximations. Local vegetation, land use and channels may have differed. No evidence of change "
-            L"does not establish stability."),
-         gold);
-}
+#include "legend.h"
 void options() {
     tag(tr(L"Language"));
     if (localeText.empty())
@@ -411,6 +355,9 @@ void drawer() {
     if (back)
         glyph(Back, left() - 6, panelY + 8, 32, 34, L"\uE72B", tr(L"Back"));
     text(tr(names[panel]), left() + (back ? 32 : 0), panelY + 7, width() - 65, 38, 18, white, 600);
+    if (panel == Key)
+        button(MapPicker, left() + width() - 169, panelY + 10, 125, 30, tr(L"Choose map"), false, 13, 600,
+               tr(L"Map menu  /  M"), true);
     glyph(Close, left() + width() - 32, panelY + 8, 34, 34, L"\uE711", tr(L"Close"));
     top = panelY + 55;
     if (panel >= Tours && panel <= Sources)

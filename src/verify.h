@@ -775,6 +775,27 @@ void verifyMaps(fs::path root) {
                "Map switch changed view, date, playback or geometry");
         report << "PASS  Shared depth and state for map " << i << endl;
     }
+    click(UI::Legend);
+    frame();
+    auto keyDepth = gfx.readback(true);
+    for (int i = 0; i < int(ui.themes().size()); ++i) {
+        if (!localeText.empty())
+            ui.changeLanguage(i % 2 != 0, false);
+        ui.action(UI::Layer + i);
+        frame();
+        if (gfx.hasFloe)
+            click(i % 2 ? UI::MonthMarch : UI::MonthSeptember);
+        frame();
+        ensure(ui.panel == UI::Key && state.material == i && state.playing && state.year == start.year &&
+                   start.fractions == state.fractions && (!gfx.hasFloe || state.march == bool(i % 2)) &&
+                   gfx.readback(true) == keyDepth,
+               "Open legend, month or shared depth mismatch");
+        report << "PASS  Live legend and month " << i << endl;
+    }
+    ui.changeLanguage(false, false);
+    if (gfx.hasFloe)
+        click(UI::MonthSeptember);
+    ui.open(UI::Closed);
     state.playing = false;
     state.material = 4;
     state.camera = {23.44, 38.828, 114000, 32, 296};

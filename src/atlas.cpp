@@ -1,6 +1,8 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <windowsx.h>
+#include <commdlg.h>
+#pragma comment(lib, "comdlg32.lib")
 #include <d3d11.h>
 #include <d2d1.h>
 #include <dwrite.h>
@@ -13,6 +15,7 @@
 #include <array>
 #include <tuple>
 #include <fstream>
+#include <iomanip>
 #include <sstream>
 #include <algorithm>
 #include <cmath>
@@ -20,7 +23,9 @@
 #include <chrono>
 #include <stdexcept>
 #include <functional>
+#include <future>
 #include "model.h"
+double timeNow();
 #include "renderer.h"
 #include "window.h"
 #include "gazetteer.h"
@@ -127,6 +132,9 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "directory_test.h"
 #include "coverage_test.h"
 #include "harbour_test.h"
+#include "motion_test.h"
+#include "export.h"
+#include "export_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -222,7 +230,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         gfx.load();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-harbours") != Str::npos)
+            if (Str(command).find(L"--verify-export") != Str::npos)
+                verifyExport(base / L"Exports");
+            else if (Str(command).find(L"--verify-motion") != Str::npos)
+                verifyMotion(base / L"Motion");
+            else if (Str(command).find(L"--verify-harbours") != Str::npos)
                 verifyHarbours(base / L"Harbours");
             else if (Str(command).find(L"--verify-coverage") != Str::npos)
                 verifyCoverage(base / L"Coverage");
@@ -255,6 +267,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
                     return (int)message.wParam;
                 TranslateMessage(&message);
                 DispatchMessage(&message);
+            }
+            if (ui.exportRequested) {
+                ui.exportRequested = false;
+                saveMapDialog(hwnd, base);
+                prev = timeNow();
+                dirty = true;
             }
             double now = timeNow(), dt = now - prev;
             prev = now;

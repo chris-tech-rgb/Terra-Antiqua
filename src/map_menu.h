@@ -8,9 +8,14 @@ struct Theme {
 };
 const vector<Theme>& themes() const {
     static const vector<Theme> catalog{
-        {L"Natural", L"Estimated surface", {0x234356, 0x789066, 0xB19A69, 0xEDE6DC}, {}, L"", 0},
-        {L"Relief", L"Elevation and depth", {0x224268, 0x267A93, 0x709753, 0xB9A062, 0xF0E7D7}, {}, L"", 1},
-        {L"Water", L"Water and local change", {0x215B94, 0x4AAFD0, 0xE7D5A0, 0xE89948}, {}, L"", 0},
+        {L"Natural", L"Estimated surface", {0x0E354D, 0x2D4A3F, 0x808044, 0xCAA576, 0xEEF4F9}, {}, L"", 0},
+        {L"Relief",
+         L"Elevation and depth",
+         {0x0F2F4F, 0x268296, 0x386B4D, 0xA6AB61, 0xBF8A4F, 0x826654, 0xF0EBDB},
+         {},
+         L"",
+         1},
+        {L"Water", L"Water and local change", {0x247DC4, 0x3DD6D1, 0xF0A83C, 0xD46630}, {}, L"", 0},
         {L"Evidence", L"Sites and study areas", {0x566673, 0x7CDBCC, 0xF0D099}, {}, L"", 0},
         {L"Contours",
          L"Elevation (m)",
@@ -216,7 +221,9 @@ array<bool, 18> expandedMaps = [] {
 }();
 Str dialDraft;
 bool dialError = false;
-bool editingDial() const { return edit == 4 || edit == 5; }
+bool editingDial() const {
+    return edit == 4 || edit == 5;
+}
 float mapControls(float x, float y, float w, bool compact) {
     int mode = state.material;
     bool expanded = !compact || expandedMaps[mode], category = State::hasClass(mode);
@@ -254,8 +261,8 @@ float mapControls(float x, float y, float w, bool compact) {
         int k = v[0];
         Str label = k ? tr(themes()[mode].labels[k - 1]) : tr(L"All classes");
         button(DialDown, leftEdge, y + 38, 34, 30, L"‹", false, 18, 600, tr(L"Previous class"), true);
-        button(DialEdit, leftEdge + 39, y + 38, inner - 78, 30, label, k != 0, 13, 600,
-               tr(L"Next class"), true);
+        button(DialEdit, leftEdge + 39, y + 38, inner - 78, 30, label, k != 0, 13, 600, tr(L"Next class"),
+               true);
         button(DialUp, leftEdge + inner - 34, y + 38, 34, 30, L"›", false, 18, 600, tr(L"Next class"), true);
         caption = tr(L"Other classes are dimmed");
         if (mode == 14) {
@@ -300,11 +307,13 @@ float mapControls(float x, float y, float w, bool compact) {
         int j = edit - 4;
         auto d = State::dial(mode, j);
         if (State::hasRange(mode)) {
-            if (j == 0 && v[1] != State::defaults(mode)[1]) d.high = v[1];
-            if (j == 1 && v[0] != State::defaults(mode)[0]) d.low = v[0];
+            if (j == 0 && v[1] != State::defaults(mode)[1])
+                d.high = v[1];
+            if (j == 1 && v[0] != State::defaults(mode)[0])
+                d.low = v[0];
         }
-        caption = tr(dialError ? L"Enter a value in" : L"Allowed range") + L"  " +
-                  to_wstring(d.low) + L" … " + to_wstring(d.high);
+        caption = tr(dialError ? L"Enter a value in" : L"Allowed range") + L"  " + to_wstring(d.low) + L" … " +
+                  to_wstring(d.high);
         button(DialApply, x + w - 82, y + h - 33, 70, 26, tr(L"Apply"), true, 12);
     }
     text(caption, leftEdge, y + h - 34, inner - (editingDial() ? 74 : 0), 27, 12,
@@ -313,8 +322,8 @@ float mapControls(float x, float y, float w, bool compact) {
 }
 Str themeDate(int i) const {
     if (i == 4)
-        return tr(L"Interval") + L"   " + to_wstring(state.contourInterval()) +
-               L" m   ·   " + tr(state.contourMetres ? L"Manual" : L"Auto");
+        return tr(L"Interval") + L"   " + to_wstring(state.contourInterval()) + L" m   ·   " +
+               tr(state.contourMetres ? L"Manual" : L"Auto");
     if (i == 5)
         return tr(L"Light azimuth") + L"  " + to_wstring(state.mapValues[i][0]) + L"°   ·   " +
                tr(L"Light elevation") + L"  " + to_wstring(state.mapValues[i][1]) + L"°";
@@ -343,36 +352,140 @@ Str themeDate(int i) const {
     }
     return tr(L"Relief model");
 }
+// Interpolate the same RGB stops as the shader. Tick positions identify
+// the exact numeric breakpoints even when their spacing is nonlinear.
+static unsigned keyMix(unsigned a, unsigned b, double fraction) {
+    unsigned value = 0;
+    for (int k : {0, 8, 16})
+        value |= unsigned(lround(lerp(double((a >> k) & 255), double((b >> k) & 255), fraction))) << k;
+    return value;
+}
+unsigned keyClass(int mode, int k, unsigned colour) const {
+    int selected = state.mapValues[mode][0];
+    if (selected == 0 || selected == k + 1)
+        return colour;
+    return mode == 7 ? 0x354351 : keyMix(0x303D4B, colour, .22);
+}
+Str keyRange(int mode) const {
+    if (!State::hasRange(mode))
+        return {};
+    auto v = state.mapValues[mode], defaults = State::defaults(mode);
+    bool low = v[0] != defaults[0], high = v[1] != defaults[1];
+    if (!low && !high)
+        return {};
+    auto number = [&](int n) { return mode == 10 ? decimal(n * .01, 2) : to_wstring(n); };
+    Str limits = low && high ? number(v[0]) + L" … " + number(v[1])
+                 : low       ? L"≥ " + number(v[0])
+                             : L"≤ " + number(v[1]);
+    return tr(L"Highlighted") + L"   " + limits +
+           (mode == 6                 ? L"°"
+            : mode == 13              ? L" " + tr(L"mm / year")
+            : mode == 15              ? L"%"
+            : mode == 8 || mode == 10 ? L" m"
+                                      : L" °C");
+}
+void keyScale(float x, float y, float w, const vector<unsigned>& colours, const vector<Str>& stops, int mode) {
+    int n = int(stops.size());
+    if (!n || int(colours.size()) != n)
+        return;
+    float cell = w / n;
+    bool discrete = State::hasClass(mode);
+    bool limited = State::hasRange(mode) && state.mapValues[mode] != State::defaults(mode);
+    // Direct2D interpolates continuously in the same RGB space as the
+    // material. Place numerical knots directly above their printed values.
+    // Hillshade is a continuous light intensity with no numeric breakpoints.
+    if (!discrete) {
+        auto at = [&](int j) { return mode == 5 ? x + j * w : x + (j + .5f) * cell; };
+        auto paintRamp = [&](bool dim) {
+            vector<D2D1_GRADIENT_STOP> palette;
+            palette.reserve(n);
+            for (int j = 0; j < n; ++j)
+                palette.push_back(
+                    {(at(j) - x) / w, ColorF(dim ? keyMix(0x303D4B, colours[j], .22) : colours[j])});
+            ComPtr<ID2D1GradientStopCollection> stops;
+            check(gfx.canvas->CreateGradientStopCollection(palette.data(), UINT(n), D2D1_GAMMA_1_0,
+                                                           D2D1_EXTEND_MODE_CLAMP, &stops));
+            ComPtr<ID2D1LinearGradientBrush> brush;
+            auto props = LinearGradientBrushProperties(Point2F(x, y), Point2F(x + w, y));
+            check(gfx.canvas->CreateLinearGradientBrush(props, stops.Get(), &brush));
+            gfx.canvas->FillRectangle(RectF(x, y, x + w, y + 13), brush.Get());
+        };
+        paintRamp(limited);
+        if (limited) {
+            auto active = state.themeSettings();
+            auto position = [&](double value) {
+                if (mode == 10)
+                    value *= .01; // Sea-level filters use centimetres.
+                double lo = stod(stops[0]);
+                if (value < lo)
+                    return x;
+                for (int k = 1; k < n; ++k) {
+                    double hi = stod(stops[k]);
+                    if (value <= hi)
+                        return lerp(at(k - 1), at(k), float((value - lo) / (hi - lo)));
+                    lo = hi;
+                }
+                return x + w;
+            };
+            float start = active[2] ? position(active[0]) : x;
+            float end = active[3] ? position(active[1]) : x + w;
+            // An exact or subpixel interval keeps a visible sample, even
+            // beyond the final colour stop where the palette saturates.
+            if (end - start < 2) {
+                start = clamp((start + end) * .5f - 1, x, x + w - 2);
+                end = start + 2;
+            }
+            gfx.canvas->PushAxisAlignedClip(RectF(start, y, end, y + 13), D2D1_ANTIALIAS_MODE_ALIASED);
+            paintRamp(false);
+            gfx.canvas->PopAxisAlignedClip();
+        }
+    }
+    for (int j = 0; j < n; ++j) {
+        float leftEdge = x + j * cell;
+        if (discrete)
+            box(leftEdge, y, cell + .3f, 13, 0, keyClass(mode, j, colours[j]), 1);
+        bool focused = discrete && state.mapValues[mode][0] == j + 1;
+        text(tr(stops[j]), leftEdge - 2, y + 14, cell + 4, 22, 12, focused ? gold : white, focused ? 600 : 400,
+             true);
+    }
+}
 float themeLegend(float x, float y, bool compact) {
     int i = state.material;
     const auto& t = themes()[i];
     float w = compact ? 330 : width();
-    float height = i == 14 ? 238.f : 141.f;
+    bool missingClimate = (i == 11 || i == 12 || i == 13 || i == 16) &&
+                          (!gfx.climateReady || ((i == 12 || i == 16) && !gfx.hasWarm));
+    bool missingKey = (i >= 5 && i <= 8) || (i >= 10 && i <= 16);
+    Str limit = keyRange(i);
+    float h = missingClimate ? 39.f : i == 14 ? 168.f : 81.f;
+    float height = h + 34 + (missingKey ? 24 : 0) + (!limit.empty() && !missingClimate ? 23 : 0);
     box(x, y, w, height, 11, base, .96f, true);
     if (compact)
         hit(x, y, w, height, Legend, tr(L"Open map key"));
-    text(tr(t.measure), x + 15, y + 6, w - 72, 29, 14, gold, 600);
+    text(tr(t.measure), x + 15, y + 6, w - (compact ? 72 : 30), 29, 14, gold, 600);
     if (compact)
         text(tr(L"Key") + L"  ›", x + w - 61, y + 6, 56, 29, 13, mint, 600, true);
-    int count = (int)t.labels.size();
     if (i == 14) {
-        for (int j = 0; j < count; ++j) {
+        for (int j = 0; j < int(t.labels.size()); ++j) {
             float u = x + 16 + (j % 2) * (w - 24) * .5f, v = y + 37 + (j / 2) * 26;
-            box(u, v + 5, 12, 12, 3, t.colours[j], 1);
-            text(tr(t.labels[j]), u + 20, v, w * .5f - 32, 23, 13, white);
+            bool selected = state.mapValues[i][0] == j + 1;
+            box(u, v + 5, 12, 12, 3, keyClass(i, j, t.colours[j]), 1);
+            text(tr(t.labels[j]), u + 20, v, w * .5f - 32, 23, 13, selected ? gold : white);
         }
-    } else {
-        mapStrip(t, x + 15, y + 41, w - 30, 13);
-        float cell = (w - 30) / count;
-        for (int j = 0; j < count; ++j)
-            text(tr(t.labels[j]), x + 15 + j * cell - 2, y + 55, cell + 4, 22, 12, white, 400, true);
+    } else if (!missingClimate)
+        keyScale(x + 15, y + 40, w - 30, t.colours, t.labels, i);
+    text(themeDate(i), x + 15, y + h, w - 28, 23, 13, mint, 600);
+    h += 24;
+    if (!limit.empty() && !missingClimate) {
+        text(limit, x + 15, y + h, w - 28, 22, 13, gold, 600);
+        h += 23;
     }
-    text(themeDate(i), x + 15, y + height - 60, w - 28, 25, 13, mint, 600);
-    if (i == 7 || i == 8 || i == 10 || (i >= 11 && i <= 16)) {
-        box(x + 16, y + height - 28, 11, 11, 2, 0x717a80, 1);
-        text(tr(i == 7 ? L"Flat or undefined" : L"Grey / outside coverage"), x + 35, y + height - 35, w - 39,
-             25, 12, muted);
-    } else
-        text(coordinate(state.camera.x, state.camera.y), x + 15, y + height - 35, w - 20, 25, 13, muted);
+    if (missingKey) {
+        box(x + 16, y + h + 6, 11, 11, 2, 0x717A80, 1);
+        text(tr(i == 7              ? L"Flat or undefined"
+                : i == 8 || i == 10 ? L"Land, inland water or no marine data"
+                                    : L"Grey / outside coverage"),
+             x + 35, y + h, w - 39, 23, 12, muted);
+    }
     return height;
 }

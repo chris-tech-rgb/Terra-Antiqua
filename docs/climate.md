@@ -50,7 +50,9 @@ Source values exist on both sides of most coasts. No modern shoreline mask is im
 - The specification warns about false precipitation zeros at the antimeridian. The first eight and last twelve source columns are affected. One western and two eastern output columns repeat their nearest unaffected precipitation column.
 - The precipitation rasters contain continuous zero rows south of about 80° S. For display, the southernmost 120 output rows repeat the last preceding precipitation row. Elsewhere, dry cells retain genuine zero values.
 
-The coverage mask excludes each of these regions. Avoid interpreting padded values as climate estimates. Downscaling accounts for local relief and precipitation processes, but the original CCSM3-TraCE21k circulation model is coarser than the distributed grids. Additional texture detail or threshold-based snow and vegetation effects cannot increase the underlying evidential resolution.
+The common coverage mask excludes each of these regions. For this checked data release, the app uses that mask for precipitation only. BIO01 and BIO10 have complete coverage from row 72 through 2159. Use those fields separately, including in Antarctica and at the dateline. The warm-season contrast is BIO10 minus BIO01 in degrees Celsius. BIO10 is the local warmest consecutive three-month mean. Neither latitude nor the March/September display selection chooses a fixed quarter.
+
+The three unsupported precipitation columns are linearly bridged between intact neighbours for natural appearance only. The precipitation theme and point reader continue to exclude those cells and the southern precipitation gap. Cells at or above 84° N have no temperature data either. The input has some sharp one-cell gradients close to the meridian. The temperature themes preserve them for review. Avoid interpreting padded values as observations. Downscaling accounts for local relief and precipitation processes, but the original CCSM3-TraCE21k circulation model is coarser than the distributed grids. Additional texture detail or threshold-based snow and vegetation effects cannot increase the underlying evidential resolution.
 
 ## Sources and attribution
 

@@ -90,7 +90,7 @@ bool applies(int i) const {
     return abs(state.bp() - ridges[i].age) <= ridges[i].span;
 }
 bool hasBaltic = false;
-int seaAge = 0, lakeRow = 0;
+int seaAge = 0, lakeRow = 0, residentBaltic = 0;
 static double edge(const Box& b, double x, double y) {
     return clamp(min({(x - b.w) / (b.e - b.w), (b.e - x) / (b.e - b.w), (y - b.s) / (b.n - b.s),
                       (b.n - y) / (b.n - b.s)}) *
@@ -168,8 +168,9 @@ void updateWater() {
                   : 0;
     if (age != seaAge) {
         seaAge = age;
-        if (!age)
+        if (!age || age == residentBaltic)
             return;
+        residentBaltic=age;
         archipelago = binary<unsigned char>(L"baltic/" + to_wstring(age) + L".u8", 3600 * 3600);
         vector<unsigned char> water(archipelago.size());
         for (size_t i = 0; i < water.size(); i++)

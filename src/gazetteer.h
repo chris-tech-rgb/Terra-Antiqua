@@ -20,6 +20,7 @@ struct Gazetteer {
     static_assert(sizeof(Part) == 32 && sizeof(XY) == 8);
     vector<Entry> all;
     map<Str, int> byKey;
+    map<Str, pair<Str, Str>> polarNotes;
     vector<unsigned> offsets, refs;
     vector<Part> parts;
     vector<XY> points;
@@ -140,12 +141,13 @@ struct Gazetteer {
                                          L"Waterworks",
                                          L"Landscape",
                                          L"Geographic changes",
-                                         L"Ancient harbours"};
-        return tr(group[clamp(k, 0, 15)]);
+                                         L"Ancient harbours",
+                                         L"Ice records"};
+        return tr(group[clamp(k, 0, 16)]);
     }
     int add(Entry e) {
         int i = int(all.size());
-        ensure(!e.key.empty() && abs(e.y) <= 90 && abs(e.x) <= 180 && e.category >= 0 && e.category <= 15 &&
+        ensure(!e.key.empty() && abs(e.y) <= 90 && abs(e.x) <= 180 && e.category >= 0 && e.category <= 16 &&
                    byKey.emplace(e.key, i).second,
                "Invalid feature index");
         e.words = L"|" + fold(e.en) + L"|" + fold(e.zh) + L"|" + fold(e.key) + L"|";
@@ -229,6 +231,10 @@ struct Gazetteer {
         });
         use(L"supplementary-objects", 9, loadObject);
         use(L"research-objects", 9, loadObject);
+        use(L"ice-notes", 3, [&](auto& a) {
+            ensure(find(a[0]) >= 0 && polarNotes.emplace(a[0], make_pair(a[1], a[2])).second,
+                   "Invalid ice record");
+        });
         use(L"river-ids", 1, [&](auto& a) { river.push_back(find(a[0])); });
         map<Str, Str> titles[2];
         for (int i : {0, 1}) {

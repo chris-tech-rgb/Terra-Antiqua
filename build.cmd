@@ -8,6 +8,10 @@ set OUT=..\Terra Antiqua Desktop
 if not "%~1"=="" set "OUT=%~1"
 if not exist "%OUT%" mkdir "%OUT%"
 if not exist build mkdir build
+for %%e in (Sections PackPage) do (
+ fxc /nologo /O3 /T cs_5_0 /E %%e /Vn %%e /Fh build\%%e.h src\channel_page.hlsl
+ if errorlevel 1 exit /b 1
+)
 for %%e in (EarthVS SkyVS) do (
  fxc /nologo /O3 /T vs_5_0 /E %%e /Vn %%e /Fh build\%%e.h src\terrain.hlsl
  if errorlevel 1 exit /b 1

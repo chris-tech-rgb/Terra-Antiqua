@@ -10,14 +10,30 @@ struct Mosaic {
     vector<short> z;
     vector<unsigned char> support;
     vector<signed char> shore;
-    bool includes(double lon, double lat) const { return side && bounds.contains(lon, lat); }
+    double longitude(double lon) const {
+        double offset = lon - x;
+        return offset > 180 ? lon - 360 : offset < -180 ? lon + 360 : lon;
+    }
+    bool includes(double lon, double lat) const { return side && bounds.contains(longitude(lon), lat); }
+    int cell(double lon, double lat) const { return bounds.index(longitude(lon), lat, side, side); }
     V4 box() const { return side ? V4{bounds.w, bounds.s, bounds.e, bounds.n} : V4{}; }
 } relief, basin;
 vector<signed char> shore;
 vector<unsigned> biome[3];
 vector<unsigned char> forest[7], climateCoverage;
 vector<short> climate[3];
+vector<unsigned char> polar[4];
 bool climateReady = false, hasWarm = false;
+double packAt(double x, double y, bool sea) const {
+    const auto& data = polar[(sea ? 0 : 2) + int(state.march)];
+    double u = 179.5 + x, v = 89.5 - y, age = state.climateFrame();
+    int i = int(floor(u)), j = int(floor(v)), k = min(2, int(age));
+    auto at = [&](int a, int b) {
+        int c = 4 * (clamp(b, 0, 179) * 360 + (a + 360) % 360) + k;
+        return lerp(double(data[c]), double(data[c + 1]), age - k) / 255.;
+    };
+    return lerp(lerp(at(i, j), at(i + 1, j), u - i), lerp(at(i, j + 1), at(i + 1, j + 1), u - i), v - j);
+}
 
 // Reconstruct an interface from binary support. Each crossing is halfway
 // between unlike centres. Two chamfer sweeps extend signed distances, followed
@@ -121,6 +137,15 @@ void loadEnvironment() {
             values[j] = forest[i][j] == 255 ? 0 : 0xff00 | forest[i][j];
         texture(18 + i, DXGI_FORMAT_R8G8_UNORM, 648, 510, 2, values.data());
     }
+    const wchar_t* pack[] = {L"ice-september.rgba", L"ice-march.rgba", L"snow-september.rgba",
+                             L"snow-march.rgba"};
+    hasFloe =
+        all_of(begin(pack), end(pack), [](const wchar_t* file) { return fs::exists(researchRoot / file); });
+    if (hasFloe)
+        for (int i = 0; i < 4; i++) {
+            polar[i] = binary<unsigned char>((researchRoot / pack[i]).wstring(), 360 * 180 * 4);
+            texture(77 + i, DXGI_FORMAT_R8G8B8A8_UNORM, 360, 180, 4, polar[i].data());
+        }
     climateReady = fs::exists(dataRoot / L"climate/temperature.i16") &&
                    fs::exists(dataRoot / L"climate/precipitation.i16");
     hasWarm = climateReady && fs::exists(dataRoot / L"climate/warmest.i16");
@@ -128,6 +153,19 @@ void loadEnvironment() {
         const wchar_t* fields[] = {L"temperature", L"precipitation", L"warmest"};
         for (int i = 0; i < (hasWarm ? 3 : 2); i++) {
             climate[i] = binary<short>(L"climate/" + Str(fields[i]) + L".i16", 4320 * 2160 * 4);
+            // The precipitation grid pads three columns across the dateline.
+            // Bridge only these display samples, for all four time slices.
+            // The source coverage and the shared thematic mask stay intact.
+            if (i == 1)
+                for (int y = 0; y < 2160; ++y) {
+                    auto row = climate[i].data() + y * 4320 * 4;
+                    for (int c = 0; c < 4; ++c) {
+                        int west = row[4317 * 4 + c], east = row[4 + c];
+                        row[4318 * 4 + c] = short((3 * west + east + 2) / 4);
+                        row[4319 * 4 + c] = short((west + east + 1) / 2);
+                        row[c] = short((west + 3 * east + 2) / 4);
+                    }
+                }
             texture(12 + i, DXGI_FORMAT_R16G16B16A16_SNORM, 4320, 2160, 8, climate[i].data());
         }
         climateCoverage = binary<unsigned char>(L"climate/coverage.u8", 4320 * 2160);
@@ -149,37 +187,258 @@ void loadEnvironment() {
     }
 }
 
-// Page a 30-degree relief window around the camera. Dateline tiles wrap.
-// Higher resolution ETOPO and GLO-90 can be installed independently.
-void page(Mosaic& m, int seconds, int id) {
-    auto& t = state.camera;
-    int extent = seconds == 3 ? 2 : 15;
-    int x = int(round(t.x / extent)) * extent,
-        y = clamp(int(round(t.y / extent)) * extent, -90 + extent, 90 - extent);
-    if (seconds == 3) {
-        x = int(round(t.x));
-        y = int(round(t.y));
+// One resident 4-degree page and its last displaced one-degree strip.
+// The strip costs at most 1200 * 4800 * 4 bytes across all three planes.
+// Keep the active footprint separate so a zoom excursion can hide the page
+// without losing the samples, masks or GPU resources for the return trip.
+static constexpr int basinTile = 1200, basinSize = 4 * basinTile;
+Mosaic basinStrip;
+int basinX = 999, basinY = 999;
+map<pair<int, int>, bool> basinFiles;
+
+template <class T> static void shiftBasin(vector<T>& plane, vector<T>& strip, int dx, int dy, bool reverse) {
+    constexpr int n = basinTile, side = basinSize;
+    if (abs(dx) + abs(dy) == 1) {
+        // Slide four rows (or columns) of tiles as independent scanlines.
+        // Save the departing edge before overwriting it. On an immediate
+        // reversal the incoming edge is already complete, including masks.
+        strip.resize(n * side);
+        T incoming[side];
+        int count = dx ? n : side, step = dx ? n : n * side;
+        bool forward = dx + dy > 0;
+        int stride = forward ? step : -step;
+        for (int j = 0; j < (dx ? side : n); ++j) {
+            auto start = plane.data() + j * side + (forward ? 0 : 3 * step);
+            auto saved = strip.data() + j * count;
+            if (reverse)
+                memcpy(incoming, saved, count * sizeof(T));
+            memcpy(saved, start, count * sizeof(T));
+            for (int k = 0; k < 3; ++k)
+                memcpy(start + k * stride, start + (k + 1) * stride, count * sizeof(T));
+            if (reverse)
+                memcpy(start + 3 * stride, incoming, count * sizeof(T));
+        }
+    } else {
+        // A diagonal or larger move can still retain the overlap in place.
+        int w = side - abs(dx) * n, h = side - abs(dy) * n;
+        for (int j = 0; j < h; ++j) {
+            int y = dy < 0 ? side - 1 - j : j;
+            auto dest = plane.data() + y * side + max(0, -dx * n);
+            memmove(dest, dest + (dy * side + dx) * n, w * sizeof(T));
+        }
     }
-    if (m.seconds == seconds && m.x == x && m.y == y)
+}
+
+// Support saturates after 28 cardinal steps (29 * 9 > 255). The chamfer
+// reaches at most eight steps (3 + 9 * 6 > 54), plus one neighbour for
+// detecting the seed and one for smoothing. A halo wider than both radii
+// lets each block reproduce the full sweeps, including the true page border.
+static constexpr int basinHalo = 30;
+static void basinMasks(Mosaic& m, int left, int top, int right, int bottom) {
+    constexpr int side = basinSize, block = 300;
+    vector<unsigned char> support, wet;
+    for (int y = top; y < bottom; y += block)
+        for (int x = left; x < right; x += block) {
+            int x1 = min(x + block, right), y1 = min(y + block, bottom);
+            int u = max(0, x - basinHalo), v = max(0, y - basinHalo);
+            int w = min(side, x1 + basinHalo) - u, h = min(side, y1 + basinHalo) - v;
+            int count = w * h, missing = 0, water = 0;
+            support.resize(count);
+            wet.resize(count);
+            for (int j = 0; j < h; ++j) {
+                auto row = m.z.data() + (v + j) * side + u;
+                for (int i = 0; i < w; ++i) {
+                    int k = j * w + i;
+                    bool empty = row[i] == -32768;
+                    missing += empty;
+                    support[k] = empty ? 0 : 255;
+                    wet[k] = empty || row[i] == 0;
+                    water += wet[k];
+                }
+            }
+            if (missing && missing != count) {
+                for (int j = 0; j < h; ++j)
+                    for (int i = 0; i < w; ++i) {
+                        int k = j * w + i, d = support[k];
+                        if (i)
+                            d = min(d, 9 + support[k - 1]);
+                        if (j)
+                            d = min(d, 9 + support[k - w]);
+                        support[k] = (unsigned char)d;
+                    }
+                for (int j = h - 1; j >= 0; --j)
+                    for (int i = w - 1; i >= 0; --i) {
+                        int k = j * w + i, d = support[k];
+                        if (i + 1 < w)
+                            d = min(d, 9 + support[k + 1]);
+                        if (j + 1 < h)
+                            d = min(d, 9 + support[k + w]);
+                        support[k] = (unsigned char)d;
+                    }
+            }
+            vector<signed char> distance;
+            if (water && water != count)
+                distance = contour(move(wet), w, h);
+            for (int j = y; j < y1; ++j) {
+                int dest = j * side + x, src = (j - v) * w + x - u;
+                memcpy(m.support.data() + dest, support.data() + src, x1 - x);
+                if (distance.empty())
+                    fill_n(m.shore.data() + dest, x1 - x, water ? -108 : 108);
+                else
+                    memcpy(m.shore.data() + dest, distance.data() + src, x1 - x);
+            }
+        }
+}
+
+ComPtr<ID3D11ShaderResourceView> parkedBasin;
+void pageBasin(bool enabled) {
+    constexpr int n = basinTile, side = basinSize;
+    auto& m = basin;
+    auto& t = state.camera;
+    int x = int(round(t.x)), y = int(round(t.y));
+    if (enabled ? m.seconds == 3 && m.x == x && m.y == y : !m.seconds)
         return;
-    m.seconds = seconds;
+    m.seconds = enabled ? 3 : 0;
     m.x = x;
     m.y = y;
     m.side = 0;
-    tex[id].Reset();
-    if (!seconds)
+    if (tex[26].Get())
+        parkedBasin = move(tex[26]);
+    if (!enabled)
         return;
-    int n = seconds == 3 ? 1200 : 15 * 3600 / seconds, tiles = seconds == 3 ? 4 : 2;
+    m.bounds = {double(x - 2), double(y - 2), double(x + 2), double(y + 2)};
+    if (x == basinX && y == basinY) {
+        m.side = side;
+        tex[26] = move(parkedBasin);
+        return;
+    }
+
+    // The installed survey and its sparse corrections are fixed for the
+    // session. Remember negative lookups too, especially near survey edges.
+    Str files[4][4];
+    bool any = false;
+    for (int j = 0; j < 4; ++j)
+        for (int i = 0; i < 4; ++i) {
+            int lon = (x - 2 + i + 540) % 360 - 180, lat = y + 1 - j;
+            auto [it, fresh] = basinFiles.try_emplace(make_pair(lon, lat), false);
+            if (!fresh && !it->second)
+                continue;
+            auto name = L"basin/" + to_wstring(lon) + L"_" + to_wstring(lat) + L".i16";
+            if (fresh)
+                it->second = fs::exists(dataRoot / name);
+            if (it->second) {
+                files[j][i] = move(name);
+                any = true;
+            }
+        }
+    if (!any)
+        return;
+    parkedBasin.Reset();
+    int dx = x - basinX, dy = basinY - y;
+    if (dx > 180)
+        dx -= 360;
+    if (dx < -180)
+        dx += 360;
+    bool overlap = abs(dx) < 4 && abs(dy) < 4;
+    bool save = abs(dx) + abs(dy) == 1;
+    bool reverse = save && x == basinStrip.x && y == basinStrip.y;
+    m.z.resize(side * side);
+    m.support.resize(side * side);
+    m.shore.resize(side * side);
+    if (overlap) {
+        shiftBasin(m.z, basinStrip.z, dx, dy, reverse);
+        shiftBasin(m.support, basinStrip.support, dx, dy, reverse);
+        shiftBasin(m.shore, basinStrip.shore, dx, dy, reverse);
+    }
+    basinStrip.x = save ? basinX : 999;
+    basinStrip.y = save ? basinY : 999;
+    if (!reverse)
+        for (int j = 0; j < 4; ++j)
+            for (int i = 0; i < 4; ++i) {
+                if (i + dx >= 0 && i + dx < 4 && j + dy >= 0 && j + dy < 4)
+                    continue;
+                vector<short> tile;
+                if (!files[j][i].empty())
+                    tile = binary<short>(files[j][i], n * n);
+                for (int k = 0; k < n; ++k) {
+                    auto dest = m.z.data() + (j * n + k) * side + i * n;
+                    if (tile.empty())
+                        fill_n(dest, n, short(-32768));
+                    else
+                        memcpy(dest, tile.data() + k * n, n * sizeof(short));
+                }
+            }
+
+    // Only the overlap more than a halo from either changed edge is
+    // invariant. On reversal the saved strip is exact for the target page,
+    // but the old and new outer edges of the overlap still need refreshing.
+    if (!overlap)
+        basinMasks(m, 0, 0, side, side);
+    else {
+        int left = max(0, -dx * n), right = side - max(0, dx * n);
+        int top = max(0, -dy * n), bottom = side - max(0, dy * n);
+        int hx = dx ? basinHalo : 0, hy = dy ? basinHalo : 0;
+        if (dy) {
+            basinMasks(m, 0, reverse ? top : 0, side, top + hy);
+            basinMasks(m, 0, bottom - hy, side, reverse ? bottom : side);
+        }
+        if (dx) {
+            basinMasks(m, reverse ? left : 0, top + hy, left + hx, bottom - hy);
+            basinMasks(m, right - hx, top + hy, reverse ? right : side, bottom - hy);
+        }
+    }
+    basinX = x;
+    basinY = y;
+    m.side = side;
+    texture(26, DXGI_FORMAT_R16_SNORM, side, side, 2, m.z.data());
+    texture(35, DXGI_FORMAT_R8_UNORM, side, side, 1, m.support.data());
+    texture(27, DXGI_FORMAT_R8_SNORM, side, side, 1, m.shore.data());
+}
+
+// Page a 30-degree relief window around the camera. Dateline tiles wrap.
+// Higher resolution ETOPO and GLO-90 can be installed independently.
+using ReliefKey = array<int, 3>;
+struct ReliefPage {
+    Mosaic field;
+    ComPtr<ID3D11ShaderResourceView> view;
+};
+ReliefPage reserveRelief;
+ReliefKey pendingKey{};
+future<ReliefPage> preload;
+ReliefKey reliefKey(double x, double y) const {
+    bool med = x >= 7.5 && x < 52.5 && y >= 22.5 && y < 52.5;
+    int centre = int(round(x / 15)) * 15;
+    return {centre == 180 ? -180 : centre, clamp(int(round(y / 15)) * 15, -75, 75),
+            med && fineSea ? 15
+            : worldSea     ? 30
+                           : 0};
+}
+static ReliefKey keyOf(const Mosaic& m) {
+    return {m.x, m.y, m.seconds};
+}
+static ReliefPage readRelief(ComPtr<ID3D11Device> gpu, ReliefKey key) {
+    // The D3D11 device is multithread-capable. Only the foreground owns
+    // the immediate context, the displayed page and the picking surfaces.
+    auto [x, y, seconds] = key;
+    constexpr int extent = 15;
+    ReliefPage result;
+    auto& m = result.field;
+    m.x = x;
+    m.y = y;
+    m.seconds = seconds;
+    if (!seconds)
+        return result;
+    int n = 15 * 3600 / seconds, tiles = 2;
     int side = tiles * n;
     m.bounds = {double(x - extent), double(y - extent), double(x + extent), double(y + extent)};
     bool loaded = false;
     for (int j = 0; j < tiles; j++)
         for (int i = 0; i < tiles; i++) {
-            int lon = x - extent + i * (seconds == 3 ? 1 : 15);
-            int lat = y + extent - j * (seconds == 3 ? 1 : 15);
+            int lon = x - extent + i * extent;
+            int lat = y + extent - j * extent;
             lon = (lon + 540) % 360 - 180;
-            Str name = (seconds == 3 ? L"basin/" : L"relief/" + to_wstring(seconds) + L"_") + to_wstring(lon) +
-                       L"_" + to_wstring(lat - (seconds == 3)) + L".i16";
+            Str name =
+                L"relief/" + to_wstring(seconds) + L"_" + to_wstring(lon) + L"_" + to_wstring(lat) + L".i16";
             if (!fs::exists(dataRoot / name))
                 continue;
             if (!loaded)
@@ -190,50 +449,68 @@ void page(Mosaic& m, int seconds, int id) {
                 memcpy(&m.z[(j * n + k) * side + i * n], &tile[k * n], n * 2);
         }
     if (!loaded)
-        return;
+        return result;
     m.side = side;
-    texture(id, DXGI_FORMAT_R16_SNORM, side, side, 2, m.z.data());
-    if (seconds == 3) {
-        // Signal missing neighbours independently from their elevation.
-        // Fall back continuously to the parent around the edge of the survey.
-        m.support.assign(m.z.size(), 255);
-        for (int j = 0; j < side; ++j)
-            for (int i = 0; i < side; ++i) {
-                int k = j * side + i;
-                int d = m.z[k] == -32768 ? 0 : 255;
-                if (i)
-                    d = min(d, 9 + m.support[k - 1]);
-                if (j)
-                    d = min(d, 9 + m.support[k - side]);
-                m.support[k] = (unsigned char)d;
-            }
-        for (int j = side - 1; j >= 0; --j)
-            for (int i = side - 1; i >= 0; --i) {
-                int k = j * side + i;
-                int d = m.support[k];
-                if (i < side - 1)
-                    d = min(d, 9 + m.support[k + 1]);
-                if (j < side - 1)
-                    d = min(d, 9 + m.support[k + side]);
-                m.support[k] = (unsigned char)d;
-            }
-        texture(35, DXGI_FORMAT_R8_UNORM, side, side, 1, m.support.data());
-        vector<unsigned char> water(side * side);
-        for (int i = 0; i < side * side; i++)
-            water[i] = m.z[i] == 0 || m.z[i] == -32768;
-        m.shore = contour(move(water), side, side);
-        texture(27, DXGI_FORMAT_R8_SNORM, side, side, 1, m.shore.data());
-    }
+    D3D11_TEXTURE2D_DESC desc{};
+    desc.Width = desc.Height = side;
+    desc.ArraySize = desc.MipLevels = desc.SampleDesc.Count = 1;
+    desc.Format = DXGI_FORMAT_R16_SNORM;
+    desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+    desc.Usage = D3D11_USAGE_IMMUTABLE;
+    D3D11_SUBRESOURCE_DATA payload{m.z.data(), UINT(side * 2), 0};
+    ComPtr<ID3D11Texture2D> surface;
+    check(gpu->CreateTexture2D(&desc, &payload, &surface), "Insufficient relief memory");
+    check(gpu->CreateShaderResourceView(surface.Get(), nullptr, &result.view));
+    return result;
 }
 void updateCoasts() {
     auto& t = state.camera;
-    bool med = t.x >= 7.5 && t.x < 52.5 && t.y >= 22.5 && t.y < 52.5;
-    page(relief, t.dist > 3200000 ? 0 : med && fineSea ? 15 : worldSea ? 30 : 0, 25);
+    auto need = reliefKey(t.x, t.y);
+    bool visible = t.dist <= 3200000 && need[2];
+    if (!visible && relief.seconds) {
+        reserveRelief = {move(relief), move(tex[25])};
+        relief = {};
+    }
+    if (preload.valid() && (preload.wait_for(chrono::seconds(0)) == future_status::ready ||
+                            (visible && keyOf(relief) != need && pendingKey == need))) {
+        try {
+            auto finished = preload.get();
+            if (pendingKey == need || keyOf(reserveRelief.field) != need)
+                reserveRelief = move(finished);
+        } catch (const exception&) { /* An actual request retries synchronously. */
+        }
+    }
+    if (visible && keyOf(relief) != need) {
+        if (keyOf(reserveRelief.field) != need) {
+            reserveRelief = {};
+            reserveRelief = readRelief(device, need);
+        }
+        swap(relief, reserveRelief.field);
+        swap(tex[25], reserveRelief.view);
+    }
+    if (!preload.valid() && need[2] && !warp && t.dist < 9200000) {
+        auto candidate = need;
+        if (visible) {
+            double dx = t.x - need[0], dy = t.y - need[1];
+            if (abs(dx) > 6.4 && abs(dx) > abs(dy))
+                candidate = reliefKey(remainder(need[0] + copysign(15., dx), 360.), t.y);
+            else if (abs(dy) > 6.4)
+                candidate = reliefKey(t.x, clamp(need[1] + copysign(15., dy), -75., 75.));
+        }
+        if (candidate != keyOf(relief) && candidate != keyOf(reserveRelief.field)) {
+            reserveRelief = {};
+            pendingKey = candidate;
+            try {
+                preload = async(launch::async, readRelief, device, candidate);
+            } catch (const exception&) { /* The synchronous path remains available. */
+            }
+        }
+    }
     bool extended = (t.x >= 16 && t.x < 40 && t.y >= 28 && t.y < 45) ||
                     (t.x >= 13 && t.x <= 21 && t.y >= 57 && t.y <= 62) ||
                     (t.x >= 29 && t.x <= 34 && t.y >= 20 && t.y <= 24) ||
                     (t.x >= -71 && t.x <= -67 && t.y >= -18 && t.y <= -14);
-    page(basin, t.dist < 280000 && extended ? 3 : 0, 26);
+    pageBasin(t.dist < 280000 && extended);
 }
 bool fineSea = false, worldSea = false;
 template <typename T>

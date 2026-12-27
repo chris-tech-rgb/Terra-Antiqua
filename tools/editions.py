@@ -22,6 +22,11 @@ NAMES = "object_id original transliteration language context from_year to_year k
 LAKES = "id from to level w s e n cols rows filename"
 CHANNELS = "system from to status width_m points"
 MASKS = "system from to w s e n cols rows file ids"
+SEASONAL_GRIDS = {
+    f"{field}-{month}.rgba"
+    for field in ("ice", "snow")
+    for month in ("march", "september")
+}
 CORE = {
     "objects.tsv",
     "objects.bin",
@@ -30,6 +35,7 @@ CORE = {
     "river-ids.tsv",
 }
 HEADERS = {
+    "ice-notes.tsv": "id en zh",
     "lake-suggestions.tsv": "id lon lat coarse near",
     "surface-modes.tsv": "id from to mode feature source url",
     "harbour-stages.tsv": LAKES,
@@ -250,6 +256,19 @@ class Index:
         self.root = safe(root, True)
         self.data = safe(data, True) if data else None
         self.files = {name for name in HEADERS if exists(root / name)} | {"objects.bin"}
+        seasonal = {name for name in SEASONAL_GRIDS if exists(root / name)}
+        if seasonal:
+            require(
+                seasonal == SEASONAL_GRIDS,
+                "Missing seasonal grids: "
+                + ", ".join(sorted(SEASONAL_GRIDS - seasonal)),
+            )
+            for name in sorted(seasonal):
+                require(
+                    safe(root / name).stat().st_size == 360 * 180 * 4,
+                    f"{name}: expected 259200 bytes",
+                )
+            self.files.update(seasonal)
         require(
             CORE <= self.files,
             "Missing core files: " + ", ".join(sorted(CORE - self.files)),
@@ -268,6 +287,7 @@ class Index:
         self.mentions = {}
         self.targets = set()
         self.gauges = set()
+        self.ice_notes = set()
         self.labels = set()
         self.harbour_rows = []
         self.urls = set()
@@ -368,12 +388,19 @@ class Index:
             # The runtime constructs categories 10, 11 and 14 itself and
             # resolves those entries by base or change-table row number.
             require(
-                (0 <= category <= 9 or category in (12, 13))
+                (0 <= category <= 9 or category in (12, 13, 16))
                 and not key.startswith(("site-", "study-"))
                 and (a[4] or a[5])
                 and a[8],
                 "Invalid physical object",
             )
+            if category == 16:
+                require(
+                    name == "research-objects.tsv",
+                    "Ice records require a research point",
+                )
+                source_url(a[8])
+                self.urls.add(a[8])
             self.add(key, category)
         elif hdr == "id":
             require(
@@ -503,6 +530,13 @@ class Index:
                 self.masks.add(phase)
                 for target in a[10].split("|"):
                     require(target in self.rivers, f"Unmapped river {target!r}")
+        elif name == "ice-notes.tsv":
+            self.target(key)
+            require(key not in self.ice_notes, f"Duplicate ice note for {key!r}")
+            require(a[1].strip() and a[2].strip(), "Incomplete bilingual ice note")
+            self.inline(a[1])
+            self.inline(a[2])
+            self.ice_notes.add(key)
         elif name == "directory-language.tsv":
             require(all(a) and key not in self.labels, "Invalid translation key")
             self.labels.add(key)
@@ -555,6 +589,11 @@ class Index:
         require(
             self.masks <= self.channels,
             f"Exclusion without matching channel phase {self.masks - self.channels}",
+        )
+        require(
+            self.ice_notes
+            == {key for key, category in self.ids.items() if category == 16},
+            "Ice notes and ice record IDs do not match",
         )
         for key, window in self.staged_ports.items():
             require(

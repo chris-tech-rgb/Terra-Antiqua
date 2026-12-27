@@ -3,6 +3,8 @@
 #include "EarthPS.h"
 #include "SkyVS.h"
 #include "SkyPS.h"
+#include "Sections.h"
+#include "PackPage.h"
 using namespace D2D1;
 struct Renderer {
     HWND hwnd{};
@@ -17,7 +19,7 @@ struct Renderer {
     ComPtr<ID3D11VertexShader> vs, skyVs;
     ComPtr<ID3D11PixelShader> ps, skyPs;
     ComPtr<ID3D11Buffer> meshes[2], constants;
-    ComPtr<ID3D11ShaderResourceView> tex[77];
+    ComPtr<ID3D11ShaderResourceView> tex[81];
     ComPtr<ID3D11SamplerState> samplers[2];
     ComPtr<IWICImagingFactory> imaging;
     ComPtr<ID2D1Factory> d2;
@@ -27,7 +29,7 @@ struct Renderer {
     map<pair<int, int>, ComPtr<IDWriteTextFormat>> fonts;
     int width = 0, height = 0;
     int active = -2, area = -2, scenario = -2, iceIdx = -2;
-    bool warp = false;
+    bool warp = false, hasFloe = false;
     static constexpr unsigned nearGrid = 896, farGrid = 480;
     vector<short> heights, datum, old, waterLevel, iceDelta;
     vector<unsigned char> wet, transitions;
@@ -78,11 +80,15 @@ struct Renderer {
             unsigned density = lod ? nearGrid : farGrid;
             vector<unsigned> triangles;
             triangles.reserve(density * density * 6);
-            for (unsigned y = 0; y < density; y++)
-                for (unsigned x = 0; x < density; x++) {
-                    unsigned a = y * (density + 1) + x, b = a + density + 1;
-                    triangles.insert(triangles.end(), {a, a + 1, b, b, a + 1, b + 1});
-                }
+            // Reuse transformed vertices across rows while preserving the
+            // exact grid, diagonal and winding at every distance.
+            for (unsigned row = 0; row < density; row += 8)
+                for (unsigned col = 0; col < density; col += 8)
+                    for (unsigned y = row; y < min(density, row + 8); ++y)
+                        for (unsigned x = col; x < min(density, col + 8); ++x) {
+                            unsigned a = y * (density + 1) + x, b = a + density + 1;
+                            triangles.insert(triangles.end(), {a, a + 1, b, b, a + 1, b + 1});
+                        }
             bd.ByteWidth = UINT(triangles.size() * 4);
             bd.BindFlags = D3D11_BIND_INDEX_BUFFER;
             bd.Usage = D3D11_USAGE_IMMUTABLE;
@@ -210,6 +216,7 @@ struct Renderer {
         loadHydrology();
         loadDrainage();
         readHistory();
+        setupChannels();
         loadMargins();
         fineSea = fs::exists(dataRoot / L"relief/15_15_45.i16");
         worldSea = fs::exists(dataRoot / L"relief/30_0_0.i16");
@@ -330,7 +337,7 @@ struct Renderer {
         bool modern = reference == 1;
         double coast = field(shore, globalBox, x, y, 14400, 7200);
         if (relief.includes(x, y)) {
-            auto h = relief.z[relief.bounds.index(x, y, relief.side, relief.side)];
+            auto h = relief.z[relief.cell(x, y)];
             if (h != -32768)
                 z = h * .5;
         }
@@ -345,10 +352,10 @@ struct Renderer {
         if (relief.includes(x, y) && abs(y) > 59 && !inland && abs(coast) < 44)
             water = z < level;
         if (basin.includes(x, y)) {
-            int k = basin.bounds.index(x, y, basin.side, basin.side);
+            int k = basin.cell(x, y);
             if (basin.z[k] != -32768) {
                 double margin = clamp((basin.support[k] / 255. - .1) / .9, 0., 1.);
-                double blend = margin * margin * (3 - 2 * margin) * edge(basin.bounds, x, y);
+                double blend = margin * margin * (3 - 2 * margin) * edge(basin.bounds, basin.longitude(x), y);
                 z = lerp(z, basin.z[k] * .2, blend);
                 if (inland)
                     level = lerp(z, modern ? 0. : relativeSea(x, y), marineWeight);
@@ -419,9 +426,14 @@ struct Renderer {
             *surfaceType = water;
         return water ? level : z;
     }
+    ID3D11Query *beginGPU = nullptr, *endGPU = nullptr;
+    double regionElapsed = 0, riverElapsed = 0;
     bool probeCoverage = false;
     void draw(double offset) {
+        double start = beginGPU ? timeNow() : 0;
         updateRegion();
+        if (beginGPU)
+            regionElapsed = timeNow() - start;
         auto& t = state.camera;
         // Keep one reference frame through time, except to prevent a very close
         // observer from going below a rising local surface.
@@ -435,7 +447,13 @@ struct Renderer {
         unsigned density = lod ? nearGrid : farGrid;
         args = {};
         lakeConstants();
+        if (beginGPU)
+            start = timeNow();
         pageDrainage();
+        if (beginGPU) {
+            riverElapsed = timeNow() - start;
+            ctx->End(beginGPU);
+        }
         args.eye = {camera.eye, max(.2, t.dist * .0002)};
         args.right = {camera.right, camera.aspect};
         args.up = {camera.up, camera.angle};
@@ -466,7 +484,7 @@ struct Renderer {
         args.relief = relief.box();
         args.basin = basin.box();
         args.lakeBox = {margins.box.w, margins.box.s, margins.box.e, margins.box.n};
-        args.lakeArgs = {margins.weight, 0, 0, double(probeCoverage)};
+        args.lakeArgs = {margins.weight, hasFloe ? (state.march ? 1. : -1.) : 0., 0, double(probeCoverage)};
         args.options = {double(relief.side), double(basin.side), double(tex[5] != nullptr), double(state.bp())};
         args.water = {double(seaAge), levelNow(), double(!survey.empty()), plateauLevel()};
         args.window = {double(width), double(height), double(density), 0};
@@ -487,7 +505,7 @@ struct Renderer {
         ctx->VSSetShader(skyVs.Get(), nullptr, 0);
         ctx->PSSetShader(skyPs.Get(), nullptr, 0);
         ctx->Draw(3, 0);
-        ID3D11ShaderResourceView* views[77];
+        ID3D11ShaderResourceView* views[79];
         for (int i = 0; i < 77; i++)
             views[i] = tex[i].Get();
         ID3D11SamplerState* states[] = {samplers[0].Get(), samplers[1].Get()};
@@ -496,13 +514,17 @@ struct Renderer {
         int first = min(5, int(state.forestFrame()));
         views[18] = tex[18 + first].Get();
         views[19] = tex[19 + first].Get();
-        ctx->VSSetShaderResources(0, 77, views);
-        ctx->PSSetShaderResources(0, 77, views);
+        views[77] = tex[77 + int(state.march)].Get();
+        views[78] = tex[79 + int(state.march)].Get();
+        ctx->VSSetShaderResources(0, 79, views);
+        ctx->PSSetShaderResources(0, 79, views);
         ctx->IASetIndexBuffer(meshes[lod].Get(), DXGI_FORMAT_R32_UINT, 0);
         ctx->VSSetShader(vs.Get(), nullptr, 0);
         ctx->PSSetShader(ps.Get(), nullptr, 0);
         ctx->DrawIndexed(density * density * 6, 0, 0);
         ctx->OMSetRenderTargets(0, nullptr, nullptr);
+        if (endGPU)
+            ctx->End(endGPU);
         canvas->BeginDraw();
     }
     vector<unsigned> readback(bool isDepth) {

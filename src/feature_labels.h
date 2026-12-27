@@ -3,17 +3,24 @@
 vector<int> labelled;
 vector<int> eligible;
 vector<int> priorities;
-vector<unsigned char> hasRoute;
+#include "label_index.h"
 bool evidenceNames = false, previousEvidence = false;
+struct LabelAnchor {
+    float x, y;
+    double distance;
+};
 struct MapName {
     int id;
     double score;
     int rank;
-    vector<pair<float, float>> anchors;
+    vector<LabelAnchor> anchors;
 };
+vector<int> labelSlots;
 void paintNames() {
     labelsDrawn = 0;
     labelled.clear();
+    for (int i : eligible)
+        labelSlots[i] = -1;
     eligible.clear();
     if (!nameBits && !evidenceNames)
         return;
@@ -22,14 +29,8 @@ void paintNames() {
     if (items.empty())
         return;
     if (priorities.size() != items.size()) {
-        priorities.assign(items.size(), 5);
-        hasRoute.assign(items.size(), 0);
-        for (auto& p : labels)
-            if (p.feature >= 0)
-                priorities[p.feature] = min(priorities[p.feature], p.rank);
-        for (auto i : directory.river)
-            if (i >= 0)
-                hasRoute[i] = 1;
+        indexLabels();
+        labelSlots.assign(items.size(), -1);
     }
     float l = panel == Closed ? 12 : panelX + panelW + 13, r = (bookOpen ? bookX() : W) - 64;
     if (r < l + 55)
@@ -38,50 +39,57 @@ void paintNames() {
     int maxRank = t.dist > 11000000 ? 0 : t.dist > 5200000 ? 1 : t.dist > 1900000 ? 2 : t.dist > 650000 ? 3 : 4;
     double mpp = t.dist * 2 * gfx.camera.angle / max(1, gfx.height);
     vector<MapName> names;
-    vector<int> slots(items.size(), -1);
+    auto& slots = labelSlots;
     auto enabled = [&](int c) {
-        return c < 10 ? bool(nameBits & (1u << c)) : c == 12 ? bool(nameBits & 8) : c <= 11 && evidenceNames;
+        return c < 10    ? bool(nameBits & (1u << c))
+               : c == 12 ? bool(nameBits & 8)
+                         : (c <= 11 || c == 16) && evidenceNames;
     };
-    auto offer = [&](int i, double x, double y, int rank, bool activeWater = false, bool channel = false) {
+    auto distanceToCentre = [&](float u, float v) { return hypot(u - (l + r) * .5, v - H * .5); };
+    auto locate = [&](int i, double x, double y, int rank, bool activeWater, bool channel, float& u, float& v) {
         if (i < 0)
-            return;
+            return false;
         auto& e = items[i];
         if (!enabled(e.category))
-            return;
+            return false;
         if (rank > maxRank && i != chosen)
-            return;
+            return false;
         if (t.dist > 11000000 && priorities[i] > 1 && i != chosen && e.category != 0 && e.category != 2)
-            return;
-        int k = slots[i];
-        float u, v;
-        if (!gfx.camera.project(x, y, 0., u, v) && t.dist > 140000)
-            return;
+            return false;
+        // At close range relief can move points into view. The first
+        // projection was never a rejection test at these distances.
+        if (t.dist > 140000 && !gfx.camera.project(x, y, 0., u, v))
+            return false;
         int wet = 0;
         auto height = gfx.heightAt(x, y, -1, &wet);
         if ((e.category == 2 || activeWater) && wet != 2)
-            return;
+            return false;
         if (e.category == 2 && !activeWater) {
             double z;
             int lake = gfx.lakeAt(x, y, z);
             if (lake >= 0 && gfx.historicalLakes[lake].feature != e.key)
-                return;
+                return false;
         }
         if (e.category < 2 && !wet && t.dist < 1500000)
-            return;
+            return false;
         if (e.category == 4 && wet)
-            return;
+            return false;
         if (e.category > 4 && e.category < 10 && (wet == 1 || wet == 2) && e.category != 9)
-            return;
+            return false;
         if (channel && (wet == 1 || wet == 2))
-            return;
-        if (!gfx.camera.project(x, y, height * state.gain, u, v))
-            return;
+            return false;
+        if ((t.dist <= 140000 || height * state.gain != 0.) &&
+            !gfx.camera.project(x, y, height * state.gain, u, v))
+            return false;
         u /= scale;
         v /= scale;
         if (u < l || u > r || v < 86 || v > H - 100 || (u < 340 && v < 207))
-            return;
-        auto cost = [&](float a, float b) { return hypot(a - (l + r) * .5, b - H * .5); };
-        double distance = cost(u, v);
+            return false;
+        return true;
+    };
+    auto place = [&](int i, float u, float v, int rank, bool activeWater, double distance) {
+        int k = slots[i];
+        auto& e = items[i];
         bool anon = e.en.starts_with(L"Unnamed ") || e.en.empty();
         double score = (i == chosen ? -1e6 : 0) + rank * 60. + distance * .18 + (anon ? 195. : 0.) -
                        (activeWater ? 125 : 0) + (e.category >= 10 ? 210 : 0);
@@ -94,39 +102,39 @@ void paintNames() {
         obj.score = min(obj.score, score);
         obj.rank = min(obj.rank, rank);
         for (auto& p : obj.anchors)
-            if (hypot(p.first - u, p.second - v) < 60) {
-                if (cost(p.first, p.second) > distance)
-                    p = {u, v};
+            if (abs(p.x - u) < 60 && abs(p.y - v) < 60 && hypot(p.x - u, p.y - v) < 60) {
+                if (p.distance > distance)
+                    p = {u, v, distance};
                 return;
             }
         // Retain a dispersed set per object, never a global feature limit.
         if (obj.anchors.size() < 12)
-            obj.anchors.emplace_back(u, v);
+            obj.anchors.push_back({u, v, distance});
         else {
-            auto at = max_element(obj.anchors.begin(), obj.anchors.end(), [&](auto a, auto b) {
-                return cost(a.first, a.second) < cost(b.first, b.second);
-            });
-            if (cost(at->first, at->second) > distance)
-                *at = {u, v};
+            auto at = max_element(obj.anchors.begin(), obj.anchors.end(),
+                                  [](auto a, auto b) { return a.distance < b.distance; });
+            if (at->distance > distance)
+                *at = {u, v, distance};
         }
     };
-    auto rankAt = [&](int i) {
-        auto& e = items[i];
-        double km = e.shapes ? 111.2 * max((e.east - e.west) * cos(e.y * Rad), e.north - e.south) : 0;
-        int rank = km > 900 ? 0 : km > 390 ? 1 : km > 105 ? 2 : km > 30 ? 3 : 4;
-        if (e.category == 2 && km > 300)
-            rank = 1;
-        return min(priorities[i], rank);
+    auto offer = [&](int i, double x, double y, int rank, bool activeWater = false) {
+        float u = 0, v = 0;
+        if (locate(i, x, y, rank, activeWater, false, u, v))
+            place(i, u, v, rank, activeWater, distanceToCentre(u, v));
     };
-    for (int i = 0; i < int(items.size()); i++) {
+    // Both lists follow directory order, including the selected unnamed
+    // lake exception. Only static membership and ranks are cached.
+    bool selectedLake = chosen >= 0 && chosen < int(items.size()) && unnamedLake[chosen];
+    bool allLakes = (nameBits & 4) && (t.dist <= 42500 || selectedLake);
+    double latitudeBand = t.dist / 26000.;
+    for (auto [latitude, i, category] : (allLakes ? fixedRows : namedRows)) {
+        if (!enabled(category))
+            continue;
+        int rank = labelRanks[i];
+        if (i != chosen &&
+            (abs(latitude - t.y) > latitudeBand + .3 || rank > maxRank || (t.dist > 42500 && unnamedLake[i])))
+            continue;
         auto& e = items[i];
-        if (!enabled(e.category))
-            continue;
-        if (i >= directory.physical && e.category == 2 &&
-            (e.key.starts_with(L"basin-") || e.key == L"water-fucino"))
-            continue;
-        if (e.category == 3 && hasRoute[i])
-            continue;
         if (e.category == 3 && e.source == L"GAUGE" && !evidenceNames)
             continue;
         if (e.key == L"volcano-kameni" && state.year <= 47)
@@ -147,38 +155,40 @@ void paintNames() {
                 return (a[1].empty() || state.year >= stoi(a[1])) && (a[2].empty() || state.year <= stoi(a[2]));
             }))
             continue;
-        int rank = rankAt(i);
-        if (i != chosen) {
-            if (abs(e.y - t.y) > t.dist / 26000. + .3 || rank > maxRank)
-                continue;
-            if (e.category == 2 && t.dist > 42500 && e.en.starts_with(L"Unnamed "))
-                continue;
-            if (e.category == 2 && rank >= 4 && t.dist > 60000 &&
-                max(e.north - e.south, e.east - e.west) * 111195 < 16 * mpp)
-                continue;
-        }
+        if (i != chosen && e.category == 2 && rank >= 4 && t.dist > 60000 &&
+            max(e.north - e.south, e.east - e.west) * 111195 < 16 * mpp)
+            continue;
         offer(i, e.x, e.y, rank);
     }
     if ((nameBits & 4) && t.dist < 4100000) {
-        for (auto [i, xy] : directory.alternatives) {
-            if (slots[i] >= 0 || abs(t.y - xy.second) > t.dist / 26000. + .25)
+        for (int n : (allLakes ? allAlternates : namedAlternates)) {
+            auto [i, xy] = directory.alternatives[n];
+            if (slots[i] >= 0 || abs(t.y - xy.second) > latitudeBand + .25)
                 continue;
-            if (t.dist > 42500 && items[i].en.starts_with(L"Unnamed ") && chosen != i)
+            if (t.dist > 42500 && unnamedLake[i] && chosen != i)
                 continue;
-            offer(i, xy.first, xy.second, rankAt(i));
+            offer(i, xy.first, xy.second, labelRanks[i]);
         }
     }
     // The shared layer is cropped to the current view. Anchors follow
     // the exact curves used by the taper rasterizer, including dated routes.
     if ((nameBits & 8) && gfx.showDrainage && !state.direct && t.dist < 5200000) {
-        auto consider = [&](int id, auto& s, bool historical) {
+        double c = max(.05, cos(t.y * Rad));
+        double outer = t.dist * 2.5 / 111195 + .00001;
+        auto consider = [&](int id, const auto& s, bool historical, auto emit) {
             if (id < 0)
                 return;
             int rank = historical ? 2 : min(priorities[id], 2 + s.rank);
             if (rank > maxRank && id != chosen)
                 return;
-            double dx = remainder(s.x - t.x, 360.), dy = s.y - t.y, du = s.a - s.x, dv = s.b - s.y;
-            double c = max(.05, cos(t.y * Rad));
+            double dx = s.x - t.x, dy = s.y - t.y, du = s.a - s.x, dv = s.b - s.y;
+            // Cheap conservative bounds before the exact closest point.
+            if (abs(dy) > outer + abs(dv))
+                return;
+            if (abs(dx) > 180.)
+                dx = remainder(dx, 360.);
+            if ((abs(dx) - abs(du)) * c > outer)
+                return;
             double q = clamp(-(dx * du * c * c + dy * dv) / max(1.e-18, du * du * c * c + dv * dv), 0., 1.);
             if (hypot((dx + q * du) * c, dy + q * dv) * 111195 > t.dist * 2.5)
                 return;
@@ -186,13 +196,56 @@ void paintNames() {
                 double x = s.x + u * du, y = s.y + u * dv;
                 if (!historical && gfx.superseded(s, x, y))
                     continue;
-                offer(id, x, y, rank, false, true);
+                float px = 0, py = 0;
+                if (locate(id, x, y, rank, false, true, px, py))
+                    emit(LabelPoint{id, rank, px, py, distanceToCentre(px, py)});
             }
         };
-        for (auto n : gfx.pageReaches) {
-            auto& s = gfx.drainage[n];
-            if (s.reach && s.reach <= directory.river.size())
-                consider(directory.river[s.reach - 1], s, false);
+        auto record = [&](LabelPoint p) { place(p.id, p.u, p.v, p.rank, false, p.distance); };
+        // Use bounded scratch space even on the largest regional page.
+        // Do not reuse a result across camera, page or date changes.
+        const auto& reaches = gfx.pageReaches;
+        const auto& segments = gfx.drainage;
+        const auto& ids = directory.river;
+        constexpr size_t wave = 1024 * labelBatchSize;
+        for (size_t base = 0; base < reaches.size(); base += wave) {
+            size_t end = min(reaches.size(), base + wave);
+            unsigned count = unsigned((end - base + labelBatchSize - 1) / labelBatchSize);
+            if (labelBatches.size() < count)
+                vector<LabelBatch>(min(1024u, count + count / 2)).swap(labelBatches);
+            auto prepare = [&](unsigned batch) {
+                auto& out = labelBatches[batch];
+                out.count = 0;
+                size_t start = base + batch * labelBatchSize;
+                size_t stop = min(end, start + labelBatchSize);
+                for (size_t group = start; group < stop; group += 32) {
+                    size_t next = min(stop, group + 32);
+                    if (t.dist > 140000) {
+                        double west = 180, south = 90, east = -180, north = -90;
+                        for (size_t j = group; j < next; ++j) {
+                            auto& s = segments[reaches[j]];
+                            west = min(west, min(s.x, s.a));
+                            south = min(south, min(s.y, s.b));
+                            east = max(east, max(s.x, s.a));
+                            north = max(north, max(s.y, s.b));
+                        }
+                        if (!labelBlockVisible(west, south, east, north))
+                            continue;
+                    }
+                    for (size_t j = group; j < next; ++j) {
+                        auto& s = segments[reaches[j]];
+                        if (s.reach && s.reach <= ids.size())
+                            consider(ids[s.reach - 1], s, false,
+                                     [&](LabelPoint p) { out.points[out.count++] = p; });
+                    }
+                }
+            };
+            prepareLabels(count, prepare);
+            for (unsigned k = 0; k < count; ++k) {
+                auto& batch = labelBatches[k];
+                for (unsigned j = 0; j < batch.count; ++j)
+                    record(batch.points[j]);
+            }
         }
         for (auto k : gfx.currentPhases) {
             auto& ph = gfx.phases[k];
@@ -210,7 +263,7 @@ void paintNames() {
                 }
             // Multiple possible names do not identify one channel.
             for (auto& a : ph.links)
-                consider(id >= 0 ? id : change, a, true);
+                consider(id >= 0 ? id : change, a, true, record);
         }
     }
     if ((nameBits & 4) && !state.direct) {
@@ -225,7 +278,7 @@ void paintNames() {
                 id = directory.find(L"basin-" + lake.id);
             if (id < 0)
                 continue;
-            int rank = rankAt(id);
+            int rank = labelRanks[id];
             if (!items[id].shapes)
                 rank = (lake.box.e - lake.box.w) > 2 ? 2 : 4;
             auto put = [&](double x, double y) {
@@ -256,15 +309,16 @@ void paintNames() {
                 double h = gfx.heightAt(a, b, -1, &wet);
                 if (!gfx.camera.unproject(sx * scale, sy * scale, h * state.gain, a, b))
                     continue;
-                for (auto i : directory.nearby(a, b, 1)) {
-                    auto& e = items[i];
-                    if (e.category == 3 || !enabled(e.category) ||
-                        (e.en.starts_with(L"Unnamed ") && t.dist > 42500 && i != chosen))
-                        continue;
-                    if (e.shapes && e.east - e.west < .03 && e.north - e.south < .03)
-                        continue;
-                    offer(i, a, b, rankAt(i));
-                }
+                viewportLabels(
+                    a, b,
+                    [&](int i) {
+                        auto& e = items[i];
+                        if (e.category == 3 || !enabled(e.category) ||
+                            (e.en.starts_with(L"Unnamed ") && t.dist > 42500 && i != chosen))
+                            return false;
+                        return !(e.shapes && e.east - e.west < .03 && e.north - e.south < .03);
+                    },
+                    [&](int i) { offer(i, a, b, labelRanks[i]); });
             }
     }
     sort(names.begin(), names.end(),
@@ -276,7 +330,8 @@ void paintNames() {
     for (auto& obj : names) {
         int i = obj.id;
         auto& e = items[i];
-        Str title = entryTitle(i);
+        Str fullTitle = entryTitle(i);
+        Str title = fullTitle;
         bool anon = e.en.empty() || e.en.starts_with(L"Unnamed ");
         int size = i == chosen ? 17 : anon ? 12 : obj.rank <= 1 ? 16 : obj.rank <= 3 ? 14 : 13;
         if (anon)
@@ -291,16 +346,15 @@ void paintNames() {
             radius += size * (c >= 0x2e80 ? .52f : .304f);
         radius = min(radius, (r - l - 4) * .5f);
         bool placed = false;
-        stable_sort(obj.anchors.begin(), obj.anchors.end(), [&](auto a, auto b) {
-            auto d = [&](auto p) { return hypot(p.first - (r + l) * .5, p.second - H * .5); };
-            return d(a) < d(b);
-        });
+        stable_sort(obj.anchors.begin(), obj.anchors.end(),
+                    [](auto a, auto b) { return a.distance < b.distance; });
         for (int offset : {0, -28, 28, -54, 54}) {
             if (t.dist > 5000000 && offset && i != chosen)
                 continue;
             if (placed)
                 break;
-            for (auto [a, b] : obj.anchors) {
+            for (auto& anchor : obj.anchors) {
+                float a = anchor.x, b = anchor.y;
                 float x = clamp(a, l + radius, r - radius), y = b + offset;
                 if (y < 91 || y > H - 106 || (x - radius < 339 && y < 218))
                     continue;
@@ -321,7 +375,7 @@ void paintNames() {
                 for (auto [dx, dy] : {pair{0, 1}, pair{0, -1}, pair{1, 0}, pair{-1, 0}})
                     text(title, x - radius + dx, y - 13 + dy, radius * 2, 26, size, 0x102331, 600, true);
                 text(title, x - radius, y - 13, radius * 2, 26, size, color, 600, true);
-                hit(x - radius, y - 13, 2 * radius, 26, BookEntry + i, entryTitle(i));
+                hit(x - radius, y - 13, 2 * radius, 26, BookEntry + i, std::move(fullTitle));
                 labelled.push_back(i);
                 placed = true;
                 break;

@@ -21,6 +21,18 @@ void verifyDirectory(fs::path root) {
     log << directory.all.size() << " records, " << directory.physical << " mapped, " << directory.names.size()
         << " names, " << directory.works.size() << " hydraulic records, " << directory.changes.size()
         << " changes" << endl;
+    if (!directory.polarNotes.empty()) {
+        int index = directory.find(directory.polarNotes.begin()->first);
+        ui.bookArticle(index);
+        frame(root / L"ice-note.png");
+        ui.changeLanguage(true, false);
+        frame(root / L"ice-note-zh.png");
+        test(ui.pageState.id == index, "Bilingual static ice note");
+        ui.changeLanguage(false, false);
+        ui.action(UI::BookBack);
+        ui.action(UI::BookToggle);
+        frame();
+    }
     test(directory.physical > 0 && ui.alphabet.size() == directory.all.size(), "Complete catalogue");
     int n = 0, t = 0;
     for (auto& e : directory.all)
@@ -110,11 +122,29 @@ void verifyDirectory(fs::path root) {
     auto pages = ui.previousPages.size();
     auto id = ui.pageState.id;
     float pos = ui.pageState.scroll;
+    if (gfx.hasFloe) {
+        auto cam = state.camera;
+        int mode = state.material;
+        test(!state.march, "September is the seasonal default");
+        click(UI::MonthMarch);
+        frame(root / L"month-in-playback.png");
+        test(state.march && state.year == -2 && state.playing && state.material == mode &&
+                 state.camera.x == cam.x && state.camera.y == cam.y && state.camera.dist == cam.dist &&
+                 ui.pageState.id == id && ui.pageState.scroll == pos && pages == ui.previousPages.size(),
+             "Month switch keeps view, year, play state and reader");
+    }
     state.tick(.12);
     frame(root / L"scroll-after.png");
     test(state.playing && state.year > 0 && ui.pageState.id == id && ui.pageState.scroll == pos &&
              pages == ui.previousPages.size(),
          "Article unchanged during playback across the era");
+    if (gfx.hasFloe) {
+        test(state.march, "Playback holds the selected month");
+        click(UI::MonthSeptember);
+        frame();
+        test(!state.march && state.playing && ui.pageState.scroll == pos,
+             "September restores without resetting text");
+    }
     state.play();
     click(UI::Slider);
     frame();

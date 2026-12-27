@@ -345,6 +345,9 @@ void loadDrainage() {
 bool deltaRisk(double x, double y) const {
     return !alluvial.empty() && alluvial[globalBox.index(x, y, 14400, 7200)] != 0;
 }
+#include "channel_page.h"
+vector<unsigned> owner;
+vector<unsigned char> other, layer;
 void pageDrainage() {
     auto& t = state.camera;
     if (!showDrainage || drainage.empty() || t.dist > 5200000 || state.direct) {
@@ -369,26 +372,38 @@ void pageDrainage() {
     // A union of tapered cross sections. Store a normalized radial field,
     // not a fixed-width screen stroke. The same outer margin encloses
     // both arms at a junction. No channel depth is carved from this proxy.
-    vector<unsigned char> layer(n * n, 0);
+    layer.clear();
     datedWater.clear();
     tex[76].Reset();
     // Distinct arms of a junction contribute once each, regardless of
     // how densely the reach was digitised. Restrict fairing to contacts.
     bool closeView = span <= 2;
-    vector<unsigned> owner(closeView ? n * n : 0);
-    vector<unsigned char> other(closeView ? n * n : 0);
+    bool gpu = !closeView && setupChannels();
+    if (gpu && span == 128 && broad.source && broad.x == x && broad.y == y && broad.phases == currentPhases) {
+        pageReaches = broad.reaches;
+        tex[34] = broad.source;
+        return;
+    }
+    if (closeView) {
+        owner.resize(n * n);
+        other.assign(n * n, 0);
+    }
     vector<int> junctions;
     const double metres = span * 111195 / n;
     const double margin = min(.2, 4300. / 111195 / max(.15, cos(y * Rad)));
-    auto render = [&](const vector<DrainSegment>& pieces) {
-        for (auto& s : pieces) {
+    selectReaches(x, b, margin, gpu);
+    auto render = [&](const vector<DrainSegment>& pieces, bool reference) {
+        size_t count = reference ? localIndices.size() : pieces.size();
+        for (size_t piece = 0; piece < count; ++piece) {
+            auto& s = pieces[reference ? localIndices[piece] : piece];
             if (min(s.y, s.b) > b.n + margin || max(s.y, s.b) < b.s - margin)
                 continue;
             double wrap = round((x - s.x) / 360) * 360;
             if (min(s.x, s.a) + wrap > b.e + margin || max(s.x, s.a) + wrap < b.w - margin)
                 continue;
-            if (s.reach)
-                pageReaches.push_back(unsigned(&s - drainage.data()));
+            if (layer.empty())
+                layer.assign(n * n, 0);
+            bool masked = s.reach < maskedReach.size() && maskedReach[s.reach];
             double u = (s.x + wrap - b.w) * n / span - .5, v = (b.n - s.y) * n / span - .5;
             double du = (s.a - s.x) * n / span, dv = (s.y - s.b) * n / span;
             double aspect = max(.15, cos((s.y + s.b) * .5 * Rad));
@@ -421,7 +436,7 @@ void pageDrainage() {
                     double dist = (dx * dx + dy * dy) / (radius * radius);
                     if (dist >= 4)
                         continue;
-                    if (!currentPhases.empty() && superseded(s, lerp(s.x, s.a, f), lerp(s.y, s.b, f)))
+                    if (masked && superseded(s, lerp(s.x, s.a, f), lerp(s.y, s.b, f)))
                         continue;
                     if (dated && dist < 3) {
                         double d = hypot(dx, dy) / r;
@@ -443,7 +458,7 @@ void pageDrainage() {
                         score = static_cast<unsigned char>(score * .74);
                     if (closeView) {
                         int index = yy * n + xx;
-                        if (owner[index] && owner[index] != s.reach && min(value, score) > 0) {
+                        if (min(value, score) > 0 && owner[index] && owner[index] != s.reach) {
                             auto& second = other[index];
                             if (!second)
                                 junctions.push_back(index);
@@ -457,9 +472,9 @@ void pageDrainage() {
             }
         }
     };
-    render(drainage);
+    render(drainage, true);
     for (auto i : currentPhases)
-        render(phases[i].links);
+        render(phases[i].links, false);
     for (int k : junctions) {
         // Rounded union near actual overlaps. Never connect separated
         // channels solely because their dry margins are close.
@@ -512,5 +527,12 @@ void pageDrainage() {
     }
     if (!datedWater.empty())
         texture(76, DXGI_FORMAT_R16G16_SNORM, n, n, 4, datedWater.data());
-    texture(34, DXGI_FORMAT_R8_UNORM, n, n, 1, layer.data(), true);
+    if (!gpu && layer.empty())
+        layer.assign(n * n, 0);
+    if (!layer.empty())
+        texture(34, DXGI_FORMAT_R8_UNORM, n, n, 1, layer.data(), !gpu);
+    if (gpu)
+        widePage(x, y, span, !layer.empty());
+    if (gpu && span == 128 && datedWater.empty())
+        rememberBroad(x, y);
 }

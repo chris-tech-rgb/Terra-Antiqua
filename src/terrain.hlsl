@@ -52,6 +52,9 @@ Texture2D<float> basinSupport : register(t35);
 Texture2D<float> channelAxis : register(t34);
 Texture2D<float2> climateTerrain : register(t33);
 Texture2D<float> lakeMargin : register(t36);
+// Samples carry four model ages. The selected month is bound by the renderer.
+Texture2D<float4> seaIce : register(t77);
+Texture2D<float4> landSnow : register(t78);
 Texture2D<float2> datedWater : register(t76);
 Texture2D<float4> stageTerrain[8] : register(t68);
 SamplerState repeatX : register(s0);
@@ -374,6 +377,11 @@ float rockNoise(float2 p){
     [unroll]for(int i=0;i<5;i++){result+=(grain(p)-.5)*exp2(-.78*i);p=mul(m,p)+13.5;}
     return result;
 }
+float grainDetail(float2 p,float fine){
+    float a=rockNoise(p*.078)+.6*rockNoise(p*.008);
+    if(fine>0)a+=fine*(.56*rockNoise(p*2.25)+.26*rockNoise(p*22.5));
+    return a;
+}
 float timeSample(float4 v){
     uint k=min(2,(uint)Environment.x);
     return lerp(v[k],v[k+1],Environment.x-k);
@@ -388,14 +396,18 @@ float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
     float4 biome=lerp(lerp(older,middle,saturate((3000-Options.w)/1000.)),later,saturate((2000-Options.w)/1000.));
     float3 col=biome.rgb;
     float temp=27-.0095*ll.y*ll.y-.0055*max(0,s.z);
-    float rain=640,summer=temp+12;
+    float rain=640,summer=temp+12,reliefLapse=0;
     if(Environment.z>0){
         float2 climateCell=climateTerrain.SampleLevel(repeatX,st,0);
-        temp=lerp(temp,timeSample(meanTemp.SampleLevel(repeatX,st,0))*3276.7,climateCell.y);
-        rain=lerp(rain,timeSample(precip.SampleLevel(repeatX,st,0))*32767,climateCell.y);
+        // BIO01 and BIO10 reach the South Pole. BIO12 has a shorter footprint
+        // and three dateline columns bridged only for background appearance.
+        float thermal=saturate((84.-ll.y)*12.+.5);
+        float moistureSupport=thermal*saturate((ll.y+80.)*12.+.5);
+        temp=lerp(temp,timeSample(meanTemp.SampleLevel(repeatX,st,0))*3276.7,thermal);
+        rain=lerp(rain,timeSample(precip.SampleLevel(repeatX,st,0))*32767,moistureSupport);
         if(Environment.w>0){
-            float lapse=clamp((s.z-climateCell.x*32767.)*.0055,-12.,12.);
-            summer=lerp(summer,timeSample(warmest.SampleLevel(repeatX,st,0))*3276.7-lapse,climateCell.y);
+            reliefLapse=clamp((s.z-climateCell.x*32767.)*.0055,-12.,12.);
+            summer=lerp(summer,timeSample(warmest.SampleLevel(repeatX,st,0))*3276.7-reliefLapse,thermal);
         }else summer=temp+12;
     }
     float moisture=smoothstep(130,1250,rain-8*max(temp,0));
@@ -428,6 +440,22 @@ float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
     col=lerp(col,float3(.23,.335,.20),s.damp*.38);
     float snow=1-smoothstep(-4,4.2,summer+variation*3.1+6*slope);
     snow=max(snow,smoothstep(950,2550,s.z)*(1-smoothstep(.4,6.8,summer+variation*2.2+4*slope)));
+    // Late-summer survival uses warmth and local relief. The snow-water
+    // store is not a snow mask (it saturates in parts of eastern Siberia).
+    if(LakeArgs.y!=0 && Dates.w==0 && abs(ll.y)>20){
+        float swe=timeSample(landSnow.SampleLevel(repeatX,st,0));
+        float pack=smoothstep(.002,.065,swe);
+        float rough=variation*2.3+slope*6.;
+        float upland=smoothstep(260.,1150.,s.z);
+        float caps=pack*upland*(1-smoothstep(1.,7.,summer+rough));
+        float winter=smoothstep(20.,52.,ll.y*LakeArgs.y);
+        float cold=1-smoothstep(-7.,2.,2.*(temp-reliefLapse)-summer+rough);
+        // A coarse model cell can average away a wet mountain summit.
+        // This low-temperature upland indication is an appearance estimate.
+        float highland=smoothstep(1100.,2550.,s.z)*smoothstep(180.,950.,rain);
+        pack=max(pack,highland);
+        snow=max(snow,max(caps,winter*cold*pack*.94));
+    }
     if(ll.y< -68&&s.z>350)snow=max(snow,.96);
     if(s.kind==7)snow=max(snow,.93*smoothstep(0,30,abs(s.delta)));
     col*=1+.235*variation;
@@ -491,9 +519,16 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     float light=lerp(macroLight,.53+.75*saturate(dot(n,sun)),nearView);
     light+=clamp(dot(smoothN-dir,sun)*1.26,-.24,.25)*(1-nearView);
     float2 p=float2(ll.x+180,90-ll.y)*110.9;
-    float textureDetail=rockNoise(p*.078)+.6*rockNoise(p*.008);
     float fine=1-smoothstep(80000,510000,Grid.w);
-    if(fine>0)textureDetail+=fine*(.56*rockNoise(p*2.25)+.26*rockNoise(p*22.5));
+    float textureDetail=0;
+    // Azimuthal material coordinates have one value at the pole and meet
+    // continuously at the dateline. Blend only the decorative grain.
+    float cap=smoothstep(53.,64.,abs(ll.y));
+    if(cap<1)textureDetail=grainDetail(p,fine);
+    if(cap>0){
+        float2 polarP=float2(cos(ll.x/deg),sin(ll.x/deg))*((90.-abs(ll.y))*110.9);
+        textureDetail=lerp(textureDetail,grainDetail(polarP,fine),cap);
+    }
     float reflections=Dates.w==0?ThemeSettings.y*.01:1;
     if(Dates.w==0)textureDetail*=ThemeSettings.x*.01;
     float3 col=cover(ll,st,s,slope,textureDetail);
@@ -511,6 +546,14 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     water=lerp(water,float3(.40,.565,.74),saturate(.61*fresnel*reflections));
     water+=reflections*(float3(.175,.19,.216)*pow(glint,150)+float3(.055,.087,.105)*pow(glint,14));
     water+=textureDetail*(.012+fine*.018);
+    // Pack ice alters the appearance of marine water only. Neither the
+    // hydrological material nor the surface elevation sees a new coastline.
+    if(Dates.w==0 && LakeArgs.y!=0 && abs(ll.y)>35 && s.marine>0){
+        float concentration=timeSample(seaIce.SampleLevel(repeatX,st,0));
+        float fraction=saturate(concentration+textureDetail*.64*concentration*(1-concentration));
+        float3 pack=lerp(float3(.55,.752,.812),float3(.84,.923,.952),fraction);
+        water=lerp(water,pack+textureDetail*.055,s.marine*fraction);
+    }
     if(Dates.w==1){
         col=ramp(s.z*100/max(1,ThemeSettings.x));
         water=lerp(float3(.058,.185,.31),float3(.15,.51,.59),exp(-depth*100/(540.*max(1,ThemeSettings.y))));
