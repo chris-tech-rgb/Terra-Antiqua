@@ -16,6 +16,7 @@ cbuffer Scene : register(b0) {
     float4 Window;       // width, height, mesh count, terrain sampling level
     float4 Relief, Basin, Options, Hydro, Channels, LakeBox, LakeArgs;
     float4 StudyBox[10], StudyInfo[10], ThemeSettings, StageBox[8], StageInfo[8], EstuaryBox;
+    float4 Overlays;   // x: seasonal marine ice, independent of snow and floating ice shelves
 };
 static const float R=6371000;
 static const float deg=57.2957795131;
@@ -579,22 +580,24 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     // Pack ice alters the appearance of marine water only. Neither the
     // hydrological material nor the surface elevation sees a new coastline.
     if(Dates.w==0 && LakeArgs.y!=0 && abs(ll.y)>35 && s.marine>0){
-        float concentration=timeSample(seaIce.SampleLevel(repeatX,st,0));
-        float fraction=saturate(concentration+textureDetail*.64*concentration*(1-concentration));
-        float3 pack=lerp(float3(.55,.752,.812),float3(.84,.923,.952),fraction);
-        // R is the supplemental simulation weight, G a neighbour estimate,
-        // B unresolved water. Colour is categorical context, never a revised
-        // concentration. Source masks are spatially continuous on the sphere.
-        float4 origin=iceOrigin.SampleLevel(repeatX,st,0);
-        float context=saturate(origin.r+origin.g);
-        float contact=lakeProximity.SampleLevel(repeatX,st,0);
-        float coastal=smoothstep(0.,.85,contact);
-        float blend=lerp(fraction,concentration,context)*(1.-smoothstep(0.,.5,origin.b));
-        float3 provisional=lerp(float3(.17,.39,.48),float3(.64,.807,.87),concentration*concentration);
-        float3 shade=lerp(pack+textureDetail*.055,provisional,context);
-        float seaOnly=smoothstep(.50,1.,s.marine);
-        water=lerp(water,shade,seaOnly*blend*(1.-.9*coastal));
-        water=lerp(water,float3(.146,.254,.308),origin.b*seaOnly*.72);
+        [branch] if(Overlays.x>0){
+            float concentration=timeSample(seaIce.SampleLevel(repeatX,st,0));
+            float fraction=saturate(concentration+textureDetail*.64*concentration*(1-concentration));
+            float3 pack=lerp(float3(.55,.752,.812),float3(.84,.923,.952),fraction);
+            // R is the supplemental simulation weight, G a neighbour estimate,
+            // B unresolved water. Colour is categorical context, never a revised
+            // concentration. Source masks are spatially continuous on the sphere.
+            float4 origin=iceOrigin.SampleLevel(repeatX,st,0);
+            float context=saturate(origin.r+origin.g);
+            float contact=lakeProximity.SampleLevel(repeatX,st,0);
+            float coastal=smoothstep(0.,.85,contact);
+            float blend=lerp(fraction,concentration,context)*(1.-smoothstep(0.,.5,origin.b));
+            float3 provisional=lerp(float3(.17,.39,.48),float3(.64,.807,.87),concentration*concentration);
+            float3 shade=lerp(pack+textureDetail*.055,provisional,context);
+            float seaOnly=smoothstep(.50,1.,s.marine);
+            water=lerp(water,shade,seaOnly*blend*(1.-.9*coastal));
+            water=lerp(water,float3(.146,.254,.308),origin.b*seaOnly*.72);
+        }
         if(LakeArgs.z>0&&ll.y< -60.){
             // Broad shelf support is contextual. No grounding line or
             // dated front is implied. Preserve the marine surface.

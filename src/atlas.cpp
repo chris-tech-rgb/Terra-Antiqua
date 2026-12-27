@@ -27,6 +27,33 @@
 #include "model.h"
 double timeNow();
 #include "renderer.h"
+// Independent from the language preference and research files. A missing or
+// unrecognised value keeps the original marine ice display.
+fs::path seaIcePreference;
+void loadSeaIce() {
+    string value;
+    if (!seaIcePreference.empty())
+        ifstream(seaIcePreference) >> value;
+    gfx.showSeaIce = value != "off";
+}
+bool saveSeaIce() {
+    if (seaIcePreference.empty())
+        return true;
+    error_code error;
+    fs::create_directories(seaIcePreference.parent_path(), error);
+    if (error)
+        return false;
+    auto temp = seaIcePreference;
+    temp += L"." + to_wstring(GetCurrentProcessId()) + L".tmp";
+    ofstream out(temp);
+    out << (gfx.showSeaIce ? "on" : "off") << endl;
+    out.close();
+    if (out &&
+        MoveFileExW(temp.c_str(), seaIcePreference.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
+        return true;
+    fs::remove(temp, error);
+    return false;
+}
 #include "window.h"
 #include "gazetteer.h"
 #include "interface.h"
@@ -112,12 +139,21 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
         dirty = true;
         return 0;
     }
+    case WM_IME_STARTCOMPOSITION:
+        ui.composing = true;
+        break;
+    case WM_KILLFOCUS:
+    case WM_IME_ENDCOMPOSITION:
+        ui.composing = false;
+        break;
     case WM_KEYDOWN:
+        if (ui.edit && ui.composing && w != VK_F11)
+            break;
         if (w == VK_F11) {
             if (!(l & (1LL << 30)))
                 windowMode.toggle(h);
         } else
-            ui.key((int)w);
+            ui.key((int)w, GetKeyState(VK_CONTROL) < 0);
         dirty = true;
         return 0;
     case WM_CHAR:
@@ -138,6 +174,9 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "flow_test.h"
 #include "ocean_test.h"
 #include "mouth_test.h"
+#include "hints_test.h"
+#include "label_menu_test.h"
+#include "sea_visibility_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -189,6 +228,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         wchar_t prefs[32768];
         GetEnvironmentVariableW(L"LOCALAPPDATA", prefs, 32768);
         preferences = fs::path(prefs) / L"TerraAntiqua" / L"language.txt";
+        if (!test) {
+            seaIcePreference = preferences.parent_path() / L"sea-ice.txt";
+            loadSeaIce();
+        }
         if (fs::exists(dataRoot / L"language.tsv")) {
             rows(L"language.tsv", 2, [](auto& a) { localeText[a[0]] = a[1]; });
             string value;
@@ -206,6 +249,15 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         if (!localeText.empty() && fs::exists(researchRoot / L"directory-language.tsv"))
             rows((researchRoot / L"directory-language.tsv").wstring(), 2,
                  [](auto& a) { localeText[a[0]] = a[1]; });
+        fs::path interfaceLanguage = dataRoot / L"interface-language.tsv";
+        if (test) {
+            wchar_t path[32768] = {};
+            auto count = GetEnvironmentVariableW(L"TERRA_TEST_LANGUAGE", path, 32768);
+            if (count && count < 32768)
+                interfaceLanguage = path;
+        }
+        if (!localeText.empty() && fs::exists(interfaceLanguage))
+            rows(interfaceLanguage.wstring(), 2, [](auto& a) { localeText[a[0]] = a[1]; });
         loadCatalog();
         ui.load();
         WNDCLASSW wc{};
@@ -234,7 +286,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         ui.loadTrace();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-names") != Str::npos)
+            if (Str(command).find(L"--verify-sea-visibility") != Str::npos)
+                verifySeaVisibility(base / L"SeaIce");
+            else if (Str(command).find(L"--verify-label-menu") != Str::npos)
+                verifyLabelMenu(base / L"Labels");
+            else if (Str(command).find(L"--verify-hints") != Str::npos)
+                verifyHints(base / L"Hints");
+            else if (Str(command).find(L"--verify-names") != Str::npos)
                 verifyNames(base / L"Names");
             else if (Str(command).find(L"--verify-mouths") != Str::npos)
                 verifyMouths(base / L"Mouths");

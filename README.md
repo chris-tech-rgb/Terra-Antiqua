@@ -2,7 +2,7 @@
 
 Use the [regional research checklist](docs/regional-research.md) to plan physical studies independently of bug reports. Each question has a stable identifier. The [longer-term plan](docs/direction.md) is separate from current capabilities.
 
-With the optional research edition, open **Aa**, expand **Seabed names**, then choose a family. **Ocean depth** shades the seafloor under the same sea surface. Search the **Directory**, choose **Locate**, then draw a **Section** to sample bed elevations. **Plate boundaries** has its own switch. Showing all names leaves this structural model off unless selected. Named areas have no perimeter overlay. Mainland reading entries have no map marker.
+With the optional research edition, open **Aa / Map labels**, expand **Seafloor relief** under **Natural names**, then choose a family. **Ocean depth** shades the seafloor under the same sea surface. Search the **Directory**, choose **Locate**, then draw a **Section** to sample bed elevations. **Plate boundaries** has its own switch. Showing all names leaves this structural model off unless selected. Named areas have no perimeter overlay. Mainland reading entries have no map marker.
 
 See [undersea data](docs/undersea.md), [plates](docs/plates.md), [marine ice support](docs/sea-ice.md), [lower Yellow River outlets](docs/yellow-mouths.md) and [edition extensions](docs/editions.md).
 
@@ -12,15 +12,15 @@ Natural view uses modelled vegetation, pollen-based forest estimates, terrain, w
 
 ## Follow water and inspect relief
 
-**Flow** (F) opens a left panel. Choose a river or lake on the globe, open a directory entry and choose **Water connections**, or try an example and press **Locate**. Light blue marks contributing reaches, gold the selection and orange the receiving system. A contact row takes you to its coordinates. Lower entries switch to the connected feature. Violet traces a period system with lighter possible routes. These are [directed reach connections](docs/drainage-links.md). Their footprint is not a watershed. Unlinked rivers, uncertain old outlets and potential divides remain open questions.
+**Water flow** (F) opens a left panel. Choose a river or lake on the globe, open a directory entry and choose **Water connections**, or try an example and press **Locate**. Light blue marks contributing reaches, gold the selection and orange the receiving system. A contact row takes you to its coordinates. Lower entries switch to the connected feature. Violet traces a period system with lighter possible routes. These are [directed reach connections](docs/drainage-links.md). Their footprint is not a watershed. Unlinked rivers, uncertain old outlets and potential divides remain open questions.
 
-**Section** (T) lets you click A and B on the globe. Drag to pan between clicks. Scrub the plot or use its minus and plus buttons to move the gold marker. Lock the height range around one station for the same 50 m scale across dates. Higher and lower elevations then fall outside the plot. A new section clears this lock. Close with Escape and reopen with T to resume. **New section** clears both points. The automatic profile at a single site remains available. The [sampling notes](docs/section-data.md) explain water levels, missing depths and reference grids.
+**Terrain section** (T) lets you click A and B on the globe. Drag to pan between clicks. Scrub the plot or use its minus and plus buttons to move the gold marker. Lock the height range around one station for the same 50 m scale across dates. Higher and lower elevations then fall outside the plot. A new section clears this lock. Close with Escape and reopen with T to resume. **Start again** clears both points. The automatic profile at a single site remains available. The [sampling notes](docs/section-data.md) explain water levels, missing depths and reference grids.
 
 Try western Lake Geneva at 6.1333° E, 46.2046° N. Compare the lower Yellow River around 116.08° E, 36.5° N at 50 BCE, 50 CE and 120 CE. At Lake Fucino, draw across the depression from 13.424° E to 13.676° E at 42.005° N and compare 100 BCE with 300 CE. These examples require matching optional research tables. The reader can remain open while the tools update.
 
 ## Seasonal views and map images
 
-With the [seasonal pack](docs/sea-ice.md) installed, choose **March** or **September** beside the year. Natural opens in September. It shows opposite seasonal conditions in the northern and southern high latitudes. A different month does not change the river network, lake level, year or open reference article. See [ice evidence](docs/land-ice.md) for point evidence and [climate grid coverage](docs/climate.md) for field limits.
+With the [seasonal pack](docs/sea-ice.md) installed, choose **March** or **September** beside the year. Natural opens in September. **Aa → Map overlays → Sea ice cover** controls marine ice shading. The setting defaults to on and is saved separately from language. Land snow, glaciers and ice shelves remain visible when it is off. It shows opposite seasonal conditions in the northern and southern high latitudes. A different month does not change the river network, lake level, year or open reference article. See [ice evidence](docs/land-ice.md) for point evidence and [climate grid coverage](docs/climate.md) for field limits.
 
 Use **PNG** on the right or **Ctrl+E** to save the current map. Choose a new file name. The export adds the current key and short credits outside the viewport. The visible map may contain a model year or interval different from the calendar date in the header. Read the local sources before citing a shoreline. No search text, book pages or desktop content are captured. Playback resumes after the dialog. The image is a perspective view and carries no georeferencing. Check source terms before redistributing a view.
 
@@ -100,7 +100,7 @@ Reading or following an internal link keeps the camera, time and playback. Use *
 
 ## Using the globe
 
-- With the [optional physical geography pack](docs/engineering.md), select **Aa** on the right for ten categories of names. **L** toggles your selection. Names are off at launch. They are contemporary orientation aids.
+- With the [optional physical geography pack](docs/engineering.md), open **Aa / Map labels** on the right. **Natural names → Select all** includes the ten surface categories and the installed seafloor classes. **Show all labels** also selects human place names and evidence annotations. **L** toggles your selection. See [key cues and map labels](docs/controls.md). Names are off at launch. They are contemporary orientation aids.
 - **R** toggles [estimated channels and banks](docs/water-surfaces.md). Matched river segments use broad width references. Unmatched ones use schematic sizes. Green shading indicates possible riparian moisture. Evidence uses broken strokes and the sample-only setting hides the inferred axes. Open [river and lake evidence](docs/hydro-notes.md) for the distinction between a dated location and an estimated regional change.
 - The optional engineering pass screens selected cuts, raised fill, altered water bodies and mining anomalies globally. It applies sparse edits to the same source samples used for terrain, shore distances and profiles. The [rebuild guide](docs/engineering.md) describes selection effects, licences and gaps.
 
@@ -114,7 +114,7 @@ Each launch fills the monitor under the pointer, including the taskbar area. **F
 - **Space** plays or pauses. Cycle the speed control through 1, 10, 50, 100 and 250 years per second. Playback stops at 500 CE. Starting again returns to 1000 BCE. Drag the slider or step with **Left / Right**. The calendar has 1,500 positions and skips year zero.
 - **Select the year** to type a positive number. Choose BCE or CE using the era button or **B / C** while editing. Press **Enter** to apply.
 - **C** outside text entry pauses playback and swaps the current date with the date shown at the right end of the timeline. The initial comparison year is 1000 BCE. To compare any pair, select the first date, press **C**, select the second date and press **C** again. Subsequent presses alternate between the pair.
-- **H** hides the controls. **Esc** restores hidden controls, cancels an edit or closes a panel. Settings adjusts vertical exaggeration. Numeric heights and profile values stay in unexaggerated metres.
+- **H** hides the controls except for a compact reminder of the active keys. **Esc** restores hidden controls, cancels an edit or closes a panel. Settings adjusts vertical exaggeration. Numeric heights and profile values stay in unexaggerated metres.
 
 ## Reading the reconstruction
 

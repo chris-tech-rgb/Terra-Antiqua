@@ -66,18 +66,20 @@ void naturalKey() {
     keyItems({tr(L"Open water"), 0x0E354D}, {tr(L"Wooded land"), 0x2D4A3F});
     keyItems({tr(L"Open vegetation"), 0x808044}, {tr(L"Dry ground"), 0xCAA576});
     keyItems({tr(L"Exposed rock"), 0x837465}, {tr(L"Land snow and ice"), 0xEEF4F9});
-    if (gfx.hasFloe)
-        keyItems({tr(L"Sea ice") + L"   ·   " + tr(state.march ? L"March" : L"September"), 0xD7E9EE});
+    if (gfx.hasFloe && gfx.showSeaIce)
+        keyItems({tr(L"Sea ice cover") + L"   ·   " + tr(state.march ? L"March" : L"September"), 0xD7E9EE});
     if (gfx.hasIceSupport && state.camera.y - state.camera.dist / 80000. < -60) {
         keyItems({tr(L"Possible ice shelf"), 0xD1E1EF});
-        para(tr(L"Shelf tint uses broad modern support. Ancient edges are unknown. Neighbouring seas guide "
-                L"gaps."),
+        para(tr(L"Shelf tint uses broad modern support. Ancient edges are unknown. Ice shelves are separate "
+                L"from seasonal sea ice."),
              muted, 12);
     }
     para(tr(L"Colours blend modelled vegetation, moisture and terrain. Seasonal snow is estimated from coarse "
             L"climate and local temperatures."),
          muted, 13);
-    if (!gfx.marineContext.empty()) {
+    if (gfx.hasFloe && !gfx.showSeaIce) {
+        para(tr(L"Sea ice cover hidden. Water colour cannot establish ice-free conditions."), gold, 13);
+    } else if (!gfx.marineContext.empty()) {
         keyItems({tr(L"Supplemental ice estimate"), 0x477F94}, {tr(L"No marine estimate"), 0x213D4B});
         para(tr(L"Blue-grey ice tint uses a second model or adjacent cells. The grid spans hundreds of "
                 L"kilometres. Colour changes at lake mouths cannot locate ice edges."),
@@ -266,7 +268,7 @@ void overlayKey(int mode) {
                      : mode == 3 ? 0x30B0DB
                      : mode == 9 ? 0x40BBC1
                                  : 0x1D5D8C;
-        keyItems({tr(printing ? L"Indicative rivers" : L"Indicative rivers  /  R"), c,
+        keyItems({tr(printing || !globeKeys() ? L"Indicative rivers" : L"Indicative rivers  /  R"), c,
                   mode == 3 ? KeyMark::Dashes : KeyMark::River});
         para(tr(L"Widths are indicative. Dated routes replace some reference reaches. Gaps do not establish "
                 L"dry ground."),

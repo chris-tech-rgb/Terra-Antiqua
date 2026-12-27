@@ -29,7 +29,7 @@ struct Renderer {
     map<pair<int, int>, ComPtr<IDWriteTextFormat>> fonts;
     int width = 0, height = 0;
     int active = -2, area = -2, scenario = -2, iceIdx = -2;
-    bool warp = false, hasFloe = false, hasIceSupport = false;
+    bool warp = false, hasFloe = false, hasIceSupport = false, showSeaIce = true;
     static constexpr unsigned nearGrid = 896, farGrid = 480;
     vector<short> heights, datum, old, waterLevel, iceDelta;
     vector<unsigned char> wet, transitions;
@@ -509,6 +509,7 @@ struct Renderer {
         args.window.w = float(state.contourMetres);
         auto controls = state.themeSettings();
         args.themeSettings = {controls[0], controls[1], controls[2], controls[3]};
+        args.overlays = {double(showSeaIce), 0, 0, 0};
         ctx->UpdateSubresource(constants.Get(), 0, nullptr, &args, 0, 0);
         ctx->OMSetRenderTargets(1, target.GetAddressOf(), depthView.Get());
         ctx->ClearDepthStencilView(depthView.Get(), D3D11_CLEAR_DEPTH, 0, 0);

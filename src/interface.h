@@ -144,6 +144,7 @@ struct UI {
         TraceBack,
         TraceView,
         CutRange = 150,
+        SeaIceSwitch = 151,
         TraceRow = 40000,
         Layer = 100,
         Tab = 160,
@@ -301,10 +302,12 @@ struct UI {
     void glyph(int id, float x, float y, float w, float h, const wchar_t* s, Str hint, bool on = false) {
         button(id, x, y, w, h, s, on, 16, 1, hint);
     }
+    float testDpi = 0;
+    bool composing = false;
     void setup() {
         W = float(gfx.width);
         H = float(gfx.height);
-        float dpi = float(GetDpiForWindow(gfx.hwnd)) / 96.f;
+        float dpi = testDpi > 0 ? testDpi : float(GetDpiForWindow(gfx.hwnd)) / 96.f;
         scale = min({W / 1190.f, H / 730.f, max(1.35f, dpi)});
         W /= scale;
         H /= scale;
@@ -321,27 +324,30 @@ struct UI {
     }
 #include "map_menu.h"
 #include "reference.h"
+#include "shortcuts.h"
     bool exportRequested = false, printing = false;
     void toolbar() {
-        float x = W / 2 - 180;
+        bool brand = W >= 1330;
         if (state.camera.dist < 4000000)
-            box(17, 18, 211, 44, 12, base, .85f);
+            box(17, 18, brand ? 211.f : 44.f, 44, 12, base, .85f);
         dot(39, 40, 13, gold, true);
         dot(39, 40, 9, gold, true, .5f);
         line(23, 46, 55, 34, gold, 1.6f);
         dot(51, 35, 2.6f, gold);
-        text(L"Terra Antiqua", 66, 15, 210, 48, 24, white, 2);
-        float toolsW = min(192.f, min(W * .5f, W - (windowMode.full ? 402 : 326) - 270) - 398);
-        box(236, 18, toolsW, 44, 11, base, .96f, true);
-        button(TraceTool, 240, 22, toolsW * .51f - 4, 36, tr(L"Flow"), panel == Trace, 14, 600,
-               tr(L"Water connections  /  F"));
-        button(CutTool, 236 + toolsW * .51f, 22, toolsW * .49f - 4, 36, toolsW < 149 ? L"A–B" : tr(L"Section"),
-               panel == Transect, 14, 600, tr(L"Draw a section  /  T"));
+        if (brand)
+            text(L"Terra Antiqua", 66, 15, 210, 48, 24, white, 2);
+        float tx = brand ? 236.f : 69.f;
+        box(tx, 18, 244, 44, 11, base, .96f, true);
+        toolButton(TraceTool, tx + 4, 105, tr(L"Water flow"), 'F', panel == Trace);
+        toolButton(CutTool, tx + 110, 130, tr(L"Terrain section"), 'T', panel == Transect);
         mapToggle();
-        x = W - (windowMode.full ? 402 : 326);
-        box(x - 102, 18, 94, 44, 12, base, .95f, true);
-        button(BookToggle, x - 100, 22, 90, 36, tr(L"Directory"), bookOpen, 14, 600,
-               tr(L"Geographic directory  /  Ctrl+F"));
+        float x = W - (windowMode.full ? 402 : 326);
+        box(x - 102, 18, 94, 44, 12, bookOpen ? active : hot == BookToggle ? raised : base, .95f, true);
+        text(tr(L"Directory"), x - 100, 18, 90, directoryKeys() ? 22.f : 44.f, 14, bookOpen ? gold : white, 600,
+             true);
+        if (directoryKeys())
+            keycap(x - 97, 40, 84, L"Ctrl+F  " + tr(L"Find"), 'F', true, 11);
+        hit(x - 100, 20, 90, 40, BookToggle, tr(L"Directory"));
         box(x, 18, 258, 44, 12, base, .95f, true);
         button(Explore, x + 5, 23, 88, 34, tr(L"Explore"),
                panel == Tours || panel == Places || panel == Site || panel == Case);
@@ -354,40 +360,69 @@ struct UI {
             glyph(MinimizeApp, x + 2, 23, 34, 34, L"\uE921", tr(L"Minimize"));
             x += 38;
         }
-        glyph(Screen, x + 2, 23, 34, 34, windowMode.full ? L"\uE73F" : L"\uE740",
-              tr(windowMode.full ? L"Exit full screen  /  F11" : L"Full screen  /  F11"));
-        if (windowMode.full)
-            glyph(ExitApp, x + 40, 23, 34, 34, L"\uE8BB", tr(L"Close Terra Antiqua  /  Alt+F4"));
-        x = W - 64 - (bookOpen ? panelW + 10 : 0);
-        float y = (H - 281) * .5f;
-        box(x, y - 53, 44, 44, 12, base, .96f, true);
-        button(NameMenu, x + 3, y - 49, 38, 36, L"Aa",
-               panel == Names || nameBits != 0 || portNames || evidenceNames || oceanBits || platesOn, 16, 600,
-               tr(L"Geographic names  /  L"));
-        box(x, y, 44, 268, 13, base, .93f, true);
-        glyph(Home, x + 4, y + 4, 36, 36, L"\uE774", tr(L"Globe  /  Home"));
-        y -= 37;
-        line(x + 10, y + 82, x + 34, y + 82, stroke);
-        glyph(In, x + 4, y + 87, 36, 36, L"\uE710", tr(L"Zoom in"));
-        glyph(Out, x + 4, y + 124, 36, 36, L"\uE738", tr(L"Zoom out"));
-        line(x + 10, y + 165, x + 34, y + 165, stroke);
-        glyph(TiltUp, x + 4, y + 169, 36, 36, L"\uE70E", tr(L"Tilt towards horizon"));
-        text(decimal(state.camera.tilt, 0) + L"°", x, y + 204, 44, 22, 12, gold, 600, true);
-        glyph(TiltDown, x + 4, y + 225, 36, 36, L"\uE70D", tr(L"Tilt down"));
-        box(x, y + 315, 44, 39, 11, base, .96f, true);
-        button(ExportMap, x + 1, y + 317, 42, 35, L"PNG", false, 13, 600, tr(L"Export map as PNG  /  Ctrl+E"));
-        button(North, x + 4, y + 263, 36, 36, L"N", false, 15, 600, tr(L"North up  /  overhead"));
+        if (windowMode.full) {
+            text(L"\uE73F", x + 1, 18, 32, 23, 14, white, 1, true);
+            text(L"\uE8BB", x + 37, 18, 35, 23, 14, white, 1, true);
+            keycap(x, 40, 31, L"F11", VK_F11, false, 11);
+            keycap(x + 33, 40, 43, L"Alt+F4", VK_F4, false, 10);
+            hit(x, 19, 33, 41, Screen, tr(L"Exit full screen  /  F11"));
+            hit(x + 33, 19, 43, 41, ExitApp, tr(L"Close Terra Antiqua  /  Alt+F4"));
+        } else
+            glyph(Screen, x + 2, 23, 34, 34, L"\uE740", tr(L"Full screen  /  F11"));
+        x = W - 99 - (bookOpen ? panelW + 10 : 0);
+        float y = (H - 300) * .5f;
+        bool names =
+            panel == Names || nameBits || portNames || waterworkNames || evidenceNames || oceanBits || platesOn;
+        box(x, y - 56, 82, 48, 10, hot == NameMenu ? raised : names ? active : base, .96f, true);
+        text(L"Aa", x, y - 54, 82, 22, 16, names ? gold : white, 600, true);
+        text(tr(L"Map labels"), x, y - 33, 82, 21, 12, white, 600, true);
+        hit(x, y - 56, 82, 48, NameMenu);
+        box(x, y, 82, 258, 12, base, .96f, true);
+        auto nav = [&](int id, float dy, const wchar_t* icon, const wchar_t* label, int k, const wchar_t* cap) {
+            if (hot == id)
+                box(x + 3, y + dy, 76, 34, 7, raised);
+            text(icon, x + 2, y + dy, globeKeys() ? 23.f : 78.f, 34, 15, white, 1, true);
+            if (globeKeys())
+                keycap(x + 25, y + dy + 7, 55, cap, k, false, 11);
+            hit(x + 3, y + dy, 76, 34, id, tr(label));
+        };
+        nav(Home, 4, L"\uE774", L"Globe", VK_HOME, L"Home");
+        line(x + 10, y + 41, x + 72, y + 41, stroke);
+        nav(In, 45, L"\uE710", L"Zoom in", VK_OEM_PLUS, L"+ = Num+");
+        nav(Out, 81, L"\uE738", L"Zoom out", VK_OEM_MINUS, L"− Num−");
+        if (globeKeys()) {
+            markKey(VK_ADD);
+            markKey(VK_SUBTRACT);
+        }
+        line(x + 10, y + 119, x + 72, y + 119, stroke);
+        nav(TiltUp, 123, L"\uE70E", L"Tilt towards horizon", VK_UP, L"↑");
+        text(decimal(state.camera.tilt, 0) + L"°", x, y + 157, 82, 21, 12, gold, 600, true);
+        nav(TiltDown, 178, L"\uE70D", L"Tilt down", VK_DOWN, L"↓");
+        line(x + 10, y + 215, x + 72, y + 215, stroke);
+        button(North, x + 3, y + 219, 76, 34, tr(L"North up"), false, 13, 600, tr(L"North up  /  overhead"));
+        box(x, y + 266, 82, 48, 10, hot == ExportMap ? raised : base, .96f, true);
+        text(L"PNG", x, y + 268, 82, canExportKey() ? 21.f : 44.f, 13, white, 600, true);
+        if (canExportKey())
+            keycap(x + 10, y + 290, 62, L"Ctrl+E", 'E', true);
+        hit(x, y + 266, 82, 48, ExportMap, tr(L"Export map"));
     }
     void timeline() {
-        float w = min(gfx.hasFloe ? 1074.f : 922.f, W - 170), x = (W - w) / 2, y = H - 78;
+        float w = min(gfx.hasFloe ? 1074.f : 922.f, W - 170), x = (W - w) / 2, y = H - 100;
         box(x, y, w, 62, 15, base, .97f, true);
-        dot(x + 32, y + 31, 19, hot == Start ? 0xffe3b2 : gold);
-        text(state.playing ? L"\uE769" : L"\uE768", x + 13, y + 11, 39, 40, 15, 0x172734, 1, true);
-        hit(x + 10, y + 9, 44, 44, Start, tr(L"Play or pause  /  Space"));
+        float cy = y + (globeKeys() ? 21 : 31);
+        dot(x + 32, cy, 16, hot == Start ? 0xffe3b2 : gold);
+        text(state.playing ? L"\uE769" : L"\uE768", x + 13, cy - 19, 39, 38, 14, 0x172734, 1, true);
+        if (globeKeys())
+            keycap(x + 10, y + 39, 44, tr(L"Space"), VK_SPACE, false, 11);
+        hit(x + 10, y + 5, 44, 54, Start, tr(state.playing ? L"Pause" : L"Play"));
         button(Rate, x + 56, y + 13, 68, 36, to_wstring(state.rate()) + tr(L" yr/s"), false, 13, 600,
                tr(L"Change playback speed"));
         line(x + 130, y + 16, x + 130, y + 46, stroke);
-        glyph(Prev, x + 135, y + 13, 30, 36, L"\uE76B", tr(L"Previous year"));
+        if (globeKeys()) {
+            keycap(x + 137, y + 21, 25, L"←", VK_LEFT);
+            hit(x + 135, y + 13, 30, 36, Prev, tr(L"Previous year"));
+        } else
+            glyph(Prev, x + 135, y + 13, 30, 36, L"\uE76B", tr(L"Previous year"));
         box(x + 166, y + 13, 105, 36, 7, invalid ? 0x783f34 : edit == 1 ? active : raised, 1);
         float number = x + (chinese ? 218 : 167), era = x + (chinese ? 166 : 219);
         text(edit == 1 ? typed + L"|" : to_wstring(abs(state.year)), number, y + 12, 53, 36, 18, white, 600,
@@ -395,9 +430,16 @@ struct UI {
         hit(number, y + 13, 52, 36, Year, tr(L"Enter year, then press Enter"));
         button(Era, era, y + 13, 52, 36, tr((edit == 1 ? ce : state.year > 0) ? L"CE" : L"BCE"), false, 13, 600,
                tr(L"Switch era"));
-        glyph(Next, x + 272, y + 13, 30, 36, L"\uE76C", tr(L"Next year"));
+        if (globeKeys()) {
+            keycap(x + 274, y + 21, 25, L"→", VK_RIGHT);
+            hit(x + 272, y + 13, 30, 36, Next, tr(L"Next year"));
+        } else
+            glyph(Next, x + 272, y + 13, 30, 36, L"\uE76C", tr(L"Next year"));
         if (gfx.hasFloe) {
-            Str tip = tr(L"Typical ice and snow in Natural Earth. The year and the water boundary stay fixed.");
+            Str tip =
+                tr(gfx.showSeaIce
+                       ? L"Typical ice and snow in Natural Earth. The year and the water boundary stay fixed."
+                       : L"Typical month. Sea ice cover is hidden. The year and water boundary stay fixed.");
             button(MonthMarch, x + 308, y + 13, 55, 36, tr(L"March"), state.march, 12, 600, tip);
             button(MonthSeptember, x + 367, y + 13, 83, 36, tr(L"September"), !state.march, 12, 600, tip);
         }
@@ -417,8 +459,14 @@ struct UI {
         text(labelYear(500), end - 66, y + 34, 86, 19, 11, muted, 600, true);
         hit(trackX - 9, y + 5, trackW + 18, 52, Slider);
         int other = state.bookmark == state.year ? (state.year == -1000 ? 500 : -1000) : state.bookmark;
-        button(Compare, x + w - 118, y + 13, 107, 36, L"⇄  " + labelYear(other), false, 13, 600,
-               tr(L"Swap dates  /  C"), true);
+        box(x + w - 118, y + 13, 107, 36, 7, hot == Compare ? raised : base, 1, true);
+        if (globeKeys())
+            keycap(x + w - 112, y + 21, 21, L"C", 'C');
+        Str swapped = L"⇄ " + labelYear(other);
+        float swapW = globeKeys() ? 81.f : 107.f;
+        text(swapped, x + w - 11 - swapW, y + 13, swapW, 36, cueWidth(swapped, 12) > swapW ? 11 : 12, white,
+             600, true);
+        hit(x + w - 118, y + 13, 107, 36, Compare, tr(L"Swap dates"));
         if (invalid) {
             box(x + 100, y - 42, 268, 34, 7, 0x723829, 1);
             text(tr(L"Enter 1–1000 BCE or 1–500 CE"), x + 100, y - 42, 268, 34, 13, white, 600, true);
@@ -486,8 +534,8 @@ struct UI {
             if (gfx.maskIndex())
                 s = tr(L"Generalised coast") + L"   ·   " + labelYear(state.year);
             s += L"    /    " + decimal(state.gain, 1) + L"×";
-            box(W - 386, H - 118, 366, 30, 8, base, .9f);
-            text(s, W - 378, H - 118, 350, 30, 13, mint, 600, true);
+            box(W - 386, H - 143, 366, 30, 8, base, .9f);
+            text(s, W - 378, H - 143, 350, 30, 13, mint, 600, true);
             return;
         }
         float x = 20, y = 82;
@@ -607,8 +655,12 @@ struct UI {
         setup();
         buttons.clear();
         clipBottom = 0;
-        if (hidden)
+        shownKeys.fill(false);
+        cueOverflow = false;
+        if (hidden) {
+            keyStrip();
             return;
+        }
         if (panel == Point)
             profile(true);
         if (panel == Transect)
@@ -629,9 +681,10 @@ struct UI {
             bookDrawer();
         if (mapOpen)
             drawMaps();
+        keyStrip();
         if (!hint.empty() && !drag && !edit && !mapOpen) {
             float w = min(370.f, max(110.f, float(hint.size()) * (chinese ? 14.2f : 7.4f) + 24));
-            float x = clamp(mx - w / 2, 6.f, W - w - 6), y = my > H - 70 ? my - 46 : my + 23;
+            float x = clamp(mx - w / 2, 6.f, W - w - 6), y = my > H - 100 ? my - 46 : my + 23;
             box(x, y, w, 30, 7, 0x263848, 1, true);
             text(hint, x + 8, y, w - 16, 30, 13, white, 400, true);
         }

@@ -143,24 +143,24 @@ void mapToggle() {
     float x = cx - 153;
     const auto& t = themes()[state.material];
     box(x, 18, 306, 44, 12, mapOpen || hot == MapPicker ? raised : base, .97f, true);
-    text(L"\uE81E", x + 9, 18, 32, 44, 17, gold, 1, true);
+    if (toolKeys() || mapCloseKey())
+        keycap(x + 12, 30.5f, 25, L"M", 'M');
+    else
+        text(L"\uE81E", x + 9, 18, 32, 44, 17, gold, 1, true);
     text(tr(L"Maps"), x + 44, 18, 57, 44, 14, muted, 600);
     line(x + 95, 30, x + 95, 50, stroke, 1);
     text(tr(t.title), x + 110, 17, 168, 40, 14, white, 600);
     mapStrip(t, x + 110, 53, 80, 2.5f);
     text(mapOpen ? L"\uE70E" : L"\uE70D", x + 267, 18, 33, 44, 14, mint, 1, true);
-    hit(x, 18, 306, 44, MapPicker, tr(L"Map menu  /  M"));
+    hit(x, 18, 306, 44, MapPicker, tr(L"Maps"));
 }
-void drawMaps() {
-    constexpr float w = 848, step = 60, cell = 268;
-    float x = (W - w) * .5f, y = 72;
-    const wchar_t* names[] = {L"Views and water", L"Landforms", L"Climate and vegetation"};
-    vector<int> groups[3];
+static constexpr const wchar_t* mapFamilies[] = {L"Views and water", L"Landforms", L"Climate and vegetation"};
+int collectMaps(vector<int> (&groups)[3]) {
     const auto& catalog = themes();
     int longest = 0;
     for (int i = 0; i < int(catalog.size()); ++i) {
         const auto& t = catalog[i];
-        Str match = tr(t.title) + L" " + tr(t.measure) + L" " + t.title + L" " + tr(names[t.group]);
+        Str match = tr(t.title) + L" " + tr(t.measure) + L" " + t.title + L" " + tr(mapFamilies[t.group]);
         if (!mapQuery.empty() && lower(match).find(lower(mapQuery)) == Str::npos)
             continue;
         groups[t.group].push_back(i);
@@ -168,6 +168,18 @@ void drawMaps() {
     }
     mapPages = max(1, (longest + 5) / 6);
     mapPage = clamp(mapPage, 0, mapPages - 1);
+    matchedMaps.clear();
+    for (auto& g : groups)
+        for (int j = mapPage * 6; j < (int)g.size() && j < mapPage * 6 + 6; ++j)
+            matchedMaps.push_back(g[j]);
+    return longest;
+}
+void drawMaps() {
+    constexpr float w = 848, step = 60, cell = 268;
+    float x = (W - w) * .5f, y = 72;
+    vector<int> groups[3];
+    const auto& catalog = themes();
+    int longest = collectMaps(groups);
     int rows = max(1, min(6, longest - mapPage * 6));
     float height = 128 + step * rows;
     box(x - 5, y + 5, w + 10, height + 7, 19, 0x02080d, .36f);
@@ -188,14 +200,12 @@ void drawMaps() {
              true);
         glyph(MapLater, x + 723, y + 13, 34, 34, L"\uE76C", tr(L"Next maps"));
     }
-    matchedMaps.clear();
     for (int g = 0; g < 3; ++g) {
         float u = x + 16 + (cell + 6) * g;
-        text(tr(names[g]), u + 8, y + 58, cell - 42, 26, 13, mint, 600);
+        text(tr(mapFamilies[g]), u + 8, y + 58, cell - 42, 26, 13, mint, 600);
         text(to_wstring(groups[g].size()), u + cell - 36, y + 58, 34, 26, 13, pale, 600, true);
         for (int j = 0; j < 6 && j + mapPage * 6 < (int)groups[g].size(); ++j) {
             int i = groups[g][j + mapPage * 6], id = Layer + i;
-            matchedMaps.push_back(i);
             float v = y + 91 + j * step;
             auto& t = catalog[i];
             bool on = state.material == i;

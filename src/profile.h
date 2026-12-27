@@ -315,6 +315,11 @@ void environmentNote() {
                    (!wet && (abs(gy) > 20 || gfx.packAt(gx, gy, false) > .001))) {
             double value = gfx.packAt(gx, gy, wet != 0);
             tag(tr(L"Ice and snow") + L"   ·   " + tr(state.march ? L"March" : L"September"));
+            if (wet && (state.material != 0 || !gfx.showSeaIce))
+                para(tr(state.material != 0
+                            ? L"This map does not draw sea ice. Model values remain available."
+                            : L"Sea ice cover hidden. Water colour cannot establish ice-free conditions."),
+                     gold, 13);
             auto origin = gfx.provenance(gx, gy);
             if (wet && gfx.shelfAt(gx, gy))
                 para(tr(L"Possible floating shelf. Ancient front and ice thickness unknown."), mint, 13);
@@ -336,7 +341,7 @@ void environmentNote() {
                                              : L"Model mean zero. Local freezing is unresolved."),
                              mint, 13);
                     else
-                        para(tr(L"Regional marine ice fraction") + L"   " +
+                        para(tr(L"Sea ice concentration") + L"   " +
                                  (value < .005 ? Str(L"<1") : decimal(value * 100., 0)) + L"%",
                              mint, 13);
                     if (origin.footprint < .25)
@@ -345,9 +350,9 @@ void environmentNote() {
                              muted, 13);
                 }
             } else if (wet && gfx.iceUnsupported(gx, gy))
-                para(tr(L"No local marine cell. Nearby ice guides colour where supported."), gold, 13);
+                para(tr(L"No local marine cell. Only a neighbouring estimate may be available."), gold, 13);
             else
-                para(wet ? tr(L"Regional marine ice fraction") + L"   " + decimal(value * 100., 0) + L"%"
+                para(wet ? tr(L"Sea ice concentration") + L"   " + decimal(value * 100., 0) + L"%"
                          : tr(L"Regional snow water equivalent") + L"   " + decimal(value * 1000., 0) + L" mm",
                      mint, 13);
             if (value < .0005 &&

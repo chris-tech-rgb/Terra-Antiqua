@@ -320,7 +320,7 @@ void options() {
     command(ResetGain, tr(L"Use true scale"), state.gain == 1);
     tag(tr(L"Navigation"));
     para(tr(L"Drag to rotate the globe. Scroll to zoom. Right-drag or Shift-drag to tilt and orbit. Click the "
-            L"ground to inspect a grid cell."));
+            L"ground with Ctrl held to inspect a grid cell. Click a feature to read its entry."));
     para(tr(L"Space plays or pauses. Left and right step through years. Select the year to type, use the era "
             L"button and press Enter. C swaps dates. F11 toggles full screen. H hides controls. Esc returns."),
          muted);
@@ -345,29 +345,24 @@ void beginClip() {
     top -= scroll;
 }
 void drawer() {
-    panelH = H - panelY - 96;
+    panelH = H - panelY - 112;
     box(panelX, panelY, panelW, panelH, 15, base, .98f, true);
     hit(panelX, panelY, panelW, panelH, None);
-    const wchar_t* names[] = {L"",
-                              L"Explore",
-                              L"Explore",
-                              L"Research library",
-                              L"Settings",
-                              L"Map key",
-                              L"Evidence",
-                              L"Research library",
-                              L"Location",
-                              L"Landscape",
-                              L"Geographic names",
-                              L"Water connections",
-                              L"Terrain section"};
+    const wchar_t* names[] = {
+        L"",           L"Explore",           L"Explore",          L"Research library", L"Settings",
+        L"Map key",    L"Evidence",          L"Research library", L"Location",         L"Landscape",
+        L"Map labels", L"Water connections", L"Terrain section"};
     bool back = panel == Site || panel == Study || panel == Case;
     if (back)
         glyph(Back, left() - 6, panelY + 8, 32, 34, L"\uE72B", tr(L"Back"));
     text(tr(names[panel]), left() + (back ? 32 : 0), panelY + 7, width() - 65, 38, 18, white, 600);
     if (panel == Key)
-        button(MapPicker, left() + width() - 169, panelY + 10, 125, 30, tr(L"Choose map"), false, 13, 600,
-               tr(L"Map menu  /  M"), true);
+        button(MapPicker, left() + width() - 206, panelY + 10, 125, 30, tr(L"Choose map"), false, 13, 600,
+               tr(L"Maps"), true);
+    if (panel == Names && globeKeys())
+        keycap(left() + width() - 173, panelY + 16, 90, L"L  " + tr(L"Toggle names"), 'L', false, 11);
+    if (closeLeftKey())
+        keycap(left() + width() - 75, panelY + 16, 34, L"Esc", VK_ESCAPE);
     glyph(Close, left() + width() - 32, panelY + 8, 34, 34, L"\uE711", tr(L"Close"));
     top = panelY + 55;
     if (panel >= Tours && panel <= Sources)

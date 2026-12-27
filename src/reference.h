@@ -102,8 +102,6 @@ void rebuildBook() {
     }
 }
 void updateSearch() {
-    if (bookSelectAll && !pageState.query.empty())
-        pageState.query = pageState.query.substr(pageState.query.size() - 1);
     bookSelectAll = false;
     pageState.id = -2;
     pageState.scroll = 0;
@@ -419,7 +417,7 @@ void bookAction(int id) {
         if (e.category >= 17 && e.category < 28)
             oceanBits |= 1u << (e.category - 17);
         if (e.category >= 28 && e.category <= 29)
-            platesOn = true;
+            platesOn = plateText = true;
         if (e.category == 15)
             portNames = true;
         state.camera.x = e.x;
@@ -440,8 +438,7 @@ void bookAction(int id) {
         open(Point);
     }
 }
-bool bookKey(int k) {
-    bool ctrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
+bool bookKey(int k, bool ctrl = false) {
     if (ctrl && k == 'F') {
         bookOpen = true;
         pageState.category = -1;
@@ -525,12 +522,14 @@ bool bookKey(int k) {
 }
 #include "article.h"
 void bookDrawer() {
-    float x = bookX(), y = panelY, h = H - y - 96, w = panelW;
+    float x = bookX(), y = panelY, h = H - y - 112, w = panelW;
     box(x, y, w, h, 15, base, .98f, true);
     hit(x, y, w, h, None);
     glyph(BookBack, x + 8, y + 10, 31, 31, L"\uE72B", tr(L"Back"), !previousPages.empty());
     glyph(BookForward, x + 43, y + 10, 31, 31, L"\uE72A", tr(L"Forward"), !nextPages.empty());
-    button(BookIndex, x + 81, y + 9, w - 137, 34, tr(L"Browse by category"), pageState.id == -1, 14, 600);
+    button(BookIndex, x + 81, y + 9, w - 166, 34, tr(L"Browse by category"), pageState.id == -1, 14, 600);
+    if (closeRightKey())
+        keycap(x + w - 80, y + 16, 34, L"Esc", VK_ESCAPE);
     glyph(BookClose, x + w - 44, y + 10, 33, 31, L"\uE8BB", tr(L"Close"));
     y += 53;
     box(x + 17, y, w - 34, 36, 8, edit == BookEdit ? active : raised, 1, true);
@@ -546,6 +545,8 @@ void bookDrawer() {
     if (!term.empty())
         glyph(BookClear, x + w - 54, y + 2, 34, 31, L"\uE711", tr(L"Clear"));
     y += 48;
+    float hintY = y - 6;
+    y += 21;
     if (pageState.id == -2 || pageState.id == -3) {
         Str name = pageState.id == -3       ? tr(L"At this location")
                    : pageState.category < 0 ? tr(L"All entries")
@@ -622,6 +623,7 @@ void bookDrawer() {
     }
     gfx.canvas->PopAxisAlignedClip();
     bookMax = max(0.f, articleTop + pageState.scroll - clipBottom + 4);
+    bookHints(x + 12, hintY, w - 24);
     if (pageState.scroll > bookMax) {
         pageState.scroll = bookMax;
         animating = true;

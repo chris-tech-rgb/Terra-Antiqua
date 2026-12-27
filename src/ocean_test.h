@@ -87,6 +87,18 @@ void verifyOcean(fs::path root) {
         ensure(ui.oceanBits == (1u << i) && ui.oceanEnabled(17 + i), "Individual seabed filter");
         ui.action(UI::OceanGroup + i);
     }
+    const int paneX = int((ui.panelX + 40) * ui.scale), paneY = int((ui.panelY + 145) * ui.scale);
+    ui.wheel(paneX, paneY, -3);
+    frame();
+    click(UI::OceanGroup + 10);
+    test(ui.oceanBits == (1u << 10), "The final seabed class is reachable in the scrolling panel");
+    ui.wheel(paneX, paneY, 3);
+    frame();
+    click(UI::OceanMenu);
+    frame();
+    test(!ui.oceanMenu && ui.oceanBits == (1u << 10) && ui.scroll == 0,
+         "Closing the seabed section keeps its selection and top position");
+    click(UI::NaturalNone);
     ui.open(UI::Closed);
     snap(L"mariana-depth");
     test(!ui.oceanBits && ui.labelled.empty() && atAnchor(mariana),
@@ -176,8 +188,12 @@ void verifyOcean(fs::path root) {
     test(picks(kermadec, 179.99999, -37.53215) && picks(kermadec, -179.99999, -37.53215) &&
              !picks(kermadec, 0, -37.53215) && has(ui.labelled, kermadec),
          "Separate Kermadec parts are selectable and share a label");
+    const bool drainage = gfx.showDrainage;
     ui.action(UI::NamesNone);
-    test(!ui.platesOn && !ui.oceanBits && !atAnchor(pacific), "Hide all also disables plate queries");
+    test(ui.platesOn && !ui.oceanBits && atAnchor(pacific) && gfx.showDrainage == drainage,
+         "Hiding labels preserves plate queries and river lines");
+    ui.action(UI::PlateSwitch);
+    test(!ui.platesOn && !atAnchor(pacific), "Only the independent plate switch disables plate queries");
     ui.bookArticle(pacific);
     frame();
     click(UI::BookLocate);
@@ -197,6 +213,8 @@ void verifyOcean(fs::path root) {
     ui.bookAction(UI::BookClose);
     state.camera = {142.3, 11.3, 860000, 0, 0};
     ui.action(UI::NamesNone);
+    if (ui.platesOn)
+        ui.action(UI::PlateSwitch);
     ui.open(UI::Transect);
     ui.placeCut(142.24, 10.1);
     ui.placeCut(142.24, 12.5);

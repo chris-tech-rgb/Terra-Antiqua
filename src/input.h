@@ -324,12 +324,24 @@ void action(int id) {
         adjustDial((id - DialDown) / 3, (id - DialDown) % 3 - 1);
         return;
     }
-    if (id == PlateSwitch) {
-        platesOn = !platesOn;
+    if (id == HarbourNames || id == StudyNames || id == WaterworkNames || id == NaturalNone || id == OceanAll ||
+        (id >= NaturalGroup && id < NaturalGroup + 3) || (id >= OceanGroup && id < OceanGroup + 11) ||
+        (id >= GroupName && id < GroupName + 10))
+        rememberLabels();
+    if (naturalAction(id))
+        return;
+    if (id == SeaIceSwitch && gfx.hasFloe) {
+        gfx.showSeaIce = !gfx.showSeaIce;
+        iceSettingSaved = saveSeaIce();
         return;
     }
-    if (id == OceanMenu) {
-        oceanMenu = !oceanMenu;
+    if (id == PlateText && platesOn) {
+        rememberLabels();
+        plateText = !plateText;
+        return;
+    }
+    if (id == PlateSwitch) {
+        platesOn = !platesOn;
         return;
     }
     if (id == OceanMap) {
@@ -341,14 +353,10 @@ void action(int id) {
             oceanBits = oceanBits == allOcean ? 0 : allOcean;
         else
             oceanBits ^= 1u << (id - OceanGroup);
-        if (oceanBits)
-            previousOcean = oceanBits;
         return;
     }
     if (id >= GroupName && id < GroupName + 10) {
         nameBits ^= 1u << (id - GroupName);
-        if (nameBits)
-            previousNames = nameBits;
         return;
     }
     if (id >= Marker) {
@@ -464,17 +472,16 @@ void action(int id) {
         portNames = !portNames;
         break;
     case NamesAll:
+        if (platesOn)
+            plateText = true;
+        waterworkNames = totals[12] > 0;
         previousOcean = oceanBits = directory.marineCount ? allOcean : 0;
         evidenceNames = true;
         portNames = !directory.ports.empty();
         previousNames = nameBits = 1023;
         break;
     case NamesNone:
-        previousOcean = oceanBits = 0;
-        platesOn = false;
-        evidenceNames = false;
-        portNames = false;
-        nameBits = 0;
+        hideLabels();
         break;
     case Settings:
         toggle(Options);
@@ -623,6 +630,8 @@ void down(int x, int y, bool right) {
     my = y / scale;
     int id = under();
     hint.clear();
+    if (hidden && my >= H - keyStripHeight())
+        return;
     if (mapOpen && id < 0) {
         dismissMaps();
         return;
@@ -718,7 +727,7 @@ void wheel(int x, int y, double d) {
         mapPage = clamp(mapPage - (d > 0 ? 1 : -1), 0, mapPages - 1);
         return;
     }
-    if (bookOpen && !hidden && mx >= bookX() && mx < bookX() + panelW && my >= panelY && my < H - 96) {
+    if (bookOpen && !hidden && mx >= bookX() && mx < bookX() + panelW && my >= panelY && my < H - 112) {
         pageState.scroll = clamp(pageState.scroll - float(d) * 77, 0.f, bookMax);
         return;
     }
@@ -729,26 +738,51 @@ void wheel(int x, int y, double d) {
         zoom(d);
     hint.clear();
 }
-void key(int k) {
-    if (k == 'E' && GetKeyState(VK_CONTROL) < 0 && !edit && !mapOpen) {
+bool rememberLabels() {
+    if (!(nameBits || portNames || waterworkNames || evidenceNames || oceanBits || showingPlateText()))
+        return false;
+    previousOcean = oceanBits;
+    previousNames = nameBits;
+    previousPlateText = showingPlateText();
+    previousPorts = portNames;
+    previousWorks = waterworkNames;
+    previousEvidence = evidenceNames;
+    return true;
+}
+bool hideLabels() {
+    if (!rememberLabels())
+        return false;
+    oceanBits = nameBits = 0;
+    if (platesOn)
+        plateText = false;
+    portNames = waterworkNames = evidenceNames = false;
+    return true;
+}
+void key(int k, bool ctrl = false) {
+    if (k == 'E' && ctrl && canExportKey()) {
         exportRequested = true;
         return;
     }
-    if (k == VK_ESCAPE && !hidden && !mapOpen && !edit && (panel == Transect || panel == Trace)) {
+    if (k == VK_ESCAPE && toolEscape()) {
         open(Closed);
         return;
     }
-    if (!edit && !mapOpen && !hidden && GetKeyState(VK_CONTROL) >= 0 && (k == 'T' || k == 'F')) {
+    if (toolKeys() && !ctrl && (k == 'T' || k == 'F')) {
         action(k == 'T' ? CutTool : TraceTool);
         return;
     }
-    if (!hidden && !mapOpen && bookKey(k))
+    if (directoryKeys() && bookKey(k, ctrl))
+        return;
+    // Modified letters belong to editing and explicit shortcuts only.
+    if (ctrl && !edit && k != VK_ESCAPE)
         return;
     if (mapOpen) {
-        if (k == VK_ESCAPE || (edit != 3 && k == 'M')) {
+        if (k == VK_ESCAPE || (mapCloseKey() && k == 'M')) {
             dismissMaps();
             return;
         }
+        vector<int> groups[3];
+        collectMaps(groups);
         if (k == VK_RETURN && !matchedMaps.empty()) {
             action(Layer + matchedMaps.front());
             return;
@@ -763,7 +797,7 @@ void key(int k) {
             action(MapEarlier);
         return;
     }
-    if (k == 'M' && !edit && !hidden) {
+    if (k == 'M' && toolKeys()) {
         action(MapPicker);
         return;
     }
@@ -818,22 +852,14 @@ void key(int k) {
         action(Compare);
     if (k == 'R')
         action(RiverVisibility);
-    if (k == 'L') {
-        if (nameBits || portNames || evidenceNames || oceanBits) {
-            previousOcean = oceanBits;
-            oceanBits = 0;
-            previousEvidence = evidenceNames;
-            evidenceNames = false;
-            previousNames = nameBits;
-            previousPorts = portNames;
-            nameBits = 0;
-            portNames = false;
-        } else {
-            nameBits = previousNames;
-            oceanBits = previousOcean;
-            portNames = previousPorts;
-            evidenceNames = previousEvidence;
-        }
+    if (k == 'L' && !hideLabels()) {
+        nameBits = previousNames;
+        oceanBits = previousOcean;
+        portNames = previousPorts;
+        waterworkNames = previousWorks;
+        if (platesOn)
+            plateText = previousPlateText;
+        evidenceNames = previousEvidence;
     }
     if (k == 'H')
         hidden = !hidden;
@@ -846,7 +872,11 @@ void key(int k) {
 }
 void character(wchar_t c) {
     if (edit == BookEdit) {
-        if (c >= 32 && c != 127 && pageState.query.size() < 100) {
+        if (c >= 32 && c != 127 && (bookSelectAll || pageState.query.size() < 100)) {
+            if (bookSelectAll) {
+                pageState.query.clear();
+                bookSelectAll = false;
+            }
             pageState.query += c;
             updateSearch();
         }

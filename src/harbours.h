@@ -27,8 +27,8 @@ void paintPorts() {
         x /= scale;
         y /= scale;
         float leftEdge = panel == Closed ? 16.f : panelX + panelW + 13;
-        float rightEdge = (bookOpen ? bookX() : W) - 65;
-        if (x < leftEdge || x > rightEdge || y < 88 || y > H - 110 || (panel == Closed && x < 339 && y < 194))
+        float rightEdge = (bookOpen ? bookX() : W) - 108;
+        if (x < leftEdge || x > rightEdge || y < 88 || y > H - 132 || (panel == Closed && x < 339 && y < 194))
             continue;
         bool current = bookOpen && pageState.id == i;
         bool nearbySymbol = any_of(symbols.begin(), symbols.end(),

@@ -131,7 +131,7 @@ Str sampleOrigin(int s) {
 void cutPanel() {
     constexpr unsigned aqua = 0x68c5ff, guessed = 0xb0d0bb, rock = 0xe3b473;
     if (cut.size() < 2) {
-        title(tr(cut.empty() ? L"Choose point A" : L"Choose point B"));
+        title(tr(cut.empty() ? L"Click the globe to set A." : L"Click B to finish the section."));
         if (!cut.empty())
             para(L"A   " + coordinate(cut[0].x, cut[0].y), mint);
         para(tr(L"Click two places on the globe. Drag to move between them. The shortest arc stays in place as "

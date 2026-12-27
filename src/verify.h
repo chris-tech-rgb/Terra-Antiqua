@@ -69,6 +69,9 @@ void verify(fs::path root) {
     SendMessageW(gfx.hwnd, WM_KEYDOWN, VK_F11, 0);
     SendMessageW(gfx.hwnd, WM_KEYDOWN, VK_F11, 1L << 30);
     frame(root / L"windowed.png");
+    pass(!ui.cueOverflow && ui.hintShown(VK_F11) && ui.hintShown(VK_F4) && ui.hintShown('T') &&
+             ui.hintShown('F'),
+         "Windowed shortcuts fit alongside both geography tools");
     RECT first{}, again{};
     GetWindowRect(gfx.hwnd, &first);
     pass(!windowMode.full && (GetWindowLongW(gfx.hwnd, GWL_STYLE) & WS_CAPTION) == WS_CAPTION &&
@@ -539,15 +542,57 @@ void verify(fs::path root) {
         state.material = 0;
         state.direct = false;
         state.camera = {25., 36., 3900000, 0, 0};
-        ui.nameBits = 0;
+        ui.action(UI::NamesNone);
+        const bool riversBefore = gfx.showDrainage, platesBefore = ui.platesOn;
+        const bool hasPorts = !directory.ports.empty(), hasWorks = ui.totals[12] != 0;
+        const unsigned seabed = directory.marineCount ? UI::allOcean : 0;
         frame();
         auto unlabelled = depth();
         click(UI::NameMenu);
         frame();
+        click(UI::NaturalAll);
+        pass(ui.nameBits == 1023 && ui.oceanBits == seabed && !ui.evidenceNames && !ui.portNames &&
+                 !ui.waterworkNames && gfx.showDrainage == riversBefore && ui.platesOn == platesBefore,
+             "Natural names select only physical geography");
+        click(UI::NaturalNone);
+        click(UI::NaturalGroup);
+        click(UI::NaturalGroup + 1);
+        pass(ui.nameBits == 0x3cc && !ui.oceanBits, "Landforms and inland waters combine independently");
+        click(UI::NaturalGroup);
+        pass(ui.nameBits == 12, "Clearing landforms preserves rivers and lakes");
+        click(UI::NaturalMenu + 1);
+        frame();
+        click(UI::GroupName + 2);
+        pass(ui.nameBits == 8, "River names can remain visible without lake names");
+        click(UI::NaturalMenu + 2);
+        frame();
+        click(UI::GroupName + 4);
+        pass(ui.nameBits == 24 && none_of(ui.buttons.begin(), ui.buttons.end(),
+                                          [](auto& b) { return b.action == UI::GroupName + 2; }),
+             "Opening coasts closes the inland list and preserves rivers alongside islands");
+        click(UI::NaturalMenu + 2);
+        frame();
+        click(UI::NaturalNone);
+        click(UI::StudyNames);
+        if (hasPorts)
+            click(UI::HarbourNames);
+        if (hasWorks)
+            click(UI::WaterworkNames);
+        click(UI::NaturalAll);
+        click(UI::NaturalNone);
+        pass(!ui.nameBits && !ui.oceanBits && ui.evidenceNames && ui.portNames == hasPorts &&
+                 ui.waterworkNames == hasWorks,
+             "Natural controls preserve human place names and evidence annotations");
+        click(UI::NamesNone);
+        pass(!ui.evidenceNames && !ui.portNames && !ui.waterworkNames && gfx.showDrainage == riversBefore &&
+                 ui.platesOn == platesBefore,
+             "Hide all labels leaves thematic overlays untouched");
         click(UI::NamesAll);
         frame(root / L"name-controls.png");
-        pass(ui.panel == UI::Names && ui.nameBits == 1023 && ui.labelsDrawn > 0,
-             "The name panel enables visible labels");
+        pass(ui.panel == UI::Names && ui.nameBits == 1023 && ui.labelsDrawn > 0 && ui.oceanBits == seabed &&
+                 ui.evidenceNames && ui.portNames == hasPorts && ui.waterworkNames == hasWorks &&
+                 gfx.showDrainage == riversBefore && ui.platesOn == platesBefore,
+             "All labels enable visible names while preserving overlays");
         ui.open(UI::Closed);
         frame(root / L"all-names.png");
         if (!localeText.empty()) {
@@ -557,21 +602,27 @@ void verify(fs::path root) {
         }
         ui.open(UI::Names);
         frame();
+        click(UI::NaturalMenu + 2);
+        frame();
         click(UI::GroupName);
         pass(ui.nameBits == 1022, "A category toggles independently");
+        click(UI::NaturalMenu + 2);
         ui.open(UI::Closed);
         frame(root / L"names.png");
         pass(depth() == unlabelled, "Labels preserve physical terrain");
         ui.key('L');
-        pass(!ui.nameBits, "The label shortcut hides all names");
+        pass(!ui.nameBits && !ui.oceanBits && !ui.portNames && !ui.waterworkNames && !ui.evidenceNames,
+             "The label shortcut hides all names");
         ui.key('L');
-        pass(ui.nameBits == 1022, "The shortcut restores the selection");
+        pass(ui.nameBits == 1022 && ui.oceanBits == seabed && ui.portNames == hasPorts &&
+                 ui.waterworkNames == hasWorks && ui.evidenceNames,
+             "The shortcut restores the complete selection");
         if (!localeText.empty()) {
             ui.changeLanguage(true, false);
             frame(root / L"names-zh.png");
             ui.changeLanguage(false, false);
         }
-        ui.nameBits = 0;
+        ui.action(UI::NamesNone);
     }
     if (!gfx.drainage.empty()) {
         state.direct = false;

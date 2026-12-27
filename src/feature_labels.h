@@ -23,7 +23,7 @@ void paintNames() {
         labelSlots[i] = -1;
     eligible.clear();
     drawMargins();
-    if (!nameBits && !evidenceNames && !oceanBits && !platesOn)
+    if (!nameBits && !waterworkNames && !evidenceNames && !oceanBits && !showingPlateText())
         return;
     auto& items = directory.all;
     auto& t = state.camera;
@@ -33,7 +33,7 @@ void paintNames() {
         indexLabels();
         labelSlots.assign(items.size(), -1);
     }
-    float l = panel == Closed ? 12 : panelX + panelW + 13, r = (bookOpen ? bookX() : W) - 64;
+    float l = panel == Closed ? 12 : panelX + panelW + 13, r = (bookOpen ? bookX() : W) - 108;
     if (r < l + 55)
         return;
     int chosen = bookOpen ? pageState.id : -1;
@@ -42,9 +42,9 @@ void paintNames() {
     vector<MapName> names;
     auto& slots = labelSlots;
     auto enabled = [&](int c) {
-        return c >= 17   ? oceanEnabled(c)
+        return c >= 17   ? oceanEnabled(c) && (c < 28 || plateText)
                : c < 10  ? bool(nameBits & (1u << c))
-               : c == 12 ? bool(nameBits & 8)
+               : c == 12 ? waterworkNames
                          : (c <= 11 || c == 16) && evidenceNames;
     };
     auto distanceToCentre = [&](float u, float v) { return hypot(u - (l + r) * .5, v - H * .5); };
@@ -87,7 +87,7 @@ void paintNames() {
             return false;
         u /= scale;
         v /= scale;
-        if (u < l || u > r || v < 86 || v > H - 100 || (u < 340 && v < 207))
+        if (u < l || u > r || v < 86 || v > H - 122 || (u < 340 && v < 207))
             return false;
         return true;
     };
@@ -126,13 +126,13 @@ void paintNames() {
         if (locate(i, x, y, rank, activeWater, false, u, v))
             place(i, u, v, rank, activeWater, distanceToCentre(u, v));
     };
-    if (oceanBits || platesOn) {
+    if (oceanBits || showingPlateText()) {
         double padding = t.dist / 26000. + 1.;
         double span = abs(t.y) + padding >= 85. ? 180. : min(180., padding / cos((abs(t.y) + padding) * Rad));
         for (auto& obj : directory.offshore) {
             int i = obj.id;
             auto& e = items[i];
-            if (!oceanEnabled(e.category))
+            if (!enabled(e.category))
                 continue;
             int rank = labelRanks[i];
             if (rank > maxRank && i != chosen)
@@ -398,7 +398,7 @@ void paintNames() {
             for (auto& anchor : obj.anchors) {
                 float a = anchor.x, b = anchor.y;
                 float x = clamp(a, l + radius, r - radius), y = b + offset;
-                if (y < 91 || y > H - 106 || (x - radius < 339 && y < 218))
+                if (y < 91 || y > H - 128 || (x - radius < 339 && y < 218))
                     continue;
                 if (any_of(occupied.begin(), occupied.end(), [&](auto box) {
                         return abs(box.x - x) < radius + box.r + (t.dist > 5000000 ? 30 : 9) &&

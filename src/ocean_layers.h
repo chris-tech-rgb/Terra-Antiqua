@@ -2,6 +2,10 @@
 unsigned oceanBits = 0, previousOcean = 0;
 static constexpr unsigned allOcean = (1u << 11) - 1;
 bool platesOn = false, oceanMenu = false;
+bool plateText = true, previousPlateText = true;
+bool showingPlateText() const {
+    return platesOn && plateText;
+}
 bool oceanEnabled(int c) const {
     return c >= 28 ? platesOn && c <= 29 : c >= 17 && (oceanBits & (1u << (c - 17)));
 }
@@ -87,22 +91,23 @@ void drawMargins() {
         }
     }
 }
+void nameOption(int id, const Str& label, bool on, float indent = 0, float span = 0) {
+    float x = left() + indent, w = span > 0 ? span : width() - indent;
+    box(x, top, w, 29, 6, on ? active : hot == id ? raised : base, 1, true);
+    text(on ? L"\u2713" : L"\u2013", x, top, 30, 29, 14, on ? mint : muted, 600, true);
+    text(label, x + 30, top, w - 36, 29, 13, on ? gold : white, 600);
+    hit(x, top, w, 29, id);
+    top += 34;
+}
 void oceanControls() {
-    if (!directory.margins.empty())
-        command(PlateSwitch, tr(L"Plate boundaries"), platesOn);
-    if (!directory.marineCount)
+    if (!oceanMenu || !directory.marineCount)
         return;
-    command(OceanMenu,
-            Str(oceanMenu ? L"−   " : L"+   ") + tr(L"Seabed names") + L"   ·   " +
-                to_wstring(directory.marineCount),
-            oceanBits != 0);
-    if (!oceanMenu)
-        return;
-    command(OceanMap, tr(L"Ocean depth"), state.material == 8);
-    command(OceanAll, tr(L"All seabed names"), oceanBits == allOcean);
+    button(OceanMap, left() + 16, top, width() - 16, 29, tr(L"Ocean depth"), state.material == 8, 13, 600, {},
+           true);
+    top += 34;
     for (int k = 0; k < 11; ++k)
-        command(OceanGroup + k, Gazetteer::kind(17 + k) + L"   ·   " + to_wstring(totals[17 + k]),
-                oceanEnabled(17 + k));
+        nameOption(OceanGroup + k, Gazetteer::kind(17 + k) + L"   \u00b7   " + to_wstring(totals[17 + k]),
+                   oceanEnabled(17 + k), 16);
     para(tr(L"Names identify reference features. Points do not mark the deepest spot. Use Ocean depth to see "
             L"bed relief."),
          muted, 13);
