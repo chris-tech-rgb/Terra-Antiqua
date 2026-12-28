@@ -8,6 +8,13 @@ struct RoadStudy {
     double mappedKm = 0;
     int components = 0;
     vector<int> limits;
+    vector<Str> stationNotes;
+    bool linksStation(const Str& key) const {
+        for (const auto& note : stationNotes)
+            if (note.find(L"[[" + key + L":") != Str::npos)
+                return true;
+        return false;
+    }
     int dated() const { return int(ids.size()) - open - undated; }
     bool showHypotheses() const { return hypothetical == int(ids.size()); }
 };
@@ -186,4 +193,5 @@ void loadRoadStudies() {
                    {}, {}, {}, move(ids));
     };
 #include "road_headings.inc"
+#include "desert_stations.inc"
 }

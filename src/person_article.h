@@ -12,6 +12,8 @@ bool personArticle(int row) {
     const int selected = chosenTrip(entry.sourceRow);
     if (selected < 0)
         articleParagraph(tr(L"Recorded journeys only. A white dot marks repeated mentions. Open a place for all its passages."), muted, 13);
+    else if (!person.trips[selected].dated())
+        articleParagraph(tr(L"Undated observations. Viewing them keeps the map year and enables cross-period comparison."), muted, 13);
     else
         articleParagraph(tr(L"The map year is a reference for the whole journey. Individual stops may have different dates."), muted, 13);
     for (int section = 0; section < int(person.trips.size()); ++section) {
@@ -45,6 +47,8 @@ bool personArticle(int row) {
             articleProse(tr(stop.activity));
             if (!stop.note.empty() && (!poem || section != person.primary || stop.kind || i == t.start || i == t.start + 2 || i == t.start + 9 || i == t.start + 11))
                 articleProse(tr(stop.note), muted, 13);
+            if (!stop.passageUrl.empty())
+                bookSource(lines, stop.passageUrl);
             if (!stop.url.empty())
                 bookSource(L"Pleiades  ·  " + name, stop.url);
             personStopButton(person.row, i);

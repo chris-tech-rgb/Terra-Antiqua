@@ -1,6 +1,6 @@
 # Journeys and lifetime footprints
 
-In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace** or **Pliny the Elder**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
+In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace**, **Pliny the Elder** or **Strabo**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
 
 ## Try the map
 
@@ -50,9 +50,11 @@ The 26 references in three groups have 21 distinct mapped places. **Life and stu
 
 [Pliny the Younger, Letters 6.16](https://dcc.dickinson.edu/pliny-letters/6-16) describes his uncle's departure from Misenum during the eruption of Vesuvius in 79 CE. His nephew remained at Misenum. The [ship's possible passage](https://dcc.dickinson.edu/images/sketch-bay-naples-79ad-showing-approximate-route-taken-pliny-elder) across the Bay of Naples to Stabiae is schematic. The bay marker represents a general area. A fourth record describes the shore without inventing a position for the final landing.
 
-## Research for review
+## Strabo
 
-[Strabo in Egypt](nile-journeys.md) covers eight first-person place reports, alternative dates for the Nile journey and the original site of Philae. It is a candidate for review. The desktop catalogue still contains the three people above.
+The [Egypt and Asia Minor records](nile-journeys.md) link each observation to its passage in *Geography*. **Nile Valley** uses 26 BCE as a comparison year within two competing chronologies. The eight places include the original island of Philae. Open the article on that island to compare it with the separately located modern temple on Agilkia.
+
+**Asia Minor notes** retains the current year. Five places are locatable. The Pyramus gorge has a description but no secure site for Strabo's observation. Turn off **Cross-period** to exclude undated records. The numbers in each group help locate passages. The text leaves the route and order of travel open, so the atlas draws no connecting lines for Strabo.
 
 ## Sources and limits
 

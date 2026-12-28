@@ -2,7 +2,9 @@
 
 In **Maps → Human geography → Roads**, choose **Compare** in the compact map key. The directory lists 17 comparison pages and one gateway to the wider road inventory. **By name** opens the separate road-name index. **Sea voyages** opens a separate list of [reported voyages](sea-records.md). Selecting a page preserves the view and date. Use its view buttons to frame the geometry or change the year.
 
-For the Eastern Desert comparison, see [the water stations and three connecting road groups](nile-journeys.md#where-the-mapped-records-join). The study explains why the endpoint test changes between 99, 100 and 101 CE.
+For the Eastern Desert comparison, see [the water stations and three connecting road groups](nile-journeys.md#where-the-mapped-records-join). Open **Coptos to Berenike**. Its original comparison dates retain cross-period references. Three additional buttons select **99**, **100** or **101 CE** and hide those references. Their counts of 17, 22 and 21 refer to the 39 segments indexed under this road alone. The result below them uses all 82 segments of the three groups. Only at 100 CE do four combinations meet at the recorded endpoints. All four use conjectured lines. The display describes the date coverage of this edition and cannot date an opening or closure.
+
+The atlas checks the installed groups before offering that comparison. When the required segments or results differ, the ordinary road page remains available without the three extra controls. Under **Water stations and forts**, follow a name to its sources. **Locate** reveals a temporary marker on eight pages. The two wells near Berenike have textual descriptions only. Returning to the road dismisses the marker.
 
 ## Scope
 

@@ -1,8 +1,12 @@
-# Strabo in Egypt and the roads to Berenike
+# Strabo’s observations and the desert roads to Berenike
 
-These are two studies for review. The [place register](nile-places.tsv) separates eight places in Strabo's account from ten places used to check an Egyptian road. Each line identifies the passage, what it supports, the limit of the identification and the basis for the position. Longitude precedes latitude. Numbers carried through from a gazetteer should not be read as accuracy estimates.
+In the [desktop atlas](people.md), open **Directory → Human geography → People → Strabo**. **Nile Valley** shows eight places and uses 26 BCE as a reference year. **Asia Minor notes** keeps the current map year and turns on **Cross-period**. Its six passages yield five map positions. **Lifetime footprints** lets you compare the two groups. The numbers identify records within each group. No continuous track connects the observations.
 
-## What can be mapped of Strabo's journey?
+The earlier Nile and Red Sea review prototype compared the Egyptian passages, the two temple sites and the desert road. It predates the Asia Minor group. The [desktop road comparison](road-index.md) describes the separate Coptos to Berenike corridor. Those stations are evidence for travel in the desert and carry no claim of a visit by Strabo or Pliny.
+
+The [place register](nile-places.tsv) lists 14 Strabo records followed by ten places used to check the desert road. Each line identifies the passage, what it supports, the limit of the identification and the basis for the position. Longitude precedes latitude. Both fields are empty for the unplaced Pyramus gorge. Numbers carried through from a gazetteer should not be read as accuracy estimates.
+
+## What can be mapped of Strabo's Nile journey?
 
 Strabo recalls sailing upstream and remarks on the changing local value of a unit of distance. He also reports accompanying Aelius Gallus as far as Syene. Together these observations support travel along the Nile. They leave many excursions and connections unplaced. [Geography 17.1.24](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:17.1.24/) and [2.5.12](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:2.5.12/).
 
@@ -27,6 +31,21 @@ Two proposed dates for the same expedition differ. [Roller, introduction, pp. 9�
 | Local [Pleiades 786089](https://pleiades.stoa.org/places/786089) representative point | 24.025259° | 32.884141° | About 11 m from the relocated complex |
 
 The two temple anchors are about 627 m apart. The atlas Syene settlement anchor lies about 6.68 km in a straight line from the original temple reference. The latter distance includes water and has arbitrary endpoints relative to Strabo's wagon ride. It cannot decide between the two ancient distance readings.
+
+## Which observations in Asia Minor can be located?
+
+Strabo describes these places in Books 12–14 of the *Geography*. Section numbers link to the English translation by H. C. Hamilton and W. Falconer. The [desktop entries](../src/strabo_travels.inc) distinguish a home city, visits and a landscape observation.
+
+| Place | Evidence and location |
+| --- | --- |
+| Amaseia | He describes his home city in the deep valley of the Iris. The account supplies no year of residence. [Geography 12.3.39](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:12.3.39/) |
+| Comana in Cappadocia | He recalls a large temple community during his stay in the valleys of the Antitaurus. The Cappadocian setting distinguishes this site from [Comana Pontica](https://pleiades.stoa.org/places/857095). [12.2.3](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:12.2.3/) |
+| Pyramus gorge | He describes matching projections and hollows in the opposing cliffs. The river can be identified as the Ceyhan, but the passage leaves the precise bend uncertain. The observation remains in the reading list without a marker. [12.2.4](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:12.2.4/) and [Pothecary, p. 8](https://www.sarahpothecary.com/road%20trip.pdf#page=8) |
+| Ploutonion at Hierapolis | His party observed the opening and enclosure near the hot springs. The sanctuary at Pamukkale gives a more specific location than a city centre. [13.4.14](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:13.4.14/) |
+| Nysa | Strabo recalls hearing Aristodemus lecture when he was young. His separate description of a torrent channel dividing the city and a bridge linking its two parts does not locate the school. [14.1.48](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:14.1.48/) and [14.1.43](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:14.1.43/) |
+| Ephesus | He recalls being shown works by Thraso in his account of the temple. The display site is uncertain. The map uses the same city reference as Paul's journeys, which permits a comparison across periods. [14.1.23](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:14.1.23/) |
+
+[Sarah Pothecary, *A Road Trip with Strabo*, pp. 2–3](https://www.sarahpothecary.com/road%20trip.pdf#page=2) relates five of these observations to the corridor between the Euphrates and Ephesus, with a possible detour to the Pyramus. Amaseia supplies the separate context of his home. Pothecary places the journey to Nysa [around or shortly after 50 BCE](https://www.sarahpothecary.com/road%20trip.pdf#page=7) and [considers more than one way to travel the corridor](https://www.sarahpothecary.com/road%20trip.pdf#page=25). The passages leave the dates, direction and number of journeys unresolved. The atlas keeps this entire group undated and draws no proposed connecting route.
 
 ## Were there regular detours after rain?
 

@@ -71,6 +71,19 @@ void verifyRouteIndex(fs::path root) {
          "Full source accounting");
     test(missing == 0, "Comparison place links resolve");
     test(limit >= 0 && reference >= 0 && hypothesis >= 0, "Source index examples");
+    const int desert = directory.find(L"road-coptos-berenike");
+    test(desert >= 0 && directory.roadStudies.at(desert).stationNotes.size() == 3, "Desert station notes");
+    // A change in a shared segment's evidence must suppress the published result.
+    // Exercise the uncached audit and restore the in-memory row before rendering.
+    auto& grade = directory.network.at(1842).grade;
+    const int originalGrade = grade;
+    grade = 0;
+    const bool rejected = !UI::auditDesert(directory).valid;
+    grade = originalGrade;
+    const auto restored = UI::auditDesert(directory);
+    test(originalGrade == 1 && rejected && restored.valid && restored.paths[yearIndex(100)] == 4 &&
+             count(restored.paths.begin(), restored.paths.end(), 0) == 1499,
+         "Changed grade rejected, four conjectured paths in 100 CE only after restoration");
     ui.testDpi = 1;
     ensure(SetWindowPos(gfx.hwnd, nullptr, 0, 0, 1536, 864, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOZORDER),
            "Resize");
@@ -140,5 +153,100 @@ void verifyRouteIndex(fs::path root) {
                    "Later comparison moved camera or lost geometry");
         }
         test(true, "Full comparison set, both times and three reference kinds");
+
+        // Exercise the rendered controls, including links that require scrolling.
+        auto clickInArticle = [&](int action, float height) {
+            for (int attempt = 0; attempt < 20; ++attempt) {
+                for (auto b : ui.buttons)
+                    if (b.action == action && b.h >= height && b.w >= 4) {
+                        int x = int((b.x + b.w / 2) * ui.scale), y = int((b.y + b.h / 2) * ui.scale);
+                        ui.down(x, y, false);
+                        ui.up(x, y);
+                        return true;
+                    }
+                if (ui.pageState.scroll >= ui.bookMax)
+                    break;
+                ui.pageState.scroll = min(ui.bookMax, ui.pageState.scroll + 180.f);
+                frame();
+            }
+            return false;
+        };
+        ui.bookArticle(desert);
+        ui.action(UI::BookTravelLater);
+        frame();
+        const auto view = state.camera;
+        const auto& ids = directory.roadStudies.at(desert).ids;
+        constexpr int counts[] = {17, 22, 21};
+        for (int year = 99; year <= 101; ++year) {
+            test(clickInArticle(UI::BookDesert99 + year - 99, 26), "Click date comparison");
+            frame(root / (L"desert-" + to_wstring(year) + suffix));
+            test(ui.pageState.id == desert && state.year == year && !state.playing && !networkReference &&
+                     !ui.roadFocus.empty() && state.camera.x == view.x && state.camera.y == view.y &&
+                     state.camera.dist == view.dist && ui.desertCheck.valid &&
+                     ui.desertCheck.paths[yearIndex(year)] == (year == 100 ? 4 : 0) &&
+                     count_if(ids.begin(), ids.end(), [&](int id) {
+                         return directory.network.at(id).overlaps(year);
+                     }) == counts[year - 99],
+                 "Desert date, filtered segments, path count and unchanged camera");
+        }
+        ui.action(UI::BookTravelLater);
+        frame();
+        test(networkReference && state.year == directory.roadStudies.at(desert).later,
+             "Original comparison restores cross-period references");
+
+        const Str source = L"https://books.openedition.org/cdf/5231?lang=en#para-";
+        auto checkSource = [&](const Str& url) {
+            for (int attempt = 0; attempt < 20; ++attempt) {
+                if (find(ui.bookActions.begin(), ui.bookActions.end(), url) != ui.bookActions.end())
+                    return true;
+                if (ui.pageState.scroll >= ui.bookMax)
+                    break;
+                ui.pageState.scroll = min(ui.bookMax, ui.pageState.scroll + 260.f);
+                frame();
+            }
+            return false;
+        };
+        test(checkSource(source + L"121"), "Road overview links to station catalogue");
+        struct StationCheck {
+            const wchar_t* key;
+            int section;
+        };
+        constexpr StationCheck stations[] = {
+            {L"phoinikon", 122}, {L"didymoi", 123}, {L"aphrodite", 125}, {L"kompasi", 127}, {L"dios", 128},
+            {L"xeron", 130}, {L"duwayj", 133}, {L"apollonos", 136}, {L"novum", 140}, {L"trogodyticum", 143}};
+        for (auto [key, section] : stations) {
+            const int row = directory.find(Str(L"feature-desert-") + key);
+            const bool located = section < 140;
+            log << "Catalogue section " << section << endl;
+            ui.pageState.scroll = 0;
+            frame();
+            test(row >= 0 && clickInArticle(UI::BookEntry + row, 7) && ui.pageState.id == row,
+                 "Station link opens intended article");
+            frame();
+            const auto before = state.camera;
+            test(directory.all[row].hasLocator() == located, "Only placed stations have a locator");
+            if (located)
+                test(clickInArticle(UI::BookLocate, 24), "Locate button for surveyed station");
+            else {
+                test(none_of(ui.buttons.begin(), ui.buttons.end(), [](const auto& b) {
+                    return b.action == UI::BookLocate;
+                }), "No locate button for unplaced well");
+                ui.action(UI::BookLocate);
+            }
+            if (section == 123 || section == 140)
+                frame(root / (Str(L"desert-") + key + suffix));
+            else
+                frame();
+            test(ui.locatorDrawn == located && (located ? ui.locatedSite == row :
+                     ui.locatedSite < 0 && state.camera.x == before.x && state.camera.y == before.y &&
+                     state.camera.dist == before.dist), "Only a located station draws a pin and changes the view");
+            test(checkSource(source + to_wstring(section)), "Station source links to the right section");
+            if (section >= 136)
+                test(checkSource(L"https://www.attalus.org/pliny/hn6b.html#102"), "Pliny source link");
+            ui.action(UI::BookBack);
+            frame();
+            test(ui.pageState.id == desert && !ui.locatorDrawn && ui.locatedSite < 0,
+                 "Return to road clears transient station locator");
+        }
     }
 }

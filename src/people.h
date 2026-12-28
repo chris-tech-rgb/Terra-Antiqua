@@ -7,19 +7,23 @@ struct PersonStop {
     int kind; // 0 named, 1 nearby or approximate, 2 inferred, 3 unplaced
     Str url, activity;
     int trip = 0;
+    Str passageUrl;
 };
 struct Trip {
     Str label, date, summary, citation;
     int sample, first, last;
     int start, end;
     unsigned colour;
+    // All-zero date fields mean a collection of undated observations.
+    bool dated() const { return sample != 0; }
 };
 struct PersonRecord {
     int row;
     vector<PersonStop> stops;
-    enum Account { Satire, Acts, Pliny } account = Satire;
+    enum Account { Satire, Acts, Pliny, Geography } account = Satire;
     vector<Trip> trips;
     int primary = 0;
+    bool usesRoads() const { return account == Satire || account == Acts; }
     bool horace() const { return account == Satire; }
     int number(int k) const { return k - trips[stops[k].trip].start + 1; }
 };
@@ -330,16 +334,18 @@ void loadPeople() {
     people.push_back(std::move(journey));
     #include "pliny_travels.inc"
     #include "passage_travels.inc"
+    #include "strabo_travels.inc"
     for (auto& record : people) {
         ensure(!record.trips.empty() && record.primary < int(record.trips.size()), "Missing trip");
         for (auto& t : record.trips)
             ensure(t.start < t.end && t.end <= int(record.stops.size()) &&
-                   t.first <= t.sample && t.sample <= t.last, "Invalid trip interval");
+                   (t.dated() ? t.first && t.last && t.first <= t.sample && t.sample <= t.last
+                              : !t.first && !t.last), "Invalid trip interval");
         for (auto& p : record.stops)
             ensure(!p.activity.empty() && !p.lines.empty(), "Missing stop evidence");
     }
     for (const auto& record : people)
-        if (record.account != PersonRecord::Pliny)
+        if (record.usesRoads())
             addReading(all[record.row].key, L"", L"Itiner-e · de Soto et al. · CC BY 4.0",
                    L"https://doi.org/10.5281/zenodo.17122148");
     addReading(L"person-horace", L"", L"Strabo · Geography 6.3.7 · Alternative roads",

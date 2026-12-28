@@ -11,7 +11,7 @@ struct Footprint {
 vector<Footprint> footprints;
 bool showPeople = false, peopleFolded = false, peopleCrossTime = true;
 int footprintCount = 0;
-static constexpr unsigned personColours[] = {0x64efff, 0xff96cf, 0xb7f579, 0xaff18e};
+static constexpr unsigned personColours[] = {0x64efff, 0xff96cf, 0xb7f579, 0xbfadff};
 bool showPersonRoutes = true;
 int personIndex(int row) const {
     for (int i = 0; i < int(directory.people.size()); ++i)
@@ -35,7 +35,7 @@ bool tripOnMap(int n, int trip) const {
     if (chosenTrip(n) >= 0 && chosenTrip(n) != trip)
         return false;
     const auto& t = directory.people[n].trips[trip];
-    return peopleCrossTime || (state.year >= t.first && state.year <= t.last);
+    return peopleCrossTime || (t.dated() && state.year >= t.first && state.year <= t.last);
 }
 unsigned tripColour(int n, int trip) const {
     return directory.people[n].trips[trip].colour;
@@ -45,7 +45,7 @@ bool validPersonDate(const Footprint& f) const {
     int c = chosenTrip(f.person);
     for (int i = 0; i < int(rec.trips.size()); ++i) {
         const auto& t = rec.trips[i];
-        if ((c < 0 || c == i) && state.year >= t.first && state.year <= t.last)
+        if ((c < 0 || c == i) && t.dated() && state.year >= t.first && state.year <= t.last)
             return true;
     }
     return false;
@@ -56,6 +56,8 @@ Str passageRef(const Gazetteer::PersonRecord& r, int i) const {
         return tr(L"Satires 1.5 · lines") + L" " + p.lines;
     if (r.account == Gazetteer::PersonRecord::Acts && iswdigit(p.lines.front()))
         return tr(L"Acts") + L" " + p.lines;
+    if (r.account == Gazetteer::PersonRecord::Geography)
+        return tr(L"Geography") + L" " + p.lines;
     return tr(p.lines);
 }
 bool visiblePerson(const Footprint& f) const {
@@ -102,7 +104,7 @@ void viewTrip(int n, int trip) {
         return;
     tripChoice[n] = trip;
     addPerson(n);
-    if (trip < 0)
+    if (trip < 0 || !record.trips[trip].dated())
         peopleCrossTime = true;
     else {
         state.changeYear(record.trips[trip].sample);
@@ -137,6 +139,7 @@ void personButtons(int row) {
     }
     if (articleTop + 34 > clipTop && articleTop < clipBottom) {
         button(PersonView, x, articleTop, half, 33, c < 0 ? tr(L"Fit journeys") :
+               !record.trips[c].dated() ? tr(L"View places") :
                tr(L"View") + L" · " + labelYear(record.trips[c].sample), true, 12, 600);
         button(PersonMember, x + half + 6, articleTop, half, 33,
                tr(on ? L"Remove from map" : L"Add to comparison"), false, 12, 600,
@@ -505,7 +508,7 @@ void personList() {
         Str status = !visiblePerson(f) ? tr(L"Hidden") : c < 0 ?
             tr(peopleCrossTime ? L"Lifetime footprints" : L"Period filter") : tr(record.trips[c].label);
         if (visiblePerson(f) && c >= 0 && !validPersonDate(f))
-            status += L" · " + tr(L"Other date");
+            status += L" · " + tr(record.trips[c].dated() ? L"Other date" : L"Undated");
         text(status, x + 154, v, 145, 31, 11, muted, 500, true);
         hit(x + 39, v, w - 76, 31, PersonFocus + f.person, tr(L"Open and locate"));
         button(PersonRemove + f.person, x + w - 35, v + 2, 30, 27, L"×", false, 18, 400,
@@ -513,7 +516,11 @@ void personList() {
     }
     if (rows) {
         float v = y + h - 31;
-        button(PeopleRoutes, x + 5, v, 110, 26, tr(L"Inferred routes"), showPersonRoutes, 12, 600, {}, true);
+        const bool routes = routesInComparison();
+        if (routes)
+            button(PeopleRoutes, x + 5, v, 110, 26, tr(L"Inferred routes"), showPersonRoutes, 12, 600, {}, true);
+        else
+            text(tr(L"Places only"), x + 5, v, 110, 26, 12, muted, 500, true);
         if (count_if(footprints.begin(), footprints.end(), [&](auto& f) { return visiblePerson(f); }) > 1) {
             button(PeopleFit, x + 119, v, 99, 26, tr(L"Fit journeys"), false, 12, 600,
                    tr(L"See the visible journeys together"), true);
@@ -521,6 +528,16 @@ void personList() {
         } else
             text(tr(L"Hover for activities · Click for place"), x + 118, v, w - 122, 26, 12, muted, 400, true);
     }
+}
+bool routesInComparison() {
+    if (personPaths.size() != directory.people.size())
+        loadPersonPaths();
+    for (const auto& f : footprints)
+        if (visiblePerson(f) && f.person < int(personPaths.size()))
+            for (const auto& path : personPaths[f.person])
+                if (tripOnMap(f.person, path.trip))
+                    return true;
+    return false;
 }
 void personKey() {
     bool first = true;
@@ -531,7 +548,7 @@ void personKey() {
         const int row = record.row;
         Str key = L"@" + directory.all[row].key;
         keyNote(key.c_str(), entryTitle(row) + L"  ·  " + (chosenTrip(f.person) < 0 ? tr(peopleCrossTime ? L"Lifetime footprints" : L"Period filter") : tr(record.trips[chosenTrip(f.person)].date)) +
-                    (validPersonDate(f) ? Str() : L"  ·  " + tr(L"Other date")),
+                    (validPersonDate(f) || (chosenTrip(f.person) >= 0 && !record.trips[chosenTrip(f.person)].dated()) ? Str() : L"  ·  " + tr(L"Other date")),
                 chosenTrip(f.person) < 0 ? personColours[f.colour % std::size(personColours)] : tripColour(f.person, chosenTrip(f.person)), 13, 600);
         if (first) {
             keyNote(key.c_str(), tr(printing
@@ -539,7 +556,7 @@ void personKey() {
                 : L"Hover over a point for the place and activity. Rings mark approximate locations and open corners mark inferences."), muted, 13);
             keyNote(key.c_str(), tr(printing ? L"Numbers restart on each journey. × counts mentions."
                                             : L"A white dot marks repeated mentions. Numbers restart with each journey."), muted, 13);
-            if (showPersonRoutes)
+            if (showPersonRoutes && routesInComparison())
                 keyNote(key.c_str(), tr(L"The dashes trace possible routes. Gaps indicate uncertain paths."), muted, 13);
             first = false;
         }
@@ -548,6 +565,8 @@ void personKey() {
                 const auto& t = record.trips[i];
                 keyNote(key.c_str(), tr(t.label) + L" · " + tr(t.date), tripColour(f.person, i), 12, 600);
             }
+        if (record.account == Gazetteer::PersonRecord::Geography)
+            keyNote(key.c_str(), tr(L"Strabo’s numbers follow the reading order. The course between places is unresolved."), muted, 13);
         if (record.horace() && tripOnMap(f.person, record.primary))
             keyNote(key.c_str(), tr(L"Stops 13 and 14 are unplaced. The date is a hypothesis."), muted, 13);
         if (printing) {
@@ -555,7 +574,7 @@ void personKey() {
                 if (tripOnMap(f.person, i))
                     para(tr(record.trips[i].citation), muted, 12);
             para(L"Pleiades · CC BY 3.0", muted, 12);
-            if (showPersonRoutes && record.account != Gazetteer::PersonRecord::Pliny)
+            if (showPersonRoutes && record.usesRoads())
                 para(tr(L"Itiner-e · de Soto et al. · CC BY 4.0"), muted, 12);
         }
     }

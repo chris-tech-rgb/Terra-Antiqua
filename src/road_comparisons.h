@@ -1,7 +1,10 @@
 // Itiner-e display comparisons. Years are samples within the atlas, not construction dates.
     buildStudy(L"coptos-berenike", L"Coptos to Berenike", L"Coptos-Berenike", -100, 150,
-               L"The desert crossing from [[settlement-coptos:Coptos]] on the [[river-4:Nile]] to [[port-berenike:Berenike]] on the [[marine-22:Red Sea]] relied on watering places. Pliny lists stops. The mapped courses across the [[region-325:Eastern Desert]] are conjectural, with gaps between some traces.",
-               L"Pliny · Natural History VI · Egyptian routes", L"https://penelope.uchicago.edu/Holland/pliny6.html", L"Koptos|Berenice");
+               L"From [[settlement-coptos:Coptos]] on the [[river-4:Nile]], caravans crossed the "
+               L"[[region-325:Eastern Desert]] to [[port-berenike:Berenike]] on the [[marine-22:Red Sea]]. Pliny "
+               L"describes twelve days by camel, travelling mostly at night to escape the heat. He does not "
+               L"claim to have made this journey.",
+               L"Pliny · Natural History 6.102–104", L"https://www.attalus.org/pliny/hn6b.html#102", L"Koptos|Berenice");
     buildStudy(L"edfu-berenike", L"Edfu to Berenike", L"Edfu Apollonopolis Magna-Berenike", -100, 150,
                L"The route from [[settlement-pleiades-785974:Edfu]] to [[port-berenike:Berenike]] approached the [[marine-22:Red Sea]] from farther south along the [[river-4:Nile]] than the [[road-coptos-berenike:Coptos crossing]]. The survey traces include several possible approaches. Which sections have both date limits changes with the period.",
                L"Woźniak · Berenike · Eastern Desert routes", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Berenike-Wozniak2022.pdf#page=17", L"Apollonopolis Magna|Berenice");

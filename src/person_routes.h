@@ -81,6 +81,9 @@ void loadPersonPaths() {
                          {14.32,40.752}, {14.4,40.737}, {14.463,40.712}});
             continue;
         }
+        // Textual observations with no surveyed route must never inherit a different traveller's lines.
+        if (!record.usesRoads())
+            continue;
         if (!poem) {
             auto roads = [&](int trip, initializer_list<int> ids) {
                 for (int id : ids)

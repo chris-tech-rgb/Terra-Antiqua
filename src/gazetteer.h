@@ -30,6 +30,11 @@ struct Gazetteer {
         vector<int> testimony, works, related;
         bool referenceName = false, routed = false;
         vector<int> indexNames;
+        // Manual review anchors have no permanent label or occupation phase.
+        bool hasLocator() const {
+            return category == GeographicReference && subject == ReferenceType::Localities &&
+                   (x != 0 || y != 0) && (key.starts_with(L"feature-desert-") || key == L"feature-agilkia");
+        }
         bool directoryOnly() const { return (category >= 30 && category != Settlement) || key == L"region-725"; }
         int shapes = 0;
         int waterKind = 0, lakeHeight = -9999;

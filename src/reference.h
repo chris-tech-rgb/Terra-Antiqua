@@ -19,6 +19,9 @@ enum {
     BookPlan,
     BookTravel,
     BookTravelLater,
+    BookDesert99,
+    BookDesert100,
+    BookDesert101,
     BookPhase = 50030,
     BookCategory = 50100,
     BookGroup = 50200,
@@ -325,7 +328,23 @@ void bookPin() {
             locatedSite = -1;
         } else {
             auto& e = directory.all[locatedSite];
-            if (abs(remainder(state.camera.x - e.x, 360.)) > .00001 || abs(state.camera.y - e.y) > .00001)
+            if (e.hasLocator()) {
+                float x, y;
+                if (!hidden && !printing && gfx.camera.project(e.x, e.y, gfx.heightAt(e.x, e.y) * state.gain, x, y)) {
+                    x /= scale;
+                    y /= scale;
+                    if (x > 14 && x < bookX() - 14 && y > 70 && y < H - 90) {
+                        dot(x, y, 10, base, false, .90f);
+                        dot(x, y, 7, mint, true);
+                        dot(x, y, 2.5f, mint);
+                        for (float s : {-1.f, 1.f}) {
+                            line(x + 7 * s, y, x + 14 * s, y, mint, 1.6f);
+                            line(x, y + 7 * s, x, y + 14 * s, mint, 1.6f);
+                        }
+                        locatorDrawn = true;
+                    }
+                }
+            } else if (abs(remainder(state.camera.x - e.x, 360.)) > .00001 || abs(state.camera.y - e.y) > .00001)
                 locatedSite = -1;
             else if (find(shownSites.begin(), shownSites.end(), locatedSite) == shownSites.end()) {
                 auto& site = directory.settlements.at(e.sourceRow);
@@ -497,14 +516,19 @@ void bookAction(int id) {
         state.camera.bound();
         return;
     }
-    if ((id == BookTravel || id == BookTravelLater) && pageState.id >= 0) {
+    const bool compareDesert = id >= BookDesert99 && id <= BookDesert101;
+    if ((id == BookTravel || id == BookTravelLater || compareDesert) && pageState.id >= 0) {
         int n = pageState.id;
+        if (compareDesert && !hasDesertComparison(n))
+            return;
         if (n == directory.voyage || directory.seaRecords.contains(n)) {
             viewSea(n);
             return;
         }
         if (directory.roadStudies.contains(n)) {
-            viewRoadStudy(n, id == BookTravelLater);
+            const auto& study = directory.roadStudies.at(n);
+            int year = compareDesert ? 99 + (id - BookDesert99) : id == BookTravelLater ? study.later : study.earlier;
+            viewRoadStudy(n, year, !compareDesert);
         } else if (n == directory.appia || n == directory.desertRoad) {
             const bool appia = n == directory.appia;
             state.changeYear(id == BookTravelLater ? (appia ? 334 : 150) : -100);
@@ -556,6 +580,12 @@ void bookAction(int id) {
     }
     if (id == BookLocate && pageState.id >= 0) {
         auto& e = directory.all[pageState.id];
+        if (e.hasLocator()) {
+            locatedSite = pageState.id;
+            state.camera = fitJourney({e.x, e.y, e.x, e.y}, 42000.);
+            state.camera.bound();
+            return;
+        }
         if (e.directoryOnly())
             return;
         if (e.category >= 17 && e.category < 28)

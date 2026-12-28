@@ -330,7 +330,13 @@ void renderArticle(int row) {
         }
     };
     if (e.directoryOnly()) {
-        personLocality(row);
+        if (e.hasLocator()) {
+            articleParagraph(coordinate(e.x, e.y), muted, 13);
+            if (articleTop + 32 > clipTop && articleTop < clipBottom)
+                button(BookLocate, bookX() + 20, articleTop, panelW - 40, 30, tr(L"Locate"), false, 13, 600, {}, true);
+            articleTop += 37;
+        } else
+            personLocality(row);
         placePassages(row);
         auto roadDates = [&](int first, int last) {
             articleParagraph(tr(L"Source date limits") + L"   " +
@@ -413,6 +419,9 @@ void renderArticle(int row) {
         references();
         indexBlock(e);
         for (int n : e.related) {
+            if (auto study = directory.roadStudies.find(row); study != directory.roadStudies.end() &&
+                study->second.linksStation(directory.all[n].key))
+                continue;
             auto page = directory.readings.find(row);
             if (page != directory.readings.end() &&
                 page->second.prose.find(L"[[" + directory.all[n].key + L":") != Str::npos)

@@ -13,7 +13,7 @@ void verifyFootprints(fs::path root) {
     const int paul = directory.find(L"person-paul");
     test(paul >= 0 && directory.people.at(1).row == paul && directory.people[1].trips.size() == 6,
          "Paul has six groups including the journey to Rome");
-    test(row >= 0 && directory.people.size() == 3 && directory.people.front().row == row,
+    test(row >= 0 && directory.people.size() == 4 && directory.people.front().row == row,
          "Each reviewed person is in the directory");
     auto& person = directory.people.front();
     int h = person.trips[person.primary].start;
@@ -76,7 +76,7 @@ void verifyFootprints(fs::path root) {
         frame();
         ui.action(UI::PeoplePicker);
         shot(L"people");
-        test(ui.currentBranch() == UI::Human && ui.bookRows.size() == 3 && elder >= 0, "Human geography and People");
+        test(ui.currentBranch() == UI::Human && ui.bookRows.size() == 4 && elder >= 0, "Human geography and People");
         click(UI::BookEntry + row);
         shot(L"reading");
         test(ui.footprints.empty() && !ui.footprintCount && state.year == 57, "Reading has no map side effects");
@@ -101,7 +101,7 @@ void verifyFootprints(fs::path root) {
              ui.footprints.size() == 1, "One representative year and 17 mapped passages");
         ui.bookOpen = false;
         shot(L"map");
-        test(ui.trailDashes && ui.personPaths.size() == 3 && ui.personPaths[0].size() == 27,
+        test(ui.trailDashes && ui.personPaths.size() == directory.people.size() && ui.personPaths[0].size() == 27,
              "The Appian segment is split at the water transfer");
         roadDisplay = networkReference = singleDateRoads = true;
         ui.move(0, 0);
@@ -239,12 +239,13 @@ void verifyFootprints(fs::path root) {
              "Paul keeps his own colour after removing Horace");
         click(UI::PeopleClear);
         click(UI::VoyageClear);
-        for (int n : {1, 0, 2}) {
+        for (int n : {1, 0, 2, 3}) {
             const auto& rec = directory.people[n];
             ui.bookArticle(rec.row);
             ui.pageState.scroll = 0;
             frame();
             for (int t = 0; t < int(rec.trips.size()); ++t) {
+                const int priorYear = state.year;
                 click(rec.trips.size() == 1 ? UI::PersonView : UI::PersonTrip + t);
                 ui.move(0, 0);
                 shot(L"person-" + to_wstring(n) + L"-" + to_wstring(t));
@@ -265,7 +266,7 @@ void verifyFootprints(fs::path root) {
                 }
                 test(ui.footprintCount == int(expected.size()), "All mapped places fit the selected journey");
                 test(!ui.seaGaps, "Sea legs stay over model water");
-                test(state.year == rec.trips[t].sample && ui.chosenTrip(n) == t &&
+                test(state.year == (rec.trips[t].dated() ? rec.trips[t].sample : priorYear) && ui.chosenTrip(n) == t &&
                      all_of(ui.personMarks.begin(), ui.personMarks.end(), [&](auto& m){ return m.person == n && ui.markStop(m).trip == t; }),
                      "Only the selected trip is active");
             }
@@ -280,8 +281,39 @@ void verifyFootprints(fs::path root) {
                 log << "Lifetime " << n << ": " << ui.footprintCount << " of " << expected.size() << endl;
                 test(ui.footprintCount == int(expected.size()), "All mapped places fit the lifetime view");
                 test(state.year == year && ui.chosenTrip(n) == -1, "Lifetime keeps the year");
-                test(any_of(ui.personMarks.begin(), ui.personMarks.end(), [](auto& m){return m.visits > 1;}),
-                     "Repeated visits share their pin");
+                if (n == 3) {
+                    test(rec.row == directory.find(L"person-strabo") && rec.stops.size() == 14 &&
+                         rec.trips.size() == 2 && rec.trips[0].dated() && !rec.trips[1].dated() &&
+                         rec.stops[10].kind == 3 && ui.footprintCount == 13 && ui.personPaths[n].empty() &&
+                         !ui.routesInComparison(), "Thirteen Strabo anchors, no invented gorge or connecting line");
+                    test(rec.stops.back().row == directory.find(L"feature-journey-599612") &&
+                         all_of(rec.stops.begin(), rec.stops.end(), [](auto& p) {
+                             return p.row >= 0 && p.passageUrl.ends_with(p.lines + L"/");
+                         }), "Shared Ephesus and source links for all passages");
+                    click(UI::PeopleTime);
+                    test(state.year == -26 && ui.footprintCount == 8, "Only Egypt passes the period filter");
+                    click(UI::PeopleTime);
+                    click(UI::PersonTrip + 1);
+                    click(UI::PeopleTime);
+                    test(!ui.footprintCount, "Undated observations never acquire an inferred year");
+                    click(UI::PeopleTime);
+                    test(ui.footprintCount == 5, "Restore undated Asia Minor places");
+                    ui.bookArticle(directory.find(L"feature-philae-original"));
+                    ui.pageState.scroll = 0;
+                    shot(L"philae");
+                    scrollTo(UI::PersonPlace + n);
+                    click(UI::PersonPlace + n);
+                    test(ui.chosenTrip(n) == 0 && state.year == year, "Philae opens the Nile group without changing time");
+                    ui.bookArticle(directory.find(L"feature-agilkia"));
+                    ui.pageState.scroll = 0;
+                    frame();
+                    scrollTo(UI::BookLocate);
+                    click(UI::BookLocate);
+                    shot(L"agilkia");
+                    test(ui.locatorDrawn && state.year == year, "Separate modern reference, no time change");
+                } else
+                    test(any_of(ui.personMarks.begin(), ui.personMarks.end(), [](auto& m){return m.visits > 1;}),
+                         "Repeated visits share their pin");
                 if (n == 1) {
                     click(UI::BookClose);
                     ui.focusPerson(n);
