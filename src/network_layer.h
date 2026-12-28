@@ -94,7 +94,11 @@ void paintReferenceRoads(float detail) {
             if (!gfx.visible(row.bounds, 20000))
                 continue;
             const RoadPen pen = roadPen(row.grade, reference, row.open(), row.mainRoad, detail, false);
-            const bool focus = bookOpen && pageState.id == directory.networkIndex && pageState.roadId == fid;
+            const bool focus = bookOpen &&
+                (directory.inNamedRoad(pageState.id, fid) ||
+                 (pageState.id == directory.networkIndex && pageState.roadId == fid) ||
+                 (row.article >= 0 && pageState.id == row.article &&
+                  (pageState.roadId < 0 || pageState.roadId == fid)));
             float px = 0, py = 0, phase = 0;
             bool last = false, any = false, water = false;
             auto point = [&](double x, double y) {

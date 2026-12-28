@@ -503,6 +503,10 @@ struct Gazetteer {
         loadSettlements();
         loadKeyReadings();
         loadRegionalIndex(false);
+        if (physical) {
+            loadRoadStudies();
+            loadSeaRecords();
+        }
         use(L"index-names", 6, [&](auto& a) {
             int i = find(a[0]);
             ensure(i >= 0 && hasHan(a[3]) && !a[4].empty() &&

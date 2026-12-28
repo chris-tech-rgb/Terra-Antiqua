@@ -18,6 +18,7 @@ struct Call {
     const wchar_t* name;
     const wchar_t* ref;
     double x, y;
+    bool passed = false;
 };
 static constexpr Call calls[] = {{L"Miletus", L"port-miletus", 27.2796, 37.5308},
                                  {L"Cos", L"feature-cos-call", 27.2859, 36.8914},
@@ -80,3 +81,5 @@ void loadTransport() {
             roadParts.push_back(std::move(r));
     });
 }
+#include "road_studies.h"
+#include "sea_records.h"

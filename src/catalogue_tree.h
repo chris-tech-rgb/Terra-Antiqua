@@ -41,6 +41,9 @@ enum Facet {
     LandGlaciers,
     Aquifers,
     ReferenceLocalities,
+    SingleRoadNames,
+    ReferenceRoadNames,
+    NamedRoads,
     FacetCount
 };
 static Str branchName(int id) {
@@ -83,6 +86,9 @@ static int parentOfFacet(int k) {
         return Marine;
     case 12:
     case 15:
+    case SingleRoadNames:
+    case ReferenceRoadNames:
+    case NamedRoads:
     case Gazetteer::Road:
     case Gazetteer::Voyage:
     case Gazetteer::Settlement:
@@ -108,6 +114,12 @@ static int parentOfFacet(int k) {
     }
 }
 static Str facetName(int k) {
+    if (k == NamedRoads)
+        return tr(L"Roads by name");
+    if (k == SingleRoadNames)
+        return tr(L"Road index · one date limit");
+    if (k == ReferenceRoadNames)
+        return tr(L"Road index · undated");
     if(k==ReferenceLocalities) return tr(L"Reference localities");
     if (k == PolarReferences)
         return tr(L"Poles and parallels");
@@ -166,6 +178,14 @@ static Str facetName(int k) {
     return tr(names[k - Reservoirs]);
 }
 static int facetOf(const Gazetteer::Entry& e) {
+    if (e.category == Gazetteer::Road) {
+        if (e.key.starts_with(L"road-named-"))
+            return NamedRoads;
+        if (e.key.starts_with(L"road-limit-"))
+            return SingleRoadNames;
+        if (e.key.starts_with(L"road-reference-"))
+            return ReferenceRoadNames;
+    }
     const auto& id = e.key;
     if (e.category == Gazetteer::GeographicReference) {
         using R = Gazetteer::ReferenceType;

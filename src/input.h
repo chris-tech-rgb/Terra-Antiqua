@@ -791,7 +791,7 @@ void up(int x, int y) {
         int road = networkAt(x / scale, y / scale);
         if (road >= 0) {
             PageState dest;
-            dest.id = directory.networkIndex;
+            dest.id = directory.roadPage(road);
             dest.roadId = road;
             dest.roadPickYear = state.year;
             navigate(dest);

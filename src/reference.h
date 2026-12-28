@@ -497,7 +497,14 @@ void bookAction(int id) {
     }
     if ((id == BookTravel || id == BookTravelLater) && pageState.id >= 0) {
         int n = pageState.id;
-        if (n == directory.voyage) {
+        if (directory.seaRecords.contains(n)) {
+            viewSea(n);
+            return;
+        }
+        if (directory.roadStudies.contains(n)) {
+            viewRoadStudy(n, id == BookTravelLater);
+        } else if (n == directory.voyage) {
+            selectedSea = -1;
             state.changeYear(57);
             seaTravel = true;
             state.camera = {33.35, 36.35, 1550000., 0, 0};

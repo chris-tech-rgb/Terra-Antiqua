@@ -104,7 +104,8 @@ void naturalHeading(int section, const wchar_t* titleText) {
 void overlayControls() {
     const auto& layer = gfx.layers;
     float half = (width() - 6) * .5f;
-    auto row = [&](int a, Str title, bool on, int b = None, Str other = {}, bool activeB = false) {
+    auto row = [&](int a, Str title, bool on, int b = None, Str other = {}, bool activeB = false,
+                   float inset = 0) {
         const float y = top;
         auto cell = [&](int id, float x, float w, Str s, bool enabled) {
             int size = 13;
@@ -117,9 +118,10 @@ void overlayControls() {
             text(s, x + 26, y, w - 30, 29, size, enabled ? white : 0xc9d6df, enabled ? 600 : 400);
             hit(x, y, w, 29, id);
         };
-        cell(a, left(), b == None ? width() : half, title, on);
+        const float x = left() + inset, w = width() - inset, column = (w - 6) * .5f;
+        cell(a, x, b == None ? w : column, title, on);
         if (b != None && b != OverlaySpacing)
-            cell(b, left() + half + 6, half, other, activeB);
+            cell(b, x + column + 6, column, other, activeB);
         top += 33;
     };
     groupHeading(true);
@@ -161,24 +163,27 @@ void overlayControls() {
         else if (directory.voyage >= 0)
             row(SeaTravelSwitch, tr(L"Sea voyages"), seaTravel);
         if (!directory.settlements.empty()) {
-            auto title = tr(L"Settlements");
-            if (settlementDisplay)
-                title += L"   " + to_wstring(popcount(settlementMask)) + L"/4";
-            row(SettlementSwitch, title, settlementDisplay,
-                settlementDisplay && !directory.blocks.empty() ? SettlementPlanSwitch : None,
-                tr(L"Block plans"), settlementPlans);
+            const bool hasPlans = !directory.blocks.empty();
+            row(SettlementSwitch, tr(L"Settlements"), settlementDisplay);
+            const float inset = 26, branch = left() + 13, first = top;
             if (settlementDisplay) {
+                const int checked = popcount(settlementMask) + (hasPlans && settlementPlans);
+                text(to_wstring(checked) + (hasPlans ? L" / 5" : L" / 4"), left() + width() - 60, top - 33,
+                     54, 29, 13, mint, 600, true);
                 for (int k : {0, 2})
                     row(SettlementFilter + k, tr(Gazetteer::settlementKind(k)), settlementMask & (1u << k),
                         SettlementFilter + k + 1, tr(Gazetteer::settlementKind(k + 1)),
-                        settlementMask & (2u << k));
-                if (settlementPlans && !directory.blocks.empty())
-                    para(tr(L"Pompeii · 79 CE before burial. Zoom in to see the documented blocks."), mint, 13);
+                        settlementMask & (2u << k), inset);
+                if (hasPlans)
+                    row(SettlementPlanSwitch, tr(L"Block plans"), settlementPlans, None, {}, false, inset);
+                line(branch, first - 4, branch, top - 18.5f, pale, 1, .65f);
+                for (float y = first + 14.5f; y < top; y += 33)
+                    line(branch, y, left() + inset - 3, y, pale, 1, .65f);
             }
             if (settlementMask != 15) {
-                button(AllSiteTypes, left(), top, width(), 29, tr(L"Show all settlement types"), false, 13, 600,
-                       {}, true);
-                top += 34;
+                button(AllSiteTypes, left() + inset, top, width() - inset, 29, tr(L"Show all settlement types"),
+                       false, 13, 600, {}, true);
+                top += 33;
             }
         }
     } else
@@ -218,8 +223,6 @@ void overlayControls() {
             para(tr(L"Gold shows a model basin. Squares mark structures, dots mark sites and rings indicate an "
                     L"approximate area. Only records in the date window appear."),
                  muted, 13);
-        if (seaTravel)
-            para(tr(L"50–60 CE · reported places and an illustrative sailing course."), muted, 13);
         if (settlementDisplay)
             para(tr(L"Select a site for its phases. Sites without a verified name use symbols only."), muted,
                  13);

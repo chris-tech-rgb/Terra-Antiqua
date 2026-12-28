@@ -1,6 +1,6 @@
 # Itiner-e road network source and reproduction
 
-The optional network describes a **regional, multi-period road inventory**. Coverage includes parts of Europe, North Africa and western Asia. The authors used the geographic extent around 150 CE to define the study area. A line in the inventory alone establishes neither traffic in 150 CE nor use in the selected year. The map extends the [two corridor examples](roads-and-voyages.md) without inferring roads through gaps.
+The optional network describes a **regional, multi-period road inventory**. Coverage includes parts of Europe, North Africa and western Asia. The authors used the geographic extent around 150 CE to define the study area. A line in the inventory alone establishes neither traffic in 150 CE nor use in the selected year. The map extends the [two original corridor examples](roads-and-voyages.md) with [15 more comparisons](road-index.md) without inferring roads through gaps.
 
 ## Credit and files
 
@@ -57,7 +57,7 @@ After excluding the two ferries, 188 records have both limits, 299 have exactly 
 | 150 CE | 132 | 56 | 202 | 97 |
 | 500 CE | 12 | 176 | 281 | 18 |
 
-For a known lower date, compare the selected year using an inclusive greater-than-or-equal test. For a known upper date, use an inclusive less-than-or-equal test. With **Cross-period roads** enabled a section outside either applicable limit uses the same background treatment as an undated section. The point reader distinguishes those cases. The **One date limit** and **Hypothetical alignments** switches still gate their respective records. The [two examples](roads-and-voyages.md) have additional itinerary controls. No operation changes a source date or creates a connecting edge.
+For a known lower date, compare the selected year using an inclusive greater-than-or-equal test. For a known upper date, use an inclusive less-than-or-equal test. With **Cross-period roads** enabled a section outside either applicable limit uses the same background treatment as an undated section. The point reader distinguishes those cases. The **One date limit** and **Hypothetical alignments** switches still gate their respective records. The [two original examples](roads-and-voyages.md) have additional itinerary controls. No operation changes a source date or creates a connecting edge.
 
 ## Geometry and tests
 

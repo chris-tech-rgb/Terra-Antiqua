@@ -384,7 +384,7 @@ void verifyTransport(fs::path root) {
             ui.down(mx, my, false);
             ui.up(mx, my);
             selected =
-                ui.bookOpen && ui.pageState.id == directory.networkIndex && ui.pageState.roadId == segment;
+                ui.bookOpen && ui.pageState.id == directory.roadPage(segment) && ui.pageState.roadId == segment;
             if (selected)
                 break;
         }

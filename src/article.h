@@ -227,6 +227,7 @@ void planDetail(float x, float y, float w) {
     text(L"200 m", end + 7, y + 190, 60, 23, 12, mint);
     text(tr(L"North up") + L"   ·   " + labelYear(79), x + w - 168, y + 190, 155, 23, 12, white, 400, true);
 }
+#include "road_study_ui.h"
 void renderArticle(int row) {
     auto& e = directory.all[row];
     if (e.category == 10 || e.category == 11 || e.category == 14 || e.category == 16)
@@ -321,23 +322,31 @@ void renderArticle(int row) {
                     break;
                 }
         }
-        if (row == directory.networkIndex) {
+        if (row == directory.networkIndex || directory.roadStudies.contains(row)) {
             if (directory.network.empty())
                 articleParagraph(tr(L"Regional road network unavailable."), muted, 13);
             auto part = directory.network.find(pageState.roadId);
             if (part != directory.network.end()) {
                 auto& r = part->second;
                 bookTag(tr(L"Road segment"));
-                if (!r.name.empty())
+                if (Gazetteer::roadHeading(r.name) && r.name != e.en)
                     articleParagraph(r.name, white, 14, 600);
                 articleParagraph(tr(themes()[State::Roads].labels[r.grade]) + L"   ·   " +
                                      tr(r.mainRoad ? L"Main road" : L"Secondary road"),
                                  mint, 13);
                 roadDates(r.first, r.last);
-                articleParagraph(r.credit, muted, 13);
+                articleParagraph(Gazetteer::roadCredit(r.credit), muted, 13);
             }
         }
-        if (e.category == Gazetteer::Voyage ||
+        if (row == directory.networkIndex && !directory.roadStudies.empty()) {
+            for (int facet : {int(Gazetteer::Road), int(NamedRoads), int(SingleRoadNames), int(ReferenceRoadNames), int(Gazetteer::Voyage)})
+                if (facetTotals[facet])
+                    roadBrowseButton(facet);
+        } else if (directory.seaRecords.contains(row))
+            seaArticle(row);
+        else if (directory.roadStudies.contains(row))
+            roadArticle(row);
+        else if (e.category == Gazetteer::Voyage ||
             (e.category == Gazetteer::Road && row != directory.networkIndex && !directory.roadParts.empty())) {
             bool ship = e.category == Gazetteer::Voyage;
             if (articleTop + 34 > clipTop && articleTop < clipBottom) {

@@ -367,20 +367,31 @@ void overlayKey(int mode) {
         }
     }
     if (humanVisible() && seaTravel && directory.voyage >= 0 && (!hidden || printing)) {
-        keyNote(L"@voyage-miletus", tr(L"Sea voyage · places 1–5 · c. 57 CE"), mint, 13, 600);
+        const Str skey = L"@" + directory.all[seaRow()].key;
+        const bool custom = selectedSea >= 0;
+        keyNote(skey.c_str(), custom ? entryTitle(selectedSea) : tr(L"Sea voyage · places 1–5 · c. 57 CE"),
+                mint, 13, 600);
+        if (custom) {
+            keyNote(skey.c_str(), seaWindow(selectedSea), muted, 13);
+            auto& stops = directory.seaRecords.at(selectedSea).calls;
+            if (sailingPeriod() && any_of(stops.begin(), stops.end(), [](auto& p) { return p.passed; }))
+                keyNote(skey.c_str(), tr(L"Amber squares mark places passed offshore."), gold, 13);
+        }
         if (sailingPeriod()) {
             seaKeyLine(left() + 1, top + 11);
-            keyText(L"@voyage-miletus", tr(courseTitle), left() + 56, top, width() - 60, 23, 13, white, 600,
+            keyText(skey.c_str(), tr(courseTitle), left() + 56, top, width() - 60, 23, 13, white, 600,
                     false, 54);
             top += 26;
         }
-        keyNote(L"@voyage-miletus",
-                tr(sailingPeriod() ? L"Numbers follow the account. Dashes suggest a passage offshore. Exact "
-                                     L"landings and the track are unknown."
-                                   : L"The sailing example is available in 50–60 CE."),
-                muted, 13);
+        if (!custom || sailingPeriod())
+            keyNote(skey.c_str(),
+                    custom ? tr(seaCaution)
+                           : tr(sailingPeriod() ? L"Numbers follow the account. Dashes suggest a passage offshore. Exact "
+                                                   L"landings and the track are unknown."
+                                                 : L"The sailing example is available in 50–60 CE."),
+                    muted, 13);
         if (printing)
-            para(tr(L"Acts 20–21 · order of calls"), muted, 12);
+            para(custom ? directory.seaRecords.at(selectedSea).cite : tr(L"Acts 20–21 · order of calls"), muted, 12);
     }
     if (humanVisible() && settlementDisplay && (!shownSites.empty() || drawnBlocks)) {
         keyNote(L"settlement", tr(L"Settlement evidence"), gold, 13, 600);

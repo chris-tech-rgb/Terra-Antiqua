@@ -2,6 +2,7 @@
 // interpret missing numeric limits as an attested start or last use.
 struct NetworkRow {
     int id, first, last, grade;
+    int article = -1;
     bool mainRoad;
     Str name, credit;
     Box bounds{180, 90, -180, -90};

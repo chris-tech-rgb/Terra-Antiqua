@@ -64,8 +64,9 @@ void paintRoads() {
         auto title = entryTitle(r.article) + L"  ·  " + tr(themes()[State::Roads].labels[r.style]);
         title += L"  ·  " + tr(roadStatus(r.start, r.end, state.year));
         const auto pen = roadPen(r.style, !active || !r.start, !r.end, true, detail, true);
-        const bool focus = bookOpen && pageState.id == r.article &&
-                           (pageState.roadId < 0 || pageState.roadId == r.fid);
+        const bool focus = bookOpen &&
+            (directory.inNamedRoad(pageState.id, r.fid) ||
+             (pageState.id == r.article && (pageState.roadId < 0 || pageState.roadId == r.fid)));
         float phase = 0;
         for (auto [x, y, u, v] : edges) {
             roadEdge(x, y, u, v, pen, phase, focus);
@@ -146,9 +147,14 @@ static vector<SeaPoint> courseSamples(const vector<SeaPoint>& leg, double step) 
     }
     return out;
 }
+#include "sea_ui.h"
 static constexpr unsigned seaInk = 0x72e3d5;
 int courseEdges = 0;
 bool sailingPeriod() const {
+    if (selectedSea >= 0) {
+        const auto& record = directory.seaRecords.at(selectedSea);
+        return state.year >= record.first && state.year <= record.last;
+    }
     return state.year >= 50 && state.year <= 60;
 }
 static constexpr auto courseTitle = L"Illustrative sailing course";
@@ -163,11 +169,11 @@ void paintSeaLegs() {
             p.push_back(courseSamples(leg, 175.));
         return p;
     }();
-    const int action = BookEntry + directory.voyage;
+    const int action = BookEntry + seaRow();
     const auto tooltip = tr(courseTitle);
     // Split on a failed projection or nonmarine sample. Screen-space
     // dash spacing stays legible at every scale. No straight port leaders.
-    for (auto& path : paths) {
+    for (auto& path : (selectedSea < 0 ? paths : seaPaths)) {
         vector<pair<float, float>> screen;
         auto flush = [&]() {
             float length = 0;
@@ -253,7 +259,10 @@ void paintVoyage() {
         return;
     paintSeaLegs();
     int order = 0;
-    for (auto& call : Gazetteer::calls) {
+    const auto* trip = selectedSea < 0 ? nullptr : &directory.seaRecords.at(selectedSea);
+    size_t count = trip ? trip->calls.size() : std::size(Gazetteer::calls);
+    for (size_t i = 0; i < count; ++i) {
+        const auto& call = trip ? trip->calls[i] : Gazetteer::calls[i];
         ++order;
         float x, y;
         if (!gfx.camera.project(call.x, call.y, gfx.heightAt(call.x, call.y) * state.gain, x, y))
@@ -264,25 +273,32 @@ void paintVoyage() {
             continue;
         ++shownCalls;
         // Leave an independent harbour symbol selectable where both are on.
-        if (portNames && (order == 1 || order == 5)) {
+        if (portNames && (trip || order == 1 || order == 5)) {
             line(x, y, x + 19, y - 18, mint, 1.3f);
             x += 19;
             y -= 18;
         }
         Str n = to_wstring(order);
         dot(x, y, 10.5f, 0x122435);
-        dot(x, y, 9, mint, true);
+        if (call.passed)
+            box(x - 9, y - 9, 18, 18, 3, 0x735328, 1, true);
+        else
+            dot(x, y, 9, mint, true);
         text(n, x - 9, y - 10, 18, 20, 13, white, 600, true);
         if (!printing && !hidden)
-            hit(x - 11, y - 11, 22, 22, BookEntry + directory.voyage, n + L"  ·  " + tr(call.name));
+            hit(x - 11, y - 11, 22, 22, BookEntry + seaRow(), n + L"  ·  " + tr(call.name)
+                + (call.passed ? L"  ·  " + tr(L"Passed offshore") : Str{}));
     }
 
     if (courseEdges && !printing && !hidden && panel == Closed && !mapOpen) {
         float x = 22, y = H - 150;
-        auto label = tr(courseTitle);
+        const Str key = L"@" + directory.all[seaRow()].key;
+        Str label = tr(courseTitle);
+        if (trip)
+            label = entryTitle(selectedSea) + L" · " + label;
         float w = cueWidth(label, 13) + 86;
         box(x, y, w, 30, 7, base, .92f, true);
         seaKeyLine(x + 12, y + 15);
-        keyText(L"@voyage-miletus", label, x + 64, y + 2, w - 68, 25, 13, mint, 600, false, 62);
+        keyText(key.c_str(), label, x + 64, y + 2, w - 68, 25, 13, mint, 600, false, 62);
     }
 }
