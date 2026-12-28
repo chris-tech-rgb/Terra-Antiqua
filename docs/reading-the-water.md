@@ -2,7 +2,7 @@
 
 Open **Directory** or press **Ctrl+F**. Choose **Geographic changes** for comparisons or **Ancient harbours** for port records. Navigation keeps the map, year and playback unchanged. **Locate** moves the camera. A dated button explicitly selects both a viewpoint and a year. Index names are orientation aids. The catalogue and readings remain fixed during playback.
 
-The **Aa** menu controls feature groups, site names and harbour symbols. **L** hides or restores the selection. The default globe is unmarked. **R** toggles indicative rivers. The direct-evidence filter also suppresses indicative reaches. Read the nearby legend before interpreting a missing line. **M** opens the searchable map selector. Some fine labels require zooming in.
+Open **Aa → Labels** for natural names and evidence annotations. **L** hides or restores this selection. Harbour symbols and waterworks have independent switches in **Map overlays → Human geography**. The default globe is unmarked. **R** toggles indicative rivers. The direct-evidence filter also suppresses indicative reaches. Read the nearby legend before interpreting a missing line. **M** opens the searchable map selector. Some fine labels require zooming in.
 
 ## Caspian shelf
 

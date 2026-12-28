@@ -217,10 +217,10 @@ struct Gazetteer {
         if (e.category >= KeyRelief)
             return name;
         if (e.waterKind == 2 && name.starts_with(L"Unnamed "))
-            return tr(L"Unnamed water body") + L" · " + e.key;
+            return tr(L"Unnamed water body");
         if (name.starts_with(L"Unnamed "))
-            return tr(name) + L" · " + e.key;
-        return name.empty() ? tr(L"Unnamed feature") + L" · " + e.key : localized(name);
+            return tr(name);
+        return name.empty() ? tr(L"Unnamed feature") : localized(name);
     }
     static Str kind(int k) {
         static const wchar_t* group[] = {L"Oceans and seas",
@@ -419,11 +419,15 @@ struct Gazetteer {
             if (row >= 0)
                 all[row].routed = true;
         });
-        map<Str, Str> titles[2];
+        map<Str, Str> titles[2], regions;
         for (int i : {0, 1}) {
             Str path = i ? L"records.zh.tsv" : L"records.tsv";
             if (fs::exists(dataRoot / path))
-                rows(path, 15, [&](auto& a) { titles[i][a[0]] = a[8]; });
+                rows(path, 15, [&](auto& a) {
+                    titles[i][a[0]] = a[8];
+                    if (!i)
+                        regions[a[0]] = a[7];
+                });
         }
         for (auto& r : records) {
             Entry e;
@@ -433,6 +437,7 @@ struct Gazetteer {
             e.y = r.y;
             e.en = titles[0][r.id];
             e.zh = titles[1][r.id];
+            e.region = regions[r.id];
             e.source = r.id;
             add(std::move(e));
         }

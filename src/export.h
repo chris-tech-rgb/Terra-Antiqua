@@ -17,13 +17,13 @@ Str mapCredits() {
         result += L"  ·  De Groeve et al.  10.21942/uva.20029991";
     if ((m == 0 || m == 11 || m == 12 || m == 13 || m == 16) && gfx.climateReady)
         result += L"  ·  CHELSA-TraCE21k  10.16904/envidat.211";
-    if (m == 0 || m == 14)
+    if ((m == 0 && gfx.surfaceLayers().vegetation) || m == 14)
         result += L"  ·  Beyer et al.  10.6084/m9.figshare.12293345";
-    if (m == 0 || m == 15)
+    if ((m == 0 && gfx.surfaceLayers().vegetation) || m == 15)
         result += L"  ·  Zanon et al.  10.1594/PANGAEA.886656";
     if (m == 0 && gfx.hasFloe)
         result += L"  ·  TraCE-21K-II  10.1038/s41558-022-01328-2  ·  NCAR  10.5065/CXB5-TV56";
-    if (gfx.showDrainage && !state.direct && state.camera.dist < 5200000 && !gfx.drainage.empty())
+    if (gfx.drainageVisible() && !state.direct && state.camera.dist < 5200000 && !gfx.drainage.empty())
         result += L"  ·  Natural Earth / GRWL";
     return result;
 }
@@ -138,10 +138,10 @@ void exportPng(const fs::path& file) {
         sheet.keyPanel();
         if (!ui.hidden && ui.panel == UI::Trace && ui.traceId >= 0) {
             sheet.tag(sheet.entryTitle(sheet.traceId));
-            if (sheet.traceSeed >= 0)
+            if (sheet.traceVisible() && sheet.traceSeed >= 0)
                 sheet.keyItems({tr(L"Upstream"), UI::blueIn, UI::KeyMark::River},
                                {tr(L"Downstream"), UI::amberOut, UI::KeyMark::River});
-            if (!sheet.traceDates.empty())
+            if (sheet.traceVisible() && !sheet.traceDates.empty())
                 sheet.keyItems({tr(L"Period routes"), UI::phased, UI::KeyMark::River});
             sheet.para(tr(L"Mapped reaches only. The drainage divide and ancient flow are unresolved."),
                        UI::muted, 13);
@@ -175,25 +175,21 @@ void exportPng(const fs::path& file) {
                         break;
                     const auto& lake = gfx.historicalLakes[k];
                     if (lake.id == row[0] && sheet.keyFootprint(lake.box, lake.level)) {
+                        // Only public references and reader-facing captions belong in a PNG.
                         Str url = row[6];
+                        if (!url.starts_with(L"https://") && !url.starts_with(L"http://") &&
+                            !url.starts_with(L"10."))
+                            break;
                         if (url.starts_with(L"https://doi.org/"))
                             url.erase(0, 16);
                         int n = directory.find(row[4]);
-                        Str site = n < 0 ? row[0] : sheet.entryTitle(n);
+                        Str site = n < 0 ? tr(L"Water studies") : sheet.entryTitle(n);
                         sheet.para(site + L"   /   " + url, 0xc6d6dd, 13);
                         break;
                     }
                 }
             });
-        Str edition = L"Terra Antiqua";
-        if (fs::exists(researchRoot / L"manifest.json")) {
-            Str id = researchRoot.filename().wstring();
-            if (id.size() <= 48 &&
-                id.find_first_not_of(L"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-") ==
-                    Str::npos)
-                edition += L"   /   " + id;
-        }
-        sheet.para(edition, UI::mint, 13, 600);
+        sheet.top += 8;
         sheet.para(tr(L"Estimated geography. See Sources and the geographic directory for local studies, dates "
                       L"and limits."),
                    UI::muted, 13);

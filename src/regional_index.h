@@ -174,6 +174,19 @@ void loadRegionalIndex(bool registerOnly) {
     }
     for (const auto& p : pages)
         addReading(p.id, p.text, p.source, p.url);
+    addReading(
+        L"region-683",
+        L"The Pontic-Caspian steppe is a belt of temperate grassland stretching east from the plains "
+        L"north of the [[marine-7:Black Sea]] towards the [[marine-19:Caspian Sea]]. To the northwest, "
+        L"the grassland gradually gives way to forest-steppe. The [[river-116:Dnieper]] and "
+        L"[[river-277:Don]] carry water from farther north across the steppe, while many small streams "
+        L"in its western part dry up in summer.",
+        L"Sukhodolov et al. / Rivers of Europe (2022), ch. 17",
+        L"https://www.sciencedirect.com/science/article/abs/pii/B9780081026120000171");
+    addReading(L"region-683", L"", L"Encyclopedia of Ukraine / Steppe",
+               L"https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CS%5CT%5CSteppe");
+    addReading(L"region-683", L"", L"One Earth / Pontic Steppe",
+               L"https://www.oneearth.org/ecoregions/pontic-steppe/");
     addReading(L"feature-vesuvius", L"", L"INGV · Deposits at Pompeii, 79 CE",
                L"https://www.ingv.it/en/stampa-urp/ufficio-stampa/comunicati-stampa/"
                L"pompei-determinata-la-durata-delle-correnti-piroclastiche-generate-dall-eruzione-del-vesuvio-del-79-d-c");

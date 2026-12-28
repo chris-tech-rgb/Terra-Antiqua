@@ -376,6 +376,7 @@ void drawer() {
     if (panel >= Tours && panel <= Sources)
         lists();
     else {
+        if(panel==Names)scopeBar();
         beginClip();
         if (panel == Transect)
             cutPanel();

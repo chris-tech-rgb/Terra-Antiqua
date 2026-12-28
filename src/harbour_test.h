@@ -39,6 +39,11 @@ void verifyHarbours(fs::path root) {
     click(UI::BookHarbour);
     frame(root / L"harbour.png");
     test(ui.portNames && shown(i), "Show during period");
+    ui.action(UI::NamesAll);
+    frame();
+    ui.action(UI::NamesNone);
+    frame();
+    test(ui.portNames && shown(i), "Hiding labels leaves the active harbour visible");
     ui.bookOpen = false;
     frame();
     click(UI::BookEntry + i);
@@ -88,7 +93,7 @@ void verifyHarbours(fs::path root) {
     ui.action(UI::NamesAll);
     int lake = directory.find(L"basin-lop");
     frame(root / L"names-all.png");
-    test(named(lake), "All names include inferred basin");
+    test(named(lake) && !ui.portNames, "All names include inferred basin without enabling harbours");
     ui.action(UI::NamesNone);
     frame();
     test(ui.labelsDrawn == 0 && !ui.portNames, "Names off");

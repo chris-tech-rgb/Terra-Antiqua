@@ -236,7 +236,7 @@ void renderArticle(int row) {
     // Preserve the first paragraph ahead of metadata and tools. A source
     // caption, marker location or date picker is never the article opening.
     const auto authored = directory.readings.find(row);
-    bool movedText = false, inlineCoordinates = false;
+    bool movedText = false;
     if (authored != directory.readings.end())
         articleProse(tr(authored->second.prose));
     else if (e.category == 14) {
@@ -247,31 +247,20 @@ void renderArticle(int row) {
         const auto& r = records.at(byId.at(e.source));
         Str intro;
         if (e.key.starts_with(L"site-hydro"))
-            intro = readingPhrase(L"Samples from {0} record changes in local moisture conditions. The "
-                                  L"evidence comes from {1}.",
-                                  {coordinate(e.x, e.y), r.kind});
+            intro = tr(L"The samples record changes in local moisture conditions.");
         else if (e.key.starts_with(L"site-lakes"))
-            intro = readingPhrase(L"Lake levels in the basin near {0} are described "
-                                  L"relative to this basin’s own range.",
-                                  {coordinate(e.x, e.y)});
+            intro = tr(L"Lake levels are compared with the range of levels recorded in this basin.");
         else if (e.key.starts_with(L"site-paired"))
-            intro = readingPhrase(L"Two estimates of relative lake level are available for the basin near {0}.",
-                                  {coordinate(e.x, e.y)});
+            intro = tr(L"Two estimates of relative water level are available for this lake basin.");
         else if (e.key.starts_with(L"site-sea"))
-            intro = readingPhrase(
-                L"Coastal samples near {0} record the height of the sea relative to the local land.",
-                {coordinate(e.x, e.y)});
+            intro = tr(L"Coastal samples record past sea levels relative to the local land.");
         else if (e.key.starts_with(L"site-coral-"))
-            intro = readingPhrase(
-                L"Coral growth near {0} provides a local reference for the height of past sea surfaces.",
-                {coordinate(e.x, e.y)});
+            intro = tr(L"The height of coral growth helps constrain past sea levels here.");
         if (intro.empty()) {
             articleProse(r.text);
             movedText = true;
-        } else {
+        } else
             articleParagraph(intro);
-            inlineCoordinates = true;
-        }
     } else if (e.category == 11) {
         const auto& r = readings.at(e.sourceRow);
         articleProse(chinese ? r.local : r.note);
@@ -283,11 +272,8 @@ void renderArticle(int row) {
         const auto& a = directory.ports.at(e.sourceRow);
         articleProse(chinese ? a[13] : a[12]);
         movedText = true;
-    } else {
-        Str lead = geographicOpening(row);
-        inlineCoordinates = lead.find(coordinate(e.x, e.y)) != Str::npos;
-        articleProse(lead);
-    }
+    } else
+        articleProse(geographicOpening(row));
     auto references = [&] {
         if (authored != directory.readings.end())
             for (auto& [title, url] : authored->second.references)
@@ -321,7 +307,7 @@ void renderArticle(int row) {
             auto part = directory.network.find(pageState.roadId);
             if (part != directory.network.end()) {
                 auto& r = part->second;
-                bookTag(tr(L"Road segment") + L"  " + to_wstring(r.id));
+                bookTag(tr(L"Road segment"));
                 if (!r.name.empty())
                     articleParagraph(r.name, white, 14, 600);
                 articleParagraph(tr(themes()[State::Roads].labels[r.grade]) + L"   ·   " +
@@ -391,28 +377,15 @@ void renderArticle(int row) {
                        L"https://www.fj.gov.cn/zwgk/ztzl/sxzygwzxsgzx/flsxkmh/202408/t20240809_6499769.htm");
         return;
     }
+    // Only mapped entries have a locator. Keep this separate from authored measurements,
+    // sample codes and source coordinates, including conflicting reported locations.
+    Str metadata = coordinate(e.x, e.y);
     if (e.key.starts_with(L"change-work-"))
-        articleParagraph(tr(L"Regional reference point"), muted, 12);
-    Str metadata = inlineCoordinates ? Str{} : coordinate(e.x, e.y);
-    auto append = [&](Str value) {
-        if (value.empty())
-            return;
-        if (!metadata.empty())
-            metadata += L"   ·   ";
-        metadata += value;
-    };
-    bool regional = !e.region.empty() && e.category < 10 && authored != directory.readings.end() &&
-                    (e.category == 2 || e.category >= 4);
-    if (regional)
-        append(openingRegion(e));
-    else if (!e.region.empty() && !e.lakeArea && e.category != 10 &&
-             !(inlineCoordinates && e.category >= 4 && e.category <= 9))
-        append(tr(Gazetteer::bi(e.region)));
-    if (e.category != Gazetteer::Settlement && !e.key.starts_with(L"site-") && !e.en.empty() &&
-        !e.en.starts_with(L"Unnamed "))
-        append(e.key);
-    if (!metadata.empty())
-        articleParagraph(metadata, muted, 12, 400, regional);
+        metadata += L"  ·  " + tr(L"Regional reference point");
+    const Str area = e.category == 10 ? records.at(byId.at(e.source)).region : Str{};
+    if (!area.empty() || !e.region.empty())
+        metadata += L"  ·  " + openingRegion(e.region.empty() ? area : e.region, area);
+    articleProse(metadata, muted, 12);
     float x = bookX() + 20;
     if (articleTop + 34 > clipTop && articleTop < clipBottom) {
         button(BookLocate, x, articleTop, 138, 32, tr(L"Locate"), true, 14, 600);
@@ -595,7 +568,7 @@ void renderArticle(int row) {
             movedText = true;
         }
         bookTag(r.period);
-        articleProse(r.region + L"  ·  " + r.kind, muted, 13);
+        articleProse(r.kind, muted, 13);
         if (!movedText)
             articleProse(r.text);
         if (authored != directory.readings.end() && e.key.starts_with(L"site-sahel-"))

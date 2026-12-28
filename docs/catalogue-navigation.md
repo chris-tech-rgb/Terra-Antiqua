@@ -60,6 +60,14 @@ The checked local edition contains 312 individually sourced introductions, inclu
 
 For a field site the opening identifies the local evidence. For a change it describes the process before showing the dated comparison controls. A harbour has a geographic introduction followed by dated evidence and its original citation. The broad location attached to a work may only locate its river. Keep assessments of former water levels separate from reference measurements. Sparse entries use indexed coordinates, form, span or explicitly recorded connections. A map location cannot document an ancient name, a river's direction or the depth at the bottom of a trench. See the [IHO-IOC B-6 definitions](https://iho.int/uploads/user/pubs/bathy/B-6_e4.2.0_2019-ENG-CHN.pdf) for the modern undersea terminology. Historical testimony and observations remain separate from the geographic introductions.
 
+## Reading an entry
+
+Start with the physical description or the facts actually available for that record. Mapped entries put reference coordinates and any area label together in smaller type after the introduction and ahead of the tools. Area links use reviewed identifiers. A broad area without a matching guide stays plain. Directory-only topics have no artificial locator. Keep measurements, sample identifiers and discrepancies between published positions in their evidence context.
+
+A record key resolves searches and links internally. Display the name or feature type, using position to distinguish unnamed results. Test both languages with `--verify-article-layout`. Use the full `--verify-catalogue` exports for coverage checks. Compare article keys, visible paragraph text and directed link pairs separately. Run `python -B tools/check_article_layout.py Catalogue --baseline Prior/Catalogue` for a layout-only comparison. Omit the baseline option when intentionally changing the inventory.
+
+For example, the [western steppe](https://www.encyclopediaofukraine.com/display.asp?linkpath=pages%5CS%5CT%5CSteppe) and [its rivers](https://www.sciencedirect.com/science/article/abs/pii/B9780081026120000171) support a geographic description without prescribing a fixed ancient vegetation boundary.
+
 ## Updating a local reading edition
 
 1. Maintain both the authored summary and the translated key for the same stable object ID. Mark a link with two opening brackets, the target ID, a colon, the readable label and two closing brackets. Keep citation URLs attached to that object. Language files and data stay local.

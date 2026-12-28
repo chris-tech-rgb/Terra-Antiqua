@@ -195,7 +195,7 @@ bool bookPick(double x, double y, int explicitId = -1, vector<int>* candidates =
     });
     // An actual displayed channel can be wider than the line index. Include the
     // GPU input segments after rounding, never unmapped gaps or hidden traces.
-    if (gfx.showDrainage && !state.direct && state.camera.dist < 5200000 && !directory.river.empty()) {
+    if (gfx.drainageVisible() && !state.direct && state.camera.dist < 5200000 && !directory.river.empty()) {
         double cosY = max(.03, cos(y * Rad)), dy = (mpp * 8 + 2200) / 111195.;
         for (const auto& s : gfx.drainage) {
             if (!s.reach || s.reach > directory.river.size() || min(s.y, s.b) > y + dy ||
@@ -226,12 +226,12 @@ bool bookPick(double x, double y, int explicitId = -1, vector<int>* candidates =
         if (separation(x, y, e.x, e.y) < clamp(8 * mpp, 55., 65000.))
             append(i);
     }
-    if (platesOn || oceanBits || state.material == 8) {
+    if ((physicalVisible() && platesOn) || oceanBits || state.material == 8) {
         double tol = clamp(8 * mpp, 55., 65000.);
         for (auto& obj : directory.offshore) {
             auto& item = directory.all[obj.id];
             bool plate = item.category >= 28;
-            if (plate ? !platesOn : (!oceanEnabled(item.category) && state.material != 8))
+            if (plate ? !physicalVisible() || !platesOn : (!oceanEnabled(item.category) && state.material != 8))
                 continue;
             if ((!plate && separation(x, y, item.x, item.y) < tol) ||
                 Gazetteer::containsWaterFeature(obj, x, y, tol))
@@ -243,7 +243,7 @@ bool bookPick(double x, double y, int explicitId = -1, vector<int>* candidates =
         stable_sort(found.begin(), found.end(),
                     [&](int a, int b) { return a == explicitId && b != explicitId; });
     }
-    if (gfx.showDrainage && !state.direct && state.camera.dist < 5200000)
+    if (gfx.drainageVisible() && !state.direct && state.camera.dist < 5200000)
         for (int i : gfx.currentPhases) {
             auto& phase = gfx.phases[i];
             for (auto& s : phase.links) {
@@ -285,6 +285,21 @@ bool bookPick(double x, double y, int explicitId = -1, vector<int>* candidates =
                     directory.all[linked].category == 15)
                     append(linked);
     }
+    // A dated surface can contribute related records after the spatial lookup.
+    // Apply drawing gates here too, including at a harbour basin and on a lake.
+    erase_if(found, [&](int i) {
+        auto& e = directory.all[i];
+        if (e.category == 15)
+            return !humanVisible() || !portNames || !directory.portVisible(e, state.year);
+        if (e.category == 12)
+            return !humanVisible() || !waterworkNames || none_of(e.works.begin(), e.works.end(), [&](int n) {
+                const auto& a = directory.works[n];
+                return (a[1].empty() || state.year >= stoi(a[1])) && (a[2].empty() || state.year <= stoi(a[2]));
+            });
+        if (e.category == 28 || e.category == 29)
+            return !physicalVisible() || !platesOn;
+        return e.category == 3 && !gfx.drainageVisible() && i != explicitId;
+    });
     if (candidates) {
         *candidates = std::move(found);
         return !candidates->empty();
@@ -316,6 +331,7 @@ void bookPin() {
                 auto& site = directory.settlements.at(e.sourceRow);
                 auto p = site.at(state.year);
                 const wchar_t* why = !p                                    ? L"Outside displayed phases"
+                                     : !humanVisible()                     ? L"Human overlays hidden"
                                      : !settlementDisplay                  ? L"Settlement layer off"
                                      : !(settlementMask & (1u << p->type)) ? L"Type filtered"
                                                                            : L"Locator only";
@@ -347,7 +363,8 @@ void bookPin() {
     if (!bookOpen || pageState.id < 0)
         return;
     auto& e = directory.all[pageState.id];
-    if (e.category >= 17 || e.category == 15 || e.category == 3 || e.category == 2)
+    if (e.category >= 17 || e.category == 15 || e.category == 3 || e.category == 2 ||
+        (e.category == 12 && (!humanVisible() || !waterworkNames)))
         return;
     float u, v;
     if (!gfx.camera.project(e.x, e.y, gfx.heightAt(e.x, e.y) * state.gain, u, v))
@@ -448,7 +465,8 @@ void bookAction(int id) {
         if (!date.empty()) {
             state.playing = false;
             state.direct = false;
-            gfx.showDrainage = true;
+            if (physicalVisible())
+                gfx.showDrainage = true;
             state.camera = {e.x, e.y, stod(a[4]), 0, 0};
             state.camera.bound();
             state.changeYear(stoi(date));
@@ -468,6 +486,7 @@ void bookAction(int id) {
         state.playing = false;
         state.changeYear(fromIndex((yearIndex(stoi(p[3])) + yearIndex(stoi(p[4]))) / 2));
         portNames = true;
+        revealGroup(HumanGroup);
         state.camera = {item.x, item.y,
                         item.source == L"basin"  ? NearDistance
                         : item.source == L"area" ? 54000.
@@ -493,6 +512,8 @@ void bookAction(int id) {
             state.camera = appia ? Pose{13.84, 41.82, 385000., 0, 0} : Pose{33.88, 26.28, 325000., 0, 0};
         } else
             return;
+        if (n == directory.voyage || state.material != State::Roads)
+            revealGroup(HumanGroup);
         transportSaved = saveTransport();
         state.playing = false;
         state.camera.bound();
@@ -516,6 +537,7 @@ void bookAction(int id) {
                  : (id - BookPhase < int(site.phases.size()) ? &site.phases[id - BookPhase] : nullptr);
         if (!p)
             return;
+        revealGroup(HumanGroup);
         settlementDisplay = true;
         settlementMask |= 1u << p->type;
         if (plan)
@@ -534,9 +556,9 @@ void bookAction(int id) {
             return;
         if (e.category >= 17 && e.category < 28)
             oceanBits |= 1u << (e.category - 17);
-        if (e.category >= 28 && e.category <= 29)
+        if (physicalVisible() && e.category >= 28 && e.category <= 29)
             platesOn = plateText = true;
-        if (e.category == 15)
+        if (humanVisible() && e.category == 15)
             portNames = true;
         if (e.category == Gazetteer::Settlement)
             locatedSite = pageState.id;
@@ -797,10 +819,14 @@ void bookDrawer() {
             text(entryTitle(id), x + 21, yy + 3, w - 45, 26, 15, white, 600);
             Str categoryLine = e.category >= 17 && e.category < 30 ? tr(directory.offshore.at(e.sourceRow).type)
                                                                    : facetName(facets[id]);
-            if (!e.directoryOnly())
+            const bool separateLocation =
+                e.region.empty() && !e.directoryOnly() && e.category != Gazetteer::Settlement;
+            if (!e.directoryOnly() && !separateLocation)
                 categoryLine += L"  ·  " + coordinate(e.x, e.y);
             text(categoryLine, x + 21, yy + 29, w - 45, 20, 12, mint);
-            Str line3 = e.region.empty() ? e.key : tr(Gazetteer::bi(e.region)) + L" · " + e.key;
+            Str line3 = separateLocation ? coordinate(e.x, e.y) : tr(Gazetteer::bi(e.region));
+            if (e.category == 10)
+                line3 = records.at(byId.at(e.source)).region;
             if (e.category == Gazetteer::Settlement) {
                 const auto& record = directory.settlements.at(e.sourceRow);
                 const auto& period = record.phases.front();
@@ -808,8 +834,7 @@ void bookDrawer() {
                     tr(L"Display window") + L"  ·  " + labelYear(period.start) + L" – " + labelYear(period.end);
                 if (record.phases.size() > 1)
                     line3 += L"  …";
-            } else if (e.key.starts_with(L"site-"))
-                line3 = tr(Gazetteer::bi(e.region));
+            }
             if (e.directoryOnly())
                 line3 = chinese ? e.en : tr(L"Directory only");
             if (!term.empty())

@@ -15,12 +15,13 @@ void verifyLabelMenu(fs::path root) {
     const int year = state.year, layer = state.material;
     const auto camera = state.camera;
     const float dpi = ui.testDpi;
-    auto selection = [&]() {
-        return make_tuple(ui.nameBits, ui.oceanBits, ui.portNames, ui.waterworkNames, ui.evidenceNames);
-    };
-    const auto none = make_tuple(0u, 0u, false, false, false);
-    const auto natural = make_tuple(1023u, UI::allOcean, false, false, false);
-    const auto all = make_tuple(1023u, UI::allOcean, true, true, true);
+    auto selection = [&]() { return make_tuple(ui.nameBits, ui.oceanBits, ui.evidenceNames); };
+    auto human = [&]() { return make_pair(ui.portNames, ui.waterworkNames); };
+    const auto none = make_tuple(0u, 0u, false);
+    const auto natural = make_tuple(1023u, UI::allOcean, false);
+    const auto all = make_tuple(1023u, UI::allOcean, true);
+    const auto off = make_pair(false, false);
+    const auto portsAndWorks = make_pair(true, true);
     auto draw = [&](const Str& label = L"") {
         fs::path capture;
         if (!label.empty())
@@ -36,21 +37,29 @@ void verifyLabelMenu(fs::path root) {
                 return &b;
         return nullptr;
     };
+    auto wheel = [&](int steps) {
+        ui.wheel(int((ui.panelX + ui.panelW / 2) * ui.scale), int((ui.panelY + ui.panelH / 2) * ui.scale),
+                 steps);
+        draw();
+    };
     auto click = [&](int id, const Str& label = L"") {
+        if (ui.panel == UI::Names && !visible(id) && id != UI::LabelTab && id != UI::OverlayTab) {
+            wheel(16);
+            for (int n = 0; n < 20 && !visible(id) && ui.scroll < ui.maxScroll; ++n)
+                wheel(-1);
+        }
         const auto* b = visible(id);
         if (!b) {
             log << "Missing action " << id << " at scroll " << ui.scroll << endl;
             ensure(false, "Expected a visible label control");
         }
         int x = int((b->x + .5f * b->w) * ui.scale), y = int((b->y + .5f * b->h) * ui.scale);
+        ui.mx = x / ui.scale;
+        ui.my = y / ui.scale;
+        ensure(ui.under() == id, "Rendered control has an unobstructed hit target");
         ui.down(x, y, false);
         ui.up(x, y);
         draw(label);
-    };
-    auto wheel = [&](int steps) {
-        ui.wheel(int((ui.panelX + ui.panelW / 2) * ui.scale), int((ui.panelY + ui.panelH / 2) * ui.scale),
-                 steps);
-        draw();
     };
     auto resize = [&](int w, int h, float scale) {
         log << w << "x" << h << " DPI factor " << scale << endl;
@@ -68,8 +77,10 @@ void verifyLabelMenu(fs::path root) {
                                UI::NaturalNone,      UI::NaturalMenu,      UI::NaturalMenu + 1,
                                UI::NaturalMenu + 2,  UI::OceanMenu,        UI::NaturalGroup,
                                UI::NaturalGroup + 1, UI::NaturalGroup + 2, UI::OceanAll,
-                               UI::HarbourNames,     UI::WaterworkNames,   UI::StudyNames,
-                               UI::RiverVisibility,  UI::PlateSwitch,      UI::SeaIceSwitch};
+                               UI::LabelTab,         UI::OverlayTab,        UI::StudyNames};
+        ensure(!visible(UI::HarbourNames) && !visible(UI::WaterworkNames) && !visible(UI::PlateSwitch) &&
+                   !visible(UI::RiverVisibility),
+               "Label tab has no human or physical overlay switches");
         for (int id : actions) {
             const auto* a = visible(id);
             if (!a)
@@ -91,37 +102,45 @@ void verifyLabelMenu(fs::path root) {
         click(UI::NameMenu, L"1366x768-overview");
         collapsed();
         click(UI::NamesAll, L"all");
-        test(selection() == all && gfx.showDrainage == rivers && ui.platesOn == plates,
-             "All labels includes human and research names without changing overlays");
+        test(selection() == all && human() == off && gfx.showDrainage == rivers && ui.platesOn == plates,
+             "All labels include natural and evidence names only");
         click(UI::NaturalNone);
-        test(selection() == make_tuple(0u, 0u, true, true, true), "Clear natural names independently");
-        click(UI::StudyNames, L"human");
-        test(selection() == make_tuple(0u, 0u, true, true, false), "Human names alone");
+        test(selection() == make_tuple(0u, 0u, true), "Evidence names alone");
+        click(UI::OverlayTab);
+        test(!visible(UI::NamesAll) && !visible(UI::StudyNames), "Overlay tab excludes label switches");
         click(UI::HarbourNames);
-        test(selection() == make_tuple(0u, 0u, false, true, false), "Waterworks alone");
+        test(human() == make_pair(true, false), "Harbours alone");
+        click(UI::WaterworkNames, L"human");
+        test(human() == portsAndWorks, "Human overlays combine independently");
         ui.key('L');
         draw();
-        test(selection() == none, "L hides a waterworks-only selection");
+        test(selection() == none && human() == portsAndWorks, "L hides evidence but preserves both overlays");
         ui.key('L');
         draw();
-        test(selection() == make_tuple(0u, 0u, false, true, false), "L restores waterworks alone");
-        click(UI::WaterworkNames);
+        test(selection() == make_tuple(0u, 0u, true) && human() == portsAndWorks, "L restores only evidence");
+        click(UI::HarbourNames);
+        test(human() == make_pair(false, true), "Waterworks alone");
+        click(UI::LabelTab);
+        click(UI::StudyNames);
         click(UI::NaturalAll, L"natural");
-        test(selection() == natural, "Natural names only, including all seabed classes");
+        test(selection() == natural && human() == make_pair(false, true),
+             "Natural names include the seabed and preserve waterworks");
+        click(UI::OverlayTab);
         click(UI::RiverVisibility);
         click(UI::PlateSwitch, L"overlays");
         test(ui.showingPlateText(), "Plate text available with lines");
         click(UI::PlateText);
         test(!ui.showingPlateText() && ui.platesOn, "Plate text alone may be suppressed");
         click(UI::PlateText);
+        click(UI::LabelTab);
         click(UI::NamesNone);
-        test(!ui.showingPlateText() && selection() == none && ui.platesOn != plates &&
-                 gfx.showDrainage != rivers,
-             "Hide all names preserves both overlays");
+        test(ui.showingPlateText() && selection() == none && ui.platesOn != plates &&
+                 gfx.showDrainage != rivers && human() == make_pair(false, true),
+             "Hide all labels preserves plate names, waterworks and physical overlays");
         ui.key('L');
         draw();
-        test(selection() == natural && ui.platesOn != plates && gfx.showDrainage != rivers,
-             "L restores the selection preceding Hide all");
+        test(selection() == natural && ui.showingPlateText() && gfx.showDrainage != rivers,
+             "L restores the label selection preceding Hide all");
         click(UI::NaturalNone);
         const unsigned masks[] = {0x3c0u, 0x00cu, 0x033u};
         for (int i = 0; i < 3; ++i) {
@@ -151,7 +170,7 @@ void verifyLabelMenu(fs::path root) {
         test(ui.oceanBits == UI::allOcean && !ui.nameBits, "Seabed group alone");
         click(UI::OceanAll);
         click(UI::OceanGroup, L"trenches");
-        test(selection() == make_tuple(0u, 1u, false, false, false) && ui.oceanEnabled(17), "Trenches alone");
+        test(selection() == make_tuple(0u, 1u, false) && ui.oceanEnabled(17), "Trenches alone");
         for (int n = 0; !visible(UI::OceanGroup + 10) && n < 10; ++n)
             wheel(-1);
         click(UI::OceanGroup + 10, L"seabed-scroll");
@@ -160,10 +179,10 @@ void verifyLabelMenu(fs::path root) {
         wheel(16);
         click(UI::OceanMenu);
         click(UI::NaturalGroup + 1);
-        click(UI::WaterworkNames);
         click(UI::StudyNames, L"mixed");
         const auto mixed = selection();
-        test(mixed == make_tuple(masks[1], trenchAndOther, false, true, true), "Independent mixed selection");
+        test(mixed == make_tuple(masks[1], trenchAndOther, true) && human() == make_pair(false, true),
+             "Independent mixed selection");
         click(UI::NamesNone);
         click(UI::NamesNone);
         ui.key('L');
@@ -174,25 +193,28 @@ void verifyLabelMenu(fs::path root) {
         test(ui.panel == UI::Closed, "Escape closes Aa");
         ui.key('L');
         draw();
-        test(selection() == none && ui.platesOn != plates && gfx.showDrainage != rivers,
-             "Globe L hides only labels");
+        test(selection() == none && ui.showingPlateText() && gfx.showDrainage != rivers &&
+                 human() == make_pair(false, true), "Globe L hides only labels");
         ui.key('L');
         draw();
         click(UI::NameMenu);
         collapsed();
         test(selection() == mixed, "Reopening Aa retains the restored combination");
+        click(UI::OverlayTab);
+        click(UI::WaterworkNames);
         click(UI::PlateSwitch);
         ui.key('R');
         draw();
-        test(ui.platesOn == plates && gfx.showDrainage == rivers && selection() == mixed,
+        test(ui.platesOn == plates && gfx.showDrainage == rivers && selection() == mixed && human() == off,
              "Overlay controls and R are independent of labels");
+        click(UI::LabelTab);
         click(UI::NamesNone);
         click(UI::OceanMenu);
         click(UI::OceanGroup);
         click(UI::OceanGroup);
         ui.key('L');
         draw();
-        test(selection() == make_tuple(0u, 1u, false, false, false),
+        test(selection() == make_tuple(0u, 1u, false),
              "Restore only last manually cleared family");
         click(UI::OceanMenu);
         click(UI::NamesNone);
@@ -203,7 +225,9 @@ void verifyLabelMenu(fs::path root) {
     // Carry a sparse selection through all size and language changes.
     click(UI::NameMenu);
     click(UI::NaturalGroup + 2);
+    click(UI::OverlayTab);
     click(UI::WaterworkNames);
+    click(UI::LabelTab);
     const auto kept = selection();
     struct Layout {
         int w, h;
@@ -219,7 +243,16 @@ void verifyLabelMenu(fs::path root) {
             click(UI::OceanMenu, prefix + L"-seabed");
             test(visible(UI::OceanGroup) && !visible(UI::GroupName), "Trench switch usable at this scale");
             click(UI::OceanMenu);
-            test(chinese == zh && selection() == kept, "Sizing and translation preserve choices");
+            click(UI::OverlayTab);
+            wheel(16);
+            draw(prefix + L"-overlays");
+            test(visible(UI::LabelTab) && visible(UI::OverlayTab), "Both tabs visible over overlay rows");
+            wheel(-16);
+            draw(prefix + L"-human");
+            test(visible(UI::LabelTab) && visible(UI::OverlayTab), "Both tabs reachable while scrolled");
+            click(UI::LabelTab);
+            test(chinese == zh && selection() == kept && human() == make_pair(false, true),
+                 "Sizing, tab changes and translation preserve choices");
         }
     }
     test(gfx.showSeaIce == ice, "Label categories and overlay commands preserve marine ice visibility");
@@ -228,6 +261,8 @@ void verifyLabelMenu(fs::path root) {
              state.camera.tilt == camera.tilt && abs(state.camera.heading - camera.heading) < 1e-10,
          "Scrolling and changing labels preserve date, map and globe pose");
     click(UI::NamesNone);
+    click(UI::OverlayTab);
+    click(UI::WaterworkNames);
     click(UI::Close);
     ui.changeLanguage(language, false);
     ui.testDpi = dpi;

@@ -326,7 +326,9 @@ void action(int id) {
         adjustDial((id - DialDown) / 3, (id - DialDown) % 3 - 1);
         return;
     }
-    if (id == HarbourNames || id == StudyNames || id == WaterworkNames || id == NaturalNone || id == OceanAll ||
+    if (scopeAction(id))
+        return;
+    if (id == StudyNames || id == NaturalNone || id == OceanAll ||
         (id >= NaturalGroup && id < NaturalGroup + 3) || (id >= OceanGroup && id < OceanGroup + 11) ||
         (id >= GroupName && id < GroupName + 10))
         rememberLabels();
@@ -348,13 +350,20 @@ void action(int id) {
     }
     if (id == SettlementSwitch || id == SettlementPlanSwitch ||
         (id >= SettlementFilter && id < SettlementFilter + 4)) {
-        if (id == SettlementSwitch)
+        if (id == SettlementSwitch) {
             settlementDisplay = !settlementDisplay;
-        else if (id == SettlementPlanSwitch) {
+            if (settlementDisplay && !settlementMask)
+                settlementMask = 15;
+        } else if (id == SettlementPlanSwitch) {
             if (settlementDisplay)
                 settlementPlans = !settlementPlans;
-        } else if (settlementDisplay)
-            settlementMask ^= 1u << (id - SettlementFilter);
+        } else if (settlementDisplay) {
+            unsigned next = settlementMask ^ (1u << (id - SettlementFilter));
+            if (next)
+                settlementMask = next;
+            else
+                settlementDisplay = false; // Resume with the last nonempty selection.
+        }
         siteSettingSaved = saveSettlements();
         return;
     }
@@ -381,12 +390,13 @@ void action(int id) {
         return;
     }
     if (id == PlateText && platesOn) {
-        rememberLabels();
         plateText = !plateText;
+        saveGroupChoices();
         return;
     }
     if (id == PlateSwitch) {
         platesOn = !platesOn;
+        saveGroupChoices();
         return;
     }
     if (id == OceanMap) {
@@ -509,7 +519,10 @@ void action(int id) {
         break;
     }
     case RiverVisibility:
-        gfx.showDrainage = !gfx.showDrainage;
+        gfx.showDrainage = !physicalVisible() || !gfx.showDrainage;
+        revealGroup(PhysicalGroup);
+        hot = 0;
+        hint.clear();
         break;
     case NameMenu:
         toggle(Names);
@@ -519,14 +532,11 @@ void action(int id) {
         break;
     case HarbourNames:
         portNames = !portNames;
+        saveGroupChoices();
         break;
     case NamesAll:
-        if (platesOn)
-            plateText = true;
-        waterworkNames = totals[12] > 0;
         previousOcean = oceanBits = directory.marineCount ? allOcean : 0;
         evidenceNames = true;
-        portNames = !directory.ports.empty();
         previousNames = nameBits = 1023;
         break;
     case NamesNone:
@@ -724,7 +734,7 @@ bool move(int x, int y) {
             int road = networkAt(mx, my);
             if (road >= 0) {
                 id = RoadArchive + road;
-                hint = tr(L"Road segment") + L"  " + to_wstring(road);
+                hint = tr(L"Road segment");
             }
         }
         SetCursor(LoadCursor(nullptr, id > 0 ? IDC_HAND : IDC_ARROW));
@@ -808,13 +818,10 @@ void wheel(int x, int y, double d) {
     hint.clear();
 }
 bool rememberLabels() {
-    if (!(nameBits || portNames || waterworkNames || evidenceNames || oceanBits || showingPlateText()))
+    if (!(nameBits || evidenceNames || oceanBits))
         return false;
     previousOcean = oceanBits;
     previousNames = nameBits;
-    previousPlateText = showingPlateText();
-    previousPorts = portNames;
-    previousWorks = waterworkNames;
     previousEvidence = evidenceNames;
     return true;
 }
@@ -822,9 +829,9 @@ bool hideLabels() {
     if (!rememberLabels())
         return false;
     oceanBits = nameBits = 0;
-    if (platesOn)
-        plateText = false;
-    portNames = waterworkNames = evidenceNames = false;
+    evidenceNames = false;
+    hot = 0;
+    hint.clear();
     return true;
 }
 void key(int k, bool ctrl = false) {
@@ -924,10 +931,6 @@ void key(int k, bool ctrl = false) {
     if (k == 'L' && !hideLabels()) {
         nameBits = previousNames;
         oceanBits = previousOcean;
-        portNames = previousPorts;
-        waterworkNames = previousWorks;
-        if (platesOn)
-            plateText = previousPlateText;
         evidenceNames = previousEvidence;
     }
     if (k == 'H')

@@ -56,6 +56,8 @@ void paintCaption(const Str& value, float x, float y, float w, float h, int size
         text(value, x, y, w, h, size, colour, 600, centred);
         return;
     }
+    if (checkDisplay)
+        checkDisplay(value);
     // Bounded even on a long tour of the world. A hash collision replaces
     // one entry, never the whole working set. Check all layout inputs.
     if (captionSlots.empty())
@@ -98,7 +100,7 @@ void keycap(float x, float y, float width, const Str& name, int k = 0, bool ctrl
         cueOverflow = true;
     markKey(k, ctrl);
     const bool primary = quickMapKey(k);
-    const bool chosen = primary && state.material == k - '1';
+    const bool chosen = (primary && state.material == k - '1') || (k == 'R' && !ctrl && legendChannels());
     if (!plain)
         box(x, y, width, 19, 5, chosen ? 0x564731 : primary ? 0x305268 : 0x203846);
     paintCaption(name, x, y - .5f, width, 19, size,
@@ -232,7 +234,11 @@ void keyStrip() {
         }
         for (int i = 0; i < quickMapCount; ++i)
             add('1' + i, to_wstring(1 + i), themes()[i].title.c_str());
-        add('R', L"R", L"River layer");
+        const auto* rivers = !gfx.drainageVisible() || legendChannels() ? L"River layer"
+                             : state.direct                             ? L"Rivers filtered"
+                             : state.camera.dist >= 5200000             ? L"Zoom for rivers"
+                                                                        : L"No river lines";
+        add('R', L"R", rivers);
         add('L', L"L", L"Toggle names");
         if (!hidden)
             add('H', L"H", L"Hide controls");

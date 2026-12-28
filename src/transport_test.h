@@ -42,7 +42,7 @@ void verifyTransport(fs::path root) {
             if (side == 0)
                 break;
             ui.wheel(int(((side > 0 ? ui.bookX() : ui.panelX) + ui.panelW / 2) * ui.scale),
-                     int(ui.H * .45f * ui.scale), -1);
+                     int(ui.H * .45f * ui.scale), side < 0 && !j ? 16 : -1);
             shot();
         }
         log << "No action " << id << " on article " << ui.pageState.id << " scroll " << ui.scroll << endl;
@@ -74,6 +74,7 @@ void verifyTransport(fs::path root) {
         ui.action(UI::NamesNone);
         ui.open(UI::Names);
         shot();
+        click(UI::OverlayTab);
         click(UI::RoadSwitch, -1);
         test(roadDisplay && !settlementDisplay && !seaTravel, "Road switch");
         click(UI::UndatedSwitch, -1);
@@ -335,6 +336,7 @@ void verifyTransport(fs::path root) {
              "Separate reference and single-bound comparisons");
         ui.open(UI::Names);
         shot();
+        click(UI::OverlayTab);
         click(UI::SpeculativeGrid, -1);
         shot(L"options");
         test(ui.roadTally[3] > 0, "Separate hypothesis switch");

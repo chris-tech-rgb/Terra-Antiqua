@@ -88,11 +88,18 @@ void verifyOcean(fs::path root) {
         ui.action(UI::OceanGroup + i);
     }
     const int paneX = int((ui.panelX + 40) * ui.scale), paneY = int((ui.panelY + 145) * ui.scale);
-    ui.wheel(paneX, paneY, -3);
-    frame();
+    auto lastVisible = [&] {
+        return any_of(ui.buttons.begin(), ui.buttons.end(),
+                      [](auto& b) { return b.action == UI::OceanGroup + 10 && b.h >= 12; });
+    };
+    for (int step = 0; step < 16 && !lastVisible() && ui.scroll < ui.maxScroll; ++step) {
+        ui.wheel(paneX, paneY, -1);
+        frame();
+    }
+    ensure(lastVisible(), "Final seabed class outside scroll range");
     click(UI::OceanGroup + 10);
     test(ui.oceanBits == (1u << 10), "The final seabed class is reachable in the scrolling panel");
-    ui.wheel(paneX, paneY, 3);
+    ui.wheel(paneX, paneY, 16);
     frame();
     click(UI::OceanMenu);
     frame();
@@ -174,6 +181,8 @@ void verifyOcean(fs::path root) {
     test(ui.oceanBits == 1 && has(ui.labelled, mariana), "Keyboard restores the exact family");
     ui.action(UI::NameMenu);
     frame();
+    click(UI::OverlayTab);
+    frame();
     click(UI::PlateSwitch);
     snap(L"controls-zh");
     ui.open(UI::Closed);
@@ -190,8 +199,8 @@ void verifyOcean(fs::path root) {
          "Separate Kermadec parts are selectable and share a label");
     const bool drainage = gfx.showDrainage;
     ui.action(UI::NamesNone);
-    test(ui.platesOn && !ui.oceanBits && atAnchor(pacific) && gfx.showDrainage == drainage,
-         "Hiding labels preserves plate queries and river lines");
+    test(ui.showingPlateText() && !ui.oceanBits && atAnchor(pacific) && gfx.showDrainage == drainage,
+         "Hiding labels preserves plate text, plate queries and river lines");
     ui.action(UI::PlateSwitch);
     test(!ui.platesOn && !atAnchor(pacific), "Only the independent plate switch disables plate queries");
     ui.bookArticle(pacific);

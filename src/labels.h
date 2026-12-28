@@ -46,7 +46,7 @@ void loadNames() {
 static constexpr int NaturalAll = 140, NaturalNone = 141, NaturalMenu = 142, NaturalGroup = 145,
                      WaterworkNames = 148, PlateText = 149;
 static constexpr unsigned naturalMasks[] = {0x3c0u, 0x00cu, 0x033u};
-bool waterworkNames = false, previousWorks = false;
+bool waterworkNames = false;
 int naturalSection = -1;
 bool iceSettingSaved = true;
 bool overlaySettingSaved = true;
@@ -56,6 +56,7 @@ bool naturalAction(int id) {
     if (id == WaterworkNames) {
         if (totals[12])
             waterworkNames = !waterworkNames;
+        saveGroupChoices();
         return true;
     }
     if (id == OceanMenu || (id >= NaturalMenu && id < NaturalMenu + 3)) {
@@ -99,103 +100,141 @@ void naturalHeading(int section, const wchar_t* titleText) {
     top += 32;
 }
 
+#include "overlay_groups.h"
 void overlayControls() {
     const auto& layer = gfx.layers;
-    const float half = width() * .5f - 3;
-    auto row = [&](int first, const Str& title, bool on, int second = None, Str other = {},
-                   bool enabled = false) {
-        float y = top;
-        nameOption(first, title, on, 0, second == None ? width() : half);
-        if (second != None) {
-            top = y;
-            nameOption(second, other, enabled, half + 6, half);
-        }
-        top = y + 32;
+    float half = (width() - 6) * .5f;
+    auto row = [&](int a, Str title, bool on, int b = None, Str other = {}, bool activeB = false) {
+        const float y = top;
+        auto cell = [&](int id, float x, float w, Str s, bool enabled) {
+            int size = 13;
+            while (size > 11 && cueWidth(s, size) > w - 35)
+                --size;
+            if (cueWidth(s, size) > w - 31)
+                cueOverflow = true;
+            box(x, y, w, 29, 7, hot == id ? raised : enabled ? active : base, 1, true);
+            text(enabled ? L"\u2713" : L"\u2013", x + 1, y, 24, 29, 14, enabled ? mint : muted, 600, true);
+            text(s, x + 26, y, w - 30, 29, size, enabled ? white : 0xc9d6df, enabled ? 600 : 400);
+            hit(x, y, w, 29, id);
+        };
+        cell(a, left(), b == None ? width() : half, title, on);
+        if (b != None && b != OverlaySpacing)
+            cell(b, left() + half + 6, half, other, activeB);
+        top += 33;
     };
-    text(tr(L"Map overlays"), left(), top, width() - 186, 29, 13, gold, 600);
-    Str step = tr(L"Line interval") + L"  ";
-    if (!layer.spacing)
-        step += tr(L"Auto") + L" \u00b7 ";
-    step += to_wstring(gfx.overlayPitch()) + L" m   \u203a";
-    button(OverlaySpacing, left() + width() - 182, top, 182, 28, step, false, 12, 600,
-           tr(L"Cycle line spacing in metres. Auto follows zoom."), true);
-    top += 33;
-    row(RiverVisibility, tr(globeKeys() ? L"River lines  /  R" : L"River lines"), gfx.showDrainage,
-        VegetationSwitch, tr(L"Vegetation tint"), layer.vegetation);
-    if (gfx.hasFloe)
-        row(SeaIceSwitch, tr(L"Sea ice cover"), gfx.showSeaIce, SnowSwitch, tr(L"Land snow cover"), layer.snow);
-    if (!directory.margins.empty())
-        row(PlateSwitch, tr(L"Plate boundaries"), platesOn, platesOn ? PlateText : None, tr(L"Plate names"),
-            plateText);
-    row(ContourSwitch, tr(L"Land contours"), layer.contours, DepthSwitch, tr(L"Depth contours"),
-        layer.isobaths);
-    row(HighlightSwitch, tr(L"Highlight inferred extents"), layer.highlight);
-    if (!directory.roadParts.empty()) {
-        row(RoadSwitch, tr(state.material == State::Roads ? L"Roads on other maps" : L"Ancient roads"),
-            roadDisplay);
-        if (showRoads()) {
+    groupHeading(true);
+    if (physicalVisible()) {
+        row(RiverVisibility, tr(globeKeys() ? L"River lines  /  R" : L"River lines"), gfx.showDrainage,
+            VegetationSwitch, tr(L"Vegetation tint"), layer.vegetation);
+        row(SnowSwitch, tr(L"Land snow cover"), layer.snow, gfx.hasFloe ? SeaIceSwitch : None,
+            tr(L"Sea ice cover"), gfx.showSeaIce);
+        if (!directory.margins.empty())
+            row(PlateSwitch, tr(L"Plate boundaries"), platesOn, platesOn ? PlateText : None, tr(L"Plate names"),
+                plateText);
+        row(ContourSwitch, tr(L"Land contours"), layer.contours, DepthSwitch, tr(L"Depth contours"),
+            layer.isobaths);
+        float rowY = top;
+        row(HighlightSwitch, tr(L"Inferred extents"), layer.highlight, OverlaySpacing, L"", false);
+
+        Str step = layer.spacing ? tr(L"Line interval") : tr(L"Auto interval");
+        step += L" · " + to_wstring(gfx.overlayPitch()) + L" m  ›";
+        button(OverlaySpacing, left() + half + 6, rowY, half, 29, step, false, 12, 600,
+               tr(L"Cycle line spacing in metres. Auto follows zoom."), true);
+    } else {
+        para(tr(L"Physical layers hidden. Your choices are saved."), muted, 13);
+    }
+    top += 5;
+    line(left(), top, left() + width(), top, stroke);
+    top += 8;
+    groupHeading(false);
+    if (humanVisible()) {
+        bool ports = !directory.ports.empty(), works = totals[12] > 0;
+        if (ports)
+            row(HarbourNames, tr(L"Ancient ports"), portNames, works ? WaterworkNames : None, tr(L"Waterworks"),
+                waterworkNames);
+        else if (works)
+            row(WaterworkNames, tr(L"Waterworks"), waterworkNames);
+        bool roads = !directory.roadParts.empty() || !directory.network.empty();
+        if (roads)
+            row(RoadSwitch, tr(state.material == State::Roads ? L"Roads on other maps" : L"Ancient roads"),
+                roadDisplay, directory.voyage >= 0 ? SeaTravelSwitch : None, tr(L"Sea voyages"), seaTravel);
+        else if (directory.voyage >= 0)
+            row(SeaTravelSwitch, tr(L"Sea voyages"), seaTravel);
+        if (!directory.settlements.empty()) {
+            auto title = tr(L"Settlements");
+            if (settlementDisplay)
+                title += L"   " + to_wstring(popcount(settlementMask)) + L"/4";
+            row(SettlementSwitch, title, settlementDisplay,
+                settlementDisplay && !directory.blocks.empty() ? SettlementPlanSwitch : None,
+                tr(L"Block plans"), settlementPlans);
+            if (settlementDisplay) {
+                for (int k : {0, 2})
+                    row(SettlementFilter + k, tr(Gazetteer::settlementKind(k)), settlementMask & (1u << k),
+                        SettlementFilter + k + 1, tr(Gazetteer::settlementKind(k + 1)),
+                        settlementMask & (2u << k));
+                if (settlementPlans && !directory.blocks.empty())
+                    para(tr(L"Pompeii · 79 CE before burial. Zoom in to see the documented blocks."), mint, 13);
+            }
+            if (settlementMask != 15) {
+                button(AllSiteTypes, left(), top, width(), 29, tr(L"Show all settlement types"), false, 13, 600,
+                       {}, true);
+                top += 34;
+            }
+        }
+    } else
+        para(tr(L"Human layers hidden. Your choices are saved."), muted, 13);
+    if (showRoads()) {
+        top += 3;
+        text(tr(L"Road comparisons"), left(), top, width(), 25, 13, gold, 600);
+        top += 27;
+        if (!directory.roadParts.empty())
             row(UndatedSwitch, tr(L"Via Appia · undated stretches"), roadReference);
-            if (!directory.network.empty()) {
-                row(SingleDate, tr(L"One date limit"), singleDateRoads);
-                row(ReferenceGrid, tr(L"Undated network"), networkReference);
-                row(SpeculativeGrid, tr(L"Hypothetical alignments"), networkHypotheses);
-                para(tr(L"Reference lines do not establish travel in the selected year."), muted, 13);
-            } else
-                para(tr(L"Regional road network unavailable."), muted, 13);
+        if (!directory.network.empty()) {
+            row(SingleDate, tr(L"One date limit"), singleDateRoads, ReferenceGrid, tr(L"Undated network"),
+                networkReference);
+            row(SpeculativeGrid, tr(L"Hypothetical alignments"), networkHypotheses);
+            para(tr(L"Reference lines do not establish travel in the selected year."), muted, 13);
         }
-    }
-    if (directory.voyage >= 0) {
-        row(SeaTravelSwitch, tr(L"Sea voyages"), seaTravel);
-        if (seaTravel)
-            para(tr(L"50–60 CE · reported places and an illustrative sailing course."), muted, 13);
-    }
-    if (!transportSaved)
-        para(tr(L"Overlay settings could not be saved. They apply to this session."), gold, 13);
-    if (!directory.settlements.empty()) {
-        row(SettlementSwitch, tr(L"Settlements"), settlementDisplay);
-        if (settlementDisplay) {
-            if (!directory.blocks.empty())
-                row(SettlementPlanSwitch, tr(L"Excavated block plans"), settlementPlans);
-            if (settlementPlans && !directory.blocks.empty())
-                para(tr(L"Pompeii · 79 CE before burial. Zoom in to see the documented blocks."), mint, 13);
-            for (int k : {0, 2})
-                row(SettlementFilter + k, tr(Gazetteer::settlementKind(k)), settlementMask & (1u << k),
-                    SettlementFilter + k + 1, tr(Gazetteer::settlementKind(k + 1)), settlementMask & (2u << k));
-            para(tr(L"Select a site for its phases. Sites without a verified name use symbols only."), muted,
-                 13);
-        }
-        if (!siteSettingSaved)
-            para(tr(L"Overlay settings could not be saved. They apply to this session."), gold, 13);
     }
     top += 6;
-    if (!overlaySettingSaved)
+    if (!overlaySettingSaved || !groupSettingSaved || !transportSaved || !siteSettingSaved || !iceSettingSaved)
         para(tr(L"Overlay settings could not be saved. They apply to this session."), gold, 13);
-    if (gfx.hasFloe && !iceSettingSaved)
-        para(tr(L"Sea ice setting could not be saved. It applies to this session."), gold, 13);
     if (state.material == 4)
         para(tr(L"The Contours map uses its own land interval. Depth contours use the overlay interval."), gold,
              13);
-    if (gfx.hasFloe)
-        para(tr(L"Vegetation tint, land snow and sea ice apply to Natural only. Ice shelves and perennial ice "
-                L"remain visible."),
+    if (state.material == State::Roads)
+        para(tr(L"The Roads map keeps its own lines. The road switch applies to other maps."), gold, 13);
+    if (physicalVisible()) {
+        para(tr(gfx.hasFloe ? L"Vegetation tint, land snow and sea ice apply to Natural only. Ice shelves and "
+                              L"perennial ice remain visible."
+                            : L"Vegetation tint applies to Natural only."),
              muted, 13);
-    else
-        para(tr(L"Vegetation tint applies to Natural only."), muted, 13);
-    if (layer.highlight)
-        para(tr(L"Emphasis shows mapped estimates. Their edges remain uncertain."), muted, 13);
+        if (layer.highlight)
+            para(tr(L"Emphasis shows mapped estimates. Their edges remain uncertain."), muted, 13);
+    }
+    if (humanVisible()) {
+        if (portNames && !directory.ports.empty())
+            para(tr(L"Gold shows a model basin. Squares mark structures, dots mark sites and rings indicate an "
+                    L"approximate area. Only records in the date window appear."),
+                 muted, 13);
+        if (seaTravel)
+            para(tr(L"50–60 CE · reported places and an illustrative sailing course."), muted, 13);
+        if (settlementDisplay)
+            para(tr(L"Select a site for its phases. Sites without a verified name use symbols only."), muted,
+                 13);
+    }
+    if (!visibility.shown)
+        para(tr(L"The selected map and reconstructed terrain remain visible."), mint, 13);
 }
 
 void labelControls() {
     bool allNatural = (labels.empty() || nameBits == 1023) && (!directory.marineCount || oceanBits == allOcean);
-    bool allLabels = allNatural && (!platesOn || plateText) && evidenceNames &&
-                     (directory.ports.empty() || portNames) && (!totals[12] || waterworkNames);
+    if (overlaysTab) {
+        overlayControls();
+        return;
+    }
     bool noNatural = !nameBits && !oceanBits;
     float w = width() * .5f;
-    button(NamesAll, left(), top, w - 3, 29, tr(L"Show all labels"), allLabels, 13, 600, {}, true);
-    button(NamesNone, left() + w + 3, top, w - 3, 29, tr(L"Hide all labels"),
-           noNatural && !showingPlateText() && !portNames && !evidenceNames && !waterworkNames, 13, 600, {},
-           true);
-    top += 32;
     if (labels.empty() && !directory.marineCount)
         para(tr(L"No local name index installed."), gold);
     else {
@@ -224,28 +263,8 @@ void labelControls() {
         }
     }
 
-    // Keep the overlay switches above the fold at minimum height with
-    // the accordion closed, regardless of the selected language.
-    if (!directory.ports.empty() || totals[12]) {
-        text(tr(L"Human place names"), left(), top, width(), 23, 13, gold, 600);
-        top += 23;
-        const bool pair = !directory.ports.empty() && totals[12];
-        float span = pair ? width() * .5f - 3 : width();
-        if (!directory.ports.empty())
-            nameOption(HarbourNames, tr(L"Ancient ports") + L"  \u00b7  " + to_wstring(directory.ports.size()),
-                       portNames, 0, span);
-        if (pair)
-            top -= 34;
-        if (totals[12])
-            nameOption(WaterworkNames, tr(L"Waterworks"), waterworkNames, pair ? span + 6 : 0, span);
-    }
     text(tr(L"Research annotations"), left(), top, w - 3, 29, 13, gold, 600);
     nameOption(StudyNames, tr(L"Evidence site names"), evidenceNames, w + 3, w - 3);
-    overlayControls();
-    if (portNames && !directory.ports.empty())
-        para(tr(L"Gold shows a model basin. Squares mark structures, dots mark sites and rings indicate an "
-                L"approximate area. Only records in the date window appear."),
-             muted, 13);
     para(tr(L"Conventional names for orientation. They do not establish ancient usage or the presence of water "
             L"in a selected year."),
          muted, 13);

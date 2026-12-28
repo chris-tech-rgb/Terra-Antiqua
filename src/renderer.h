@@ -10,6 +10,15 @@
 using namespace D2D1;
 struct Renderer {
     DisplayLayers layers;
+    // Preferences survive a group mute. Rendering and inspection use
+    // these effective values, including when drawing an exported image.
+    DisplayLayers surfaceLayers() const {
+        if (physicalVisible())
+            return layers;
+        return {false, false, false, false, false, layers.spacing};
+    }
+    bool seaIceVisible() const { return physicalVisible() && showSeaIce; }
+    bool drainageVisible() const { return physicalVisible() && showDrainage; }
     int overlayPitch() const { return state.contourInterval(layers.spacing); }
     HWND hwnd{};
     ComPtr<ID3D11Device> device;
@@ -532,11 +541,12 @@ struct Renderer {
         args.window.w = float(state.contourMetres);
         auto controls = state.themeSettings();
         args.themeSettings = {controls[0], controls[1], controls[2], controls[3]};
-        args.overlays = {double(showSeaIce), double(layers.snow), double(layers.vegetation),
-                         double(layers.highlight)};
-        args.overlayLines = {layers.contours && state.material != 4 ? double(overlayPitch()) : 0.,
-                             layers.isobaths ? double(overlayPitch()) : 0.,
-                             double(layers.highlight && tex[89].Get() != nullptr), 0.};
+        const auto display = surfaceLayers();
+        args.overlays = {double(seaIceVisible()), double(display.snow), double(display.vegetation),
+                         double(display.highlight)};
+        args.overlayLines = {display.contours && state.material != 4 ? double(overlayPitch()) : 0.,
+                             display.isobaths ? double(overlayPitch()) : 0.,
+                             double(display.highlight && drainageVisible() && tex[89].Get() != nullptr), 0.};
         ctx->UpdateSubresource(constants.Get(), 0, nullptr, &args, 0, 0);
         ctx->OMSetRenderTargets(1, target.GetAddressOf(), depthView.Get());
         ctx->ClearDepthStencilView(depthView.Get(), D3D11_CLEAR_DEPTH, 0, 0);

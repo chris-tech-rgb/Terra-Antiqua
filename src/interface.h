@@ -382,8 +382,8 @@ struct UI {
         }
         x = (bookOpen ? bookX() - 10 : W - 16) - 96;
         float y = (H - 300) * .5f;
-        bool names =
-            panel == Names || nameBits || portNames || waterworkNames || evidenceNames || oceanBits || platesOn;
+        bool names = panel == Names || nameBits || evidenceNames || oceanBits ||
+                     (humanVisible() && anyHumanChoice()) || (physicalVisible() && platesOn);
         box(x, y - 56, 96, 48, 10, hot == NameMenu ? raised : names ? active : base, .96f, true);
         text(L"Aa", x, y - 54, 96, 22, 16, names ? gold : white, 600, true);
         text(tr(L"Map labels"), x, y - 33, 96, 21, 12, white, 600, true);
@@ -447,7 +447,7 @@ struct UI {
         step(Next, 340, L"\u2192", VK_RIGHT, L"\uE76C", tr(L"Next year"));
         if (gfx.hasFloe) {
             Str tip =
-                tr(gfx.showSeaIce
+                tr(gfx.seaIceVisible()
                        ? L"Typical ice and snow in Natural Earth. The year and the water boundary stay fixed."
                        : L"Typical month. Sea ice cover is hidden. The year and water boundary stay fixed.");
             button(MonthMarch, x + 376, y + 13, 59, 36, tr(L"March"), state.march, 12, 600, tip);
@@ -608,7 +608,7 @@ struct UI {
                         break;
                     }
                 }
-            if (!state.direct && gfx.showDrainage && interpretation.empty())
+            if (!state.direct && gfx.drainageVisible() && interpretation.empty())
                 for (int ph : gfx.currentPhases) {
                     auto& p = gfx.phases[ph];
                     if (p.mask.empty() || !p.box.contains(cam.x, cam.y) ||

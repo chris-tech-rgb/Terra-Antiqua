@@ -23,7 +23,9 @@ void paintNames() {
         labelSlots[i] = -1;
     eligible.clear();
     drawMargins();
-    if (!nameBits && !waterworkNames && !evidenceNames && !oceanBits && !showingPlateText())
+    placePorts();
+    const bool showWorks = humanVisible() && waterworkNames;
+    if (!nameBits && !showWorks && !evidenceNames && !oceanBits && !showingPlateText())
         return;
     auto& items = directory.all;
     auto& t = state.camera;
@@ -44,7 +46,7 @@ void paintNames() {
     auto enabled = [&](int c) {
         return c >= 17   ? oceanEnabled(c) && (c < 28 || plateText)
                : c < 10  ? bool(nameBits & (1u << c))
-               : c == 12 ? waterworkNames
+               : c == 12 ? showWorks
                          : (c <= 11 || c == 16) && evidenceNames;
     };
     auto distanceToCentre = [&](float u, float v) { return hypot(u - (l + r) * .5, v - H * .5); };
@@ -214,7 +216,7 @@ void paintNames() {
     }
     // The shared layer is cropped to the current view. Anchors follow
     // the exact curves used by the taper rasterizer, including dated routes.
-    if ((nameBits & 8) && gfx.showDrainage && !state.direct && t.dist < 5200000) {
+    if ((nameBits & 8) && gfx.drainageVisible() && !state.direct && t.dist < 5200000) {
         double c = max(.05, cos(t.y * Rad));
         double outer = t.dist * 2.5 / 111195 + .00001;
         auto consider = [&](int id, const auto& s, bool historical, auto emit) {
@@ -369,6 +371,11 @@ void paintNames() {
         float x, y, r;
     };
     vector<Placed> occupied;
+    for(const auto& port:portMarks){
+        occupied.push_back({port.x,port.y,8});
+        if(port.width>0)
+            occupied.push_back({port.start+port.width/2,port.y,port.width/2});
+    }
     for (auto& obj : names) {
         int i = obj.id;
         auto& e = items[i];
@@ -376,11 +383,12 @@ void paintNames() {
         Str title = fullTitle;
         bool anon = e.en.empty() || e.en.starts_with(L"Unnamed ");
         int size = i == chosen ? 17 : anon ? 12 : obj.rank <= 1 ? 16 : obj.rank <= 3 ? 14 : 13;
-        if (anon)
+        if (anon) {
             title = tr(e.category == 2   ? L"Unnamed lake"
                        : e.category == 3 ? L"Unnamed river"
-                                         : L"Unnamed feature") +
-                    L" · " + e.key;
+                                         : L"Unnamed feature");
+            fullTitle = title + L"   ·   " + coordinate(e.x, e.y);
+        }
         if (title.size() > 40)
             title = title.substr(0, 38) + L"…";
         float radius = 7;

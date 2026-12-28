@@ -42,7 +42,7 @@ void verifySettlements(fs::path root) {
             if (side == 0)
                 break;
             ui.wheel(int(((side > 0 ? ui.bookX() : ui.panelX) + ui.panelW / 2) * ui.scale),
-                     int(ui.H * .45f * ui.scale), -1);
+                     int(ui.H * .45f * ui.scale), side < 0 && !j ? 16 : -1);
             shot();
         }
         log << "No action " << id << " on article " << ui.pageState.id << " scroll " << ui.scroll << endl;
@@ -86,7 +86,7 @@ void verifySettlements(fs::path root) {
             test(ui.locatorDrawn && !settlementDisplay && state.year == 150 && !active(s.entry),
                  "Locate keeps display off");
             settlementDisplay = true;
-            settlementMask = 0;
+            settlementMask = 15u ^ (1u << s.phases.front().type);
             state.changeYear(s.phases.front().sample);
             snap(L"-filtered");
             test(ui.locatorDrawn && !active(s.entry), "Category filtered remains locatable");
@@ -124,6 +124,7 @@ void verifySettlements(fs::path root) {
         ui.action(UI::NamesNone);
         ui.open(UI::Names);
         shot();
+        click(UI::OverlayTab);
         click(UI::SettlementSwitch, -1);
         test(settlementDisplay && !settlementPlans, "Enabled independently");
         click(UI::SettlementFilter + 2, -1);

@@ -25,8 +25,10 @@ bool showDrainage = true;
 // The two channels store radial support and support-weighted height.
 vector<short> datedWater;
 void dateSurface(double x, double y, double& z, int& wet) const {
-    if (datedWater.empty() || !showDrainage || state.direct || wet || !riverBox.contains(x, y) ||
-        state.camera.dist > 5200000)
+    // Changing phase invalidates the page even while channels are hidden.
+    // The camera samples here before the next page is generated.
+    if (!lastSpan || datedWater.empty() || !drainageVisible() || state.direct || wet ||
+        !riverBox.contains(x, y) || state.camera.dist > 5200000)
         return;
     size_t k = 2 * riverBox.index(x, y, 3072, 3072);
     short support = datedWater[k];
@@ -363,7 +365,7 @@ vector<unsigned char> other, layer;
 bool pageHighlight = false;
 void pageDrainage() {
     auto& t = state.camera;
-    if (!showDrainage || drainage.empty() || t.dist > 5200000 || state.direct) {
+    if (!drainageVisible() || drainage.empty() || t.dist > 5200000 || state.direct) {
         args.channels = {};
         return;
     }

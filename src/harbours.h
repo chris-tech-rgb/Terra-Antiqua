@@ -1,9 +1,15 @@
 // Symbols locate independent observations. Their screen size is not a radius.
-bool previousPorts = false;
 vector<int> visiblePorts;
-void paintPorts() {
+// Reserve the actual symbols and measured captions before placing names.
+struct PortMark {
+    int article;
+    float x, y, start = 0, width = 0;
+};
+vector<PortMark> portMarks;
+void placePorts() {
+    portMarks.clear();
     visiblePorts.clear();
-    if (!portNames || directory.portIds.empty())
+    if (!humanVisible() || !portNames || directory.portIds.empty())
         return;
     struct Label {
         float x, y, w;
@@ -33,6 +39,36 @@ void paintPorts() {
         bool current = bookOpen && pageState.id == i;
         bool nearbySymbol = any_of(symbols.begin(), symbols.end(),
                                    [&](auto a) { return hypot(x - a.first, y - a.second) < 14; });
+        auto& mark = portMarks.emplace_back(PortMark{i, x, y});
+        visiblePorts.push_back(i);
+        symbols.push_back({x, y});
+        if ((nearbySymbol || state.camera.dist > 4900000) && !current)
+            continue;
+        float width = min(217.f, 16.f + ceilf(cueWidth(entryTitle(i), 13)));
+        for (int side : {1, -1}) {
+            float u = side > 0 ? x + 12 : x - 12 - width;
+            if (u < leftEdge || u + width > rightEdge)
+                continue;
+            if (any_of(captions.begin(), captions.end(),
+                       [&](auto a) { return abs(y - a.y) < 29 && u < a.x + a.w + 6 && u + width + 6 > a.x; }))
+                continue;
+            if (any_of(symbols.begin(), symbols.end(), [&](auto a) {
+                    return abs(y - a.second) < 19 && a.first > u - 7 && a.first < u + width + 7;
+                }))
+                continue;
+            captions.push_back({u, y, width});
+            mark.start = u;
+            mark.width = width;
+            break;
+        }
+    }
+}
+void paintPorts() {
+    for (const auto& mark : portMarks) {
+        int i = mark.article;
+        const auto& e = directory.all[i];
+        const bool current = bookOpen && pageState.id == i;
+        float x = mark.x, y = mark.y;
         auto id = BookEntry + i;
         Str s = entryTitle(i);
         auto tooltip = s + L"  ·  " + Gazetteer::precision(e.source);
@@ -49,27 +85,11 @@ void paintPorts() {
                 dot(x, y, 2, colour);
         }
         hit(x - 8, y - 8, 16, 16, id, tooltip);
-        visiblePorts.push_back(i);
-        symbols.push_back({x, y});
-        if ((nearbySymbol || state.camera.dist > 4900000) && !current)
-            continue;
-        float width = min(217.f, 18.f + float(s.size()) * (chinese && s == e.zh ? 13.2f : 7.35f));
-        for (int side : {1, -1}) {
-            float u = side > 0 ? x + 12 : x - 12 - width;
-            if (u < leftEdge || u + width > rightEdge)
-                continue;
-            if (any_of(captions.begin(), captions.end(),
-                       [&](auto a) { return abs(y - a.y) < 29 && u < a.x + a.w + 6 && u + width + 6 > a.x; }))
-                continue;
-            if (any_of(symbols.begin(), symbols.end(), [&](auto a) {
-                    return abs(y - a.second) < 19 && a.first > u - 7 && a.first < u + width + 7;
-                }))
-                continue;
-            captions.push_back({u, y, width});
+        if (mark.width > 0) {
+            float u = mark.start, width = mark.width;
             box(u, y - 12, width, 24, 6, base, .91f);
             text(s, u + 6, y - 12, width - 12, 24, 13, colour, 600, true);
             hit(u, y - 12, width, 24, id, tooltip);
-            break;
         }
     }
 }

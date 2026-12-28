@@ -114,6 +114,7 @@ void verifyOverlays(fs::path root) {
         ensure(gfx.layers == selected(current), "Starting combination uses automatic intervals");
         click(UI::NameMenu);
         ensure(ui.panel == UI::Names, "Aa opens map labels");
+        click(UI::OverlayTab);
         for (int i = 0; i < 5; ++i) {
             if (!((bits ^ current) & (1 << i)))
                 continue;
@@ -164,6 +165,7 @@ void verifyOverlays(fs::path root) {
     loadSeaIce();
     test(!gfx.showSeaIce, "Changing five display layers preserves the earlier sea ice preference");
     click(UI::NameMenu);
+    click(UI::OverlayTab);
     click(UI::SeaIceSwitch);
     click(UI::Close);
     ui.key('L');
@@ -281,6 +283,7 @@ void verifyOverlays(fs::path root) {
     state.contourMetres = 250;
     choose(31, L"large");
     click(UI::NameMenu);
+    click(UI::OverlayTab);
     click(UI::OverlaySpacing);
     draw(L"spacing");
     reload();

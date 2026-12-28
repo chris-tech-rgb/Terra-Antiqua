@@ -30,33 +30,48 @@ Str referenceContact(int row) {
     }
     return {};
 }
-// The structured location field is a reference to the conventional
-// world guide. It is not a membership list on that guide, a boundary
-// or an invitation to link every occurrence of the same string elsewhere.
-Str openingRegion(const Gazetteer::Entry& e) {
-    static const map<Str, Str> guides = {{L"Africa", L"world-africa"},
-                                         {L"Asia", L"world-asia"},
-                                         {L"Europe", L"world-europe"},
-                                         {L"Oceania", L"world-oceania"},
-                                         {L"Antarctica", L"world-antarctica"},
-                                         {L"North America", L"world-north-america"},
-                                         {L"South America", L"world-south-america"},
-                                         {L"Eurasia", L"reading-eurasia"},
-                                         {L"Bonaire", L"feature-bonaire"},
-                                         {L"Kerguelen Islands", L"region-1029"},
-                                         {L"Arctic region", L"phys-arctic"}};
-    Str value = tr(Gazetteer::bi(e.region));
-    if (!chinese && e.region == L"Kerguelen Islands")
-        value = L"the " + value;
-    if (!chinese && e.region == L"Arctic region")
-        value = L"the " + value;
-    auto guide = guides.find(e.region.substr(0, e.region.find(L'|')));
+// Resolve only structured area names with an established destination. Broader
+// labels such as "Americas" are not assignments to either of two world guides.
+Str openingRegion(const Str& region, const Str& localized) {
+    static const map<Str, Str> guides = {
+        {L"Africa", L"world-africa"},
+        {L"Asia", L"world-asia"},
+        {L"Europe", L"world-europe"},
+        {L"Oceania", L"world-oceania"},
+        {L"Antarctica", L"world-antarctica"},
+        {L"North America", L"world-north-america"},
+        {L"South America", L"world-south-america"},
+        {L"Eurasia", L"reading-eurasia"},
+        {L"Bonaire", L"feature-bonaire"},
+        {L"Kerguelen Islands", L"region-1029"},
+        {L"Arctic region", L"phys-arctic"},
+        {L"Arctic", L"phys-arctic"},
+        {L"Southeast Asia", L"phys-southeast-asia"},
+        {L"Central Asia", L"phys-central-asia"},
+        {L"Red Sea", L"marine-22"},
+        {L"Chukchi Sea", L"marine-46"},
+        {L"English Channel", L"marine-69"},
+        {L"Greenland Sea", L"marine-29"},
+        {L"Gulf of Oman", L"marine-60"},
+        {L"Java Sea", L"marine-42"},
+        {L"Mediterranean Sea", L"marine-301"},
+        {L"North Sea", L"marine-38"},
+        {L"Philippine Sea", L"marine-8"},
+        {L"Sea of Azov", L"marine-63"},
+        {L"Arabian Sea", L"marine-13"},
+        {L"Arctic Ocean", L"marine-0"},
+        {L"Southern Ocean", L"marine-1"},
+        {L"Atlantic Ocean", L"marine-2"},
+        {L"Pacific Ocean", L"marine-3"},
+        {L"Indian Ocean", L"marine-5"},
+    };
+    Str value = localized.empty() ? tr(Gazetteer::bi(region)) : localized;
+    auto guide = guides.find(region.substr(0, region.find(L'|')));
     int id = guide == guides.end() ? -1 : directory.find(guide->second);
     return id >= 0 && id != pageState.id ? internal(id, value) : value;
 }
 Str geographicOpening(int row) {
     const auto& e = directory.all[row];
-    const Str position = coordinate(e.x, e.y);
     const auto& id = e.key;
     int k = facets[row];
     if (e.category >= 17 && e.category <= 29)
@@ -79,59 +94,48 @@ Str geographicOpening(int row) {
                   L"low basin floor before drainage exposed it.");
     const double dx = e.east - e.west, dy = e.north - e.south;
     const double ns = dy * Rad * Earth, ew = dx * Rad * Earth * cos((e.north + e.south) * .5 * Rad);
-    const bool elongated =
-        e.shapes == 1 && dx > 0 && dx < 160 && dy > 0 && max(ns, ew) > 1000 && max(ns, ew) > 1.8 * min(ns, ew);
-    auto direction = [&]() -> Str {
-        if (!elongated)
-            return {};
-        return tr(ns > ew ? L"Its mapped extent is longer north to south than east to west."
-                          : L"Its mapped extent is longer east to west than north to south.");
-    };
     auto join = [](Str a, const Str& b) {
         if (!b.empty())
             a += (chinese ? L"" : L" ") + b;
         return a;
     };
     if (e.category == 2 && e.lakeArea > 0) {
-        auto where = openingRegion(e);
-        Str start = readingPhrase(
-            e.waterKind == 2   ? L"The water body near {0} in {1} is classified as a reservoir in HydroLAKES."
-            : e.waterKind == 3 ? L"This lake in {1}, near {0}, has a regulated water level today."
-                               : L"This lake lies in {1} near {0}.",
-            {position, where});
-        Str area = decimal(e.lakeArea, e.lakeArea < 1 ? 2 : e.lakeArea < 10 ? 1 : 0);
-        auto measures =
-            e.lakeHeight == -9999
-                ? readingPhrase(L"The modern reference area is about {0} km².", {area})
-                : readingPhrase(
-                      L"The modern water surface covers about {0} km² at roughly {1} m above sea level.",
-                      {area, to_wstring(e.lakeHeight)});
-        if (e.lakeHeight < 0 && e.lakeHeight != -9999)
-            measures = readingPhrase(
-                L"The modern water surface covers about {0} km² and lies roughly {1} m below sea level.",
-                {area, to_wstring(-e.lakeHeight)});
-        return join(join(start, measures), referenceContact(row));
+        auto area = decimal(e.lakeArea, e.lakeArea < 1 ? 2 : e.lakeArea < 10 ? 1 : 0);
+        Str lead = readingPhrase(e.waterKind == 2 ? L"HydroLAKES records a modern reservoir of about {0} km²."
+                                 : e.waterKind == 3
+                                     ? L"The lake covers about {0} km² today. Its water level is regulated."
+                                     : L"The modern lake covers about {0} km².",
+                                 {area});
+        if (e.lakeHeight != -9999)
+            lead = join(lead, readingPhrase(e.lakeHeight < 0
+                                                ? L"The water surface lies about {0} m below sea level."
+                                                : L"The water surface is at an elevation of about {0} m.",
+                                            {to_wstring(abs(e.lakeHeight))}));
+        return join(lead, referenceContact(row));
     }
     if (e.category == 3 && k != Waterfalls) {
         if (id == L"river-111" && e.en == L"Ural" && directory.find(L"region-714") >= 0)
             return tr(L"The Ural rises in the southern [[region-714:Ural Mountains]] and flows into the "
                       L"northern [[marine-19:Caspian Sea]].");
-        Str lead = readingPhrase(e.source == L"GAUGE" ? L"The observation site lies along the river near {0}."
-                                                      : L"The river passes near {0} on the reference map.",
-                                 {position});
         auto contact = referenceContact(row);
+        if (e.source == L"GAUGE")
+            return join(tr(L"This site records observations along the river."), contact);
         if (!contact.empty())
-            return join(lead, contact);
+            return contact;
         if (dy > 0 && max(ns, ew) > 10000 && dx >= 0 && dx < 150)
-            return join(lead,
-                        readingPhrase(ns > ew ? L"Its indexed reaches span about {0} km from north to south."
-                                              : L"Its indexed reaches span about {0} km from west to east.",
-                                      {decimal(max(ns, ew) / 1000, 0)}));
-        return lead;
+            return readingPhrase(
+                ns > ew ? L"The mapped reaches of this river span about {0} km from north to south."
+                        : L"The mapped reaches of this river span about {0} km from west to east.",
+                {decimal(max(ns, ew) / 1000, 0)});
+        return tr(L"The reference map locates this river. Its ancient course is uncertain.");
     }
     const auto& name = e.en;
     auto has = [&](Str s) { return name.find(s) != Str::npos; };
-    auto phrase = [&]() -> Str {
+    if (id == L"region-508" && name == L"Three Gorges")
+        return tr(L"The [[river-1:Yangtze]] cuts through a series of narrow gorges here.");
+    if (k == Waterfalls)
+        return tr(L"The river drops over a break in slope here.");
+    auto subject = [&]() -> Str {
         // Some regional classes combine inland, coastal and peninsular forms.
         // Use reviewed ID/name pairs, never the parent class as a shoreline claim.
         static const auto contextual = [] {
@@ -140,101 +144,88 @@ Str geographicOpening(int row) {
                 for (auto& [key, label] : subjects)
                     result.emplace(key, make_pair(label, wording));
             };
-            describe(L"The surface of the Antarctic ice sheet forms a broad dome near {0}. Its crest is an ice "
-                     L"surface and need not follow the bedrock below.",
-                     {{L"region-809", L"Dome C"},
-                      {L"region-810", L"Dome A"},
-                      {L"region-811", L"Dome F"},
-                      {L"region-750", L"Talos Dome"}});
-            describe(L"This peninsula extends into the surrounding waters near {0}.",
-                     {{L"region-159", L"Peloponnese"},
-                      {L"region-281", L"Península de Taitao"},
-                      {L"region-289", L"Taygonos"},
-                      {L"region-479", L"Kathiawar"},
-                      {L"region-519", L"Nova Scotia"},
-                      {L"region-522", L"Labrador"},
-                      {L"region-593", L"Kola"},
-                      {L"region-696", L"Horn of Africa"},
-                      {L"region-697", L"Balkans"},
-                      {L"region-726", L"Scandinavia"},
-                      {L"region-851", L"Jutland"}});
-            describe(L"This mountain region rises above the surrounding country near {0}.",
-                     {{L"region-309", L"Kolyma Mountains"},
-                      {L"region-495", L"Stanovoy Range"},
-                      {L"region-315", L"Massif Central"},
-                      {L"region-488", L"Ozarks"}});
-            describe(L"The [[river-1:Yangtze]] cuts through a series of narrow gorges near {0}.",
-                     {{L"region-508", L"Three Gorges"}});
-            describe(L"This salt pan occupies a shallow depression near {0}. Water collecting on the floor can "
-                     L"leave salts behind as it evaporates.",
-                     {{L"region-84", L"Etosha pan"},
-                      {L"region-320", L"Salar de Uyuni"},
-                      {L"region-83", L"Makgadikgadi Pans"}});
-            describe(L"This arid region extends around {0}.", {{L"region-327", L"Akchâr"},
-                                                               {L"region-336", L"An Nafud"},
-                                                               {L"region-335", L"Dasht-e Kavir"},
-                                                               {L"region-467", L"Dasht-e Lut"},
-                                                               {L"region-334", L"Dasht-e Margo"},
-                                                               {L"region-631", L"Kyzyl Kum"},
-                                                               {L"region-622", L"Namib"},
-                                                               {L"region-700", L"Rub' al Khali"},
-                                                               {L"region-453", L"Ténéré"},
-                                                               {L"region-323", L"Negev"}});
-            describe(L"Wind has built extensive dunes in the sandy terrain near {0}.",
-                     {{L"region-456", L"Calanshio Sand Sea"},
-                      {L"region-459", L"Erg Chech"},
-                      {L"region-329", L"Erg Iguidi"},
-                      {L"region-458", L"Grand Erg Occidental"},
-                      {L"region-457", L"Grand Erg Oriental"},
-                      {L"region-321", L"Wahiba Sands"},
-                      {L"region-86", L"White Sands"}});
-            describe(L"This area of low relief lies near {0}, below the surrounding higher ground.",
-                     {{L"region-355", L"Aoukâr"},
-                      {L"region-644", L"Caspian Depression"},
-                      {L"region-681", L"Turan Depression"},
-                      {L"region-499", L"Kolyma Lowland"},
-                      {L"region-642", L"North Siberian Lowland"},
-                      {L"region-500", L"Vychegda Lowland"},
-                      {L"region-685", L"Central Lowlands"},
-                      {L"region-482", L"Yukon Flats"}});
-            describe(L"This expanse of high ground lies near {0}.", {{L"region-603", L"Aldan Highlands"},
-                                                                     {L"region-614", L"Altiplano"},
-                                                                     {L"region-753", L"American Highland"},
-                                                                     {L"region-307", L"Atherton Tableland"},
-                                                                     {L"region-314", L"Azov Upland"},
-                                                                     {L"region-308", L"Barkly Tableland"},
-                                                                     {L"region-616", L"Brazilian Highlands"},
-                                                                     {L"region-306", L"Buckland Tableland"},
-                                                                     {L"region-602", L"Central Russian Upland"},
-                                                                     {L"region-317", L"Chapada do Araripe"},
-                                                                     {L"region-313", L"Dnieper Upland"},
-                                                                     {L"region-316", L"Finnmarksvidda"},
-                                                                     {L"region-301", L"Fouta Djallon"},
-                                                                     {L"region-303", L"Gilf Kebir"},
-                                                                     {L"region-615", L"Guiana Highlands"},
-                                                                     {L"region-493", L"Kazakh Uplands"},
-                                                                     {L"region-90", L"Khomas Highland"},
-                                                                     {L"region-491", L"Laurentian Upland"},
-                                                                     {L"region-346", L"Llano Estacado"},
-                                                                     {L"region-311", L"Stavropol Upland"},
-                                                                     {L"region-312", L"Volga Upland"}});
-            describe(L"This broad plain extends across the area around {0}.",
-                     {{L"region-684", L"Atlantic coastal plain"},
-                      {L"region-621", L"Chaco Austral"},
-                      {L"region-620", L"Chaco Boreal"},
-                      {L"region-341", L"Darling Downs"},
-                      {L"region-686", L"Gran Chaco"},
-                      {L"region-687", L"Llanos"},
-                      {L"region-688", L"Pampas"},
-                      {L"region-342", L"Tihāmah"}});
-            describe(L"This grassland region extends around {0}.", {{L"region-481", L"Iwembere Steppe"},
-                                                                    {L"region-720", L"Kazakh Steppe"},
-                                                                    {L"region-339", L"Maasai Steppe"},
-                                                                    {L"region-683", L"Pontic-Caspian steppe"},
-                                                                    {L"region-338", L"Serengeti"}});
-            describe(L"This belt of foothills lies near {0}, between mountains and lower ground.",
-                     {{L"region-639", L"Piedmont"}, {L"region-640", L"Yungas"}});
-            describe(L"This tundra region lies near {0}.",
+            describe(L"This ice dome", {{L"region-809", L"Dome C"},
+                                        {L"region-810", L"Dome A"},
+                                        {L"region-811", L"Dome F"},
+                                        {L"region-750", L"Talos Dome"}});
+            describe(L"This peninsula", {{L"region-159", L"Peloponnese"},
+                                         {L"region-281", L"Península de Taitao"},
+                                         {L"region-289", L"Taygonos"},
+                                         {L"region-479", L"Kathiawar"},
+                                         {L"region-519", L"Nova Scotia"},
+                                         {L"region-522", L"Labrador"},
+                                         {L"region-593", L"Kola"},
+                                         {L"region-696", L"Horn of Africa"},
+                                         {L"region-697", L"Balkans"},
+                                         {L"region-726", L"Scandinavia"},
+                                         {L"region-851", L"Jutland"}});
+            describe(L"This mountain region", {{L"region-309", L"Kolyma Mountains"},
+                                               {L"region-495", L"Stanovoy Range"},
+                                               {L"region-315", L"Massif Central"},
+                                               {L"region-488", L"Ozarks"}});
+            describe(L"This salt pan", {{L"region-84", L"Etosha pan"},
+                                        {L"region-320", L"Salar de Uyuni"},
+                                        {L"region-83", L"Makgadikgadi Pans"}});
+            describe(L"This arid region", {{L"region-327", L"Akchâr"},
+                                           {L"region-336", L"An Nafud"},
+                                           {L"region-335", L"Dasht-e Kavir"},
+                                           {L"region-467", L"Dasht-e Lut"},
+                                           {L"region-334", L"Dasht-e Margo"},
+                                           {L"region-631", L"Kyzyl Kum"},
+                                           {L"region-622", L"Namib"},
+                                           {L"region-700", L"Rub' al Khali"},
+                                           {L"region-453", L"Ténéré"},
+                                           {L"region-323", L"Negev"}});
+            describe(L"This dune field", {{L"region-456", L"Calanshio Sand Sea"},
+                                          {L"region-459", L"Erg Chech"},
+                                          {L"region-329", L"Erg Iguidi"},
+                                          {L"region-458", L"Grand Erg Occidental"},
+                                          {L"region-457", L"Grand Erg Oriental"},
+                                          {L"region-321", L"Wahiba Sands"},
+                                          {L"region-86", L"White Sands"}});
+            describe(L"This lowland", {{L"region-355", L"Aoukâr"},
+                                       {L"region-644", L"Caspian Depression"},
+                                       {L"region-681", L"Turan Depression"},
+                                       {L"region-499", L"Kolyma Lowland"},
+                                       {L"region-642", L"North Siberian Lowland"},
+                                       {L"region-500", L"Vychegda Lowland"},
+                                       {L"region-685", L"Central Lowlands"},
+                                       {L"region-482", L"Yukon Flats"}});
+            describe(L"This upland", {{L"region-603", L"Aldan Highlands"},
+                                      {L"region-614", L"Altiplano"},
+                                      {L"region-753", L"American Highland"},
+                                      {L"region-307", L"Atherton Tableland"},
+                                      {L"region-314", L"Azov Upland"},
+                                      {L"region-308", L"Barkly Tableland"},
+                                      {L"region-616", L"Brazilian Highlands"},
+                                      {L"region-306", L"Buckland Tableland"},
+                                      {L"region-602", L"Central Russian Upland"},
+                                      {L"region-317", L"Chapada do Araripe"},
+                                      {L"region-313", L"Dnieper Upland"},
+                                      {L"region-316", L"Finnmarksvidda"},
+                                      {L"region-301", L"Fouta Djallon"},
+                                      {L"region-303", L"Gilf Kebir"},
+                                      {L"region-615", L"Guiana Highlands"},
+                                      {L"region-493", L"Kazakh Uplands"},
+                                      {L"region-90", L"Khomas Highland"},
+                                      {L"region-491", L"Laurentian Upland"},
+                                      {L"region-346", L"Llano Estacado"},
+                                      {L"region-311", L"Stavropol Upland"},
+                                      {L"region-312", L"Volga Upland"}});
+            describe(L"This plain", {{L"region-684", L"Atlantic coastal plain"},
+                                     {L"region-621", L"Chaco Austral"},
+                                     {L"region-620", L"Chaco Boreal"},
+                                     {L"region-341", L"Darling Downs"},
+                                     {L"region-686", L"Gran Chaco"},
+                                     {L"region-687", L"Llanos"},
+                                     {L"region-688", L"Pampas"},
+                                     {L"region-342", L"Tihāmah"}});
+            describe(L"This grassland", {{L"region-481", L"Iwembere Steppe"},
+                                         {L"region-720", L"Kazakh Steppe"},
+                                         {L"region-339", L"Maasai Steppe"},
+                                         {L"region-338", L"Serengeti"}});
+            describe(L"This belt of foothills", {{L"region-639", L"Piedmont"}, {L"region-640", L"Yungas"}});
+            describe(L"This tundra region",
                      {{L"region-703", L"Bolshezemelskaya Tundra"}, {L"region-617", L"Barren Grounds"}});
             return result;
         }();
@@ -242,60 +233,78 @@ Str geographicOpening(int row) {
             return it->second.second;
         switch (k) {
         case Oceans:
-            return L"This ocean extends around {0}.";
+            return L"This ocean";
         case Straits:
-            return L"This passage links stretches of sea near {0}.";
+            return L"This sea passage";
         case Estuaries:
-            return L"This stretch of coastal water lies near {0}.";
+            return L"This estuary";
         case Reefs:
-            return L"This shallow marine feature lies near {0}.";
+            return L"This area of shallow water";
         case Wetlands:
-            return L"This lowland water system lies near {0}.";
+            return L"This wetland";
         case Deltas:
-            return L"The delta occupies low ground near {0}, where sediment accumulates at the river mouth.";
+            return L"This delta";
         case Isthmuses:
-            return L"This narrow stretch of land connects larger land areas near {0}.";
-        case Waterfalls:
-            return L"The river drops over a break in slope near {0}.";
+            return L"This isthmus";
         case 0:
-            return L"This sea occupies the waters around {0}.";
+            return L"This sea";
         case 1:
-            return L"This stretch of water lies along the coast near {0}.";
+            return L"This stretch of coastal water";
         case 2:
-            return e.source == L"NE-G" ? L"This group of lakes lies near {0}."
-                                       : L"The lake basin lies near {0}.";
+            return e.source == L"NE-G" ? L"This lake group" : L"This lake";
         case 4:
-            return has(L"Islands") || has(L"Archipelago") ? L"These islands lie in the waters around {0}."
-                                                          : L"This island feature lies near {0}.";
+            return has(L"Islands") || has(L"Archipelago") ? L"This island group" : L"This island";
         case 5:
-            return has(L"eninsula") ? L"The peninsula projects into the water near {0}."
-                   : has(L"Cape")   ? L"At this cape the coast projects into the sea near {0}."
-                                    : L"This coastal region lies near {0}.";
+            return has(L"eninsula") ? L"This peninsula" : has(L"Cape") ? L"This cape" : L"This coastal region";
         case 6:
-            return L"This belt of mountainous terrain lies near {0}.";
+            return L"This mountain region";
         case 7:
             if (has(L"Plateau"))
-                return L"This plateau rises above the surrounding terrain near {0}.";
+                return L"This plateau";
             if (has(L"Plain"))
-                return L"This plain extends across relatively level ground near {0}.";
+                return L"This plain";
             break;
         case 8:
             if (has(L"Basin") || has(L"basin"))
-                return L"This basin extends across the area around {0}.";
+                return L"This basin";
             if (has(L"Valley") || has(L"Canyon"))
-                return L"This valley cuts through higher ground near {0}.";
+                return L"This valley";
             break;
         case 9:
             if (has(L"Desert"))
-                return L"This desert extends across arid terrain near {0}.";
+                return L"This desert";
         }
-        return L"This region extends around {0}.";
+        return L"This region";
     };
-    auto loc = position;
-    if (!e.region.empty() && e.category >= 4 && e.category <= 9)
-        loc += L" (" + openingRegion(e) + L")";
-    auto opening = readingPhrase(phrase(), {loc});
+    const auto kind = subject();
+    Str opening;
+    if (kind == L"This ice dome")
+        opening = tr(L"The ice sheet forms a broad dome here. Its crest need not follow the bedrock below.");
+    else if (kind == L"This salt pan")
+        opening = tr(L"This salt pan occupies a shallow depression where water evaporates and leaves "
+                     L"salts behind.");
+    else if (kind == L"This dune field")
+        opening = tr(L"Wind has built extensive dunes here by carrying and depositing sand.");
+    else if (k == Deltas)
+        opening = tr(L"Sediment deposited at the river mouth builds up the low ground of this delta.");
+    else if (k == Isthmuses)
+        opening = tr(L"A narrow strip of land links larger land areas on either side of this isthmus.");
+    else if (kind == L"This cape")
+        opening = tr(L"The coast projects into the sea at this headland.");
+    else if (kind == L"This belt of foothills")
+        opening = tr(L"These foothills form a transition between mountains and lower ground.");
+    else if (e.shapes && (ns > 0 || (ew > 0 && dx < 160))) {
+        // This is a span on the source map, not an inferred ancient perimeter, length or area.
+        const bool meridional = dx >= 160 || ns > ew;
+        const double km = (meridional ? ns : ew) / 1000;
+        opening = readingPhrase(meridional ? L"{0} spans about {1} km from north to south on the reference map."
+                                           : L"{0} spans about {1} km from west to east on the reference map.",
+                                {tr(kind), decimal(km, km < 1    ? 2
+                                                       : km < 10 ? 1
+                                                                 : 0)});
+    } else
+        opening = readingPhrase(L"{0} is marked by a reference point. Its extent is uncertain.", {tr(kind)});
     if (e.category == 2)
         opening = join(opening, referenceContact(row));
-    return join(opening, direction());
+    return opening;
 }

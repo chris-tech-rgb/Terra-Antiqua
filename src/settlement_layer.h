@@ -10,7 +10,7 @@ static Str siteCaption(const Gazetteer::SettlementRecord& site, const Gazetteer:
     return tr(descriptions[phase.type]);
 }
 bool sitePlanActive() const {
-    return settlementDisplay && settlementPlans && (settlementMask & 4) && state.year == 79 &&
+    return humanVisible() && settlementDisplay && settlementPlans && (settlementMask & 4) && state.year == 79 &&
            state.camera.dist <= 48000 && !directory.blocks.empty();
 }
 void drawBlocks() {
@@ -38,7 +38,7 @@ void drawBlocks() {
 void paintSettlements() {
     shownSites.clear();
     drawnBlocks = 0;
-    if (!settlementDisplay || !settlementMask)
+    if (!humanVisible() || !settlementDisplay || !settlementMask)
         return;
     const float west = panel == Closed ? 14.f : panelX + panelW + 12;
     const float east = (bookOpen ? bookX() : W) - 104;

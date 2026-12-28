@@ -11,8 +11,8 @@ Keyboard cues appear beside their controls or along the lower edge. The lower st
 | Ctrl+F | Search all directory entries, including from a filtered list. |
 | M | Open the maps menu. Press M again outside its search box, or Esc, to close. |
 | 1, 2, 3 | Natural, Relief and Water. Choose Evidence from Maps. |
-| L | Hide or restore the label selection. |
-| R | Switch indicative river lines independently. |
+| L | Hide or restore natural names and evidence annotations. |
+| R | Toggle river lines. Gold indicates active channels at the current viewing scale. |
 | Ctrl+E | Save a map PNG with its active key and sources. |
 | H | Switch between normal controls and the compact key strip. |
 | + or =, numeric keypad + | Zoom in. |
@@ -26,7 +26,7 @@ Keyboard cues appear beside their controls or along the lower edge. The lower st
 
 Esc first leaves an active map menu or editor, or restores hidden controls. A tracing or section panel takes precedence over the directory. Otherwise the directory closes before the left panel. The badge indicates the next action.
 
-In full screen the two controls at the top right switch to a window and close the app. The normal Windows title bar in windowed mode includes minimize. The lower command row shows the three direct map shortcuts. Open **Maps** with **M** to choose from all 18 maps. The Evidence map and evidence annotations have separate controls.
+In full screen the two controls at the top right switch to a window and close the app. The normal Windows title bar in windowed mode includes minimize. The lower command row shows the three direct map shortcuts. Open **Maps** with **M** to choose from all 19 maps. The Evidence map and evidence annotations have separate controls.
 
 ## When a field has focus
 
@@ -38,7 +38,7 @@ In full screen the two controls at the top right switch to a window and close th
 
 ## Aa / Map labels
 
-Open a heading to see its members. The adjacent group switch acts without expanding the list. Combine individual classes across groups. Scroll the panel for additional rows.
+Choose **Labels** or **Map overlays**. The tabs and selection controls stay in view as you scroll. Under **Labels**, open a heading to see its members. The adjacent group switch acts without expanding the list. Combine individual classes across groups. Scroll the panel for additional rows.
 
 | Group | Members |
 | --- | --- |
@@ -46,12 +46,21 @@ Open a heading to see its members. The adjacent group switch acts without expand
 | Rivers and lakes | Natural lakes, rivers and falls |
 | Seas and coasts | Oceans, seas, bays, straits, fjords, islands, archipelagos, peninsulas, coasts and capes |
 | Seafloor relief | Eleven marine families, including a separate switch for trenches, with the marine data pack |
-| Human place names | Ancient port sites and dated waterworks |
 | Research annotations | Evidence site names |
 
-**Natural names** covers the first four groups. Its selection leaves human names and research annotations as they are. To see natural names alone, choose **Hide all labels**, then **Select all** beside **Natural names**. To isolate a class, clear all labels, expand the relevant group and choose the class. Names still follow the available data, date, visible geometry, zoom and label spacing. Continents and continental landmasses remain unlabelled.
+**Natural names** covers the first four groups. Its selection leaves research annotations as they are. To see natural names alone, choose **Hide all labels**, then **Select all** beside **Natural names**. To isolate a class, clear all labels, expand the relevant group and choose the class. Names still follow the available data, date, visible geometry, zoom and label spacing. Continents and continental landmasses remain unlabelled.
 
-**Map overlays** keeps river lines, marine ice and plate boundaries independent of label selection. When the plate layer is active, its text has a separate switch. Hiding labels leaves the structural lines and point inspection available. Selecting labels never enables structural linework. Labels start off and are remembered within the session. The language setting persists separately.
+**Show all labels** includes evidence annotations. Labels start off. The session remembers the last nonempty selection for **L**. Harbour symbols, waterworks and tectonic labels remain independent.
+
+## Map overlays
+
+Choose **Hide all overlays** to compare the globe with optional layers removed. **Restore previous selection** brings back just the groups that were visible. **Pause group** and **Restore group** apply to one group at a time. Hiding preserves spacing, filters and individual choices.
+
+* **Physical geography** includes indicative rivers, land snow, sea ice, vegetation tint, plate boundaries and names, land and depth contours, and emphasis on inferred extents. **R** from a paused group restores that group and turns rivers on. Zoom in to see local lines. The direct-evidence filter still applies.
+* **Human geography** includes ancient ports, waterworks, settlements and block plans, roads and sea voyages. With no selections, **Enable group** turns on the available feature families. Block plans and road comparison filters keep their independent settings. Clearing the last settlement type pauses settlements. Resume with the previous type or use **Show all settlement types**.
+* **Roads** retains its own network. The optional road switch controls other maps. **Contours** keeps its own land interval. A reconstructed harbour basin remains part of the terrain even when its symbol is hidden.
+
+Dated article actions such as **Show plan** can restore the necessary group. Locating a settlement keeps the date and switch settings. A locator can identify the reference position without suggesting occupation. The display preferences in `overlay-groups.txt` complement the independent layer files in the same per-user folder. Without a group file, individual saved settings still apply.
 
 ## Sea ice cover
 
@@ -67,5 +76,7 @@ Use a hidden test instance with a writable `TERRA_TEST_OUTPUT` folder. Each comm
 * `--verify-catalogue` checks [directory navigation, bilingual article composition and internal links](catalogue-navigation.md) with the complete local edition.
 * `--verify-hints` checks editing, cue visibility, map selection, playback, navigation, directory history, tracing and A–B sampling.
 * `--verify-label-menu` uses actual hit regions and a resized hidden viewport in both languages. It checks group membership, scrolling, combined selections, overlay isolation and keyboard restoration.
+* `--verify-groups` covers both group gates, R, L, filters, old and current settings, conditional hits, dated actions, theme exceptions and clean PNGs.
+* `--verify-article-layout` checks visible text, article introductions, coordinate rows and linked regions in both languages at two sizes.
 * `--verify-sea-visibility` checks the seasonal display toggle, independent data and settings, the active key and PNG exports. Compare same-view on, off and restored captures.
 * `--verify-ocean`, `--verify-flow`, `--verify-maps`, `--verify-export` and `--verify-motion` cover the corresponding regression paths.

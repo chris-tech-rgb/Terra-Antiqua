@@ -151,7 +151,7 @@ const WaterStage* sectionStage(double x, double y, double& floorZ) const {
 // The routed corridors provide indicative widths only. Test geometric
 // half-widths directly, without the shader's minimum screen width.
 int sectionChannel(double x, double y) const {
-    if (!showDrainage || state.direct)
+    if (!drainageVisible() || state.direct)
         return 0;
     for (auto& p : phases) {
         if (!p.includes(state.year))

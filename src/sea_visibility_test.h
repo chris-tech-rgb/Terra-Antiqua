@@ -49,6 +49,8 @@ void verifySeaVisibility(fs::path root) {
         click(UI::NameMenu);
         draw();
         ensure(ui.panel == UI::Names && gfx.showSeaIce != expected, "Open Aa before toggling ice");
+        click(UI::OverlayTab);
+        draw();
         click(UI::SeaIceSwitch);
         draw(inspect ? (expected ? L"menu-on" : L"menu-off") : L"");
         test(gfx.showSeaIce == expected && snapshot() == before, "Ice switch changes only sea ice");

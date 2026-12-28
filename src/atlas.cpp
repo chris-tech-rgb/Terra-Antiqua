@@ -31,6 +31,32 @@
 #include "emblem.h"
 #include "window_icon.h"
 double timeNow();
+// Visibility is a gate over the individual saved choices. Hiding a group
+// never rewrites evidence flags, reference filters or contour intervals.
+enum DisplayGroup : unsigned { PhysicalGroup = 1, HumanGroup = 2, BothGroups = 3 };
+struct OverlayVisibility {
+    unsigned shown = BothGroups, previous = BothGroups;
+    void toggleAll() {
+        if (shown) {
+            previous = shown;
+            shown = 0;
+        } else
+            shown = previous;
+    }
+    void toggle(unsigned bit) {
+        if (shown == bit)
+            previous = bit;
+        shown ^= bit;
+    }
+};
+OverlayVisibility visibility;
+bool physicalVisible() {
+    return (visibility.shown & PhysicalGroup) != 0;
+}
+bool humanVisible() {
+    return (visibility.shown & HumanGroup) != 0;
+}
+fs::path groupPreference;
 #include "renderer.h"
 // Independent from the language preference and research files. A missing or
 // unrecognised value keeps the original marine ice display.
@@ -109,8 +135,8 @@ void readSettlements(const fs::path& path) {
     if ((in >> tag >> enabled >> mask) &&
         (tag == "v1" || (tag == "v2" && (in >> plans) && (plans == 0 || plans == 1))) &&
         (enabled == 0 || enabled == 1) && mask >= 0 && mask <= 15 && !(in >> extra)) {
-        settlementDisplay = enabled != 0;
-        settlementMask = mask;
+        settlementDisplay = enabled != 0 && mask != 0;
+        settlementMask = mask ? mask : 15;
         settlementPlans = plans != 0;
     }
 }
@@ -274,6 +300,8 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "settlement_test.h"
 #include "transport_test.h"
 #include "key_links_test.h"
+#include "group_test.h"
+#include "article_layout_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -364,6 +392,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         loadReadingEdits(interfaceLanguage.parent_path());
         loadCatalog();
         ui.load();
+        if (!test) {
+            groupPreference = preferences.parent_path() / L"overlay-groups.txt";
+            ui.readGroupChoices(groupPreference);
+        }
         WNDCLASSEXW wc{};
         wc.cbSize = sizeof(wc);
         wc.lpfnWndProc = windowProc;
@@ -393,7 +425,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         ui.loadTrace();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-transport") != Str::npos)
+            if (Str(command).find(L"--verify-groups") != Str::npos)
+                verifyGroups(base / L"Groups");
+            else if (Str(command).find(L"--verify-article-layout") != Str::npos)
+                verifyArticleLayout(base / L"ArticleLayout");
+            else if (Str(command).find(L"--verify-transport") != Str::npos)
                 verifyTransport(base / L"Transport");
             else if (Str(command).find(L"--verify-settlements") != Str::npos)
                 verifySettlements(base / L"Settlements");

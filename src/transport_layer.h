@@ -3,7 +3,7 @@ bool transportSaved = true;
 vector<int> visibleRoads;
 int shownCalls = 0;
 bool showRoads() const {
-    return state.material == State::Roads || roadDisplay;
+    return state.material == State::Roads || (humanVisible() && roadDisplay);
 }
 #include "network_layer.h"
 void paintRoads() {
@@ -11,8 +11,10 @@ void paintRoads() {
     roadTally = {};
     waterOverlap = false;
     visibleRoads.clear();
-    if (!showRoads())
+    if (!showRoads()) {
+        gfx.strokes.clear();
         return;
+    }
     paintReferenceRoads();
     for (const auto& r : directory.roadParts) {
         if (!Gazetteer::applies(r, state.year, roadReference) ||
@@ -52,8 +54,7 @@ void paintRoads() {
             continue;
         visibleRoads.push_back(r.fid);
         int id = BookEntry + r.article;
-        auto title = entryTitle(r.article) + L"  ·  " + tr(themes()[State::Roads].labels[r.style]) + L"  ·  " +
-                     to_wstring(r.fid);
+        auto title = entryTitle(r.article) + L"  ·  " + tr(themes()[State::Roads].labels[r.style]);
         if (!r.start)
             title += L"  ·  " + tr(L"Undated alignment");
         unsigned hue = r.start ? 0xffca69 : 0xffebc6;
@@ -255,7 +256,7 @@ void paintSeaLegs() {
 void paintVoyage() {
     courseEdges = 0;
     shownCalls = 0;
-    if (!seaTravel || directory.voyage < 0 || !sailingPeriod())
+    if (!humanVisible() || !seaTravel || directory.voyage < 0 || !sailingPeriod())
         return;
     paintSeaLegs();
     int order = 0;

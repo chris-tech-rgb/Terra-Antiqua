@@ -65,7 +65,8 @@ void keyItems(const KeyItem& first, const KeyItem& second = {L"", 0, KeyMark::Fi
     top += height + 7;
 }
 void naturalKey() {
-    if (gfx.layers.vegetation) {
+    const auto display = gfx.surfaceLayers();
+    if (display.vegetation) {
         keyItems({tr(L"Open water"), 0x0E354D, KeyMark::Fill, L"open-water"},
                  {tr(L"Wooded land"), 0x2D4A3F, KeyMark::Fill, L"woodland"});
         keyItems({tr(L"Open vegetation"), 0x808044, KeyMark::Fill, L"open-vegetation"},
@@ -75,10 +76,10 @@ void naturalKey() {
                  {tr(L"Terrain tint"), 0x958269, KeyMark::Fill, L"terrain-tint"});
     keyItems({tr(L"Exposed rock"), 0x837465, KeyMark::Fill, L"exposed-rock"},
              {tr(L"Land ice and glaciers"), 0xEEF4F9, KeyMark::Fill, L"land-ice"});
-    if (gfx.layers.snow && gfx.hasFloe)
+    if (display.snow && gfx.hasFloe)
         keyItems({tr(L"Land snow cover") + L"   ·   " + tr(state.march ? L"March" : L"September"), 0xEEF4F9,
                   KeyMark::Fill, L"land-snow"});
-    if (gfx.hasFloe && gfx.showSeaIce)
+    if (gfx.hasFloe && gfx.seaIceVisible())
         keyItems({tr(L"Sea ice cover") + L"   ·   " + tr(state.march ? L"March" : L"September"), 0xD7E9EE,
                   KeyMark::Fill, L"sea-ice"});
     if (gfx.hasIceSupport && state.camera.y - state.camera.dist / 80000. < -60) {
@@ -87,22 +88,27 @@ void naturalKey() {
                 L"from seasonal sea ice."),
              muted, 12);
     }
-    if (gfx.layers.vegetation && gfx.layers.snow && gfx.hasFloe)
+    if (!physicalVisible()) {
+        para(tr(L"Physical overlays hidden. Terrain colours do not establish bare ground or ice-free water."),
+             muted, 13);
+        return;
+    }
+    if (display.vegetation && display.snow && gfx.hasFloe)
         para(tr(L"Colours blend modelled vegetation, moisture and terrain. Seasonal snow is estimated from "
                 L"coarse "
                 L"climate and local temperatures."),
              muted, 13);
     else {
-        if (!gfx.layers.vegetation)
+        if (!display.vegetation)
             keyNote(L"vegetation", tr(L"Vegetation tint hidden. Brown terrain does not imply bare ground."),
                     gold, 13);
-        if (!gfx.layers.snow && gfx.hasFloe)
+        if (!display.snow && gfx.hasFloe)
             keyNote(L"land-snow", tr(L"Seasonal snow hidden. Persistent snow and land ice remain visible."),
                     gold, 13);
-        if (gfx.layers.snow && gfx.hasFloe)
+        if (display.snow && gfx.hasFloe)
             keyNote(L"land-snow", tr(L"Seasonal snow is estimated from model climate and terrain."), muted, 13);
     }
-    if (gfx.hasFloe && !gfx.showSeaIce) {
+    if (gfx.hasFloe && !gfx.seaIceVisible()) {
         keyNote(L"sea-ice", tr(L"Sea ice cover hidden. Water colour cannot establish ice-free conditions."),
                 gold, 13);
     } else if (!gfx.marineContext.empty()) {
@@ -303,7 +309,7 @@ void localWaterKey(int mode) {
         keyItems({tr(L"Interpreted regional water"), 0x47D1C7, KeyMark::Hatch, L"study-water"});
 }
 bool legendChannels() const {
-    return gfx.showDrainage && !state.direct && state.camera.dist < 5200000 &&
+    return gfx.drainageVisible() && !state.direct && state.camera.dist < 5200000 &&
            gfx.args.channels.z > gfx.args.channels.x;
 }
 void overlayKey(int mode) {
@@ -362,7 +368,7 @@ void overlayKey(int mode) {
                  muted, 12);
         }
     }
-    if (seaTravel && directory.voyage >= 0 && (!hidden || printing)) {
+    if (humanVisible() && seaTravel && directory.voyage >= 0 && (!hidden || printing)) {
         keyNote(L"@voyage-miletus", tr(L"Sea voyage · places 1–5 · c. 57 CE"), mint, 13, 600);
         if (sailingPeriod()) {
             seaKeyLine(left() + 1, top + 11);
@@ -378,7 +384,7 @@ void overlayKey(int mode) {
         if (printing)
             para(tr(L"Acts 20–21 · order of calls"), muted, 12);
     }
-    if (settlementDisplay && (!shownSites.empty() || drawnBlocks)) {
+    if (humanVisible() && settlementDisplay && (!shownSites.empty() || drawnBlocks)) {
         keyNote(L"settlement", tr(L"Settlement evidence"), gold, 13, 600);
         bool measured = false, unknown = false;
         for (int id : shownSites) {
@@ -411,7 +417,7 @@ void overlayKey(int mode) {
                 L"dry ground."),
              muted, 13);
     }
-    if (portNames && !visiblePorts.empty()) {
+    if (humanVisible() && portNames && !visiblePorts.empty()) {
         keyNote(L"harbour-site", tr(L"Ancient harbours"), gold, 13, 600);
         bool site = false, structure = false, basin = false, area = false;
         for (int i : visiblePorts) {
@@ -436,7 +442,7 @@ Str lineCaption(bool depth) {
            to_wstring(gfx.overlayPitch()) + L" m";
 }
 void displayKey(int mode) {
-    const auto& v = gfx.layers;
+    const auto v = gfx.surfaceLayers();
     bool land = v.contours && mode != 4;
     if (land)
         keyItems({lineCaption(false), 0x63341A, KeyMark::River, L"contours"});
@@ -494,7 +500,7 @@ void keyPanel() {
     if (!hidden && oceanBits)
         keyNote(L"seafloor-names", L"IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net", muted,
                 12);
-    if (!hidden && platesOn) {
+    if (!hidden && physicalVisible() && platesOn) {
         keyNote(L"tectonics", tr(L"Plate boundaries"), gold, 13, 600);
         auto platePair = [&](const wchar_t* a, ConceptId first, const wchar_t* b, ConceptId second) {
             keyItems({tr(a), marginInk(a), KeyMark::River, first},

@@ -310,7 +310,7 @@ void fitTrace() {
     state.camera.bound();
 }
 bool traceVisible() {
-    return gfx.showDrainage && !state.direct;
+    return gfx.drainageVisible() && !state.direct;
 }
 void paintTrace() {
     updateTrace();
@@ -447,9 +447,10 @@ void tracePanel() {
                 end = min(end, fromIndex(yearIndex(phase.start) - 1));
         }
         para(tr(L"Period routes") + L"   ·   " + labelYear(start) + L" – " + labelYear(end), phased, 14, 600);
-        para(tr(L"Violet follows the dated system. Faint reaches are possible routes. A shared belt cannot "
-                L"identify each branch."),
-             muted, 13);
+        if (traceVisible())
+            para(tr(L"Violet follows the dated system. Faint reaches are possible routes. A shared belt cannot "
+                    L"identify each branch."),
+                 muted, 13);
     }
     bool tidalOutlet = false;
     for (int n : traceDates)
@@ -468,7 +469,7 @@ void tracePanel() {
         para(tr(L"Tracing stops at a replacement area. The new channel is not attached to old outlets "
                 L"automatically."),
              gold, 12);
-    if (traceSeed >= 0) {
+    if (traceVisible() && traceSeed >= 0) {
         keyItems({tr(L"Upstream"), blueIn, KeyMark::River, L"upstream"},
                  {tr(L"Downstream"), amberOut, KeyMark::River, L"downstream"});
         keyItems({tr(L"Selected reach or lake"), gold, KeyMark::River, L"trace"});
@@ -511,7 +512,8 @@ void tracePanel() {
             for (auto [id, n] : traceObjects[side])
                 if (traceable(id))
                     itemLink(id, n, -1, traceTitle(id),
-                             tr(side ? L"Downstream" : L"Upstream") + L"   ·   " + directory.all[id].key);
+                             tr(side ? L"Downstream" : L"Upstream") + L"   ·   " +
+                                 Gazetteer::kind(directory.all[id].category));
     }
     para(tr(L"Directions use screened Natural Earth reaches, lake contacts and terrain. Links can end at an "
             L"unmapped fork or reservoir."),

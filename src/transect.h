@@ -58,7 +58,8 @@ void cutCursor() {
 }
 array<int, 5> sampled{};
 void paintCut() {
-    array<int, 5> now{state.year, state.variant, state.ridgeChoice, int(state.direct), int(gfx.showDrainage)};
+    array<int, 5> now{state.year, state.variant, state.ridgeChoice, int(state.direct),
+                      int(gfx.drainageVisible())};
     bool refresh = sampled != now;
     sampled = now;
     float a = 0, b = 0;

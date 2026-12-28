@@ -2,12 +2,12 @@
 unsigned oceanBits = 0, previousOcean = 0;
 static constexpr unsigned allOcean = (1u << 11) - 1;
 bool platesOn = false, oceanMenu = false;
-bool plateText = true, previousPlateText = true;
+bool plateText = true;
 bool showingPlateText() const {
-    return platesOn && plateText;
+    return physicalVisible() && platesOn && plateText;
 }
 bool oceanEnabled(int c) const {
-    return c >= 28 ? platesOn && c <= 29 : c >= 17 && (oceanBits & (1u << (c - 17)));
+    return c >= 28 ? physicalVisible() && platesOn && c <= 29 : c >= 17 && (oceanBits & (1u << (c - 17)));
 }
 static unsigned marginInk(const Str& kind) {
     if (kind == L"spreading center")
@@ -25,7 +25,7 @@ static unsigned marginInk(const Str& kind) {
     return 0xD4DECE;
 }
 void drawMargins() {
-    if (!platesOn)
+    if (!physicalVisible() || !platesOn)
         return;
     auto& cam = state.camera;
     double step = clamp(cam.dist / 2200000., .018, 1.2);
