@@ -861,6 +861,32 @@
      L"the water surface in the period shown here.",
      L"Armitage et al. / Lake Mega-Chad, basin floors and the connecting sill",
      L"https://pure.royalholloway.ac.uk/ws/portalfiles/portal/25168073/Armitage_etal_PNAS_SupportingInformation.pdf#page=1"},
+    {L"feature-vesuvius", L"Mount Vesuvius", Kind::Mountains, L"Vesuvius|Vesuvio",
+     L"Mount Vesuvius is a stratovolcano near the eastern shore of the [[marine-61:Tyrrhenian Sea]]. "
+     L"In 79 CE, pumice fell on [[settlement-pompeii:Pompeii]], about 10 km to the southeast. Hot "
+     L"currents of ash and gas then swept through the city. The present cone rises inside an older "
+     L"caldera. Later eruptions reshaped the summit, so the relief shown here differs from that of 79 CE.",
+     L"Smithsonian GVP · Vesuvius, 211020",
+     L"https://volcano.si.edu/volcano.cfm?vn=211020", {14.426, 40.821, L"Europe"}},
+    {L"feature-etna", L"Mount Etna", Kind::Mountains, L"Etna|Aetna",
+     L"Mount Etna is a stratovolcano in eastern [[region-537:Sicily]] overlooking the [[marine-78:Ionian "
+     L"Sea]]. An explosive eruption in 122 BCE left a broad depression at the summit and scattered "
+     L"volcanic fragments across the southern slopes. Later eruptions built up the summit again. "
+     L"The map shows its modern relief.",
+     L"Smithsonian GVP · Etna, 211060",
+     L"https://volcano.si.edu/volcano.cfm?vn=211060", {14.999, 37.748, L"Europe"}},
+    {L"feature-taupo-volcano", L"Taupō volcano", Kind::Basins, L"Taupō caldera",
+     L"Taupō is a caldera volcano on the [[region-848:North Island Volcanic Plateau]]. The ground "
+     L"collapsed during a large eruption, forming the basin that now holds [[lake-1323:Lake Taupō]]. "
+     L"A much later eruption around 232 CE [[change-study-175.917--38.783-222:blocked the lake outlet]]. "
+     L"The date of the flood that followed remains uncertain.",
+     L"Te Ara · The Taupō volcano", L"https://teara.govt.nz/en/volcanoes/page-5"},
+    {L"lake-1323", L"", Kind::Lakes, L"",
+     L"Lake Taupō fills a depression formed by the collapse of [[feature-taupo-volcano:Taupō volcano]]. "
+     L"The [[river-2034:Tongariro River]] enters from the south. The [[river-274:Waikato River]] drains "
+     L"the lake at its northeastern end. A terrace above the present shore marks a higher lake level "
+     L"after volcanic debris [[site-taupo:blocked the outlet]].",
+     L"Te Ara · Lake Taupō and its drainage", L"https://teara.govt.nz/en/1966/taupo-lake"},
     {L"feature-santorini-caldera", L"Santorini caldera", Kind::Basins, L"Caldera of Santorini",
      L"The Santorini caldera is a sea-filled volcanic depression in the southern "
      L"[[marine-100:Aegean Sea]]. Islands form a broken rim around the deep central water. "

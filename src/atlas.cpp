@@ -9,6 +9,8 @@
 #include <shellapi.h>
 #include <wincodec.h>
 #include <wrl/client.h>
+#include <charconv>
+#include <set>
 #include <vector>
 #include <map>
 #include <bit>
@@ -64,20 +66,36 @@ bool saveSeaIce() {
 // Optional transport is independent of settlement and label preferences.
 fs::path transportPreference;
 bool roadDisplay = false, seaTravel = false, roadReference = false;
+bool networkReference = false, networkHypotheses = false, singleDateRoads = false;
 void readTransport(const fs::path& file) {
     ifstream in(file);
     string tag, extra;
     bool land, sea, ref;
     roadDisplay = seaTravel = roadReference = false;
-    if ((in >> tag >> land >> sea >> ref) && tag == "v1" && !(in >> extra)) {
-        roadDisplay = land;
-        seaTravel = sea;
-        roadReference = ref;
-    }
+    networkReference = networkHypotheses = false;
+    singleDateRoads = false;
+    bool full = false, speculative = false, single = false;
+    if (!(in >> tag >> land >> sea >> ref))
+        return;
+    if (tag == "v2") {
+        if (!(in >> full >> speculative >> single))
+            return;
+    } else if (tag != "v1")
+        return;
+    if (in >> extra)
+        return;
+    roadDisplay = land;
+    seaTravel = sea;
+    roadReference = ref;
+    networkReference = full;
+    networkHypotheses = speculative;
+    singleDateRoads = single;
 }
 bool saveTransport() {
-    return saveDisplaySetting(transportPreference, "v1 " + to_string(roadDisplay) + " " + to_string(seaTravel) +
-                                                       " " + to_string(roadReference));
+    return saveDisplaySetting(transportPreference,
+                              "v2 " + to_string(roadDisplay) + " " + to_string(seaTravel) + " " +
+                                  to_string(roadReference) + " " + to_string(networkReference) + " " +
+                                  to_string(networkHypotheses) + " " + to_string(singleDateRoads));
 }
 fs::path settlementPreference;
 unsigned settlementMask = 15;
@@ -88,15 +106,18 @@ void readSettlements(const fs::path& path) {
     settlementMask = 15;
     settlementDisplay = settlementPlans = false;
     ifstream in(path);
-    if ((in >> tag >> enabled >> mask) && (tag == "v1" || (tag == "v2" && (in >> plans) && (plans == 0 || plans == 1))) && (enabled == 0 || enabled == 1) &&
-        mask >= 0 && mask <= 15 && !(in >> extra)) {
+    if ((in >> tag >> enabled >> mask) &&
+        (tag == "v1" || (tag == "v2" && (in >> plans) && (plans == 0 || plans == 1))) &&
+        (enabled == 0 || enabled == 1) && mask >= 0 && mask <= 15 && !(in >> extra)) {
         settlementDisplay = enabled != 0;
         settlementMask = mask;
         settlementPlans = plans != 0;
     }
 }
 bool saveSettlements() {
-    return saveDisplaySetting(settlementPreference, string(settlementDisplay ? "v2 1 " : "v2 0 ") + to_string(settlementMask) + (settlementPlans ? " 1" : " 0"));
+    return saveDisplaySetting(settlementPreference, string(settlementDisplay ? "v2 1 " : "v2 0 ") +
+                                                        to_string(settlementMask) +
+                                                        (settlementPlans ? " 1" : " 0"));
 }
 fs::path overlayPreference;
 void loadOverlays() {

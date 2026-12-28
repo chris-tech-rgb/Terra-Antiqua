@@ -1,5 +1,7 @@
 #pragma once
 #include "EarthVS.h"
+#include "RoadVS.h"
+#include "RoadPS.h"
 #include "EarthPS.h"
 #include "SkyVS.h"
 #include "SkyPS.h"
@@ -40,6 +42,7 @@ struct Renderer {
     Camera camera;
     Scene args;
     Str adapter;
+#include "road_strokes.h"
     void init(HWND win) {
         hwnd = win;
         check(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&imaging)));

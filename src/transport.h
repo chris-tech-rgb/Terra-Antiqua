@@ -1,5 +1,6 @@
 // Catalogue records and source polylines have different lifetimes. No route
 // is created from an endpoint, a distance or a pair of catalogue anchors.
+#include "road_network.h"
 struct RoadPart {
     int fid, article, start, end, style;
     vector<pair<double, double>> path;
@@ -39,7 +40,21 @@ void loadTransport() {
     };
     appia = record(Road, L"road-appia", L"Via Appia", L"Appian Way|Appia");
     desertRoad = record(Road, L"road-coptos", L"Coptos to Myos Hormos", L"Koptos|Myos Hormos|Coptos");
-    voyage = record(Voyage, L"voyage-miletus", L"Miletus to Tyre", L"Cos|Kos|Rhodes|Patara|Acts 21");
+    voyage = record(Voyage, L"voyage-miletus", L"Miletus to Tyre",
+                    L"Cos|Kos|Rhodes|Patara|Acts 21|Illustrative sailing course|Sea voyages");
+    networkIndex = record(Road, L"road-network", L"Itiner-e road network",
+                          L"Ancient road network|Reference roads|Itiner-e");
+    addReading(L"road-network",
+               L"Itiner-e brings together roads recorded across the Mediterranean and adjacent inland regions. "
+               L"Gold lines have two date limits. Ochre lines have only one. Pale lines are an undated "
+               L"comparison across periods. Solid and dashed lines distinguish better located and conjectured "
+               L"routes. Optional dotted lines are hypotheses and can be straight approximations. Neither "
+               L"dates nor alignments establish continuous use. Coastal traces can overlap model water or "
+               L"lagoons. They have not been moved to fit the shore.",
+               L"Itiner-e · de Soto et al. · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+    addReading(L"road-network", L"", L"Itiner-e · methods", L"https://doi.org/10.1038/s41597-025-06140-z");
+    connect(networkIndex, desertRoad);
+    connect(networkIndex, appia);
     if (!fs::exists(dataRoot / L"itiner-e.tsv"))
         return;
     map<int, bool> used;

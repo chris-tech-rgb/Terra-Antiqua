@@ -5,10 +5,15 @@ int shownCalls = 0;
 bool showRoads() const {
     return state.material == State::Roads || roadDisplay;
 }
+#include "network_layer.h"
 void paintRoads() {
+    networkPicks.clear();
+    roadTally = {};
+    waterOverlap = false;
     visibleRoads.clear();
     if (!showRoads())
         return;
+    paintReferenceRoads();
     for (const auto& r : directory.roadParts) {
         if (!Gazetteer::applies(r, state.year, roadReference) ||
             (state.material == State::Roads && state.documentedRoadsOnly() && r.style))
@@ -83,10 +88,176 @@ void paintRoads() {
         }
     }
 }
+// Four independent, illustrative offshore legs. Intermediate bends are
+// drafting controls for open water, not historical observations or extra calls.
+// The separate call positions can be inland on the model, notably at Miletus.
+using SeaPoint = pair<double, double>;
+static const auto& sailingLegs() {
+    static const vector<vector<SeaPoint>> legs = {
+        {{27.169, 37.507},
+         {27.09, 37.45},
+         {27.115, 37.365},
+         {27.133, 37.263},
+         {27.155, 37.165},
+         {27.159, 37.055},
+         {27.17, 36.97},
+         {27.248, 36.94},
+         {27.298, 36.928}},
+        {{27.298, 36.928},
+         {27.37, 36.883},
+         {27.375, 36.836},
+         {27.335, 36.743},
+         {27.33, 36.687},
+         {27.381, 36.636},
+         {27.528, 36.592},
+         {27.783, 36.526},
+         {27.926, 36.482},
+         {28.102, 36.474},
+         {28.234, 36.476}},
+        {{28.234, 36.476},
+         {28.455, 36.43},
+         {28.786, 36.367},
+         {29.056, 36.292},
+         {29.197, 36.245},
+         {29.302, 36.231}},
+        {{29.302, 36.231},
+         {29.47, 36.089},
+         {30.014, 35.733},
+         {31.21, 35.012},
+         {32.346, 34.423},
+         {32.985, 34.176},
+         {33.855, 33.865},
+         {34.856, 33.445},
+         {35.174, 33.28}},
+    };
+    return legs;
+}
+static vector<SeaPoint> courseSamples(const vector<SeaPoint>& leg, double step) {
+    vector<SeaPoint> out;
+    out.push_back(leg.front());
+    for (size_t i = 1; i < leg.size(); ++i) {
+        auto [a, e] = leg[i > 1 ? i - 2 : 0];
+        auto [b, f] = leg[i - 1];
+        auto [c, g] = leg[i];
+        auto [d, h] = leg[min(i + 1, leg.size() - 1)];
+        const int pieces = max(1, int(ceil(hypot(c - b, g - f) * 111320. / step)));
+        for (int j = 1; j <= pieces; ++j) {
+            const double t = double(j) / pieces;
+            auto curve = [t](double p, double q, double r, double s) {
+                return q +
+                       .5 * t * ((r - p) + t * ((2 * p - 5 * q + 4 * r - s) + t * (-p + 3 * q - 3 * r + s)));
+            };
+            out.emplace_back(curve(a, b, c, d), curve(e, f, g, h));
+        }
+    }
+    return out;
+}
+static constexpr unsigned seaInk = 0x72e3d5;
+int courseEdges = 0;
+bool sailingPeriod() const {
+    return state.year >= 50 && state.year <= 60;
+}
+static constexpr auto courseTitle = L"Illustrative sailing course";
+void seaKeyLine(float x, float y) {
+    for (int i = 0; i < 4; ++i)
+        line(x + 11 * i, y, x + 11 * i + 7, y, seaInk, 1.85f);
+}
+void paintSeaLegs() {
+    static const auto paths = []() {
+        vector<vector<SeaPoint>> p;
+        for (auto& leg : sailingLegs())
+            p.push_back(courseSamples(leg, 175.));
+        return p;
+    }();
+    const int action = BookEntry + directory.voyage;
+    const auto tooltip = tr(courseTitle);
+    // Split on a failed projection or nonmarine sample. Screen-space
+    // dash spacing stays legible at every scale. No straight port leaders.
+    for (auto& path : paths) {
+        vector<pair<float, float>> screen;
+        auto flush = [&]() {
+            float length = 0;
+            for (size_t i = 1; i < screen.size(); ++i)
+                length +=
+                    hypotf(screen[i].first - screen[i - 1].first, screen[i].second - screen[i - 1].second);
+            if (length < 2) {
+                screen.clear();
+                return;
+            }
+            float along = 0;
+            int arrows = length >= 85 ? max(1, int(length / 173)) : 0;
+            float spacing = length / max(1, arrows), next = arrows ? spacing * .55f : length + 1;
+            float reach = 0;
+            vector<array<float, 4>> strokes, chevrons;
+            for (size_t i = 1; i < screen.size(); ++i) {
+                auto [x, y] = screen[i - 1];
+                auto [u, v] = screen[i];
+                float len = hypotf(u - x, v - y);
+                if (len < .001f)
+                    continue;
+                float dx = (u - x) / len, dy = (v - y) / len;
+                for (float t = -fmodf(along, 11.f); t < len; t += 11) {
+                    float a = max(t, 0.f), b = min(t + 6.9f, len);
+                    if (b > a)
+                        strokes.push_back({x + dx * a, y + dy * a, x + dx * b, y + dy * b});
+                }
+                if (next >= along && next < along + len) {
+                    float ex = x + dx * (next - along), ey = y + dy * (next - along);
+                    for (int sign : {-1, 1})
+                        chevrons.push_back(
+                            {ex - dx * 5 + dy * 3.5f * sign, ey - dy * 5 - dx * 3.5f * sign, ex, ey});
+                    next += spacing;
+                }
+                if (!hidden && !printing) {
+                    for (; reach < along + len; reach += 6) {
+                        hit(x + dx * (reach - along) - 5, y + dy * (reach - along) - 5, 10, 10, action,
+                            tooltip);
+                    }
+                }
+                along += len;
+            }
+            courseEdges += int(strokes.size());
+            for (int pass = 0; pass < 2; ++pass) {
+                auto stroke = [&](auto& pieces) {
+                    for (auto [x, y, u, v] : pieces)
+                        line(x, y, u, v, pass ? seaInk : 0x082c39, pass ? 1.85f : 3.8f, pass ? .98f : .76f);
+                };
+                stroke(strokes);
+                stroke(chevrons);
+            }
+            screen.clear();
+        };
+        for (auto [lon, lat] : path) {
+            float x, y;
+            if (!gfx.camera.project(lon, lat, 0, x, y)) {
+                if (!screen.empty())
+                    flush();
+                continue;
+            }
+            int wet = 0;
+            auto level = gfx.heightAt(lon, lat, -1, &wet);
+            if (wet != 1 || !gfx.camera.project(lon, lat, level * state.gain, x, y)) {
+                if (!screen.empty())
+                    flush();
+                continue;
+            }
+            x /= scale;
+            y /= scale;
+            if (!screen.empty() && hypotf(x - screen.back().first, y - screen.back().second) < 1.8f &&
+                !(lon == path.back().first && lat == path.back().second))
+                continue;
+            screen.emplace_back(x, y);
+        }
+        flush();
+    }
+}
+
 void paintVoyage() {
+    courseEdges = 0;
     shownCalls = 0;
-    if (!seaTravel || directory.voyage < 0 || state.year < 50 || state.year > 60)
+    if (!seaTravel || directory.voyage < 0 || !sailingPeriod())
         return;
+    paintSeaLegs();
     int order = 0;
     for (auto& call : Gazetteer::calls) {
         ++order;
@@ -110,5 +281,14 @@ void paintVoyage() {
         text(n, x - 9, y - 10, 18, 20, 13, white, 600, true);
         if (!printing && !hidden)
             hit(x - 11, y - 11, 22, 22, BookEntry + directory.voyage, n + L"  ·  " + tr(call.name));
+    }
+
+    if (courseEdges && !printing && !hidden && panel == Closed && !mapOpen) {
+        float x = 22, y = H - 150;
+        auto label = tr(courseTitle);
+        float w = cueWidth(label, 13) + 86;
+        box(x, y, w, 30, 7, base, .92f, true);
+        seaKeyLine(x + 12, y + 15);
+        keyText(L"@voyage-miletus", label, x + 64, y + 2, w - 68, 25, 13, mint, 600, false, 62);
     }
 }

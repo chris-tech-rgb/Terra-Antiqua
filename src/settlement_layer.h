@@ -4,7 +4,10 @@ bool siteSettingSaved = true;
 vector<int> shownSites;
 int drawnBlocks = 0;
 static Str siteCaption(const Gazetteer::SettlementRecord& site, const Gazetteer::Occupation& phase) {
-    return phase.name.empty() ? tr(L"Site code") + L" " + site.code : tr(phase.name);
+    if (!phase.name.empty())
+        return tr(phase.name);
+    const wchar_t* descriptions[] = {L"Village site", L"Town site", L"City site", L"Settlement site"};
+    return tr(descriptions[phase.type]);
 }
 bool sitePlanActive() const {
     return settlementDisplay && settlementPlans && (settlementMask & 4) && state.year == 79 &&
@@ -40,13 +43,42 @@ void paintSettlements() {
     const float west = panel == Closed ? 14.f : panelX + panelW + 12;
     const float east = (bookOpen ? bookX() : W) - 104;
     vector<pair<float, float>> positions;
-    for (const auto& site : directory.settlements) {
+    const float gap = state.camera.dist > 4000000 ? 22.f : state.camera.dist > 550000 ? 15.f : 12.f;
+    int stride = int(W / gap) + 4;
+    vector<unsigned char> used(stride * (int(H / gap) + 4));
+    auto occupied = [&](float x, float y, float w, float h, bool mark) {
+        bool taken = false;
+        for (int j = max(0, int((y - h) / gap)); j <= min(int(H / gap) + 2, int((y + h) / gap)); ++j)
+            for (int k = max(0, int((x - w) / gap)); k <= min(stride - 1, int((x + w) / gap)); ++k) {
+                auto& cell = used[j * stride + k];
+                taken |= cell != 0;
+                if (mark)
+                    cell = 1;
+            }
+        return taken;
+    };
+    // Curated symbols and labels take priority. Repaint a selected reference
+    // last so close records never steal its hit area or change its coordinates.
+    const int selected = bookOpen ? pageState.id : -1;
+    int focused = -1;
+    for (int n = 0; n <= int(directory.settlements.size()); ++n) {
+        bool final = n == int(directory.settlements.size());
+        if (final && focused < 0)
+            break;
+        const auto& site = directory.settlements[final ? focused : n];
+        if (!final && site.entry == selected) {
+            focused = n;
+            continue;
+        }
+
         auto p = site.at(state.year);
         if (!p || !(settlementMask & (1u << p->type)))
             continue;
         int i = site.entry;
         const auto& e = directory.all[i];
         float x, y;
+        if (site.imported && !gfx.camera.project(e.x, e.y, 0, x, y))
+            continue;
         if (!gfx.camera.project(e.x, e.y, gfx.heightAt(e.x, e.y) * state.gain, x, y))
             continue;
         x /= scale;
@@ -57,6 +89,35 @@ void paintSettlements() {
             drawBlocks();
         if (x < west || x > east || y < 89 || y > H - 130)
             continue;
+        bool focus = selected == i;
+        if (site.imported && !focus) {
+            if (occupied(x, y, 0, 0, false))
+                continue;
+            occupied(x, y, gap * .45f, gap * .45f, true);
+            auto c = site.neighbour ? 0xffc084 : 0xffd9a1;
+            dot(x, y, 5.f, 0x241b14, false, .87f);
+            dot(x, y, 3.35f, c, true);
+            if (hot == id)
+                dot(x, y, 6.2f, white, true);
+            Str label = siteCaption(site, *p);
+            Str tip = label + L"  ·  " + tr(L"Display window") + L"  " + labelYear(p->start) + L" – " +
+                      labelYear(p->end);
+            hit(x - 6, y - 6, 12, 12, id, tip);
+            shownSites.push_back(i);
+            if (hot == id) {
+                float w = 17 + cueWidth(label, 12), u = x + 10;
+                if (u + w > east)
+                    u = x - 10 - w;
+                if (u >= west && !occupied(u + w * .5f, y, w * .5f - 5, 9, false)) {
+                    occupied(u + w * .5f, y, w * .5f, 12, true);
+                    box(u, y - 11, w, 22, 5, base, .93f);
+                    text(label, u + 4, y - 11, w - 8, 22, 12, c, 600, true);
+                    hit(u, y - 11, w, 22, id, tip);
+                }
+            }
+            continue;
+        }
+        occupied(x, y, 12, 12, true);
         if (plan) {
             // Offset the pin, never obscure the plan at its actual scale.
             float tx = x + 4, ty = y - 126;
@@ -90,15 +151,28 @@ void paintSettlements() {
         positions.emplace_back(x, y);
         if ((closeBy || state.camera.dist > 3800000) && !(bookOpen && pageState.id == i))
             continue;
+        if (p->name.empty() && !focus && hot != id)
+            continue;
+        if (!site.imported && p->name.empty() && p->area <= 0) {
+            Str unknown = label + L" · " + tr(L"Ancient name unknown");
+            if (cueWidth(unknown, 13) + 28 < min(245.f, east - west))
+                label = unknown;
+        }
         if (p->area > 0)
             label += chinese ? L"  " + tr(L"About ") + decimal(p->area, 0) + tr(L" ha")
                              : L"  ~" + decimal(p->area, 0) + L" ha";
-        float w = min(220.f, 22.f + float(label.size()) * (Gazetteer::hasHan(label) ? 13.2f : 7.7f));
+        float w = min(249.f, 24.f + cueWidth(label, 13));
         float u = x + size + 5;
         if (u + w > east)
             u = x - size - 5 - w;
-        if (u < west)
-            continue;
+        if (u < west) {
+            if (!bookOpen || pageState.id != i)
+                continue;
+            w = min(w, east - west - 8);
+            u = clamp(x - w * .5f, west, max(west, east - w));
+            y += 32;
+        }
+        occupied(u + w * .5f, y, w * .5f, 12, true);
         box(u, y - 12, w, 24, 6, base, .93f);
         text(label, u + 6, y - 12, w - 12, 24, 13, 0xffdc96, 600, true);
         hit(u, y - 12, w, 24, id, tip);

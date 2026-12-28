@@ -8,17 +8,18 @@ void loadKeyReadings() {
     };
     static constexpr Topic articles[] = {
         {L"legend-roads", KeyEvidence, L"Road evidence", L"Itiner-e|Certainty|Roads",
-         L"Road lines show where a route has been traced or reconstructed. Solid gold marks a more securely "
-         L"located alignment. Dashes mark a conjectured course. Neither implies excavated paving throughout. "
-         L"Pale lines have no separate numeric start in the source. The time filter uses available segment "
-         L"dates. The map cannot establish whether a road was open or passable in a particular year.",
+         L"Roads in the [[road-network:Itiner-e network]] are reconstructed from different kinds of evidence. "
+         L"Solid lines follow better located stretches. Dashes show conjectural positions and optional dots "
+         L"show hypotheses. Faint dots in close views flag a line over model water. Neither the position nor "
+         L"the published date limits establish continuous use.",
          L"Itiner-e · de Soto et al. · CC BY 4.0", L"https://doi.org/10.1038/s41597-025-06140-z"},
         {L"legend-settlement", KeyEvidence, L"Settlement evidence",
          L"Settlement symbols|Villages|Towns|Block plans",
          L"Settlement symbols locate archaeological or textual evidence of occupation. A ring marks an "
          L"unmeasured site. Larger filled circles indicate larger survey estimates in hectares, sometimes "
          L"maxima for a whole phase. Compare dates within a site. Neither the symbol nor a street block "
-         L"measures population. Codes replace unattested names. The [[settlement-pompeii:Pompeii]] plan shows "
+         L"measures population. Only supported period names appear on the map. The "
+         L"[[settlement-pompeii:Pompeii]] plan shows "
          L"selected blocks before burial in 79 CE, without roofs or heights.",
          L"P-LOD · Insulae, CC BY", L"https://p-lod.org/"},
         {L"legend-land", KeyWater, L"Land", L"Surface classes|Land and water|Land surface",

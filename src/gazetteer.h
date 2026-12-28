@@ -229,7 +229,7 @@ struct Gazetteer {
                                          L"Rivers and falls",
                                          L"Islands and archipelagos",
                                          L"Peninsulas, coasts and capes",
-                                         L"Mountain ranges",
+                                         L"Mountains and ranges",
                                          L"Plateaus, plains and hills",
                                          L"Valleys and basins",
                                          L"Deserts, deltas and wetlands",
@@ -494,6 +494,7 @@ struct Gazetteer {
         loadRegionalIndex(true);
         loadReadings();
         loadTransport();
+        if(physical)loadRoadNetwork();
         loadSettlements();
         loadKeyReadings();
         loadRegionalIndex(false);

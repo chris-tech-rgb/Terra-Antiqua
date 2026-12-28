@@ -332,13 +332,22 @@ void action(int id) {
         rememberLabels();
     if (naturalAction(id))
         return;
+    if (id == ReferenceGrid || id == SpeculativeGrid || id == SingleDate) {
+        auto& flag = id == ReferenceGrid ? networkReference
+                     : id == SingleDate  ? singleDateRoads
+                                         : networkHypotheses;
+        flag = !flag;
+        transportSaved = saveTransport();
+        return;
+    }
     if (id == RoadSwitch || id == SeaTravelSwitch || id == UndatedSwitch) {
         auto& option = id == RoadSwitch ? roadDisplay : id == SeaTravelSwitch ? seaTravel : roadReference;
         option = !option;
         transportSaved = saveTransport();
         return;
     }
-    if (id == SettlementSwitch || id == SettlementPlanSwitch || (id >= SettlementFilter && id < SettlementFilter + 4)) {
+    if (id == SettlementSwitch || id == SettlementPlanSwitch ||
+        (id >= SettlementFilter && id < SettlementFilter + 4)) {
         if (id == SettlementSwitch)
             settlementDisplay = !settlementDisplay;
         else if (id == SettlementPlanSwitch) {
@@ -435,6 +444,10 @@ void action(int id) {
         expandedMaps[state.material] = !expandedMaps[state.material];
         break;
     case MapReset:
+        if (state.material == State::Roads) {
+            networkReference = singleDateRoads = networkHypotheses = false;
+            transportSaved = saveTransport();
+        }
         state.mapValues[state.material] = State::defaults(state.material);
         if (state.material == 3)
             state.direct = filter = false;
@@ -707,6 +720,13 @@ bool move(int x, int y) {
     }
     if (!drag) {
         int id = under();
+        if (id < 0 && !networkPicks.empty()) {
+            int road = networkAt(mx, my);
+            if (road >= 0) {
+                id = RoadArchive + road;
+                hint = tr(L"Road segment") + L"  " + to_wstring(road);
+            }
+        }
         SetCursor(LoadCursor(nullptr, id > 0 ? IDC_HAND : IDC_ARROW));
         if (hot == id)
             return false;
@@ -746,6 +766,18 @@ bool move(int x, int y) {
     return true;
 }
 void up(int x, int y) {
+    if (drag == 1 && !moved && !(GetKeyState(VK_CONTROL) & 0x8000)) {
+        int road = networkAt(x / scale, y / scale);
+        if (road >= 0) {
+            PageState dest;
+            dest.id = directory.networkIndex;
+            dest.roadId = road;
+            navigate(dest);
+            drag = 0;
+            hint.clear();
+            return;
+        }
+    }
     if (drag == 1 && !moved && gfx.pick(x, y, gx, gy)) {
         if (panel == Transect && cutArmed)
             placeCut(gx, gy);

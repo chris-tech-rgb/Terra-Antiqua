@@ -32,9 +32,12 @@ struct PageState {
     Str query;
     vector<int> candidates;
     int branch = 0;
+    int roadId = -1;
 };
 PageState pageState;
 vector<PageState> previousPages, nextPages;
+int locatedSite = -1;
+bool locatorDrawn = false;
 bool bookOpen = false, bookSelectAll = false;
 float bookMax = 0, bookY = 0, bookView = 0, bookDrag = 0;
 vector<Str> bookActions;
@@ -119,6 +122,7 @@ void updateSearch() {
     rebuildBook();
 }
 void navigate(PageState dest, bool remember = true) {
+    locatedSite = -1;
     if (remember) {
         if (previousPages.size() >= 128)
             previousPages.erase(previousPages.begin());
@@ -300,6 +304,46 @@ bool bookPick(double x, double y, int explicitId = -1, vector<int>* candidates =
     return true;
 }
 void bookPin() {
+    locatorDrawn = false;
+    if (locatedSite >= 0) {
+        if (!bookOpen || pageState.id != locatedSite) {
+            locatedSite = -1;
+        } else {
+            auto& e = directory.all[locatedSite];
+            if (abs(remainder(state.camera.x - e.x, 360.)) > .00001 || abs(state.camera.y - e.y) > .00001)
+                locatedSite = -1;
+            else if (find(shownSites.begin(), shownSites.end(), locatedSite) == shownSites.end()) {
+                auto& site = directory.settlements.at(e.sourceRow);
+                auto p = site.at(state.year);
+                const wchar_t* why = !p                                    ? L"Outside displayed phases"
+                                     : !settlementDisplay                  ? L"Settlement layer off"
+                                     : !(settlementMask & (1u << p->type)) ? L"Type filtered"
+                                                                           : L"Locator only";
+                float u, v;
+                if (gfx.camera.project(e.x, e.y, gfx.heightAt(e.x, e.y) * state.gain, u, v)) {
+                    u /= scale;
+                    v /= scale;
+                    auto neutral = 0xd9e9f1;
+                    dot(u, v, 10, base, false, .87f);
+                    dot(u, v, 7, neutral, true);
+                    for (float s : {-1.f, 1.f}) {
+                        line(u + 4 * s, v, u + 14 * s, v, neutral, 1.6f);
+                        line(u, v + 4 * s, u, v + 14 * s, neutral, 1.6f);
+                    }
+                    auto title = tr(L"Site locator");
+                    auto note = tr(why);
+                    float left = panel == Closed ? 12.f : panelX + panelW + 4;
+                    float right = bookX() - 114;
+                    float w = min(max(cueWidth(note, 13), cueWidth(title, 13)) + 26, right - left);
+                    float x = clamp(u - w / 2, left, max(left, right - w)), y = v + 23;
+                    box(x, y, w, 51, 9, base, .96f, true);
+                    text(title, x + 5, y + 4, w - 10, 21, 13, neutral, 600, true);
+                    text(note, x + 5, y + 24, w - 10, 22, 13, white, 400, true);
+                    locatorDrawn = true;
+                }
+            }
+        }
+    }
     if (!bookOpen || pageState.id < 0)
         return;
     auto& e = directory.all[pageState.id];
@@ -337,6 +381,7 @@ void bookAction(int id) {
     edit = 0;
     bookSelectAll = false;
     if (id == BookToggle || id == BookClose) {
+        locatedSite = -1;
         bookOpen = id == BookToggle && !bookOpen;
         return;
     }
@@ -453,26 +498,33 @@ void bookAction(int id) {
         state.camera.bound();
         return;
     }
-    if ((id==BookPlan || (id>=BookPhase && id<BookCategory)) && pageState.id>=0) {
-        const auto& e=directory.all[pageState.id];
-        if(e.category!=Gazetteer::Settlement) return;
-        const auto& site=directory.settlements.at(e.sourceRow);
-        bool plan=id==BookPlan;
-        if (plan && (e.key!=L"settlement-pompeii" || directory.blocks.empty())) return;
+    if ((id == BookPlan || (id >= BookPhase && id < BookCategory)) && pageState.id >= 0) {
+        const auto& e = directory.all[pageState.id];
+        if (e.category != Gazetteer::Settlement)
+            return;
+        const auto& site = directory.settlements.at(e.sourceRow);
+        bool plan = id == BookPlan;
+        if (plan && (e.key != L"settlement-pompeii" || directory.blocks.empty()))
+            return;
         if (plan && sitePlanActive()) {
-            settlementPlans=false;
-            siteSettingSaved=saveSettlements();
+            settlementPlans = false;
+            siteSettingSaved = saveSettlements();
             return;
         }
-        const auto* p=plan?site.at(79):(id-BookPhase<int(site.phases.size())?&site.phases[id-BookPhase]:nullptr);
-        if(!p) return;
-        settlementDisplay=true;
-        settlementMask|=1u<<p->type;
-        if(plan)settlementPlans=true;
-        siteSettingSaved=saveSettlements();
-        state.playing=false;
+        const auto* p =
+            plan ? site.at(79)
+                 : (id - BookPhase < int(site.phases.size()) ? &site.phases[id - BookPhase] : nullptr);
+        if (!p)
+            return;
+        settlementDisplay = true;
+        settlementMask |= 1u << p->type;
+        if (plan)
+            settlementPlans = true;
+        siteSettingSaved = saveSettlements();
+        state.playing = false;
         state.changeYear(p->sample);
-        state.camera={e.x,e.y,plan?NearDistance:48000.,0,0};
+        locatedSite = pageState.id;
+        state.camera = {e.x, e.y, plan ? NearDistance : 48000., 0, 0};
         state.camera.bound();
         return;
     }
@@ -486,15 +538,18 @@ void bookAction(int id) {
             platesOn = plateText = true;
         if (e.category == 15)
             portNames = true;
+        if (e.category == Gazetteer::Settlement)
+            locatedSite = pageState.id;
         state.camera.x = e.x;
         state.camera.y = e.y;
         state.camera.dist = clamp(state.camera.dist, NearDistance,
-                                  e.category == Gazetteer::Settlement ? 68000. : e.category >= 28   ? 4900000.
-                                  : e.category == 17 ? 1650000.
-                                  : e.category == 15 ? 24000.
-                                  : e.category == 0  ? 2250000.
-                                  : e.category == 3  ? 145000.
-                                                     : 320000.);
+                                  e.category == Gazetteer::Settlement ? 68000.
+                                  : e.category >= 28                  ? 4900000.
+                                  : e.category == 17                  ? 1650000.
+                                  : e.category == 15                  ? 24000.
+                                  : e.category == 0                   ? 2250000.
+                                  : e.category == 3                   ? 145000.
+                                                                      : 320000.);
         state.camera.bound();
     }
     if (id == BookProfile && pageState.id >= 0 && !directory.all[pageState.id].directoryOnly()) {
@@ -746,6 +801,15 @@ void bookDrawer() {
                 categoryLine += L"  ·  " + coordinate(e.x, e.y);
             text(categoryLine, x + 21, yy + 29, w - 45, 20, 12, mint);
             Str line3 = e.region.empty() ? e.key : tr(Gazetteer::bi(e.region)) + L" · " + e.key;
+            if (e.category == Gazetteer::Settlement) {
+                const auto& record = directory.settlements.at(e.sourceRow);
+                const auto& period = record.phases.front();
+                line3 =
+                    tr(L"Display window") + L"  ·  " + labelYear(period.start) + L" – " + labelYear(period.end);
+                if (record.phases.size() > 1)
+                    line3 += L"  …";
+            } else if (e.key.starts_with(L"site-"))
+                line3 = tr(Gazetteer::bi(e.region));
             if (e.directoryOnly())
                 line3 = chinese ? e.en : tr(L"Directory only");
             if (!term.empty())

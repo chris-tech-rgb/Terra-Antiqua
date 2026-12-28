@@ -98,10 +98,15 @@ void loadRegionalIndex(bool registerOnly) {
     if (!physical)
         return;
     using Kind = ReferenceType;
+    struct Summit {
+        double longitude, latitude;
+        const wchar_t* region;
+    };
     struct Page {
         const wchar_t *id, *title;
         Kind subject;
         const wchar_t *aliases, *text, *source, *url;
+        Summit summit{}; // Only explicit, sourced mountain anchors enter the map label index.
     };
     static constexpr Page pages[] = {
 #include "regional_pages.inc"
@@ -123,6 +128,13 @@ void loadRegionalIndex(bool registerOnly) {
                 e.key = id;
                 e.en = p.title;
                 e.zh = translatedKey(p.title);
+                if (p.summit.region) {
+                    ensure(p.subject == Kind::Mountains, "Invalid summit subject");
+                    e.category = 6;
+                    e.x = p.summit.longitude;
+                    e.y = p.summit.latitude;
+                    e.region = p.summit.region;
+                }
                 i = add(std::move(e));
             }
             auto& entry = all[i];
@@ -147,10 +159,35 @@ void loadRegionalIndex(bool registerOnly) {
                 entry.words += fold(revised) + L"|";
             }
         }
+        // A volcano search should reach the flooded caldera. The islands
+        // inside it keep the original search terms, not false synonyms.
+        if (int i = find(L"feature-santorini-caldera"); i >= 0) {
+            all[i].words += fold(L"Santorini volcano") + L"|" + fold(translatedKey(L"Santorini volcano")) + L"|";
+            if (int k = find(L"volcano-kameni"); k >= 0) {
+                auto& aliases = all[k].aliases;
+                if (aliases == L"Kameni|Santorini" ||
+                    aliases == L"Kameni|Santorini|" + translatedKey(L"Search term / Santorini"))
+                    aliases = L"Kameni";
+            }
+        }
         return;
     }
     for (const auto& p : pages)
         addReading(p.id, p.text, p.source, p.url);
+    addReading(L"feature-vesuvius", L"", L"INGV · Deposits at Pompeii, 79 CE",
+               L"https://www.ingv.it/en/stampa-urp/ufficio-stampa/comunicati-stampa/"
+               L"pompei-determinata-la-durata-delle-correnti-piroclastiche-generate-dall-eruzione-del-vesuvio-del-79-d-c");
+    addReading(L"feature-etna", L"", L"INGV · Historical eruptions, FG tephra",
+               L"https://www.ct.ingv.it/risorse-e-servizi/database-of-etna-s-historical-eruptions?id=18&view=category");
+    addReading(L"feature-etna", L"", L"Branca et al. · Geological map of Etna",
+               L"https://www.ct.ingv.it/images/documenti/geological_map_Etna.pdf");
+    addReading(L"feature-etna", L"", L"Pleiades · Aetna (mountain)", L"https://pleiades.stoa.org/places/462077");
+    addReading(L"feature-taupo-volcano", L"", L"GeoNet · Lake and caldera",
+               L"https://www.geonet.org.nz/about/volcano/taupo");
+    addReading(L"feature-taupo-volcano", L"", L"Piva et al. · Eruption dating",
+               L"https://doi.org/10.1038/s41598-023-42602-3");
+    addReading(L"feature-santorini-caldera", L"", L"Smithsonian GVP · Santorini, 212040",
+               L"https://volcano.si.edu/volcano.cfm?vn=212040");
     addReading(L"feature-chad-basin", L"", L"NASA / Lake Chad and its tributaries",
                L"https://science.nasa.gov/earth/earth-observatory/lake-chads-water-wetlands-and-dunes-154407/");
     addReading(L"feature-south-pole", L"", L"NSF / Interior ice sheet",
@@ -172,6 +209,8 @@ void loadRegionalIndex(bool registerOnly) {
                L"https://desertnetworks.huma-num.fr/itineraries/DN_ITI013");
     addReading(L"road-coptos", L"", L"Desert Networks · DN_ITI014",
                L"https://desertnetworks.huma-num.fr/itineraries/DN_ITI014");
+    addReading(L"voyage-miletus", L"", L"Tuna · Knidos and the island passage",
+               L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Turkey/Knidos-Tuna2012.pdf#page=23");
     addReading(L"voyage-miletus", L"", L"Acts 20:15–17, 38", L"https://bible.usccb.org/bible/acts/20");
     addReading(
         L"voyage-miletus", L"", L"Cambridge · Chronology, p. xx",

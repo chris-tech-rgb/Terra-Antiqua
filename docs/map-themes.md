@@ -29,7 +29,7 @@ A range keeps the original colour scale. Values outside the inclusive limits are
 | 15 | Forest cover | 0–100% |
 | 16 | Warm-season contrast | 0–100 °C |
 | 17 | Local relief | Sampling radius 1–100 km, default 5 km |
-| 18 | [Roads](roads-and-voyages.md) | All position classes or well located only, on relief |
+| 18 | [Roads](roads-and-voyages.md) | Location grades, one-sided time limits and an optional undated network on relief |
 
 ## Terrain and water
 

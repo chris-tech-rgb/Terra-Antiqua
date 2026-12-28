@@ -194,13 +194,59 @@ void verifyTransport(fs::path root) {
         ui.bookOpen = false;
         shot(L"sea");
         test(ui.shownCalls == 5 && ui.visibleRoads.empty(), "Five calls");
-        click(UI::BookEntry + directory.voyage);
+        auto voyageView = state.camera;
+        test(ui.courseEdges > 0, "Offshore course drawn");
+        auto pick = [&](bool caption) {
+            for (auto b : ui.buttons) {
+                if (b.action != UI::BookEntry + directory.voyage || (caption ? b.w < 52 : b.w != 10))
+                    continue;
+                int x = int((b.x + b.w * .5) * ui.scale), y = int((b.y + b.h * .5) * ui.scale);
+                ui.mx = x / ui.scale;
+                ui.my = y / ui.scale;
+                if (ui.under() != b.action)
+                    continue;
+                ui.down(x, y, false);
+                ui.up(x, y);
+                shot();
+                return ui.bookOpen && ui.pageState.id == directory.voyage;
+            }
+            return false;
+        };
+        test(pick(true), "Illustrative key opens itinerary");
+        ui.bookOpen = false;
+        shot();
+        test(pick(false), "Line opens itinerary");
+        ui.bookOpen = false;
+        shot();
+        for (int mode : {1, 2, 18, 0}) {
+            ui.action(UI::Layer + mode);
+            shot();
+            test(ui.courseEdges > 0 && ui.shownCalls == 5 && state.year == 57, "Course survives map change");
+        }
+        ui.open(UI::Key);
+        shot(L"sail-key");
+        ui.open(UI::Closed);
+        state.camera = {27.38, 36.785, 135000., 0, 0};
+        shot(L"cape");
+        state.camera = {32.86, 34.77, 400000., 0, 0};
+        shot(L"passage");
+        state.camera = voyageView;
+        shot();
+        auto numbered = std::find_if(ui.buttons.begin(), ui.buttons.end(), [&](auto& b) {
+            return b.action == UI::BookEntry + directory.voyage && b.w == 22;
+        });
+        ensure(numbered != ui.buttons.end(), "Call not clickable");
+        int x = int((numbered->x + 11) * ui.scale), y = int((numbered->y + 11) * ui.scale);
+        ui.down(x, y, false);
+        ui.up(x, y);
+        shot();
         test(ui.bookOpen && ui.pageState.id == directory.voyage, "Call opens source");
         const float at = ui.pageState.scroll;
         for (int y : {49, 50, 60, 61}) {
             state.changeYear(y);
             shot();
-            test(ui.shownCalls == ((y == 50 || y == 60) ? 5 : 0) && ui.pageState.id == directory.voyage &&
+            test(bool(ui.courseEdges) == (y == 50 || y == 60) &&
+                     ui.shownCalls == ((y == 50 || y == 60) ? 5 : 0) && ui.pageState.id == directory.voyage &&
                      ui.pageState.scroll == at,
                  "Window and static article");
         }
@@ -208,8 +254,169 @@ void verifyTransport(fs::path root) {
         state.changeYear(57);
         shot();
         exportPng(root / (zh ? L"voyage-zh.png" : L"voyage-en.png"));
+        if (!zh) {
+            auto sample = [&](Pose camera, bool fixed) {
+                state.camera = camera;
+                shot();
+                gfx.probeCoverage = true;
+                gfx.draw(ui.shift());
+                check(gfx.canvas->EndDraw(), "Water mask");
+                auto colors = gfx.readback(false);
+                gfx.probeCoverage = false;
+                check(gfx.chain->Present(1, 0), "Water samples");
+                int checked = 0, unexpected = 0, badPixel = 0, off = 0;
+                for (auto& leg : UI::sailingLegs()) {
+                    for (auto [x, y] : UI::courseSamples(leg, 30)) {
+                        float u, v;
+                        if (!gfx.camera.project(x, y, 0, u, v))
+                            continue;
+                        int wet;
+                        gfx.heightAt(x, y, -1, &wet);
+                        if (wet != 1) {
+                            if (!unexpected)
+                                log << "land near " << x << "," << y << endl;
+                            ++unexpected;
+                        }
+                        if (fixed) {
+                            auto surface = gfx.sectionSample(x, y);
+                            if (!surface.water || surface.src != 2) {
+                                if (!off)
+                                    log << "section mismatch " << x << "," << y << ",src " << surface.src
+                                        << endl;
+                                ++off;
+                            }
+                        }
+                        int pixel = colors[int(v) * gfx.width + int(u)];
+                        if (((pixel >> 8) & 255) < 128) {
+                            if (!badPixel)
+                                log << "visible coast " << x << "," << y << endl;
+                            ++badPixel;
+                        }
+                        ++checked;
+                    }
+                }
+                log << "water probe " << camera.x << " " << camera.y << " " << camera.dist << " checked "
+                    << checked << " non-marine " << unexpected << " non-marine section " << off
+                    << " land pixels " << badPixel << endl;
+                test(checked > 0 && !off && !unexpected, "Sampled marine course");
+                if (camera.dist < 300000)
+                    test(!badPixel, "Near view sea mask");
+            };
+            for (auto& call : Gazetteer::calls)
+                sample({call.x, call.y, 132000., 0, 0}, false);
+            sample({27.44, 36.79, 90000., 0, 0}, false);
+            sample({32.64, 34.69, 270000., 0, 0}, false);
+            sample({33.35, 36.35, 1550000., 0, 0}, true);
+        }
         ui.action(UI::SeaTravelSwitch);
         shot();
-        test(!ui.shownCalls && hit(UI::BookEntry + directory.voyage, 0).first < 0, "Hidden calls have no hit");
+        test(!ui.shownCalls && !ui.courseEdges && hit(UI::BookEntry + directory.voyage, 0).first < 0,
+             "Hidden calls have no hit");
+        ui.bookOpen = false;
+        ui.open(UI::Closed);
+        state.material = State::Roads;
+        state.changeYear(150);
+        state.camera = {19., 40., 3500000., 0, 0};
+        roadReference = roadDisplay = networkReference = networkHypotheses = singleDateRoads = false;
+        shot(L"bounded");
+        log << "Inventory " << directory.network.size() << " error " << directory.roadFileError << " bounded "
+            << ui.roadTally[0] << endl;
+        test(directory.network.size() == 14740 && !directory.roadFileError &&
+                 !directory.network.contains(14768) && !directory.network.contains(14769),
+             "Road source inventory");
+        test(!ui.roadTally[1] && !ui.roadTally[2] && !ui.roadTally[3],
+             "No undated or open comparison by default");
+        click(UI::SingleDate);
+        click(UI::ReferenceGrid);
+        shot(L"network");
+        log << "Visible network " << ui.roadTally[0] << " two dates, " << ui.roadTally[1] << " open, "
+            << ui.roadTally[2] << " undated, " << ui.networkPicks.size() << " edges" << endl;
+        test(ui.roadTally[1] > 0 && ui.roadTally[2] > 500 && !ui.roadTally[3],
+             "Separate reference and single-bound comparisons");
+        ui.open(UI::Names);
+        shot();
+        click(UI::SpeculativeGrid, -1);
+        shot(L"options");
+        test(ui.roadTally[3] > 0, "Separate hypothesis switch");
+        readTransport(transportPreference);
+        test(networkHypotheses && networkReference && singleDateRoads, "Saved network switches");
+        ui.open(UI::Closed);
+        state.camera = {12.1, 42.4, 950000., 0, 0};
+        shot(L"italy");
+        ui.open(UI::Key);
+        shot(L"road-symbols");
+        ui.open(UI::Closed);
+        shot();
+        bool selected = false;
+        for (auto line : ui.networkPicks) {
+            float x = (line.x + line.u) * .5f, y = (line.y + line.v) * .5f;
+            if (x < ui.W * .24 || x > ui.W * .68 || y < ui.H * .32 || y > ui.H * .63)
+                continue;
+            ui.mx = x;
+            ui.my = y;
+            if (ui.under() > 0)
+                continue;
+            int mx = int(x * ui.scale), my = int(y * ui.scale);
+            int segment = ui.networkAt(mx / ui.scale, my / ui.scale);
+            if (segment < 0)
+                continue;
+            ui.down(mx, my, false);
+            ui.up(mx, my);
+            selected =
+                ui.bookOpen && ui.pageState.id == directory.networkIndex && ui.pageState.roadId == segment;
+            if (selected)
+                break;
+        }
+        test(selected, "Inspect displayed network segment");
+        shot(L"segment");
+        int previous = ui.pageState.roadId;
+        state.changeYear(-500);
+        shot();
+        test(ui.pageState.roadId == previous, "Segment stays readable across time");
+        ui.bookOpen = false;
+        state.changeYear(150);
+        state.camera = {11.3488, 33.2559, 132000, 0, 0};
+        shot(L"coast");
+        test(ui.waterOverlap, "Water overlap shown with pale dots");
+        test(any_of(ui.networkPicks.begin(), ui.networkPicks.end(), [](auto& line) { return line.id == 1702; }),
+             "Conjecture near coastal lagoons");
+        click(UI::DialUp);
+        test(
+            none_of(ui.networkPicks.begin(), ui.networkPicks.end(), [](auto& line) { return line.id == 1702; }),
+            "Location filter hides conjecture");
+        click(UI::DialDown);
+        state.camera = {32.9, 31.12, 185000, 0, 0};
+        shot(L"lagoons");
+        state.camera = {14.7, 42.15, 1850000, 0, 0};
+        exportPng(root / (zh ? L"export-network-zh.png" : L"export-network-en.png"));
+        if (!zh) {
+            for (int k = 0; k < 3; ++k) {
+                networkReference = k > 0;
+                settlementDisplay = k > 1;
+                state.camera = {17., 40., 3500000., 0, 0};
+                shot();
+                shot();
+                vector<double> ms;
+                for (int i = 0; i < 24; ++i) {
+                    state.camera.x = 17. + .1 * i;
+                    double t = timeNow();
+                    shot();
+                    ms.push_back(1000 * (timeNow() - t));
+                }
+                sort(ms.begin(), ms.end());
+                log << "Frame ms " << k << " median " << ms[12] << " p95 " << ms[22] << " peak " << ms.back()
+                    << endl;
+            }
+        }
+        state.material = 0;
+        networkReference = networkHypotheses = singleDateRoads = settlementDisplay = false;
+        shot();
+        test(ui.networkPicks.empty(), "No stale road hits");
+        state.material = State::Roads;
+        shot();
+        click(UI::ReferenceGrid);
+        click(UI::MapReset);
+        test(!networkReference && !singleDateRoads && !networkHypotheses, "Restore date defaults");
+        state.material = 0;
     }
 }

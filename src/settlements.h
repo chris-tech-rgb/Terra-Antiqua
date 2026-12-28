@@ -10,6 +10,9 @@ struct SettlementRecord {
     int entry;
     Str code;
     vector<Occupation> phases;
+    bool imported = false, neighbour = false;
+    Str accuracy;
+    vector<pair<int, int>> periods;
     const Occupation* at(int year) const {
         for (const auto& phase : phases)
             if (phase.start <= year && year <= phase.end)
@@ -36,7 +39,7 @@ void loadSettlements() {
         e.key = L"settlement-" + id;
         e.category = Settlement;
         e.en = title;
-        e.zh = translatedKey(title);
+        e.zh = code.starts_with(L"P") && title != L"Settlement site" ? Str{} : translatedKey(title);
         e.aliases = aliases;
         e.x = lon;
         e.y = lat;
@@ -60,6 +63,7 @@ void loadSettlements() {
     };
 #include "occupation.inc"
 #include "road_towns.inc"
+#include "place_index.inc"
     // Optional, local CC BY extract. Retain each source identifier. Reject
     // incomplete or conflicting rings instead of connecting gaps.
     ifstream f(dataRoot / L"pompeii-blocks.tsv");

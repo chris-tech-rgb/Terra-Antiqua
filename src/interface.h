@@ -270,10 +270,12 @@ struct UI {
         }
         return f.Get();
     }
+    void (*checkDisplay)(const Str&)=nullptr;
     void text(const Str& s, float x, float y, float w, float h, int size = 14, unsigned c = white,
               int weight = 400, bool center = false) {
         if (s.empty() || w <= 0)
             return;
+        if(checkDisplay)checkDisplay(s);
         auto f = font(size, weight);
         f->SetTextAlignment(center ? DWRITE_TEXT_ALIGNMENT_CENTER : DWRITE_TEXT_ALIGNMENT_LEADING);
         gfx.canvas->DrawText(s.c_str(), (UINT)s.size(), f, RectF(x, y, x + w, y + h), ink(c),

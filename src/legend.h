@@ -317,41 +317,86 @@ void overlayKey(int mode) {
                 top += 26;
             }
         }
+        if (!directory.network.empty()) {
+            keyNote(L"@road-network", tr(L"Itiner-e road network"), mint, 13, 600);
+            auto swatch = [&](unsigned colour, const wchar_t* caption) {
+                line(left() + 1, top + 10, left() + 40, top + 10, colour, 2.4f);
+                keyText(L"@road-network", tr(caption), left() + 52, top, width() - 54, 22, 13, white, 400,
+                        false, 50);
+                top += 25;
+            };
+            swatch(0xffce61, L"Two date limits");
+            if (singleDateRoads)
+                swatch(0xe8b07a, L"One date limit");
+            if (networkReference)
+                swatch(0xffebc6, L"Undated · across periods");
+            {
+                if (networkHypotheses && !(mode == State::Roads && state.documentedRoadsOnly())) {
+                    for (int j = 0; j < 8; ++j)
+                        dot(left() + 2 + 5 * j, top + 11, 1.25, 0xfabca0);
+                    keyText(L"@road-network", tr(L"Hypothetical alignments"), left() + 52, top, width() - 54,
+                            22, 13, white, 400, false, 50);
+                    top += 25;
+                }
+            }
+            if (waterOverlap)
+                keyNote(L"@road-network", tr(L"Faint dots · trace over model water"), mint, 13);
+            keyNote(L"@road-network", tr(L"Reference lines do not establish travel in the selected year."),
+                    muted, 13);
+        }
         if (directory.roadParts.empty())
-            keyNote(L"roads", tr(L"Local road geometry unavailable"), gold, 13);
+            keyNote(L"roads", tr(L"Corridor examples unavailable"), gold, 13);
         else {
             keyNote(L"@road-appia", tr(L"Via Appia · from 312 BCE · 334 CE itinerary"), mint, 13);
             keyNote(L"@road-coptos", tr(L"Desert road · 200 BCE to 250 CE, with gaps"), mint, 13);
-            keyNote(
-                L"roads",
-                tr(roadReference ? L"Pale lines include undated alignments." : L"Undated alignments hidden."),
-                muted, 13);
-            if (!printing && visibleRoads.empty())
+            keyNote(L"roads",
+                    tr(roadReference ? L"Via Appia · undated stretches included."
+                                     : L"Via Appia · undated stretches hidden."),
+                    muted, 13);
+            if (!printing && visibleRoads.empty() && roadTally == array<int, 4>{})
                 para(tr(L"No matching segments in this view. Open a road above for examples."), muted, 13);
-            if (printing)
-                para(L"Itiner-e 2024 · de Soto et al. / Redon & Manière · selected and reprojected · CC BY 4.0 "
-                     L"· doi:10.5281/zenodo.17122148",
-                     muted, 12);
+        }
+        if (printing && (!directory.roadParts.empty() || !directory.network.empty())) {
+            para(L"Itiner-e 2024 · de Soto et al. / Redon & Manière · selected and reprojected · CC BY 4.0 "
+                 L"· doi:10.5281/zenodo.17122148",
+                 muted, 12);
         }
     }
     if (seaTravel && directory.voyage >= 0 && (!hidden || printing)) {
-        keyNote(L"@voyage-miletus", tr(L"Sea voyage · calls 1–5 · c. 57 CE"), mint, 13, 600);
-        keyNote(L"@voyage-miletus", tr(L"Numbered calls only · mid-1st century CE. No ship track is known."),
+        keyNote(L"@voyage-miletus", tr(L"Sea voyage · places 1–5 · c. 57 CE"), mint, 13, 600);
+        if (sailingPeriod()) {
+            seaKeyLine(left() + 1, top + 11);
+            keyText(L"@voyage-miletus", tr(courseTitle), left() + 56, top, width() - 60, 23, 13, white, 600,
+                    false, 54);
+            top += 26;
+        }
+        keyNote(L"@voyage-miletus",
+                tr(sailingPeriod() ? L"Numbers follow the account. Dashes suggest a passage offshore. Exact "
+                                     L"landings and the track are unknown."
+                                   : L"The sailing example is available in 50–60 CE."),
                 muted, 13);
         if (printing)
             para(tr(L"Acts 20–21 · order of calls"), muted, 12);
     }
     if (settlementDisplay && (!shownSites.empty() || drawnBlocks)) {
-        keyNote(L"settlement",tr(L"Settlement evidence"),gold,13,600);
-        bool measured=false,unknown=false;
-        for(int id:shownSites){
-            auto p=directory.settlements[directory.all[id].sourceRow].at(state.year);
-            if(p) (p->area>0?measured:unknown)=true;
+        keyNote(L"settlement", tr(L"Settlement evidence"), gold, 13, 600);
+        bool measured = false, unknown = false;
+        for (int id : shownSites) {
+            auto p = directory.settlements[directory.all[id].sourceRow].at(state.year);
+            if (p)
+                (p->area > 0 ? measured : unknown) = true;
         }
-        if(unknown) keyItems({tr(L"Site · size unresolved"),0xffce78,KeyMark::Ring,L"settlement"});
-        if(measured) keyItems({tr(L"Survey extent · ha"),0xffce78,KeyMark::Solid,L"settlement"});
-        keyNote(L"settlement",tr(L"Codes mark unknown names. Symbol size is indicative. A gap can reflect missing evidence."),muted,13);
-        if(drawnBlocks) keyItems({tr(L"79 CE · blocks · P-LOD"),0xffe3a5,KeyMark::River,L"settlement"});
+        if (unknown)
+            keyItems({tr(L"Site · size unresolved"), 0xffce78, KeyMark::Ring, L"settlement"});
+        if (measured)
+            keyItems({tr(L"Survey extent · ha"), 0xffce78, KeyMark::Solid, L"settlement"});
+        keyNote(L"settlement",
+                tr(L"Periods need not imply continuous occupation. Only verified period names appear."), muted,
+                13);
+        if (printing)
+            para(L"Pleiades · CC BY 3.0 · pleiades.stoa.org", muted, 12);
+        if (drawnBlocks)
+            keyItems({tr(L"79 CE · blocks · P-LOD"), 0xffe3a5, KeyMark::River, L"settlement"});
     }
     if (legendChannels()) {
         unsigned c = mode == 0   ? 0x34705F

@@ -297,11 +297,16 @@ float mapControls(float x, float y, float w, bool compact) {
     bool expanded = !compact || expandedMaps[mode], category = State::hasClass(mode);
     bool dual = mode <= 2 || mode == 5 || mode == 14 || State::hasRange(mode);
     bool changed = state.mapValues[mode] != State::defaults(mode);
+    if (mode == State::Roads)
+        changed |= networkReference || singleDateRoads || networkHypotheses;
     if (mode == 3)
         changed = state.direct || filter;
     if (mode == 4)
         changed = state.contourMetres > 0;
     float h = expanded ? (dual ? 144.f : 108.f) : 36.f;
+    bool extraRoads = mode == State::Roads && !directory.network.empty();
+    if (expanded && extraRoads)
+        h += 36;
     box(x, y, w, h, 10, base, .97f, true);
     hit(x, y, w, h, None);
     if (compact) {
@@ -328,7 +333,14 @@ float mapControls(float x, float y, float w, bool compact) {
     } else if (mode == State::Roads) {
         bool direct = state.documentedRoadsOnly();
         choices(y + 38, DialDown, DialUp, tr(L"All evidence"), tr(L"Well located only"), !direct, direct);
-        caption = tr(direct ? L"Only better located segments are shown" : L"Includes conjectured routes");
+        if (extraRoads) {
+            choices(y + 74, SingleDate, ReferenceGrid, tr(L"One date limit"), tr(L"Undated network"),
+                    singleDateRoads, networkReference);
+            caption = tr(waterOverlap       ? L"Faint dots · trace over model water"
+                         : networkReference ? L"Undated comparison · no year of use implied"
+                                            : L"Time limits do not prove use in a given year.");
+        } else
+            caption = tr(L"Regional road network unavailable.");
     } else if (category) {
         int k = v[0];
         Str label = k ? tr(themes()[mode].labels[k - 1]) : tr(L"All classes");
@@ -559,8 +571,8 @@ float themeLegend(float x, float y, bool compact) {
         }
         if (compact) {
             if (roadReference)
-                keyText(L"roads", tr(L"Pale lines include undated alignments."), x + 15, y + h - 48, w - 30, 23,
-                        13, white, 400);
+                keyText(L"roads", tr(L"Via Appia · undated stretches included."), x + 15, y + h - 48, w - 30,
+                        23, 13, white, 400);
             keyText(L"@road-appia", tr(L"Via Appia"), x + 15, y + h - 25, 102, 23, 13, mint, 600);
             keyText(L"@road-coptos", tr(L"Coptos to Myos Hormos"), x + 120, y + h - 25, w - 135, 23, 13, mint,
                     600);

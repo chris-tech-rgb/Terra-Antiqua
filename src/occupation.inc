@@ -25,8 +25,8 @@ site(L"byzantion", L"S01", L"Byzantion", L"Byzantium", L"Istanbul", 28.9836, 41.
      });
 
 site(L"pompeii", L"S02", L"Pompeii", L"Pompeis", L"Pompei", 14.4848, 40.7493,
-     L"Pompeii occupied a volcanic plateau above the lower river valley near the [[marine-61:Tyrrhenian Sea]]. "
-     L"Ash and falling volcanic fragments buried the city in 79 CE.",
+     L"Pompeii stood on a volcanic plateau overlooking the lower river valley near the [[marine-61:Tyrrhenian "
+     L"Sea]]. The eruption of [[feature-vesuvius:Mount Vesuvius]] in 79 CE buried the city under pumice and ash.",
      {
          {-550, -1, 1, -300, L"6th to 1st centuries BCE", L"",
           L"Early urban remains date to the late seventh or first half of the sixth century BCE. The earlier "
@@ -37,14 +37,16 @@ site(L"pompeii", L"S02", L"Pompeii", L"Pompeis", L"Pompei", 14.4848, 40.7493,
           L"city plan has been projected from the final one.",
           L"", 0, false},
          {79, 79, 2, 79, L"79 CE · before the eruption", L"Pompeii",
-          L"Selected excavated street blocks show the layout near burial. Later reuse in the southern part of "
-          L"the site does not establish continued occupation of the whole city.",
+          L"The excavated blocks show part of the street plan just before [[feature-vesuvius:Mount Vesuvius]] "
+          L"erupted. Later reuse in the south does not establish continued occupation of the whole city.",
           L"", 0, false},
      },
      {
          {L"ToposText · Site", L"https://topostext.org/place/407145PPom"},
          {L"Archaeological Park · Guide, pp. 8–9",
           L"https://pompeiisites.org/wp-content/uploads/A-Guide-to-the-Pompeii-Excavations-2.pdf#page=8"},
+         {L"Archaeological Park · Pumice and ash deposits",
+          L"https://pompeiisites.org/en/pompeii-map/analysis/the-casts/"},
          {L"Pliny · Pompeii, 3.62", L"https://tp-online.ku.de/trefferanzeige_en.php?id=519"},
          {L"P-LOD · Insulae, CC BY", L"https://p-lod.org/"},
          {L"P-LOD · Source URNs and coordinates",

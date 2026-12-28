@@ -134,14 +134,20 @@ void overlayControls() {
         row(RoadSwitch, tr(state.material == State::Roads ? L"Roads on other maps" : L"Ancient roads"),
             roadDisplay);
         if (showRoads()) {
-            row(UndatedSwitch, tr(L"Include undated alignments"), roadReference);
-            para(tr(L"Road samples only. Open a road article to view a dated example."), muted, 13);
+            row(UndatedSwitch, tr(L"Via Appia · undated stretches"), roadReference);
+            if (!directory.network.empty()) {
+                row(SingleDate, tr(L"One date limit"), singleDateRoads);
+                row(ReferenceGrid, tr(L"Undated network"), networkReference);
+                row(SpeculativeGrid, tr(L"Hypothetical alignments"), networkHypotheses);
+                para(tr(L"Reference lines do not establish travel in the selected year."), muted, 13);
+            } else
+                para(tr(L"Regional road network unavailable."), muted, 13);
         }
     }
     if (directory.voyage >= 0) {
         row(SeaTravelSwitch, tr(L"Sea voyages"), seaTravel);
         if (seaTravel)
-            para(tr(L"Numbered calls only · mid-1st century CE. No ship track is known."), muted, 13);
+            para(tr(L"50–60 CE · reported places and an illustrative sailing course."), muted, 13);
     }
     if (!transportSaved)
         para(tr(L"Overlay settings could not be saved. They apply to this session."), gold, 13);
@@ -155,7 +161,8 @@ void overlayControls() {
             for (int k : {0, 2})
                 row(SettlementFilter + k, tr(Gazetteer::settlementKind(k)), settlementMask & (1u << k),
                     SettlementFilter + k + 1, tr(Gazetteer::settlementKind(k + 1)), settlementMask & (2u << k));
-            para(tr(L"Select a site for its phases. A code means the ancient name is unknown. Gaps can reflect limited evidence."), muted, 13);
+            para(tr(L"Select a site for its phases. Sites without a verified name use symbols only."), muted,
+                 13);
         }
         if (!siteSettingSaved)
             para(tr(L"Overlay settings could not be saved. They apply to this session."), gold, 13);

@@ -11,6 +11,14 @@ void verifySettlements(fs::path root) {
     readSettlements(root / L"absent-setting");
     test(!settlementDisplay && !settlementPlans && settlementMask == 15, "Upgrade default");
     test(directory.settlements.size() >= 8 && directory.blocks.size() >= 30, "Phases and local plan available");
+    ui.checkDisplay = [](const Str& s) {
+        ensure(s.find(L"settlement-") == Str::npos && s.find(L"Site code") == Str::npos,
+               "Visible settlement key");
+        for (size_t i = 0; i + 2 < s.size(); ++i)
+            if ((s[i] == L'S' || s[i] == L'P') && iswdigit(s[i + 1]) && iswdigit(s[i + 2]) &&
+                (!i || iswspace(s[i - 1])) && (i + 3 == s.size() || iswdigit(s[i + 3]) || iswspace(s[i + 3])))
+                ensure(false, "Visible settlement code");
+    };
     auto shot = [&](Str s = L"") {
         frame(s.empty() ? fs::path{} : root / (s + (chinese ? L"-zh.png" : L"-en.png")));
         ensure(!ui.cueOverflow, "Shortcuts clipped");
@@ -54,6 +62,55 @@ void verifySettlements(fs::path root) {
         ui.bookOpen = false;
         ui.pageState = {};
         state.playing = false;
+        for (const auto& s : directory.settlements) {
+            if (s.imported)
+                continue;
+            auto& e = directory.all[s.entry];
+            ui.bookArticle(s.entry);
+            ui.open(UI::Names);
+            state.camera = {12, 46, 4300000, 0, 0};
+            bool capture = s.code == L"S06" || s.code == L"S09";
+            auto snap = [&](Str suffix) { shot(capture ? e.key + suffix : Str{}); };
+            state.changeYear(57);
+            settlementDisplay = true;
+            settlementMask = 15;
+            shot();
+            click(UI::BookLocate, 1);
+            snap(L"-57");
+            test(ui.locatorDrawn == !s.at(57) && state.year == 57, "Only a located site gets a search marker");
+            state.changeYear(150);
+            settlementDisplay = false;
+            shot();
+            click(UI::BookLocate, 1);
+            snap(L"-off");
+            test(ui.locatorDrawn && !settlementDisplay && state.year == 150 && !active(s.entry),
+                 "Locate keeps display off");
+            settlementDisplay = true;
+            settlementMask = 0;
+            state.changeYear(s.phases.front().sample);
+            snap(L"-filtered");
+            test(ui.locatorDrawn && !active(s.entry), "Category filtered remains locatable");
+            ui.pageState.scroll = 0;
+            shot();
+            state.play();
+            click(UI::BookPhase, 1);
+            snap(L"-phase");
+            test(active(s.entry) && !ui.locatorDrawn && !state.playing && state.year == s.phases.front().sample,
+                 "View phase from locator");
+            for (const auto& p : s.phases) {
+                state.changeYear(p.sample);
+                settlementMask = 15;
+                shot();
+                test(!ui.locatorDrawn && active(s.entry), "One marker at the selected phase");
+            }
+            ui.bookAction(UI::BookClose);
+            shot();
+            test(!ui.locatorDrawn && ui.locatedSite < 0, "Transient locator cleared");
+        }
+        ui.open(UI::Closed);
+        settlementDisplay = false;
+        settlementMask = 15;
+        shot();
         state.camera = {14.4848, 40.7493, NearDistance, 0, 0};
         state.changeYear(79);
         settlementMask = 15;
@@ -121,6 +178,8 @@ void verifySettlements(fs::path root) {
         ui.bookOpen = false;
         int phases = 0;
         for (auto& s : directory.settlements) {
+            if (s.imported)
+                continue;
             auto& e = directory.all[s.entry];
             state.camera = {e.x, e.y, 55000, 0, 0};
             for (auto& p : s.phases) {
@@ -158,5 +217,118 @@ void verifySettlements(fs::path root) {
             test(ui.pageState.id == i, "Article return");
         }
         ui.bookOpen = false;
+        ui.open(UI::Closed);
+        settlementDisplay = false;
+        state.changeYear(79);
+        ui.nameBits = 1u << 6;
+        auto v = directory.find(L"feature-vesuvius");
+        for (auto key : {L"feature-vesuvius", L"feature-etna"}) {
+            int id = directory.find(key);
+            auto& e = directory.all.at(id);
+            state.camera = {e.x, e.y, 160000, 0, 0};
+            shot(e.key);
+            test(find(ui.labelled.begin(), ui.labelled.end(), id) != ui.labelled.end(), "Volcano label");
+            test(!e.en.empty() && !e.zh.empty(), "Volcano titles");
+            click(UI::BookEntry + id);
+            test(ui.pageState.id == id, "Volcano click");
+            ui.bookOpen = false;
+        }
+        ui.bookArticle(pom);
+        shot(L"pompeii");
+        click(UI::BookEntry + v, 1);
+        test(ui.pageState.id == v, "Eruption links to mountain");
+        click(UI::BookLocate, 1);
+        shot(L"cone");
+        click(UI::BookEntry + pom, 1);
+        test(ui.pageState.id == pom, "Mountain links to city");
+        ui.action(UI::NamesNone);
+        ui.bookOpen = false;
+        state.changeYear(57);
+        int imported = 0, windows = 0, gaps = 0, adjacent = 0, yearCount = 0;
+        for (const auto& site : directory.settlements) {
+            for (const auto& p : site.phases) {
+                const auto label = UI::siteCaption(site, p);
+                ensure(label.find(site.code) == Str::npos && label.find(L"settlement-") == Str::npos,
+                       "Visible site ID");
+                if (site.imported)
+                    ensure(p.name.empty() && label == tr(L"Settlement site") && !p.area && p.type == 3,
+                           "Imported name fallback");
+            }
+            if (!site.imported)
+                continue;
+            imported++;
+            if (site.neighbour)
+                adjacent++;
+            if (site.at(57))
+                yearCount++;
+            windows += int(site.phases.size());
+            gaps += site.phases.size() > 1;
+        }
+        log << "Source places " << imported << " windows " << windows << " discontinuous " << gaps
+            << " neighbouring " << adjacent << " active at 57 " << yearCount << endl;
+        test(imported == 4438 && windows == 4526 && gaps == 87 && yearCount == 3600 && adjacent > 0,
+             "Settlement inventory and dates");
+        state.camera = {18., 40., 2500000, 0, 0};
+        shot(L"places-off");
+        test(ui.shownSites.empty(), "No site symbols or hits");
+        settlementDisplay = true;
+        shot(L"places");
+        test(ui.shownSites.size() > 20, "Source distribution at regional scale");
+        auto ref = [&](Str id) { return directory.find(L"settlement-pleiades-" + id); };
+        int ora = ref(L"59954");
+        ui.pageState = {};
+        ui.pageState.id = -2;
+        ui.pageState.query = L"Hora";
+        ui.bookOpen = true;
+        ui.rebuildBook();
+        shot();
+        test(find(ui.bookRows.begin(), ui.bookRows.end(), ora) != ui.bookRows.end(), "Alias search");
+        ui.pageState.query = L"Biskupin";
+        ui.rebuildBook();
+        shot(L"lookup");
+        click(UI::BookEntry + ref(L"20410"), 1);
+        test(ui.pageState.id == ref(L"20410"), "Reference entry");
+        ui.bookArticle(ora);
+        state.changeYear(100);
+        shot();
+        click(UI::BookLocate, 1);
+        shot(L"site-gap");
+        test(!active(ora) && ui.locatorDrawn && state.year == 100, "Gap remains unfilled");
+        for (auto y : {-330, -30, 300, 500}) {
+            state.changeYear(y);
+            shot();
+            test(active(ora) && !ui.locatorDrawn, "Two supported windows");
+        }
+        settlementMask = 7;
+        shot();
+        test(!active(ora), "Unclassified filter");
+        settlementMask = 15;
+        for (auto key : {L"511240", L"511307"}) {
+            int row = ref(key);
+            ui.bookArticle(row);
+            shot();
+            click(UI::BookPhase, 1);
+            shot(L"close-" + Str(key));
+            test(active(row) && hit(UI::BookEntry + row, 0).first >= 0,
+                 "Selected adjacent-coincident marker accessible");
+            for (auto& b : ui.buttons) {
+                if (b.action != UI::BookEntry + row)
+                    continue;
+                ui.mx = b.x + b.w * .5f;
+                ui.my = b.y + b.h * .5f;
+                test(ui.under() == UI::BookEntry + row, "Close marker direct hit");
+                break;
+            }
+        }
+        ui.bookOpen = false;
+        settlementDisplay = false;
+        for (auto key : {L"894015", L"894016", L"894017", L"894171", L"894172", L"894173", L"912975"}) {
+            auto& e = directory.all.at(ref(key));
+            test(e.en == L"Settlement site", "No survey serial in the heading");
+        }
+        ui.bookArticle(ref(L"894015"));
+        shot(L"untitled");
+        ui.bookOpen = false;
     }
+    ui.checkDisplay = nullptr;
 }
