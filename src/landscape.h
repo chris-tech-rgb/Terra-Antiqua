@@ -371,68 +371,41 @@ static void basinMasks(Mosaic& m, int left, int top, int right, int bottom) {
         if (job.valid())
             job.get();
 }
-ComPtr<ID3D11ShaderResourceView> parkedBasin;
-void pageBasin(bool enabled) {
+// Move the existing mosaic and displaced strip into one job rather than
+// allocating a second 4800-square working set. Until publication the
+// coarser relief remains registered at its own geographic coordinates.
+struct SurveyTask {
+    Mosaic page, strip;
+    int oldX = 999, oldY = 999;
+    array<array<Str, 4>, 4> files;
+    ComPtr<ID3D11Device> gpu;
+    ComPtr<ID3D11ShaderResourceView> elevation, support, shore;
+};
+future<shared_ptr<SurveyTask>> surveyJob;
+static shared_ptr<SurveyTask> buildSurvey(shared_ptr<SurveyTask> task) {
     constexpr int n = basinTile, side = basinSize;
-    auto& m = basin;
-    auto& t = state.camera;
-    int x = int(round(t.x)), y = int(round(t.y));
-    if (enabled ? m.seconds == 3 && m.x == x && m.y == y : !m.seconds)
-        return;
-    m.seconds = enabled ? 3 : 0;
-    m.x = x;
-    m.y = y;
-    m.side = 0;
-    if (tex[26].Get())
-        parkedBasin = move(tex[26]);
-    if (!enabled)
-        return;
-    m.bounds = {double(x - 2), double(y - 2), double(x + 2), double(y + 2)};
-    if (x == basinX && y == basinY) {
-        m.side = side;
-        tex[26] = move(parkedBasin);
-        return;
-    }
-
-    // The installed survey and its sparse corrections are fixed for the
-    // session. Remember negative lookups too, especially near survey edges.
-    Str files[4][4];
-    bool any = false;
-    for (int j = 0; j < 4; ++j)
-        for (int i = 0; i < 4; ++i) {
-            int lon = (x - 2 + i + 540) % 360 - 180, lat = y + 1 - j;
-            auto [it, fresh] = basinFiles.try_emplace(make_pair(lon, lat), false);
-            if (!fresh && !it->second)
-                continue;
-            auto name = L"basin/" + to_wstring(lon) + L"_" + to_wstring(lat) + L".i16";
-            if (fresh)
-                it->second = fs::exists(dataRoot / name);
-            if (it->second) {
-                files[j][i] = move(name);
-                any = true;
-            }
-        }
-    if (!any)
-        return;
-    parkedBasin.Reset();
-    int dx = x - basinX, dy = basinY - y;
+    auto& m = task->page;
+    auto& strip = task->strip;
+    auto& files = task->files;
+    const int x = m.x, y = m.y;
+    int dx = x - task->oldX, dy = task->oldY - y;
     if (dx > 180)
         dx -= 360;
     if (dx < -180)
         dx += 360;
     bool overlap = abs(dx) < 4 && abs(dy) < 4;
     bool save = abs(dx) + abs(dy) == 1;
-    bool reverse = save && x == basinStrip.x && y == basinStrip.y;
+    bool reverse = save && x == strip.x && y == strip.y;
     m.z.resize(side * side);
     m.support.resize(side * side);
     m.shore.resize(side * side);
     if (overlap) {
-        shiftBasin(m.z, basinStrip.z, dx, dy, reverse);
-        shiftBasin(m.support, basinStrip.support, dx, dy, reverse);
-        shiftBasin(m.shore, basinStrip.shore, dx, dy, reverse);
+        shiftBasin(m.z, strip.z, dx, dy, reverse);
+        shiftBasin(m.support, strip.support, dx, dy, reverse);
+        shiftBasin(m.shore, strip.shore, dx, dy, reverse);
     }
-    basinStrip.x = save ? basinX : 999;
-    basinStrip.y = save ? basinY : 999;
+    strip.x = save ? task->oldX : 999;
+    strip.y = save ? task->oldY : 999;
     if (!reverse)
         for (int j = 0; j < 4; ++j)
             for (int i = 0; i < 4; ++i) {
@@ -468,12 +441,86 @@ void pageBasin(bool enabled) {
             basinMasks(m, right - hx, top + hy, reverse ? right : side, bottom - hy);
         }
     }
-    basinX = x;
-    basinY = y;
     m.side = side;
-    texture(26, DXGI_FORMAT_R16_SNORM, side, side, 2, m.z.data());
-    texture(35, DXGI_FORMAT_R8_UNORM, side, side, 1, m.support.data());
-    texture(27, DXGI_FORMAT_R8_SNORM, side, side, 1, m.shore.data());
+    task->elevation = staticTexture(task->gpu.Get(), side, side, DXGI_FORMAT_R16_SNORM, 2, m.z.data());
+    task->support = staticTexture(task->gpu.Get(), side, side, DXGI_FORMAT_R8_UNORM, 1, m.support.data());
+    task->shore = staticTexture(task->gpu.Get(), side, side, DXGI_FORMAT_R8_SNORM, 1, m.shore.data());
+    return task;
+}
+void bindSurvey(shared_ptr<SurveyTask> task) {
+    basin = move(task->page);
+    basinStrip = move(task->strip);
+    basinX = basin.x;
+    basinY = basin.y;
+    tex[26] = move(task->elevation);
+    tex[35] = move(task->support);
+    tex[27] = move(task->shore);
+}
+ComPtr<ID3D11ShaderResourceView> parkedBasin;
+void pageBasin(bool enabled) {
+    constexpr int side = basinSize;
+    auto& m = basin;
+    auto& t = state.camera;
+    int x = int(round(t.x)), y = int(round(t.y));
+    if (enabled ? m.seconds == 3 && m.x == x && m.y == y : !m.seconds)
+        return;
+    m.seconds = enabled ? 3 : 0;
+    m.x = x;
+    m.y = y;
+    m.side = 0;
+    if (tex[26].Get())
+        parkedBasin = move(tex[26]);
+    if (!enabled)
+        return;
+    m.bounds = {double(x - 2), double(y - 2), double(x + 2), double(y + 2)};
+    if (x == basinX && y == basinY) {
+        m.side = side;
+        tex[26] = move(parkedBasin);
+        return;
+    }
+
+    // The installed survey and its sparse corrections are fixed for the
+    // session. Remember negative lookups too, especially near survey edges.
+    array<array<Str, 4>, 4> files;
+    bool any = false;
+    for (int j = 0; j < 4; ++j)
+        for (int i = 0; i < 4; ++i) {
+            int lon = (x - 2 + i + 540) % 360 - 180, lat = y + 1 - j;
+            auto [it, fresh] = basinFiles.try_emplace(make_pair(lon, lat), false);
+            if (!fresh && !it->second)
+                continue;
+            auto name = L"basin/" + to_wstring(lon) + L"_" + to_wstring(lat) + L".i16";
+            if (fresh)
+                it->second = fs::exists(dataRoot / name);
+            if (it->second) {
+                files[j][i] = move(name);
+                any = true;
+            }
+        }
+    if (!any)
+        return;
+    parkedBasin.Reset();
+    auto task = make_shared<SurveyTask>();
+    task->gpu = device;
+    task->page = move(m);
+    task->strip = move(basinStrip);
+    task->oldX = basinX;
+    task->oldY = basinY;
+    task->files = move(files);
+    m = {};
+    basinX = basinY = 999;
+    tex[35].Reset();
+    tex[27].Reset();
+    if (allowStreaming && !warp) {
+        try {
+            surveyJob = async(launch::async, buildSurvey, task);
+            coastsPending = studiesLoading = true;
+            return;
+        } catch (const system_error&) {
+            // Fall back to finishing the same owned buffers on this thread.
+        }
+    }
+    bindSurvey(buildSurvey(task));
 }
 
 // Page a 30-degree relief window around the camera. Dateline tiles wrap.
@@ -544,24 +591,34 @@ static ReliefPage readRelief(ComPtr<ID3D11Device> gpu, ReliefKey key) {
     check(gpu->CreateShaderResourceView(surface.Get(), nullptr, &result.view));
     return result;
 }
+bool coastsPending = false, reliefWorkerFailed = false;
 void updateCoasts() {
     auto& t = state.camera;
     auto need = reliefKey(t.x, t.y);
     bool visible = t.dist <= 3200000 && need[2];
+    bool stream = allowStreaming && !warp && !reliefWorkerFailed;
     if (!visible && relief.seconds) {
         reserveRelief = {move(relief), move(tex[25])};
         relief = {};
     }
     if (preload.valid() && (preload.wait_for(chrono::seconds(0)) == future_status::ready ||
-                            (visible && keyOf(relief) != need && pendingKey == need))) {
+                            (!stream && !cameraInMotion && visible && keyOf(relief) != need &&
+                             pendingKey == need))) {
         try {
             auto finished = preload.get();
             if (pendingKey == need || keyOf(reserveRelief.field) != need)
                 reserveRelief = move(finished);
-        } catch (const exception&) { /* An actual request retries synchronously. */
+        } catch (const exception&) {
+            // Failed look-ahead must not cause a perpetual stream of retries.
+            reliefWorkerFailed = true;
+            stream = false;
         }
     }
-    if (visible && keyOf(relief) != need) {
+    // Keep the previous geographic footprint until its replacement is ready.
+    // Outside that footprint both drawing and picking use the global field.
+    // Snapshots and explicit synchronous reads always resolve the page.
+    if (visible && keyOf(relief) != need &&
+        ((!stream && !cameraInMotion) || keyOf(reserveRelief.field) == need)) {
         if (keyOf(reserveRelief.field) != need) {
             reserveRelief = {};
             reserveRelief = readRelief(device, need);
@@ -569,9 +626,11 @@ void updateCoasts() {
         swap(relief, reserveRelief.field);
         swap(tex[25], reserveRelief.view);
     }
-    if (!preload.valid() && need[2] && !warp && t.dist < 9200000) {
+    coastsPending = visible && keyOf(relief) != need;
+    studiesLoading |= stream && coastsPending;
+    if (!preload.valid() && need[2] && !warp && !reliefWorkerFailed && t.dist < 9200000) {
         auto candidate = need;
-        if (visible) {
+        if (visible && !coastsPending) {
             double dx = remainder(t.x - need[0], 360.), dy = t.y - need[1];
             // Do not evict the near return page just because two nearby
             // tile edges trade places. Actual requests always use need.
@@ -589,7 +648,8 @@ void updateCoasts() {
             pendingKey = candidate;
             try {
                 preload = async(launch::async, readRelief, device, candidate);
-            } catch (const exception&) { /* The synchronous path remains available. */
+            } catch (const exception&) {
+                reliefWorkerFailed = true;
             }
         }
     }
@@ -597,7 +657,26 @@ void updateCoasts() {
                     (t.x >= 13 && t.x <= 21 && t.y >= 57 && t.y <= 62) ||
                     (t.x >= 29 && t.x <= 34 && t.y >= 20 && t.y <= 24) ||
                     (t.x >= -71 && t.x <= -67 && t.y >= -18 && t.y <= -14);
-    pageBasin(t.dist < 280000 && extended);
+    bool survey = t.dist < 280000 && extended;
+    if (surveyJob.valid()) {
+        if (allowStreaming && surveyJob.wait_for(chrono::seconds(0)) != future_status::ready) {
+            coastsPending |= survey;
+            studiesLoading = true;
+            return;
+        }
+        bindSurvey(surveyJob.get());
+    }
+    int x = int(round(t.x)), y = int(round(t.y));
+    // Updating even one survey strip requires re-uploading all three
+    // 4800-square surfaces. Reuse a resident page while dragging across
+    // its seam. Never re-centre its bounds on the unbuilt page.
+    if (cameraInMotion && survey && (x != basinX || y != basinY) &&
+        !(basin.seconds && x == basin.x && y == basin.y)) {
+        coastsPending = true;
+        if (!basin.includes(t.x, t.y))
+            pageBasin(false);
+    } else
+        pageBasin(survey);
 }
 bool fineSea = false, worldSea = false;
 template <typename T>

@@ -35,11 +35,20 @@ void drawBlocks() {
             }
     }
 }
+// The imported catalogue is immutable. Reformat the translated name and
+// date limits only when that site's active phase or UI language changes.
+struct SettlementHint {
+    const Gazetteer::Occupation* phase = nullptr;
+    bool zh = false;
+    Str label, tip;
+};
+vector<SettlementHint> settlementHints;
 void paintSettlements() {
     shownSites.clear();
     drawnBlocks = 0;
     if (!humanVisible() || !settlementDisplay || !settlementMask)
         return;
+    settlementHints.resize(directory.settlements.size());
     const float west = panel == Closed ? 14.f : panelX + panelW + 12;
     const float east = (bookOpen ? bookX() : W) - 104;
     vector<pair<float, float>> positions;
@@ -99,9 +108,16 @@ void paintSettlements() {
             dot(x, y, 3.35f, c, true);
             if (hot == id)
                 dot(x, y, 6.2f, white, true);
-            Str label = siteCaption(site, *p);
-            Str tip = label + L"  ·  " + tr(L"Display window") + L"  " + labelYear(p->start) + L" – " +
-                      labelYear(p->end);
+            auto& hint = settlementHints[final ? focused : n];
+            if (hint.phase != p || hint.zh != chinese) {
+                hint.phase = p;
+                hint.zh = chinese;
+                hint.label = siteCaption(site, *p);
+                hint.tip = hint.label + L"  ·  " + tr(L"Display window") + L"  " +
+                           labelYear(p->start) + L" – " + labelYear(p->end);
+            }
+            const auto& label = hint.label;
+            const auto& tip = hint.tip;
             hit(x - 6, y - 6, 12, 12, id, tip);
             shownSites.push_back(i);
             if (hot == id) {

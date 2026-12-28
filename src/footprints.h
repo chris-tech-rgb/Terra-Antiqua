@@ -328,6 +328,14 @@ void paintFootprints() {
                 used.emplace_back(b.x + 11, b.y + 11);
     const auto otherMarkers = used.size();
     const float spacing = printing ? 27.f : 12.5f;
+    static const auto spokes = [] {
+        array<pair<float, float>, 12> directions{};
+        for (int i = 0; i < 12; ++i) {
+            const float angle = i * .52359878f - 1.57079633f;
+            directions[i] = {cosf(angle), sinf(angle)};
+        }
+        return directions;
+    }();
     for (const auto& f : footprints) {
         if (!visiblePerson(f))
             continue;
@@ -358,17 +366,19 @@ void paintFootprints() {
                 continue;
             for (int j = -1; j < 72; ++j) {
                 const float d = j < 0 ? 0.f : spacing * (1 + j / 12);
-                const float angle = (j % 12) * .52359878f - 1.57079633f;
-                float x = a + d * cosf(angle), y = b + d * sinf(angle);
+                const auto [dx, dy] = spokes[j < 0 ? 0 : j % 12];
+                float x = a + d * dx, y = b + d * dy;
                 if (x < 13 || x > W - 13 || y < 81 || y > H - 109)
                     continue;
                 bool free = true;
-                for (size_t k = 0; k < used.size(); ++k)
-                    if (hypotf(x - used[k].first, y - used[k].second) <
-                        (k < otherMarkers ? max(18.f, spacing - 1) : spacing - .6f)) {
+                for (size_t k = 0; k < used.size(); ++k) {
+                    const float r = k < otherMarkers ? max(18.f, spacing - 1) : spacing - .6f;
+                    const float u = x - used[k].first, v = y - used[k].second;
+                    if (abs(u) < r && abs(v) < r && hypotf(u, v) < r) {
                         free = false;
                         break;
                     }
+                }
                 if (!free)
                     continue;
                 used.emplace_back(x, y);

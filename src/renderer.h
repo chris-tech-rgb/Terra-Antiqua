@@ -10,6 +10,8 @@
 using namespace D2D1;
 struct Renderer {
     DisplayLayers layers;
+    bool cameraInMotion = false, allowStreaming = false, previewDepth = false;
+    ComPtr<ID3D11Texture2D> pickBuffer;
     // Preferences survive a group mute. Rendering and inspection use
     // these effective values, including when drawing an exported image.
     DisplayLayers surfaceLayers() const {
@@ -31,7 +33,7 @@ struct Renderer {
     ComPtr<ID3D11RasterizerState> raster;
     ComPtr<ID3D11VertexShader> vs, skyVs;
     ComPtr<ID3D11PixelShader> ps, skyPs;
-    ComPtr<ID3D11Buffer> meshes[2], constants;
+    ComPtr<ID3D11Buffer> meshes[4], constants;
     ComPtr<ID3D11ShaderResourceView> tex[90];
     ComPtr<ID3D11SamplerState> samplers[2];
     ComPtr<IWICImagingFactory> imaging;
@@ -44,7 +46,9 @@ struct Renderer {
     int width = 0, height = 0;
     int active = -2, area = -2, scenario = -2, iceIdx = -2;
     bool warp = false, hasFloe = false, hasIceSupport = false, showSeaIce = true;
-    static constexpr unsigned nearGrid = 896, farGrid = 480;
+    // Motion changes vertex density only. Pixels, labels, roads and UI keep
+    // their native resolution. The first stationary frame restores the mesh.
+    static constexpr unsigned grids[] = {480, 896, 336, 544};
     vector<short> heights, datum, old, waterLevel, iceDelta;
     vector<unsigned char> wet, transitions;
 
@@ -77,6 +81,9 @@ struct Renderer {
         ComPtr<IDXGIAdapter> gpu;
         ComPtr<IDXGIFactory> fx;
         check(device.As(&dev));
+        ComPtr<IDXGIDevice1> pacing;
+        if (SUCCEEDED(device.As(&pacing)))
+            pacing->SetMaximumFrameLatency(1);
         check(dev->GetAdapter(&gpu));
         DXGI_ADAPTER_DESC desc{};
         gpu->GetDesc(&desc);
@@ -91,8 +98,8 @@ struct Renderer {
         check(device->CreateVertexShader(SkyVS, sizeof SkyVS, nullptr, &skyVs));
         check(device->CreatePixelShader(SkyPS, sizeof SkyPS, nullptr, &skyPs));
         D3D11_BUFFER_DESC bd{};
-        for (int lod = 0; lod < 2; lod++) {
-            unsigned density = lod ? nearGrid : farGrid;
+        for (int lod = 0; lod < int(size(grids)); lod++) {
+            unsigned density = grids[lod];
             vector<unsigned> triangles;
             triangles.reserve(density * density * 6);
             // Reuse transformed vertices across rows while preserving the
@@ -165,6 +172,7 @@ struct Renderer {
         target.Reset();
         depthView.Reset();
         depth.Reset();
+        pickBuffer.Reset();
         check(chain->ResizeBuffers(0, width, height, DXGI_FORMAT_UNKNOWN, 0));
         check(chain->GetBuffer(0, IID_PPV_ARGS(&back)));
         check(device->CreateRenderTargetView(back.Get(), nullptr, &target));
@@ -215,6 +223,24 @@ struct Renderer {
             ctx->UpdateSubresource(t.Get(), 0, nullptr, ptr, w * bytes, 0);
             ctx->GenerateMips(tex[id].Get());
         }
+    }
+    // Background page builders use the device only. Publishing views and
+    // all immediate-context operations stay on the rendering thread.
+    static ComPtr<ID3D11ShaderResourceView> staticTexture(ID3D11Device* gpu, int w, int h,
+                                                         DXGI_FORMAT format, UINT bytes, const void* data) {
+        D3D11_TEXTURE2D_DESC desc{};
+        desc.Width = w;
+        desc.Height = h;
+        desc.ArraySize = desc.MipLevels = desc.SampleDesc.Count = 1;
+        desc.Format = format;
+        desc.BindFlags = D3D11_BIND_SHADER_RESOURCE;
+        desc.Usage = D3D11_USAGE_IMMUTABLE;
+        D3D11_SUBRESOURCE_DATA payload{data, w * bytes, 0};
+        ComPtr<ID3D11Texture2D> texture;
+        ComPtr<ID3D11ShaderResourceView> view;
+        check(gpu->CreateTexture2D(&desc, &payload, &texture), "Insufficient terrain memory");
+        check(gpu->CreateShaderResourceView(texture.Get(), nullptr, &view));
+        return view;
     }
 #include "landscape.h"
 #include "hydrology.h"
@@ -480,6 +506,7 @@ struct Renderer {
     void draw(double offset) {
         double start = beginGPU ? timeNow() : 0;
         updateRegion();
+        previewDepth = cameraInMotion || studiesPending || coastsPending;
         if (beginGPU)
             regionElapsed = timeNow() - start;
         auto& t = state.camera;
@@ -491,8 +518,8 @@ struct Renderer {
         // Close views concentrate vertices near the target while outer rings reach the horizon.
         double k = clamp(log(2.0 * Earth / t.dist) + 2.3, 1., 14.);
         double scale = 1.2 / (exp(k) - 1);
-        int lod = t.dist < 1800000 ? 1 : 0;
-        unsigned density = lod ? nearGrid : farGrid;
+        int lod = (cameraInMotion ? 2 : 0) + (t.dist < 1800000 ? 1 : 0);
+        unsigned density = grids[lod];
         args = {};
         lakeConstants();
         if (beginGPU)
@@ -611,9 +638,30 @@ struct Renderer {
     bool pick(int x, int y, double& lon, double& lat) {
         if (x < 0 || x >= width || y < 0 || y >= height)
             return false;
-        auto raw = readback(true);
-        float d = bit_cast<float>(raw[y * width + x]);
-        if (d <= 0)
+        // An immediate click can arrive before the settle timer. Resolve
+        // depth on the final mesh. D3D11 requires a full depth copy, but
+        // reuse staging storage and only read the requested texel on the CPU.
+        if (previewDepth) {
+            cameraInMotion = false;
+            draw(camera.offset);
+            check(canvas->EndDraw());
+        }
+        if (!pickBuffer) {
+            D3D11_TEXTURE2D_DESC desc{};
+            depth->GetDesc(&desc);
+            desc.BindFlags = 0;
+            desc.Usage = D3D11_USAGE_STAGING;
+            desc.CPUAccessFlags = D3D11_CPU_ACCESS_READ;
+            check(device->CreateTexture2D(&desc, nullptr, &pickBuffer));
+        }
+        ctx->CopyResource(pickBuffer.Get(), depth.Get());
+        D3D11_MAPPED_SUBRESOURCE mapped{};
+        check(ctx->Map(pickBuffer.Get(), 0, D3D11_MAP_READ, 0, &mapped));
+        float d;
+        auto row = static_cast<const char*>(mapped.pData) + size_t(y) * mapped.RowPitch;
+        memcpy(&d, row + x * sizeof(d), sizeof(d));
+        ctx->Unmap(pickBuffer.Get(), 0);
+        if (!(d > 0 && d <= 1))
             return false;
         double dist = args.eye.w / d;
         auto& a = camera;

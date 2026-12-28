@@ -363,6 +363,7 @@ bool deltaRisk(double x, double y) const {
 vector<unsigned> owner;
 vector<unsigned char> other, layer;
 bool pageHighlight = false;
+bool provisionalBed = false, gestureChannels = false;
 void pageDrainage() {
     auto& t = state.camera;
     if (!drainageVisible() || drainage.empty() || t.dist > 5200000 || state.direct) {
@@ -375,11 +376,31 @@ void pageDrainage() {
         max({1., camera.aspect / 1.78, .67 / max(.12, cos(t.y * Rad)), .68 / max(.18, cos(t.tilt * Rad))});
     while (span < 128 && span < need * t.dist / 42500.)
         span *= 2;
+    // Reuse the existing compute path at close range during input. Avoid
+    // dispatching pathological tiny pages for very wide channels. At rest
+    // restore CPU junction fairing even if the centre and span did not change.
+    const bool fastChannels = cameraInMotion && span <= 2 && setupChannels();
+    if (fastChannels)
+        span = max(1., span);
     double x = round(t.x * 4 / span) * span / 4, y = round(t.y * 4 / span) * span / 4;
     auto& b = riverBox;
     args.channels = {x - span * .5, y - span * .5, x + span * .5, y + span * .5};
-    if (lastSpan == span && pageHighlight == layers.highlight && b.w == x - span * .5 && b.s == y - span * .5)
-        return;
+    bool interimTerrain = coastsPending || studiesPending;
+    if (lastSpan == span && pageHighlight == layers.highlight && (!provisionalBed || interimTerrain) &&
+        (!gestureChannels || fastChannels)) {
+        if (b.w == x - span * .5 && b.s == y - span * .5)
+            return;
+        // The nominal centre snaps every quarter-page. Add a narrow
+        // deadband only while panning, keeping the actual page coordinates
+        // for both the shader and picking. A stationary view snaps exactly.
+        if (cameraInMotion && abs(remainder(t.x - (b.w + b.e) * .5, 360.)) < span * .16 &&
+            abs(t.y - (b.s + b.n) * .5) < span * .16) {
+            args.channels = {b.w, b.s, b.e, b.n};
+            return;
+        }
+    }
+    provisionalBed = false;
+    gestureChannels = fastChannels;
     lastSpan = span;
     pageHighlight = layers.highlight;
     tex[89].Reset();
@@ -395,7 +416,7 @@ void pageDrainage() {
     tex[76].Reset();
     // Distinct arms of a junction contribute once each, regardless of
     // how densely the reach was digitised. Restrict fairing to contacts.
-    bool closeView = span <= 2;
+    bool closeView = span <= 2 && !fastChannels;
     bool gpu = !closeView && setupChannels();
     if (gpu && (!layers.highlight || broad.marked) && span == 128 && broad.source && broad.x == x &&
         broad.y == y && broad.phases == currentPhases) {
@@ -563,6 +584,9 @@ void pageDrainage() {
     }
     if (!inferred.empty())
         texture(89, DXGI_FORMAT_R8_UNORM, n, n, 1, inferred.data());
+    // Dated beds sample heightAt(), so a page generated against interim
+    // terrain cannot be reused once the full relief becomes available.
+    provisionalBed = interimTerrain && !datedWater.empty();
     if (!datedWater.empty())
         texture(76, DXGI_FORMAT_R16G16_SNORM, n, n, 4, datedWater.data());
     if (!gpu && layer.empty())

@@ -92,21 +92,116 @@ static const wchar_t* roadStatus(int start, int end, int year) {
         return L"Outside the recorded period";
     return start && end ? L"Within the recorded period" : L"Only one date limit is known";
 }
-void paintReferenceRoads(float detail) {
+// A view test on entire source features avoids projecting distant roads vertex
+// by vertex. The enclosing sphere covers the whole lon/lat box, including all
+// interpolated points. Survivors still go through the exact projection and picks.
+struct RoadSphere {
+    V3 centre;
+    double radius;
+    explicit RoadSphere(const Box& b) {
+        double lon = .5 * Rad * (b.w + b.e), lat = .5 * Rad * (b.s + b.n);
+        centre = V3{cos(lon) * cos(lat), sin(lon) * cos(lat), sin(lat)} * Earth;
+        radius = .5 * Earth * Rad * (b.e - b.w + b.n - b.s) + 1.;
+    }
+};
+struct RoadView {
+    V3 observer, forward, horizontal, vertical;
+    double originX, originY;
+    array<V3, 4> inward;
+    explicit RoadView(const Camera& c) {
+        double lon = c.lon * Rad, lat = c.lat * Rad;
+        V3 east{-sin(lon), cos(lon), 0}, north{-sin(lat) * cos(lon), -sin(lat) * sin(lon), cos(lat)};
+        V3 up{cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat)};
+        auto world = [&](V3 p) { return east * p.x + north * p.y + up * p.z; };
+        observer = world(c.eye + V3{0, 0, Earth});
+        originX = c.width * .5 * (1 + c.offset);
+        originY = c.height * .5;
+        forward = world(c.look);
+        horizontal = world(c.right) * (c.width * .5 / (c.angle * c.aspect));
+        vertical = world(c.up) * (-originY / c.angle);
+        // Mirror Camera::project, including the horizontal panel offset.
+        inward = {c.look * (c.angle * c.aspect * (1. + c.offset)) + c.right,
+                  c.look * (c.angle * c.aspect * (1. - c.offset)) - c.right,
+                  c.look * c.angle + c.up, c.look * c.angle - c.up};
+        for (auto& plane : inward)
+            plane = world(plane) * (1. / plane.length());
+    }
+    bool projectSeaLevel(V3 point, float& x, float& y, int width, int height) const {
+        const V3 delta = point - observer;
+        const double depth = delta.dot(forward);
+        if (depth <= 0 || point.dot(delta) > 0)
+            return false;
+        const double inv = 1. / depth;
+        x = float(originX + horizontal.dot(delta) * inv);
+        y = float(originY + vertical.dot(delta) * inv);
+        return x >= 0 && x < width && y >= 0 && y < height;
+    }
+    bool intersects(const RoadSphere& sphere, double relief = 0) const {
+        auto delta = sphere.centre - observer;
+        for (const auto& plane : inward)
+            if (plane.dot(delta) < -sphere.radius - relief)
+                return false;
+        return true;
+    }
+};
+// Source features are immutable after loading, in archive ID order.
+// Keep the coarsest source-indexed vertices contiguous in Earth coordinates.
+// They are used only during wide-view gestures, where vertices are already
+// projected at sea level. Each feature retains its own endpoints and phase.
+struct CachedRoad {
+    RoadSphere sphere;
+    const Gazetteer::NetworkRow* row;
+    unsigned begin, end;
+    int first, last;
+};
+vector<CachedRoad> roadBounds;
+vector<unsigned> roadDatedIndices;
+vector<V3> roadOverview;
+void paintReferenceRoads(float detail, const RoadView& view) {
+    if (roadBounds.size() != directory.network.size()) {
+        roadBounds.clear();
+        roadBounds.reserve(directory.network.size());
+        roadDatedIndices.clear();
+        roadOverview.clear();
+        size_t count = 0;
+        for (const auto& item : directory.network)
+            count += item.second.keep[2].size();
+        roadOverview.reserve(count);
+        for (const auto& item : directory.network) {
+            const auto& row = item.second;
+            unsigned first = unsigned(roadOverview.size());
+            if (!row.undated())
+                roadDatedIndices.push_back(unsigned(roadBounds.size()));
+            for (auto index : row.keep[2]) {
+                auto [lon, lat] = row.points[index];
+                double r = Earth * cos(lat * Rad);
+                roadOverview.push_back({r * cos(lon * Rad), r * sin(lon * Rad), Earth * sin(lat * Rad)});
+            }
+            roadBounds.push_back({RoadSphere(row.bounds), &row, first, unsigned(roadOverview.size()),
+                                  row.first, row.last});
+        }
+    }
     gfx.strokes.clear();
     const double metres = state.camera.dist * .808 / max(1.f, H);
     const int lod = metres > 4200 ? 2 : metres > 1100 ? 1 : metres > 180 ? 0 : -1;
+    // Limit the coarser preview to roughly two logical pixels of source error.
+    // Never use it where clipping subdivides segments or samples terrain/water.
+    const bool preview = !printing && inMotion() && state.camera.dist >= 850000 && metres >= 1150;
     const bool strict = state.material == State::Roads && state.documentedRoadsOnly();
     for (int pass = 0; pass < 2; ++pass) {
         if (!pass && !networkReference)
             continue;
-        for (auto& [fid, row] : directory.network) {
-            auto period = roadTime(row.first, row.last, state.year, singleDateRoads, networkReference);
+        const size_t count = pass ? roadDatedIndices.size() : roadBounds.size();
+        for (size_t index = 0; index < count; ++index) {
+            const auto& cached = roadBounds[pass ? roadDatedIndices[index] : index];
+            auto period = roadTime(cached.first, cached.last, state.year, singleDateRoads, networkReference);
             const bool reference = period == RoadTime::Reference;
-            if (period == RoadTime::Hidden || reference != (pass == 0) || (strict && row.grade) ||
-                (row.grade == 2 && !networkHypotheses))
+            if (period == RoadTime::Hidden || reference != (pass == 0) || !view.intersects(cached.sphere))
                 continue;
-            if (!gfx.visible(row.bounds, 20000))
+            const auto& row = *cached.row;
+            const int fid = row.id;
+            if ((strict && row.grade) || (row.grade == 2 && !networkHypotheses) ||
+                (!preview && !gfx.visible(row.bounds, 20000)))
                 continue;
             const RoadPen pen = roadPen(row.grade, reference, period == RoadTime::Single, row.mainRoad, detail, false);
             const bool focus = bookOpen &&
@@ -116,22 +211,12 @@ void paintReferenceRoads(float detail) {
                   (pageState.roadId < 0 || pageState.roadId == fid)));
             float px = 0, py = 0, phase = 0;
             bool last = false, any = false, water = false;
-            auto point = [&](double x, double y) {
-                float u, v;
-                if (!gfx.camera.project(x, y, 0, u, v)) {
-                    last = false;
-                    return;
-                }
-                int wet = 0;
-                if (state.camera.dist < 600000 &&
-                    !gfx.camera.project(x, y, gfx.heightAt(x, y, -1, &wet) * state.gain, u, v)) {
-                    last = false;
-                    return;
-                }
+            auto projected = [&](float u, float v, int wet) {
                 u /= scale;
                 v /= scale;
                 if (last) {
-                    float d = hypotf(u - px, v - py);
+                    const float dx = u - px, dy = v - py;
+                    float d = preview ? sqrtf(dx * dx + dy * dy) : hypotf(dx, dy);
                     if (d < .035f)
                         return;
                     if (!any) {
@@ -150,6 +235,30 @@ void paintReferenceRoads(float detail) {
                 px = u;
                 py = v;
                 last = true;
+            };
+            if (preview && reference && !focus) {
+                for (unsigned k = cached.begin; k < cached.end; ++k) {
+                    float u, v;
+                    if (view.projectSeaLevel(roadOverview[k], u, v, gfx.camera.width, gfx.camera.height))
+                        projected(u, v, 0);
+                    else
+                        last = false;
+                }
+                continue;
+            }
+            auto point = [&](double x, double y) {
+                float u, v;
+                if (!gfx.camera.project(x, y, 0, u, v)) {
+                    last = false;
+                    return;
+                }
+                int wet = 0;
+                if (state.camera.dist < 600000 &&
+                    !gfx.camera.project(x, y, gfx.heightAt(x, y, -1, &wet) * state.gain, u, v)) {
+                    last = false;
+                    return;
+                }
+                projected(u, v, wet);
             };
             size_t n = lod < 0 ? row.points.size() : row.keep[lod].size();
             double a = 0, b = 0;

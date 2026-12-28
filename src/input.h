@@ -67,6 +67,33 @@ void step(int d) {
     state.changeYear(fromIndex(yearIndex(state.year) + d));
     reading = -1;
 }
+// The map can move without a continuous animation (e.g. sparse wheel events).
+// Always schedule a stationary draw, including after the last such event.
+double settleAt = 0;
+// Accumulate wheel detents on the exact bounded destination, independently
+// of refresh rate. Interpolate log distance over a short burst of presents.
+double zoomStart = 0, zoomFrom = 0, zoomTo = 0;
+bool inMotion() const { return gfx.cameraInMotion && !printing; }
+void noteMotion() {
+    gfx.cameraInMotion = true;
+    settleAt = timeNow() + .115;
+}
+void endMotion() {
+    gfx.cameraInMotion = false;
+    settleAt = zoomTo = 0;
+}
+bool stepZoom(double now) {
+    if (!zoomTo)
+        return false;
+    const double u = clamp(1. - (now - zoomStart) / .085, 0., 1.);
+    if (u == 0) {
+        state.camera.dist = zoomTo;
+        zoomTo = 0;
+    } else {
+        state.camera.dist = zoomTo * pow(zoomFrom / zoomTo, u * u);
+    }
+    return true;
+}
 void zoom(double d) {
     state.camera.dist *= exp(-.215 * d);
     state.camera.bound();
@@ -692,6 +719,9 @@ int under(int* roadPart = nullptr) {
     return -1;
 }
 void down(int x, int y, bool right) {
+    // Grab the displayed pose. An outstanding wheel target must not move
+    // the map underneath a drag, selection or a new catalogue camera.
+    zoomTo = 0;
     mx = x / scale;
     my = y / scale;
     int part = -1;
@@ -779,6 +809,7 @@ bool move(int x, int y) {
         p.y += (dx * sin(a) + dy * cos(a)) * s;
     }
     p.bound();
+    noteMotion();
     if (drag == 1) {
         if (panel == Point) {
             gx = p.x;
@@ -791,6 +822,8 @@ bool move(int x, int y) {
     return true;
 }
 void up(int x, int y) {
+    if (drag == 1 || drag == 2)
+        endMotion();
     if (drag == 1 && !moved && !(GetKeyState(VK_CONTROL) & 0x8000)) {
         int road = networkAt(x / scale, y / scale);
         if (road >= 0) {
@@ -815,7 +848,7 @@ void up(int x, int y) {
     drag = 0;
     hint.clear();
 }
-void wheel(int x, int y, double d) {
+void wheel(int x, int y, double d, bool ease = false) {
     mx = x / scale;
     my = y / scale;
     if (mapOpen) {
@@ -829,8 +862,24 @@ void wheel(int x, int y, double d) {
     if (panel != Closed && !hidden && mx >= panelX && mx < panelX + panelW && my >= panelY &&
         my < panelY + panelH)
         scroll = clamp(scroll - float(d) * 75, 0.f, maxScroll);
-    else
+    else {
+        const double before = state.camera.dist;
+        if (zoomTo)
+            state.camera.dist = zoomTo;
         zoom(d);
+        zoomTo = 0;
+        if (state.camera.dist != before) {
+            noteMotion();
+            if (ease && !drag) {
+                zoomTo = state.camera.dist;
+                zoomFrom = before;
+                // Give the first frame an immediate response even when
+                // multiple deltas arrive before the next vertical blank.
+                zoomStart = timeNow() - .012;
+                state.camera.dist = before;
+            }
+        }
+    }
     hint.clear();
 }
 bool rememberLabels() {
@@ -849,6 +898,10 @@ bool hideLabels() {
     return true;
 }
 void key(int k, bool ctrl = false) {
+    if (zoomTo) {
+        state.camera.dist = zoomTo;
+        endMotion();
+    }
     if (k == 'E' && ctrl && canExportKey()) {
         exportRequested = true;
         return;
@@ -995,8 +1048,12 @@ void character(wchar_t c) {
         scroll = 0;
     }
 }
-bool advance(double, double) {
-    bool redraw = animating;
+bool advance(double now, double) {
+    bool redraw = stepZoom(now) || animating;
+    if (inMotion() && now >= settleAt) {
+        endMotion();
+        redraw = true;
+    }
     animating = false;
     return redraw;
 }

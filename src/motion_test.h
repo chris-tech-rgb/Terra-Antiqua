@@ -1,6 +1,6 @@
 // Replay actual input handlers on the hidden Direct3D window. Queries
 // are collected after each run, never by waiting inside the frame loop.
-void verifyMotion(fs::path root) {
+void verifyMotion(fs::path root, bool transport = false) {
     fs::create_directories(root);
     gfx.resize();
     ofstream log(root / "samples.tsv");
@@ -39,7 +39,7 @@ void verifyMotion(fs::path root) {
         int steps;
         double dx, dy, wheel;
     };
-    for (auto path : vector<Run>{{"shelf", {48.56, 46.06, 76000, 16, 0}, 0, false, 60, 405, 98, 0},
+    vector<Run> paths{{"shelf", {48.56, 46.06, 76000, 16, 0}, 0, false, 60, 405, 98, 0},
                                  {"shelf-names", {48.56, 46.06, 76000, 16, 0}, 0, true, 60, 405, 98, 0},
                                  {"water", {48.56, 46.06, 76000, 16, 0}, 2, true, 60, 405, 98, 0},
                                  {"globe", {29.4, 35.2, 15300000, 0, 0}, 0, true, 60, 480, 145, 0},
@@ -49,10 +49,35 @@ void verifyMotion(fs::path root) {
                                  {"terrain", {22.48, 38.1, 410000, 30, 0}, 1, true, 60, 470, 170, 0},
                                  {"delta", {4.92, 52.01, 62000, 12, 0}, 0, false, 60, 405, 115, 0},
                                  {"margin", {142.3, 11.3, 1100000, 12, 0}, 8, true, 60, 410, 108, 0},
-                                 {"dateline", {179.89, 66.5, 440000, 0, 0}, 0, true, 60, 476, 130, 0}}) {
+                                 {"dateline", {179.89, 66.5, 440000, 0, 0}, 0, true, 60, 476, 130, 0}};
+    if (transport) {
+        roadDisplay = seaTravel = networkReference = networkHypotheses = singleDateRoads = true;
+        paths = {{"roads-drag", {20.4, 40., 2080000, 0, 0}, 0, false, 60, 368, 103, 0},
+                 {"roads-wheel", {12.5, 41.9, 6000000, 0, 0}, 0, false, 72, 0, 0, 1},
+                 {"italy", {13.1, 41.4, 525000, 12, 0}, State::Roads, true, 60, 450, 122, 0},
+                 {"people-drag", {24.7, 37.1, 2400000, 0, 0}, 0, true, 60, 365, 100, 0},
+                 {"people-wheel", {23.7, 38., 7200000, 0, 0}, 0, true, 72, 0, 0, 1},
+                 {"reader", {24.7, 37.1, 2400000, 0, 0}, 0, true, 60, 365, 100, 0}};
+    }
+    for (const auto& path : paths) {
         state = State{};
         state.camera = path.pose;
         state.material = path.style;
+        if (transport) {
+            state.changeYear(60);
+            settlementDisplay = path.names;
+            if (string(path.id) == "people-drag") {
+                for (int i = 0; i < int(directory.people.size()); ++i) {
+                    ui.addPerson(i);
+                    ui.tripChoice[i] = -1;
+                }
+            }
+            if (string(path.id) == "reader") {
+                UI::PageState page;
+                page.id = directory.find(L"person-paul");
+                ui.navigate(page);
+            }
+        }
         ui.nameBits = path.names ? 1023 : 0;
         ui.oceanBits = path.names ? UI::allOcean : 0;
         ui.platesOn = path.style == 8;
@@ -94,7 +119,9 @@ void verifyMotion(fs::path root) {
             gfx.resize();
             gfx.beginGPU = s.start.Get();
             gfx.endGPU = s.stop.Get();
+            gfx.allowStreaming = true;
             gfx.draw(ui.shift());
+            gfx.allowStreaming = false;
             double issued = timeNow();
             s.region = gfx.regionElapsed;
             s.rivers = gfx.riverElapsed;
@@ -128,16 +155,104 @@ void verifyMotion(fs::path root) {
                 << setprecision(7) << '\n';
         }
         log.flush();
+        if (path.wheel)
+            ensure(ui.advance(timeNow() + .2, .2), "No redraw after wheel input");
+        ensure(!ui.inMotion(), "Gesture did not settle");
         auto p = state.camera;
         frame(root / (string(path.id) + ".png"));
         auto first = gfx.readback(true);
         frame();
         double x, y;
-        ensure(gfx.pick(cx, cy, x, y), "No settled centre point");
+        ensure(gfx.pick(cx, cy, x, y) && isfinite(x) && isfinite(y) &&
+                   abs(remainder(x - p.x, 360.)) < 1 && abs(y - p.y) < 1,
+               "Missing or displaced settled centre point");
         ensure(state.camera.x == p.x && state.camera.y == p.y && state.camera.dist == p.dist &&
                    first == gfx.readback(true),
                "Unstable final view");
         info << path.id << " settled " << setprecision(13) << p.x << ' ' << p.y << ' ' << p.dist << " picked "
              << x << ' ' << y << endl;
     }
+}
+
+// Send wheel deltas through the window procedure, including fractional inputs,
+// reversal, idle completion and a click before refinement. No settings writes.
+void verifyGestures(fs::path root) {
+    fs::create_directories(root);
+    ofstream info(root / "gestures.txt");
+    int cx = gfx.width / 2, cy = gfx.height / 2;
+    POINT where{cx, cy};
+    ClientToScreen(gfx.hwnd, &where);
+    auto spin = [&](int delta) {
+        SendMessage(gfx.hwnd, WM_MOUSEWHEEL, MAKEWPARAM(0, delta), MAKELPARAM(where.x, where.y));
+    };
+    state = State{};
+    state.camera = {23.7, 38., 1290000, 0, 0};
+    ui.nameBits = ui.oceanBits = 0;
+    frame();
+    auto idle = [&](const char* title) {
+        const double start = timeNow();
+        double longest = 0;
+        int passes = 0;
+        do {
+            double t = timeNow();
+            frame({}, true);
+            longest = max(longest, timeNow() - t);
+            ++passes;
+            ensure(timeNow() - start < 40, "Background refinement did not finish");
+            if (gfx.studiesLoading)
+                Sleep(50);
+        } while (gfx.studiesLoading);
+        info << title << " passes " << passes << " elapsed_ms " << 1000 * (timeNow() - start)
+             << " longest_render_ms " << longest * 1000 << endl;
+        ensure(!gfx.previewDepth && !gfx.cameraInMotion, "Unresolved camera or pages");
+        auto exact = gfx.readback(true);
+        frame();
+        ensure(exact == gfx.readback(true), "Background terrain differs from synchronous draw");
+    };
+    Pose goal = state.camera;
+    for (int delta : {120, 120, -60, 30}) {
+        spin(delta);
+        goal.dist *= exp(-.215 * (delta / 120.));
+        goal.bound();
+        ensure(ui.inMotion() && ui.zoomTo == goal.dist, "Dropped wheel detent");
+        double start = ui.zoomStart;
+        double before = state.camera.dist;
+        for (double t : {.012, .028, .045}) {
+            ensure(ui.advance(start + t, .016), "Wheel did not animate");
+            ensure(state.camera.dist >= min(before, goal.dist) && state.camera.dist <= max(before, goal.dist),
+                   "Wheel overshoot");
+            before = state.camera.dist;
+            frame({}, true);
+        }
+    }
+    ensure(ui.advance(ui.settleAt + .01, .16) && !ui.inMotion() && !ui.zoomTo &&
+               state.camera.dist == goal.dist, "Final wheel distance");
+    idle("Athens");
+    spin(720);
+    ui.advance(ui.settleAt + .01, .16);
+    idle("Survey");
+    // Slide across a local tile and back. Compare the asynchronous field to
+    // the same final coordinates with synchronous paging.
+    for (double x : {24.7, 23.7}) {
+        state.camera.x = x;
+        ui.noteMotion();
+        frame({}, true);
+        ui.endMotion();
+        idle("Seam");
+    }
+    spin(-120);
+    ui.advance(ui.zoomStart + .022, .016);
+    frame({}, true);
+    ensure(gfx.previewDepth, "Missing moving preview");
+    ui.down(cx, cy, true);
+    ensure(!ui.zoomTo, "Wheel continues under drag");
+    ui.move(cx + 50, cy - 20);
+    frame({}, true);
+    ui.up(cx + 50, cy - 20);
+    double x, y, a, b;
+    ensure(gfx.pick(cx, cy, x, y) && !gfx.previewDepth, "Immediate pick failed");
+    frame();
+    ensure(gfx.pick(cx, cy, a, b) && abs(a - x) < 1.e-8 && abs(b - y) < 1.e-8,
+           "Immediate pick moved after refinement");
+    info << "PASS wheel accumulation, reversal, refinement, orbit and immediate pick" << endl;
 }

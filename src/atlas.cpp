@@ -179,9 +179,13 @@ using Clock = chrono::steady_clock;
 double timeNow() {
     return chrono::duration<double>(Clock::now().time_since_epoch()).count();
 }
-void frame(fs::path capture = {}) {
+void frame(fs::path capture = {}, bool interactive = false) {
+    if (!capture.empty())
+        ui.endMotion();
     gfx.resize();
+    gfx.allowStreaming = interactive && capture.empty();
     gfx.draw(ui.shift());
+    gfx.allowStreaming = false;
     ui.paint();
     check(gfx.canvas->EndDraw(), "The desktop overlay could not be rendered");
     if (!capture.empty())
@@ -262,7 +266,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
     case WM_MOUSEWHEEL: {
         POINT p{x, y};
         ScreenToClient(h, &p);
-        ui.wheel(p.x, p.y, GET_WHEEL_DELTA_WPARAM(w) / 120.);
+        ui.wheel(p.x, p.y, GET_WHEEL_DELTA_WPARAM(w) / 120., true);
         dirty = true;
         return 0;
     }
@@ -485,6 +489,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
                 verifyFlow(base / L"Flow");
             else if (Str(command).find(L"--verify-export") != Str::npos)
                 verifyExport(base / L"Exports");
+            else if (Str(command).find(L"--verify-gestures") != Str::npos)
+                verifyGestures(base / L"Gestures");
+            else if (Str(command).find(L"--verify-motion-transport") != Str::npos)
+                verifyMotion(base / L"Motion", true);
             else if (Str(command).find(L"--verify-motion-layers") != Str::npos) {
                 gfx.layers.contours = gfx.layers.isobaths = gfx.layers.highlight = true;
                 verifyMotion(base / L"Motion");
@@ -515,14 +523,19 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
             DestroyWindow(hwnd);
             return 0;
         }
-        double prev = timeNow();
+        double prev = timeNow(), nextRefinement = 0;
         while (true) {
             MSG message;
+            const double dispatchStart = timeNow();
             while (PeekMessage(&message, nullptr, 0, 0, PM_REMOVE)) {
                 if (message.message == WM_QUIT)
                     return (int)message.wParam;
                 TranslateMessage(&message);
                 DispatchMessage(&message);
+                // Coalesce input without allowing a stream of messages to
+                // starve rendering. Leave pending messages on the queue.
+                if (dirty && ui.inMotion() && timeNow() - dispatchStart >= .002)
+                    break;
             }
             if (ui.exportRequested) {
                 ui.exportRequested = false;
@@ -535,10 +548,18 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
             bool advanced = state.tick(dt);
             if (ui.advance(now, dt) || advanced)
                 dirty = true;
-            if (!IsIconic(hwnd) && dirty)
-                frame();
-            MsgWaitForMultipleObjects(0, nullptr, FALSE, (state.playing || ui.animating) ? 8 : 100,
-                                      QS_ALLINPUT);
+            if (!IsIconic(hwnd) && (dirty || (gfx.studiesLoading && now >= nextRefinement))) {
+                frame({}, true);
+                nextRefinement = timeNow() + .05;
+            }
+            DWORD delay = (state.playing || ui.animating) ? 8 : 100;
+            if (ui.zoomTo && !IsIconic(hwnd))
+                delay = 0; // Present already paces the next interpolated frame.
+            if (gfx.studiesLoading && !IsIconic(hwnd))
+                delay = min(delay, DWORD(clamp(ceil((nextRefinement - timeNow()) * 1000.), 0., 50.)));
+            if (ui.inMotion())
+                delay = min(delay, DWORD(clamp(ceil((ui.settleAt - timeNow()) * 1000.), 0., 115.)));
+            MsgWaitForMultipleObjectsEx(0, nullptr, delay, QS_ALLINPUT, MWMO_INPUTAVAILABLE);
         }
     } catch (const exception& e) {
         ofstream(base / L"error.log") << e.what() << endl;

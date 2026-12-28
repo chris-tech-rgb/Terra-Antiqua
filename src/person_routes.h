@@ -6,6 +6,7 @@ struct PassageTrace {
     bool shared;
     vector<SeaPoint> points;
     int trip;
+    vector<SeaPoint> wide{};
 };
 vector<vector<PassageTrace>> personPaths;
 int trailDashes = 0, seaGaps = 0;
@@ -156,31 +157,79 @@ void paintPersonRoutes() {
         return;
     if (personPaths.size() != directory.people.size())
         loadPersonPaths();
+    const bool moving = !printing && inMotion();
+    const auto& camera = gfx.camera;
+    const RoadView routeView(camera);
+    const double ca = cos(camera.lat * Rad), sa = sin(camera.lat * Rad);
+    const double cl = cos(camera.lon * Rad), sl = sin(camera.lon * Rad);
+    // Camera::project with the sample's unit vector already rotated into
+    // this view. Retain both the sea-level and actual-height visibility tests.
+    auto project = [&](V3 q, double height, float& x, float& y) {
+        V3 p = q * (Earth + height) - V3{0, 0, Earth} - camera.eye;
+        double d = p.dot(camera.look);
+        if (d <= 0 || q.dot(p) > 0)
+            return false;
+        x = float(camera.width * .5 * (1 + camera.offset + p.dot(camera.right) / (d * camera.angle * camera.aspect)));
+        y = float(camera.height * .5 * (1 - p.dot(camera.up) / (d * camera.angle)));
+        return x >= 0 && x < camera.width && y >= 0 && y < camera.height;
+    };
     const bool comparison = count_if(footprints.begin(), footprints.end(),
                                      [&](auto& f) { return visiblePerson(f); }) > 1;
     for (const auto& f : footprints) {
         if (!visiblePerson(f))
             continue;
-        for (const auto& trace : personPaths[f.person]) {
+        auto& traces = personPaths[f.person];
+        for (size_t leg = 0; leg < traces.size(); ++leg) {
+            auto& trace = traces[leg];
             if (!tripOnMap(f.person, trace.trip))
                 continue;
             const auto colour = tripColour(f.person, trace.trip);
+            // Beyond this zoom the original road interpolation always uses
+            // 850 metres. Keep the exact same samples for repeated wide views.
+            const bool wide = moving && trace.fid && state.camera.dist * .012 >= 850.;
+            if (wide && trace.wide.empty() && !trace.points.empty()) {
+                trace.wide.push_back(trace.points.front());
+                for (size_t j = 1; j < trace.points.size(); ++j) {
+                    auto [a, b] = trace.points[j - 1];
+                    auto [x, y] = trace.points[j];
+                    int parts = clamp(int(ceil(hypot(x - a, y - b) * 111320. / 850.)), 1, 350);
+                    for (int k = 1; k < parts; ++k)
+                        trace.wide.emplace_back(lerp(a, x, double(k) / parts), lerp(b, y, double(k) / parts));
+                    trace.wide.push_back(trace.points[j]);
+                }
+            }
+            const auto& points = wide ? trace.wide : trace.points;
+            // Negative owners keep personal passages separate from voyage rows.
+            auto* levels = moving ? routeWaterPage(-1 - int(f.person), leg, points.size()) : nullptr;
             vector<array<float, 4>> marks;
             float phase = 0;
             // Opposing directions separate the shared corridor on screen only.
             const float shift = trace.shared && comparison ? 2.35f : 0.f;
-            bool connected = false;
-            float px = 0, py = 0;
-            auto sample = [&](double lon, double lat) {
+            bool connected = false, joinDash = false;
+            float px = 0, py = 0, dashX = 0, dashY = 0;
+            auto sample = [&](double lon, double lat, RouteWaterSample* level = nullptr) {
                 float x, y;
-                if (!gfx.camera.project(lon, lat, 0, x, y)) {
+                V3 q;
+                if (level) {
+                    if (level->lon != lon || level->lat != lat) {
+                        const double b = lat * Rad, l = lon * Rad;
+                        level->normal = {cos(b) * cos(l), cos(b) * sin(l), sin(b)};
+                        level->lon = lon;
+                        level->lat = lat;
+                        level->wet = -1;
+                    }
+                    const auto& n = level->normal;
+                    const double forward = cl * n.x + sl * n.y;
+                    q = {cl * n.y - sl * n.x, ca * n.z - sa * forward, sa * n.z + ca * forward};
+                }
+                if (!(level ? project(q, 0, x, y) : camera.project(lon, lat, 0, x, y))) {
                     connected = false;
                     return;
                 }
                 int wet = 0;
-                auto z = gfx.heightAt(lon, lat, -1, &wet);
+                auto z = routeHeight(lon, lat, level, wet);
                 if ((!trace.fid && wet != 1) || (trace.fid && wet == 1) ||
-                    !gfx.camera.project(lon, lat, z * state.gain, x, y)) {
+                    !(level ? project(q, z * state.gain, x, y) : camera.project(lon, lat, z * state.gain, x, y))) {
                     if (!trace.fid && wet != 1)
                         ++seaGaps;
                     connected = false;
@@ -197,31 +246,51 @@ void paintPersonRoutes() {
                             max(py, y) >= -4 && min(py, y) <= H + 4)
                             for (float t = -phase; t < d; t += 11.f) {
                                 float start = max(0.f, t), end = min(t + 6.5f, d);
-                                if (start < end)
+                                if (start >= end)
+                                    continue;
+                                // Coalesce adjacent pieces of one dash only after
+                                // every sample passed the original clipping tests.
+                                // Limit lateral deviation over 6.5 px to < 0.3 px.
+                                if (joinDash && start == 0 && dx * dashX + dy * dashY > .9991f) {
+                                    marks.back()[2] = a + dx * end;
+                                    marks.back()[3] = b + dy * end;
+                                } else {
                                     marks.push_back({a + dx * start, b + dy * start,
                                                      a + dx * end, b + dy * end});
+                                    dashX = dx;
+                                    dashY = dy;
+                                }
+                                joinDash = moving && !shift && end == d && t + 6.5f > d;
                             }
                         phase = fmodf(phase + d, 11.f);
-                    }
-                }
+                        if (phase >= 6.5f || phase <= 0)
+                            joinDash = false;
+                    } else
+                        joinDash = false;
+                } else
+                    joinDash = false;
                 px = x;
                 py = y;
                 connected = true;
             };
-            for (size_t j = 0; j < trace.points.size(); ++j) {
-                auto [x, y] = trace.points[j];
-                if (j && trace.fid) {
-                    auto [a, b] = trace.points[j - 1];
+            for (size_t j = 0; j < points.size(); ++j) {
+                if (moving && j % routeBlock == 0 && !routeBlockVisible(routeView, points, j)) {
+                    connected = false;
+                    j += routeBlock - 1;
+                    continue;
+                }
+                auto [x, y] = points[j];
+                if (j && trace.fid && !wide) {
+                    auto [a, b] = points[j - 1];
                     int parts = clamp(int(ceil(hypot(x - a, y - b) * 111320. /
                                                min(850., state.camera.dist * .012))), 1, 350);
                     for (int k = 1; k < parts; ++k)
                         sample(lerp(a, x, double(k) / parts), lerp(b, y, double(k) / parts));
                 }
-                sample(x, y);
+                sample(x, y, levels ? levels + j : nullptr);
             }
-            for (int pass : {0, 1})
-                for (auto [x, y, u, v] : marks)
-                    line(x, y, u, v, pass ? colour : 0x071d30, pass ? 1.95f : 3.8f, pass ? .97f : .8f);
+            routeStroke(marks, 0x071d30, 3.8f, .8f);
+            routeStroke(marks, colour, 1.95f, .97f);
             trailDashes += int(marks.size());
         }
     }

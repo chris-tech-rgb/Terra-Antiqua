@@ -17,11 +17,23 @@ void paintRoads() {
         return;
     }
     const float detail = roadDetail(state.camera.dist * .808 / max(1.f, H));
-    paintReferenceRoads(detail);
+    const RoadView roadView(gfx.camera);
+    paintReferenceRoads(detail, roadView);
     for (const auto& r : directory.roadParts) {
         auto period = roadTime(r.start, r.end, state.year, singleDateRoads, networkReference);
         if (period == RoadTime::Hidden || (state.material == State::Roads && state.documentedRoadsOnly() && r.style) ||
             (r.style == 2 && !networkHypotheses))
+            continue;
+        // Unlike the archive overlay these 27 detailed paths project at terrain
+        // height immediately. Pad generously for relief and vertical exaggeration.
+        Box bounds{180, 90, -180, -90};
+        for (auto [lon, lat] : r.path) {
+            bounds.w = min(bounds.w, lon);
+            bounds.e = max(bounds.e, lon);
+            bounds.s = min(bounds.s, lat);
+            bounds.n = max(bounds.n, lat);
+        }
+        if (!roadView.intersects(RoadSphere(bounds), 40000. * abs(state.gain)))
             continue;
         // Each piece retains its source vertices. Interpolation here subdivides
         // existing edges for clipping and terrain sampling, never between records.
@@ -145,6 +157,78 @@ static vector<SeaPoint> courseSamples(const vector<SeaPoint>& leg, double step) 
     return out;
 }
 #include "sea_ui.h"
+// Cache the terrain below dated channels only while navigating. Reapply the
+// current river page for dry samples. A change of terrain page, epoch or
+// study blend invalidates the levels before any route reuses them.
+struct RouteWaterState {
+    array<int, 10> scene{}, versions{};
+    array<double, 10> weights{};
+    array<int, 8> lakes{};
+    array<int, 3> relief{}, basin{};
+    bool operator==(const RouteWaterState&) const = default;
+} routeWaterState;
+struct RouteWaterSample {
+    double lon = 999, lat = 999, level = 0;
+    int wet = -1;
+    V3 normal;
+};
+map<pair<int, size_t>, vector<RouteWaterSample>> routeWater;
+RouteWaterSample* routeWaterPage(int owner, size_t leg, size_t count) {
+    RouteWaterState next;
+    next.scene = {state.year, state.variant, int(state.direct), gfx.area, gfx.scenario,
+                  gfx.seaAge, gfx.iceIdx, gfx.ridge, gfx.relief.side, gfx.basin.side};
+    next.lakes = gfx.lakeSlots;
+    next.relief = gfx.keyOf(gfx.relief);
+    next.basin = gfx.keyOf(gfx.basin);
+    for (size_t i = 0; i < gfx.studies.size(); ++i) {
+        next.versions[i] = gfx.studies[i].version;
+        next.weights[i] = gfx.studies[i].weight;
+    }
+    if (next != routeWaterState) {
+        routeWater.clear();
+        routeWaterState = next;
+    }
+    auto& page = routeWater[{owner, leg}];
+    page.resize(count);
+    return page.data();
+}
+double routeHeight(double lon, double lat, RouteWaterSample* sample, int& wet) {
+    if (!sample)
+        return gfx.heightAt(lon, lat, -1, &wet);
+    if (sample->wet < 0 || sample->lon != lon || sample->lat != lat) {
+        sample->lon = lon;
+        sample->lat = lat;
+        sample->level = gfx.heightAt(lon, lat, 0, &sample->wet);
+    }
+    wet = sample->wet;
+    double level = sample->level;
+    if (!wet)
+        gfx.dateSurface(lon, lat, level, wet);
+    return level;
+}
+// The first test for every sample is a projection at sea level. Cull a
+// whole block only if its enclosing sphere misses that frustum. Include the
+// preceding vertex so interpolated road samples are also inside the bound.
+static constexpr size_t routeBlock = 96;
+static bool routeBlockVisible(const RoadView& view, const vector<SeaPoint>& path, size_t begin) {
+    const size_t end = min(begin + routeBlock, path.size());
+    auto [w, s] = path[begin ? begin - 1 : 0];
+    double e = w, n = s;
+    for (size_t i = begin; i < end; ++i) {
+        w = min(w, path[i].first);
+        e = max(e, path[i].first);
+        s = min(s, path[i].second);
+        n = max(n, path[i].second);
+    }
+    return view.intersects(RoadSphere(Box{w, s, e, n}));
+}
+void routeStroke(const vector<array<float, 4>>& pieces, unsigned colour, float width, float alpha) {
+    if (pieces.empty())
+        return;
+    auto* brush = ink(colour, alpha);
+    for (auto [x, y, u, v] : pieces)
+        gfx.canvas->DrawLine(Point2F(x, y), Point2F(u, v), brush, width);
+}
 int courseEdges = 0;
 static constexpr auto courseTitle = L"Illustrative sailing course";
 void seaKeyLine(float x, float y, unsigned seaInk) {
@@ -156,7 +240,11 @@ void paintSeaLegs(const Sailing& trip, unsigned seaInk) {
     const auto tooltip = tr(courseTitle);
     // Split on a failed projection or nonmarine sample. Screen-space
     // dash spacing stays legible at every scale. No straight port leaders.
-    for (const auto& path : trip.paths) {
+    const bool moving = !printing && inMotion();
+    const RoadView routeView(gfx.camera);
+    for (size_t leg = 0; leg < trip.paths.size(); ++leg) {
+        const auto& path = trip.paths[leg];
+        auto* levels = moving ? routeWaterPage(trip.row, leg, path.size()) : nullptr;
         vector<pair<float, float>> screen;
         auto flush = [&]() {
             float length = 0;
@@ -201,16 +289,22 @@ void paintSeaLegs(const Sailing& trip, unsigned seaInk) {
             }
             courseEdges += int(strokes.size());
             for (int pass = 0; pass < 2; ++pass) {
-                auto stroke = [&](auto& pieces) {
-                    for (auto [x, y, u, v] : pieces)
-                        line(x, y, u, v, pass ? seaInk : 0x082c39, pass ? 1.85f : 3.8f, pass ? .98f : .76f);
+                auto stroke = [&](const auto& pieces) {
+                    routeStroke(pieces, pass ? seaInk : 0x082c39, pass ? 1.85f : 3.8f, pass ? .98f : .76f);
                 };
                 stroke(strokes);
                 stroke(chevrons);
             }
             screen.clear();
         };
-        for (auto [lon, lat] : path) {
+        for (size_t j = 0; j < path.size(); ++j) {
+            if (moving && j % routeBlock == 0 && !routeBlockVisible(routeView, path, j)) {
+                if (!screen.empty())
+                    flush();
+                j += routeBlock - 1;
+                continue;
+            }
+            auto [lon, lat] = path[j];
             float x, y;
             if (!gfx.camera.project(lon, lat, 0, x, y)) {
                 if (!screen.empty())
@@ -218,7 +312,7 @@ void paintSeaLegs(const Sailing& trip, unsigned seaInk) {
                 continue;
             }
             int wet = 0;
-            auto level = gfx.heightAt(lon, lat, -1, &wet);
+            auto level = routeHeight(lon, lat, levels ? levels + j : nullptr, wet);
             if (wet != 1 || !gfx.camera.project(lon, lat, level * state.gain, x, y)) {
                 if (!screen.empty())
                     flush();

@@ -3,6 +3,14 @@ struct BookRun {
     int target;
 };
 float articleTop = 0;
+// Cache only vertical advances for this article. A clipped paragraph needs no
+// layout, but visible link runs, targets and brushes must use the current frame.
+struct ParagraphMetrics {
+    int page = -1;
+    float width = 0, dpiScale = 0;
+    bool zh = false;
+    map<tuple<int, int, bool, Str>, float> advances;
+} paragraphMetrics;
 // Read the exact post-localization paragraph stream in the offline catalogue check.
 function<void(const Str&, const vector<BookRun>&, int, int, bool)> inspectParagraph;
 Str internal(int id, const Str& label) const {
@@ -14,6 +22,20 @@ void articleParagraph(const Str& raw, unsigned colour = 0xdce7eb, int size = 14,
                       bool prose = false) {
     if (raw.empty())
         return;
+    auto& cache = paragraphMetrics;
+    if (cache.page != pageState.id || cache.width != panelW || cache.dpiScale != scale || cache.zh != chinese)
+        cache = {pageState.id, panelW, scale, chinese, {}};
+    auto key = make_tuple(size, weight, prose, raw);
+    // Link resolution changes targets, never the displayed label. The exact
+    // localized source and prose flag therefore determine the measured text.
+    // Inspection callbacks still receive every paragraph, including clipped ones.
+    if (!inspectParagraph && !checkDisplay && (articleTop > clipBottom || articleTop < clipTop)) {
+        auto found = cache.advances.find(key);
+        if (found != cache.advances.end() && (articleTop > clipBottom || articleTop + found->second < clipTop)) {
+            articleTop += found->second;
+            return;
+        }
+    }
     vector<BookRun> spans;
     Str plain = prose ? Str{} : raw;
     auto links = prose ? directory.links.find(pageState.id) : directory.links.end();
@@ -76,7 +98,10 @@ void articleParagraph(const Str& raw, unsigned colour = 0xdce7eb, int size = 14,
     DWRITE_TEXT_METRICS m{};
     layout->GetMetrics(&m);
     float x = bookX() + 21, y = articleTop;
-    articleTop += ceilf(m.height) + 9;
+    const float advance = ceilf(m.height) + 9;
+    if (cache.advances.size() < 512 && raw.size() <= 8192)
+        cache.advances.try_emplace(std::move(key), advance);
+    articleTop += advance;
     if (y > clipBottom || articleTop < clipTop)
         return;
     ComPtr<ID2D1SolidColorBrush> accent;

@@ -73,6 +73,7 @@ void exportPng(const fs::path& file) {
     ensure(!file.empty() && _wcsicmp(file.extension().c_str(), L".png") == 0, "PNG file required");
     if (fs::exists(file))
         throw system_error(ERROR_FILE_EXISTS, system_category());
+    ui.endMotion();
     UI sheet = ui;
     sheet.printing = true;
     sheet.buttons.clear();
