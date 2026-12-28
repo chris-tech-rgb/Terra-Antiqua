@@ -52,7 +52,7 @@ void paintNames() {
         if (i < 0)
             return false;
         auto& e = items[i];
-        if (e.category == 30 || e.referenceName || !enabled(e.category))
+        if (e.directoryOnly() || e.referenceName || !enabled(e.category))
             return false;
         if (rank > maxRank && i != chosen)
             return false;

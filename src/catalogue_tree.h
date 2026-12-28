@@ -32,6 +32,7 @@ enum Facet {
     Straits,
     Isthmuses,
     Estuaries,
+    Subcontinents,
     FacetCount
 };
 static Str branchName(int id) {
@@ -46,6 +47,8 @@ static int branchParent(int id) {
 }
 static int parentOfFacet(int k) {
     switch (k) {
+    case Subcontinents:
+        return TerrainForms;
     case 2:
     case 3:
     case Waterfalls:
@@ -85,6 +88,10 @@ static int parentOfFacet(int k) {
     }
 }
 static Str facetName(int k) {
+    if (k == Subcontinents)
+        return tr(L"Subcontinents");
+    if (k == 2)
+        return tr(L"Lakes and lake basins");
     if (k == 30)
         return tr(L"Mainlands");
     if (k == 0)
@@ -131,6 +138,8 @@ static Str facetName(int k) {
 }
 static int facetOf(const Gazetteer::Entry& e) {
     const auto& id = e.key;
+    if (id == L"region-725")
+        return Subcontinents;
     if (e.category == 0 &&
         (id == L"marine-0" || id == L"marine-1" || id == L"marine-2" || id == L"marine-3" || id == L"marine-5"))
         return Oceans;
@@ -243,7 +252,7 @@ int currentBranch() const {
     return k >= 0 ? parentOfFacet(k) : pageState.branch;
 }
 static float listPitch(int category) {
-    return category == 30 || category == Oceans ? 50.f : 79.f;
+    return category == 30 || category == Subcontinents || category == Oceans ? 50.f : 79.f;
 }
 void moveUpDirectory() {
     PageState next;

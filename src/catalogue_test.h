@@ -191,6 +191,17 @@ void verifyCatalogue(fs::path root) {
                                              int(value.size()), nullptr, nullptr));
             return value;
         };
+        ofstream leads(root / (zh ? L"openings-zh.tsv" : L"openings-en.tsv"));
+        leads << "id\tcategory\ttitle\tfirst_paragraph\n";
+        auto utfLine = [](Str s) {
+            for (auto& c : s)
+                if (c == L'\r' || c == L'\n' || c == L'\t')
+                    c = L' ';
+            int size = WideCharToMultiByte(CP_UTF8, 0, s.data(), int(s.size()), nullptr, 0, nullptr, nullptr);
+            string line(size, 0);
+            WideCharToMultiByte(CP_UTF8, 0, s.data(), int(s.size()), line.data(), size, nullptr, nullptr);
+            return line;
+        };
         ofstream audit(root / (zh ? L"targets-zh.tsv" : L"targets-en.tsv"));
         audit << "id\tparagraphs\tlinks\ttargets\tunlinked_relations\n";
         for (int i : ui.alphabet) {
@@ -198,6 +209,10 @@ void verifyCatalogue(fs::path root) {
             auto prior = paragraphs, priorLinks = countLinks;
             ui.inspectParagraph = [&](const Str& s, const vector<UI::BookRun>& spans, int size, int weight) {
                 ++paragraphs;
+                if (paragraphs == prior + 1)
+                    leads << asKey(i) << "\t" << directory.all[i].category << "\t" << utfLine(s) << "\t";
+                if (paragraphs == prior + 2)
+                    leads << utfLine(s) << "\n";
                 if (s.find(L"[[") != Str::npos || s.find(L"]]") != Str::npos ||
                     s.find(wchar_t(0xfffd)) != Str::npos) {
                     ++missing;

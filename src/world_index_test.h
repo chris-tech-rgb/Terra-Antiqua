@@ -51,7 +51,12 @@ void verifyWorldIndex(fs::path root) {
         << ui.facetTotals[UI::Straits] << " straits and passages" << endl;
     for (auto& [index, reading] : directory.readings) {
         auto zh = Gazetteer::translatedKey(reading.prose);
-        ensure(!reading.references.empty() && !zh.empty() && Gazetteer::hasHan(zh),
+        auto& subject = directory.all[index];
+        bool portReference = subject.category == 15 && !directory.ports.at(subject.sourceRow)[15].empty() &&
+                             directory.ports.at(subject.sourceRow)[16].starts_with(L"http");
+        if ((reading.references.empty() && !portReference) || zh.empty() || !Gazetteer::hasHan(zh))
+            log << "Missing data at row " << index << endl;
+        ensure((!reading.references.empty() || portReference) && !zh.empty() && Gazetteer::hasHan(zh),
                "Missing reading or citation");
         auto targets = [&](const Str& text) {
             vector<int> ids;
@@ -155,11 +160,15 @@ void verifyWorldIndex(fs::path root) {
         checkCase(true, "All reviewed mainlands, oceans and straits found by both names");
         ui.bookAction(UI::BookClose);
         ui.action(UI::NamesAll);
+        auto catalogueOnly = mainlands;
+        catalogueOnly.push_back(directory.find(L"region-725"));
+        for (int i : catalogueOnly)
+            ensure(i >= 0 && directory.all[i].directoryOnly(), "Catalogue-only physical regions");
         for (double distance : {NearDistance, 76000., 320000., 3600000., 15000000.}) {
             state.camera = {30., 36., distance, 0, 0};
             state.camera.bound();
             capture();
-            for (int id : mainlands) {
+            for (int id : catalogueOnly) {
                 ensure(!contains(ui.eligible, id) && !contains(ui.labelled, id),
                        "Unexpected mainland on globe");
                 ensure(
@@ -167,7 +176,7 @@ void verifyWorldIndex(fs::path root) {
                     "Mainland is a name candidate");
             }
         }
-        checkCase(true, "All names, near through whole globe, no mainland candidates");
+        checkCase(true, "All names, near through whole globe, no mainland or subcontinent candidates");
         ui.action(UI::NamesNone);
         ui.nameBits = 2;
         for (int i : passages) {

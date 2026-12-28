@@ -9,7 +9,10 @@ struct Gazetteer {
         vector<int> testimony, works, related;
         bool referenceName = false, routed = false;
         vector<int> indexNames;
+        bool directoryOnly() const { return category == 30 || key == L"region-725"; }
         int shapes = 0;
+        int waterKind = 0, lakeHeight = -9999;
+        double lakeArea = 0;
         double west = 180., south = 90., east = -180., north = -90.;
     };
     struct Part {
@@ -189,6 +192,8 @@ struct Gazetteer {
     }
     static Str title(const Entry& e) {
         auto& name = (chinese || e.en.empty()) && !e.zh.empty() ? e.zh : e.en;
+        if (e.waterKind == 2 && name.starts_with(L"Unnamed "))
+            return tr(L"Unnamed water body") + L" · " + e.key;
         if (name.starts_with(L"Unnamed "))
             return tr(name) + L" · " + e.key;
         return name.empty() ? tr(L"Unnamed feature") + L" · " + e.key : localized(name);
@@ -265,6 +270,42 @@ struct Gazetteer {
     }
 #include "ocean_index.h"
 #include "physical_readings.h"
+    void lakeContext() {
+        auto path = readingRoot / L"reading-lakes.tsv";
+        if (!fs::exists(path))
+            return;
+        struct Fact {
+            int id;
+            double area;
+            int height, kind;
+        };
+        vector<Fact> pending;
+        try {
+            rows(path.wstring(), 6, [&](auto& a) {
+                int id = find(a[0]);
+                if (id < 0)
+                    return;
+                auto& e = all[id];
+                if (e.category != 2 || e.source != L"HL" || !e.key.starts_with(L"hydro-") ||
+                    abs(stod(a[1]) - e.x) > 1e-7 || abs(stod(a[2]) - e.y) > 1e-7)
+                    return;
+                double area = stod(a[3]);
+                int height = a[4].empty() ? -9999 : stoi(a[4]), kind = stoi(a[5]);
+                ensure(area > 0 && area < 500000 && (height == -9999 || (height > -500 && height < 9000)) &&
+                           kind >= 1 && kind <= 3,
+                       "Lake context range");
+                pending.push_back({id, area, height, kind});
+            });
+        } catch (const exception&) {
+            return;
+        }
+        for (auto& v : pending) {
+            auto& e = all[v.id];
+            e.lakeArea = v.area;
+            e.lakeHeight = v.height;
+            e.waterKind = v.kind;
+        }
+    }
     void load() {
         auto loadObject = [&](auto& a) {
             Entry e;
@@ -276,11 +317,18 @@ struct Gazetteer {
             e.zh = a[5];
             e.region = a[6];
             e.aliases = a[7];
+            // Do not substitute a region's political shorthand or one
+            // component plain for the physical whole in a base edition.
+            if (e.key == L"region-725" && e.en == L"Indian subcontinent" && e.aliases == L"INDIA")
+                e.aliases = L"South Asian subcontinent";
+            if (e.key == L"region-689" && e.en == L"Indo-Gangetic Plain" && e.aliases == L"GANGES PLAIN")
+                e.aliases.clear();
             e.source = a[8];
             add(std::move(e));
         };
         use(L"objects", 9, loadObject);
         physical = int(all.size());
+        lakeContext();
         if (physical) {
             ifstream f(researchRoot / L"objects.bin", ios::binary);
             unsigned h[5] = {};
@@ -413,6 +461,19 @@ struct Gazetteer {
             e.words += fold(a[2]) + L"|" + fold(a[3]) + L"|";
             indexNames.push_back(a);
         });
+        if (int subject = find(L"region-725"); subject >= 0) {
+            auto& entry = all[subject];
+            Str alias = L"South Asian subcontinent", local = translatedKey(alias);
+            if (entry.en == L"Indian subcontinent" && entry.aliases.starts_with(alias) && hasHan(local) &&
+                entry.aliases.find(local) != Str::npos &&
+                none_of(entry.indexNames.begin(), entry.indexNames.end(),
+                        [&](int n) { return indexNames[n][2] == alias; })) {
+                entry.indexNames.push_back(int(indexNames.size()));
+                indexNames.push_back(
+                    {entry.key, L"alias", alias, local, L"Yang et al. (2023)",
+                     L"https://www.anthropol.ac.cn/article/2023/1000-3193/1000-3193-42-03-398.shtml"});
+            }
+        }
         auto note = [&](auto& a) {
             int j = find(a[0]);
             ensure(j >= 0, "Unknown name reference");
@@ -539,6 +600,8 @@ struct Gazetteer {
                         py > p.n + dy * 1e6)
                         continue;
                     auto& e = all[p.row];
+                    if (e.directoryOnly())
+                        continue;
                     double d = 1.e30;
                     bool inside = false, prior = false;
                     double ux = 0, uy = 0, fx = 0, fy = 0;

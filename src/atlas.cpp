@@ -208,6 +208,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "chrome_test.h"
 #include "catalogue_test.h"
 #include "world_index_test.h"
+#include "reading_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -291,6 +292,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         }
         if (!localeText.empty() && fs::exists(interfaceLanguage))
             rows(interfaceLanguage.wstring(), 2, [](auto& a) { localeText[a[0]] = a[1]; });
+        loadReadingEdits(interfaceLanguage.parent_path());
         loadCatalog();
         ui.load();
         WNDCLASSW wc{};
@@ -319,7 +321,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         ui.loadTrace();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-world-index") != Str::npos)
+            if (Str(command).find(L"--verify-readings") != Str::npos)
+                verifyReadings(base / L"Readings");
+            else if (Str(command).find(L"--verify-world-index") != Str::npos)
                 verifyWorldIndex(base / L"WorldIndex");
             else if (Str(command).find(L"--verify-catalogue") != Str::npos)
                 verifyCatalogue(base / L"Catalogue");

@@ -1,0 +1,264 @@
+#pragma once
+// Windowless replay uses the same article layout, inputs and data as the desktop view.
+void verifyReadings(fs::path root) {
+    fs::create_directories(root);
+    ofstream log(root / L"checks.txt");
+    auto expect = [&](bool ok, const char* msg) {
+        log << (ok ? "PASS " : "FAIL ") << msg << endl;
+        ensure(ok, msg);
+    };
+    auto render = [&](Str name = L"") {
+        if (name.empty())
+            frame();
+        else
+            frame(root / (name + (chinese ? L"-zh.png" : L"-en.png")));
+        ensure(!ui.cueOverflow, "Reading cues exceeded the view");
+    };
+    auto window = [&](int w, int h, float dpi) {
+        ui.testDpi = dpi;
+        ensure(SetWindowPos(gfx.hwnd, nullptr, 0, 0, w, h, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOZORDER) != FALSE,
+               "Reading viewport");
+    };
+    vector<Str> keys = {L"reading-eurasia",
+                        L"reading-africa",
+                        L"reading-antarctica",
+                        L"reading-north-america",
+                        L"reading-south-america",
+                        L"reading-australia",
+                        L"region-725",
+                        L"region-689",
+                        L"region-693",
+                        L"region-716",
+                        L"marine-3",
+                        L"strait-bering",
+                        L"lake-465",
+                        L"hydro-61",
+                        L"river-3",
+                        L"river-24",
+                        L"region-718",
+                        L"region-633",
+                        L"ice-agassiz",
+                        L"seabed-69",
+                        L"seabed-1",
+                        L"plate-indian",
+                        L"port-ostia",
+                        L"work-lingqu",
+                        L"site-miletus",
+                        L"site-lakes51",
+                        L"site-hydro73",
+                        L"study-117.5-38.3--345",
+                        L"change-lop",
+                        L"basin-lop",
+                        L"region-840",
+                        L"region-705",
+                        L"region-848",
+                        L"region-508",
+                        L"region-643",
+                        L"region-466",
+                        L"region-802",
+                        L"river-111",
+                        L"region-714",
+                        L"region-614",
+                        L"site-chilika",
+                        L"region-704",
+                        L"region-504",
+                        L"region-88",
+                        L"region-682"};
+    for (bool zh : {false, true}) {
+        ui.changeLanguage(zh, false);
+        window(1366, 768, 1);
+        for (auto& k : keys) {
+            int i = directory.find(k);
+            ensure(i >= 0, "Missing reading sample");
+            ui.bookArticle(i);
+            ui.pageState.scroll = 0;
+            render(k);
+            ensure(ui.pageState.id == i, "Wrong article");
+        }
+        window(1000, 670, 1.5f);
+        for (auto k : {L"reading-antarctica", L"region-725", L"reading-eurasia", L"hydro-61", L"change-lop"}) {
+            ui.bookArticle(directory.find(k));
+            ui.pageState.scroll = 0;
+            render(Str(L"small-") + k);
+        }
+        expect(true, "Compact and regular article samples");
+    }
+
+    // Leave the earlier article captures intact. These paths use the drawer's real hit regions.
+    const auto initial = state;
+    const int india = directory.find(L"region-725"), eurasia = directory.find(L"reading-eurasia"),
+              himalayas = directory.find(L"region-716"), deccan = directory.find(L"region-693"),
+              plain = directory.find(L"region-689");
+    expect(min({india, eurasia, himalayas, deccan, plain}) >= 0, "Subcontinent and adjacent relief IDs");
+    const auto inDrawer = [&](int action) {
+        return find_if(ui.buttons.begin(), ui.buttons.end(), [&](const auto& b) {
+            return b.action == action && b.x >= ui.bookX() && b.w >= 4 && b.h >= 6;
+        });
+    };
+    auto scroll = [&](double steps) {
+        ui.wheel(int((ui.bookX() + ui.panelW / 2) * ui.scale), int((ui.bookY + ui.bookView / 2) * ui.scale),
+                 steps);
+        render();
+    };
+    auto click = [&](int action, Str file = L"") {
+        while (inDrawer(action) == ui.buttons.end() && ui.pageState.scroll < ui.bookMax) {
+            float before = ui.pageState.scroll;
+            scroll(-1);
+            ensure(ui.pageState.scroll > before, "Reading drawer did not scroll");
+        }
+        auto hit = inDrawer(action);
+        if (hit == ui.buttons.end()) {
+            log << "Missing drawer action " << action << " on page " << ui.pageState.id << endl;
+            throw runtime_error("Unreachable reading control");
+        }
+        int x = int((hit->x + hit->w / 2) * ui.scale), y = int((hit->y + hit->h / 2) * ui.scale);
+        ui.down(x, y, false);
+        ui.up(x, y);
+        render(file);
+    };
+    for (bool zh : {false, true}) {
+        log << (zh ? "zh-CN" : "English") << endl;
+        state = initial;
+        state.playing = false;
+        state.changeYear(-1);
+        window(1366, 768, 1);
+        ui.pageState = {};
+        ui.previousPages.clear();
+        ui.nextPages.clear();
+        ui.bookOpen = true;
+        ui.changeLanguage(zh, false);
+        render();
+        const auto pose = state.camera;
+        auto stable = [&] {
+            const auto& p = state.camera;
+            return p.x == pose.x && p.y == pose.y && p.dist == pose.dist && p.tilt == pose.tilt &&
+                   p.heading == pose.heading && state.material == initial.material &&
+                   state.march == initial.march;
+        };
+        click(UI::BookGroup + UI::Physical);
+        click(UI::BookGroup + UI::TerrainForms, L"subcontinent-folder");
+        expect(chinese == zh && ui.currentBranch() == UI::TerrainForms &&
+                   UI::branchParent(UI::TerrainForms) == UI::Physical &&
+                   (zh ? Gazetteer::hasHan(UI::facetName(UI::Subcontinents))
+                       : UI::facetName(UI::Subcontinents) == L"Subcontinents"),
+               "Localized Physical geography / Landforms / Subcontinents path");
+        click(UI::BookCategory + UI::Subcontinents, L"subcontinent-list");
+        expect(ui.pageState.category == UI::Subcontinents && ui.currentBranch() == UI::TerrainForms &&
+                   ui.bookRows.size() == size_t(ui.facetTotals[UI::Subcontinents]) &&
+                   count(ui.bookRows.begin(), ui.bookRows.end(), india) == 1 &&
+                   all_of(ui.bookRows.begin(), ui.bookRows.end(),
+                          [&](int id) { return ui.facets[id] == UI::Subcontinents; }),
+               "Indian subcontinent is reachable once from its own landform list");
+        click(UI::BookSearch);
+        const Str term = zh ? directory.all[india].zh : directory.all[india].en;
+        for (auto c : term)
+            ui.character(c);
+        render();
+        expect(ui.pageState.query == term && ui.bookRows == vector<int>{india},
+               "Title filters the subcontinent folder to the intended entry");
+        click(UI::BookEntry + india, L"subcontinent-open");
+        expect(ui.pageState.id == india && directory.all[india].directoryOnly() &&
+                   inDrawer(UI::BookLocate) == ui.buttons.end() &&
+                   inDrawer(UI::BookProfile) == ui.buttons.end(),
+               "No point or profile button for the directory-only subcontinent");
+        click(UI::BookBack);
+        expect(ui.pageState.query == term && ui.pageState.category == UI::Subcontinents &&
+                   ui.bookRows == vector<int>{india},
+               "Back restores the localized query and filtered folder");
+        click(UI::BookForward);
+        click(UI::BookEntry + eurasia, L"subcontinent-to-eurasia");
+        expect(ui.pageState.id == eurasia && state.year == -1 && stable(),
+               "The subcontinent links to Eurasia without moving the globe");
+        click(UI::BookEntry + india, L"eurasia-to-subcontinent");
+        expect(ui.pageState.id == india && state.year == -1 && stable(),
+               "Eurasia links back to the same subcontinent");
+        for (int id : {himalayas, plain, deccan}) {
+            click(UI::BookEntry + id);
+            ensure(ui.pageState.id == id && ui.currentBranch() == UI::TerrainForms &&
+                       ui.facets[id] != UI::Subcontinents && stable(),
+                   "Expected a separate mountain, plain or plateau entry");
+            click(UI::BookBack);
+            ensure(ui.pageState.id == india, "Return to subcontinent after each linked landform");
+        }
+        expect(true, "Himalayas, Indo-Gangetic Plain and Deccan Plateau links");
+
+        // Tall narrow windows can fit the entire subcontinent text. Use
+        // the longer parent article to test a genuine scroll on a short viewport.
+        click(UI::BookBack);
+        ensure(ui.pageState.id == eurasia, "Return to the longer parent article");
+        window(1366, 768, 1.5f);
+        render();
+        scroll(-1);
+        float saved = ui.pageState.scroll;
+        log << "Parent scroll " << saved << " / " << ui.bookMax << ", forward pages " << ui.nextPages.size()
+            << endl;
+        size_t back = ui.previousPages.size(), forward = ui.nextPages.size();
+        expect(saved > 0 && forward > 0, "A scrolled compact reading with forward history");
+        state.play();
+        state.tick(2.1 / state.rate());
+        render(L"subcontinent-playback");
+        expect(state.playing && state.year == 2 && stable() && ui.pageState.id == eurasia &&
+                   ui.pageState.scroll == saved && ui.previousPages.size() == back &&
+                   ui.nextPages.size() == forward,
+               "Playback across the era preserves the article, scroll and history");
+        click(UI::BookForward);
+        ensure(ui.pageState.id == india, "Forward reopens the linked subcontinent");
+        click(UI::BookBack);
+        expect(ui.pageState.id == eurasia && ui.pageState.scroll == saved && state.year == 2 && state.playing &&
+                   stable(),
+               "History restores a scrolled article at the new year with playback active");
+        state.play();
+        click(UI::BookForward);
+        click(UI::BookParent);
+        expect(ui.pageState.category == UI::Subcontinents && ui.nextPages.empty(),
+               "Up returns to the subcontinent list and starts a new history branch");
+        click(UI::BookAll);
+        auto lookup = [&](int id, const Str& q) {
+            ensure(!q.empty(), "Missing search term");
+            ui.bookAction(UI::BookClear);
+            for (auto c : q)
+                ui.character(c);
+            ensure(ui.pageState.category == -1 && ui.pageState.query == q &&
+                       count(ui.bookRows.begin(), ui.bookRows.end(), id) == 1,
+                   "A bilingual title or source alias failed to retrieve the indexed subject once");
+        };
+        for (int id : {india, himalayas, plain, deccan}) {
+            const auto& entry = directory.all[id];
+            ensure(Gazetteer::hasHan(entry.zh) && directory.readings.contains(id),
+                   "Missing Chinese relief title or reading");
+            lookup(id, entry.en);
+            lookup(id, entry.zh);
+        }
+        lookup(india, L"South Asian subcontinent");
+        auto alias = Gazetteer::translatedKey(L"South Asian subcontinent");
+        lookup(india, alias);
+        if (zh)
+            expect(directory.paired(directory.all[india], L"South Asian subcontinent") ==
+                       L"South Asian subcontinent · " + alias,
+                   "Subcontinent alias pairing");
+
+        lookup(plain, L"Indo-Gangetic Plain");
+        expect(state.year == 2 && stable(), "Bilingual title and alias search left the map unchanged");
+    }
+    size_t revisions = 0;
+    for (const auto& [table, byRow] : readingEdits)
+        for (const auto& [id, edits] : byRow)
+            for (const auto& edit : edits) {
+                ensure(edit.matches > 0, "Unmatched local revision. Check the source edition and field text.");
+                ++revisions;
+            }
+    log << revisions << " editorial fields matched" << endl;
+    if (fs::exists(readingRoot / L"reading-edits.tsv"))
+        expect(revisions > 0, "Local narrative changes were applied");
+    if (fs::exists(readingRoot / L"reading-lakes.tsv")) {
+        size_t lakes = 0;
+        for (auto& entry : directory.all)
+            if (entry.source == L"HL" && entry.key.starts_with(L"hydro-") && entry.category == 2) {
+                ensure(entry.lakeArea > 0 && entry.waterKind >= 1 && entry.waterKind <= 3,
+                       "Missing reference lake dimensions");
+                ++lakes;
+            }
+        log << lakes << " matched lake references" << endl;
+    }
+    state = initial;
+}

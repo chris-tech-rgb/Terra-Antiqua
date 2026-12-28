@@ -1,268 +1,356 @@
-// Physical context only. Each link resolves to a stable catalogue record.
+// Physical reference. A circulation pattern does not establish a dated flow or ice edge.
 void oceanReadings() {
     addReading(L"marine-0",
-               L"The [[seabed-1781:Lomonosov Ridge]] divides deep basins beneath the ice. Along the "
-               L"margins, the [[marine-46:Chukchi Sea]] shelf opens into much deeper water. Sea ice can "
-               L"cross this break without following it.",
-               L"WHOI, Edge of the Arctic Shelf",
-               L"https://www.whoi.edu/science/PO/arcticedge/arctic_west03/facts/facts_oceanography.html");
-    addReading(
-        L"marine-1",
-        L"An uninterrupted ocean belt surrounds [[reading-antarctica:Antarctica]]. The main current "
-        L"circles eastward. Near the southern tip of [[reading-south-america:South America]], part "
-        L"of the flow turns north into the [[marine-2:Atlantic]].",
+        L"The Arctic Ocean surrounds the North Pole between [[reading-eurasia:Eurasia]], "
+        L"[[reading-north-america:North America]] and [[region-707:Greenland]]. The "
+        L"[[seabed-1781:Lomonosov Ridge]] divides the deep interior. Beyond the "
+        L"[[marine-46:Chukchi Sea]] shelf, the [[strait-bering:Bering Strait]] opens to the "
+        L"[[marine-3:Pacific]].",
+        L"WHOI, Edge of the Arctic Shelf",
+        L"https://www.whoi.edu/science/PO/arcticedge/arctic_west03/facts/facts_oceanography.html");
+    addReading(L"marine-1",
+        L"The Southern Ocean encircles [[reading-antarctica:Antarctica]] and connects the "
+        L"[[marine-2:Atlantic Ocean]], [[marine-5:Indian Ocean]] and [[marine-3:Pacific Ocean]]."
+        L" The circumpolar current flows east without meeting a continental barrier. It passes "
+        L"through [[marine-57:Drake Passage]] south of [[reading-south-america:South America]].",
         L"NASA Earth Observatory, South Atlantic flow",
-        L"https://science.nasa.gov/earth/earth-observatory/beautiful-blooms-in-south-atlantic-ocean-5123/");
+        L"https://science.nasa.gov/earth/earth-observatory/"
+        L"beautiful-blooms-in-south-atlantic-ocean-5123/");
+    addReading(L"marine-1",
+        L"",
+        L"Australian Antarctic Program, Circumpolar exchange",
+        L"https://www.antarctica.gov.au/magazine/issue-4-spring-2002/feature2/"
+        L"the-southern-oceans-global-reach/");
     addReading(L"marine-2",
-               L"The [[seabed-1990:Mid-Atlantic Ridge]] runs nearly the length of the ocean. Along this "
-               L"submerged mountain chain, plates pull apart and new ocean floor forms. In a west-east "
-               L"section the crest rises between deep basins.",
-               L"USGS, Mid-Atlantic Ridge", L"https://pubs.usgs.gov/gip/dynamic/ridge.html");
+        L"The Atlantic Ocean extends from the [[marine-0:Arctic Ocean]] to the "
+        L"[[marine-1:Southern Ocean]]. The [[seabed-1990:Mid-Atlantic Ridge]] runs between deep "
+        L"basins to the east and west. Along this submarine mountain chain, plates move apart "
+        L"and new ocean crust forms.",
+        L"USGS, Mid-Atlantic Ridge",
+        L"https://pubs.usgs.gov/gip/dynamic/ridge.html");
+    addReading(L"marine-2",
+        L"",
+        L"NOAA, Atlantic extent",
+        L"https://oceanservice.noaa.gov/facts/atlantic.html");
     addReading(L"marine-3",
-               L"In the western basin, the [[seabed-1870:Mariana Trench]] contains the deepest known part "
-               L"of the ocean. [[seabed-563:Challenger Deep]] lies near its southern end. The narrowest "
-               L"depressions may be deeper than the relief grid shows.",
-               L"NOAA, Pacific depths", L"https://oceanservice.noaa.gov/facts/oceandepth.html");
+        L"The Pacific Ocean, the largest and deepest ocean basin, stretches from the shores of "
+        L"[[reading-eurasia:Eurasia]] and [[reading-australia:Australia]] to "
+        L"[[reading-north-america:North America]] and [[reading-south-america:South America]]. "
+        L"Its deepest known point, [[seabed-563:Challenger Deep]], lies near the southern end of"
+        L" the [[seabed-1870:Mariana Trench]] in the west.",
+        L"NOAA, Pacific depths",
+        L"https://oceanservice.noaa.gov/facts/oceandepth.html");
+    addReading(L"marine-3",
+        L"",
+        L"NOAA Ocean Exploration, Pacific basin",
+        L"https://oceanexplorer.noaa.gov/ocean-fact/pacific-size/");
     addReading(L"marine-5",
-               L"Monsoon winds reverse much of the surface circulation in the north. In northern summer, "
-               L"winds draw deeper water to the surface in the western [[marine-13:Arabian Sea]]. Both "
-               L"that sea and the [[marine-11:Bay of Bengal]] have oxygen-poor layers below the surface.",
-               L"WHOI, Introduction to the Indian Ocean",
-               L"https://www.whoi.edu/introduction-to-the-indian-ocean/");
+        L"The Indian Ocean lies between [[reading-africa:Africa]] and "
+        L"[[reading-australia:Australia]], with [[reading-eurasia:Eurasia]] to the north. Its "
+        L"northern arms are the [[marine-13:Arabian Sea]] and the [[marine-11:Bay of Bengal]]. "
+        L"As the monsoon winds turn, many surface currents in these waters reverse direction.",
+        L"WHOI, Introduction to the Indian Ocean",
+        L"https://www.whoi.edu/introduction-to-the-indian-ocean/");
     addReading(L"marine-57",
-               L"Between [[reading-south-america:South America]] and the [[region-772:Antarctic "
-               L"Peninsula]], this broad gap joins the southeastern [[marine-3:Pacific]] to the "
-               L"southwestern [[marine-2:Atlantic]]. Submerged ridges and basins interrupt the crossing "
-               L"even where there are no islands.",
-               L"Drake Passage bathymetry, Journal of Maps", L"https://doi.org/10.1080/17445647.2018.1543618");
-    addReading(
-        L"marine-24",
-        L"The western side retains much of the summer sea ice around "
-        L"[[reading-antarctica:Antarctica]]. In winter the pack reaches much farther north on the "
-        L"eastern side. These are seasonal tendencies. The ancient ice edge is unresolved.",
+        L"Drake Passage is a broad ocean gateway between the southern tip of "
+        L"[[reading-south-america:South America]] and the [[region-772:Antarctic Peninsula]]. It"
+        L" links the southeastern [[marine-3:Pacific]] to the southwestern "
+        L"[[marine-2:Atlantic]]. Below the open water, submarine ridges separate deep basins.",
+        L"Drake Passage bathymetry, Journal of Maps",
+        L"https://doi.org/10.1080/17445647.2018.1543618");
+    addReading(L"marine-24",
+        L"The Weddell Sea is an embayment of the [[marine-1:Southern Ocean]] on the coast of "
+        L"[[reading-antarctica:Antarctica]], east of the [[region-772:Antarctic Peninsula]]. "
+        L"Modern observations show extensive summer pack ice in the west. In winter the eastern "
+        L"ice edge reaches far to the north. Its ancient position is uncertain.",
         L"Australian Antarctic Program, Sea ice distribution",
-        L"https://www.antarctica.gov.au/about-antarctica/weather-and-climate/climate-change/sea-ice/sea-ice/");
-    addReading(
-        L"marine-302",
-        L"Sea ice retreats far in southern summer, but some often persists in the southeast. "
-        L"Elsewhere around [[reading-antarctica:Antarctica]], including the western "
-        L"[[marine-24:Weddell Sea]], summer ice can survive much farther from shore. The pattern "
-        L"varies between years.",
+        L"https://www.antarctica.gov.au/about-antarctica/weather-and-climate/climate-change/"
+        L"sea-ice/sea-ice/");
+    addReading(L"marine-302",
+        L"The Ross Sea is a broad embayment on the [[marine-3:Pacific]] side of "
+        L"[[reading-antarctica:Antarctica]]. In modern southern summers the sea ice retreats, "
+        L"often leaving patches in the southeast. Across the continent, summer ice in the "
+        L"[[marine-24:Weddell Sea]] tends to persist on the western side.",
         L"Australian Antarctic Program, Sea ice distribution",
-        L"https://www.antarctica.gov.au/about-antarctica/weather-and-climate/climate-change/sea-ice/sea-ice/");
-    addReading(
-        L"marine-46",
-        L"A broad shallow shelf extends north from the [[strait-bering:Bering Strait]] to the deep "
-        L"[[marine-0:Arctic "
-        L"Ocean]]. Much of the water that crosses this shelf leaves it through submarine canyons on "
-        L"opposite sides.",
+        L"https://www.antarctica.gov.au/about-antarctica/weather-and-climate/climate-change/"
+        L"sea-ice/sea-ice/");
+    addReading(L"marine-46",
+        L"The Chukchi Sea is a shallow shelf sea on the [[marine-0:Arctic Ocean]] side of the "
+        L"[[strait-bering:Bering Strait]]. Water from the [[marine-111:Bering Sea]] spreads "
+        L"north over the shelf. Submarine canyons along its eastern and western edges carry much"
+        L" of this water into deeper basins.",
         L"NOAA PMEL, Chukchi shelf flow",
-        L"https://www.pmel.noaa.gov/news-and-media/highlights/flow-patterns-eastern-chukchi-sea-2010-2015");
+        L"https://www.pmel.noaa.gov/news-and-media/highlights/"
+        L"flow-patterns-eastern-chukchi-sea-2010-2015");
     addReading(L"marine-214",
-               L"Between [[region-707:Greenland]] and [[region-656:Iceland]], a submerged sill controls "
-               L"the deep passage. Dense northern water spills over the sill toward the "
-               L"[[marine-2:Atlantic]] and descends the slope.",
-               L"Harden et al. (2016), overflow observations",
-               L"https://rpickart.whoi.edu/wp-content/uploads/sites/53/2016/05/harden_etal_2016_dsr.pdf");
+        L"Denmark Strait separates [[region-707:Greenland]] from [[region-656:Iceland]] at the "
+        L"northern edge of the [[marine-2:Atlantic]]. A ridge crosses the seabed here. Cold, "
+        L"dense water spilling south over this sill descends the slope into the deep ocean.",
+        L"Harden et al. (2016), overflow observations",
+        L"https://rpickart.whoi.edu/wp-content/uploads/sites/53/2016/05/harden_etal_2016_dsr.pdf");
     addReading(L"marine-7",
-               L"Surface water leaves through the [[marine-192:Bosporus]] toward the [[marine-211:Sea of "
-               L"Marmara]]. Saltier water enters below it. This narrow ocean connection allows the sea to "
-               L"keep a much fresher surface layer than the [[marine-301:Mediterranean]].",
-               L"Ocean Science (2018), strait circulation, section 1",
-               L"https://os.copernicus.org/articles/14/999/2018/");
+        L"The Black Sea is a nearly enclosed basin north of [[region-705:Anatolia]]. Its route "
+        L"to the [[marine-301:Mediterranean]] leads through the [[marine-192:Bosporus]] into the"
+        L" [[marine-211:Sea of Marmara]]. Less saline water flows out near the surface while "
+        L"saltier water enters below.",
+        L"Ocean Science (2018), strait circulation, section 1",
+        L"https://os.copernicus.org/articles/14/999/2018/");
     addReading(L"marine-192",
-               L"This narrow channel is the only marine outlet of the [[marine-7:Black Sea]]. Near the "
-               L"surface, less salty water flows toward the [[marine-211:Sea of Marmara]]. A denser return "
-               L"flow passes beneath it.",
-               L"Ocean Science (2018), strait circulation, section 1",
-               L"https://os.copernicus.org/articles/14/999/2018/");
+        L"The Bosporus is the narrow strait linking the [[marine-7:Black Sea]] in the north with"
+        L" the [[marine-211:Sea of Marmara]] in the south. Surface water usually flows south "
+        L"over a denser northward current. Strong southerly storms can briefly reverse the "
+        L"surface flow.",
+        L"Ocean Science (2018), strait circulation, section 1",
+        L"https://os.copernicus.org/articles/14/999/2018/");
     addReading(L"marine-211",
-               L"Three deep basins separated by sills lie between the shallow [[marine-192:Bosporus]] and "
-               L"[[marine-210:Dardanelles]]. The continental shelf is wider on the south side than on the "
-               L"north.",
-               L"Ocean Science (2018), strait circulation, section 1",
-               L"https://os.copernicus.org/articles/14/999/2018/");
+        L"The Sea of Marmara is an inland sea between the [[marine-192:Bosporus]] and the "
+        L"[[marine-210:Dardanelles]]. Its three deep basins lie in an east–west row, separated "
+        L"by shallow sills. The continental shelf is broad along the southern shore and narrow "
+        L"in the north.",
+        L"Ocean Science (2018), strait circulation, section 1",
+        L"https://os.copernicus.org/articles/14/999/2018/");
     addReading(L"marine-210",
-               L"At the southwest end of the [[marine-211:Sea of Marmara]], this channel opens into the "
-               L"[[marine-100:Aegean]]. Water of [[marine-7:Black Sea]] origin passes out near the "
-               L"surface. More saline water enters below.",
-               L"Ocean Science (2018), strait circulation, section 1",
-               L"https://os.copernicus.org/articles/14/999/2018/");
+        L"The Dardanelles form the southwestern outlet of the [[marine-211:Sea of Marmara]] into"
+        L" the [[marine-100:Aegean Sea]]. Surface water from the [[marine-7:Black Sea]] leaves "
+        L"through this narrow strait above an inflow of saltier water.",
+        L"Ocean Science (2018), strait circulation, section 1",
+        L"https://os.copernicus.org/articles/14/999/2018/");
     addReading(L"marine-100",
-               L"The [[marine-210:Dardanelles]] open into the northern Aegean. A less saline surface layer "
-               L"reaches this opening after crossing the [[marine-211:Sea of Marmara]] from the "
-               L"[[marine-7:Black Sea]]. Below it seawater moves in the opposite direction.",
-               L"Ocean Science (2018), strait circulation, section 1",
-               L"https://os.copernicus.org/articles/14/999/2018/");
+        L"The Aegean Sea lies between the [[region-697:Balkans]] and [[region-705:Anatolia]] in "
+        L"the eastern [[marine-301:Mediterranean]]. In the northeast, the "
+        L"[[marine-210:Dardanelles]] bring in less saline surface water from the "
+        L"[[marine-7:Black Sea]] by way of the [[marine-211:Sea of Marmara]].",
+        L"Ocean Science (2018), strait circulation, section 1",
+        L"https://os.copernicus.org/articles/14/999/2018/");
+    addReading(L"marine-100",
+        L"",
+        L"NASA MODIS, Aegean basin",
+        L"https://modis.gsfc.nasa.gov/gallery/individual.php?db_date=2017-07-04");
     addReading(L"marine-97",
-               L"The [[marine-2:Atlantic]] supplies less salty surface water to the "
-               L"[[marine-301:Mediterranean]]. Denser, saltier water moves west below it. Waves can form "
-               L"along the interface between these layers, far below the sea surface.",
-               L"NASA Earth Observatory, Solitons at Gibraltar",
-               L"https://eol.jsc.nasa.gov/Collections/EarthObservatory/articles/SolitonsStraitofGibraltar.htm");
+        L"The Strait of Gibraltar lies between the [[region-732:Iberian Peninsula]] and "
+        L"[[reading-africa:mainland Africa]]. It connects the [[marine-2:Atlantic]] to the "
+        L"[[marine-301:Mediterranean]]. Fresher water flows east over saltier water moving west."
+        L" Waves form where the layers meet, well below the surface.",
+        L"NASA Earth Observatory, Solitons at Gibraltar",
+        L"https://eol.jsc.nasa.gov/Collections/EarthObservatory/articles/"
+        L"SolitonsStraitofGibraltar.htm");
     addReading(L"marine-301",
-               L"The western end narrows to the [[marine-97:Strait of Gibraltar]]. Water from the "
-               L"[[marine-2:Atlantic]] enters near the surface. The deeper outflow carries salt back "
-               L"through the same opening.",
-               L"NASA Earth Observatory, Solitons at Gibraltar",
-               L"https://eol.jsc.nasa.gov/Collections/EarthObservatory/articles/SolitonsStraitofGibraltar.htm");
+        L"The Mediterranean Sea extends eastward between [[reading-eurasia:Eurasia]] and "
+        L"[[reading-africa:Africa]] from the narrow [[marine-97:Strait of Gibraltar]]. Water "
+        L"from the [[marine-2:Atlantic]] enters through the upper part of the strait. Denser "
+        L"Mediterranean water carries salt back west along the bottom.",
+        L"NASA Earth Observatory, Solitons at Gibraltar",
+        L"https://eol.jsc.nasa.gov/Collections/EarthObservatory/articles/"
+        L"SolitonsStraitofGibraltar.htm");
     addReading(L"marine-22",
-               L"Evaporation exceeds rainfall. Salty water leaves at depth through "
-               L"[[marine-193:Bab-el-Mandeb]] and mixes with less saline water in the [[marine-59:Gulf of "
-               L"Aden]] before spreading into the [[marine-5:Indian Ocean]].",
-               L"Yao et al. (2014), Red Sea exchange", L"https://doi.org/10.1002/2013JC009004");
+        L"The Red Sea is a long, narrow arm of the [[marine-5:Indian Ocean]] between "
+        L"[[reading-africa:Africa]] and the [[region-728:Arabian Peninsula]]. Evaporation "
+        L"exceeds rainfall, concentrating salt in the basin. Dense water escapes south through "
+        L"[[marine-193:Bab-el-Mandeb]] into the [[marine-59:Gulf of Aden]].",
+        L"Yao et al. (2014), Red Sea exchange",
+        L"https://doi.org/10.1002/2013JC009004");
     addReading(L"marine-193",
-               L"At the southern end of the [[marine-22:Red Sea]], water exchange with the "
-               L"[[marine-59:Gulf of Aden]] changes with the monsoon. During northern summer, water from "
-               L"the gulf can enter at intermediate depths while saltier water leaves below it.",
-               L"Yao et al. (2014), Red Sea exchange", L"https://doi.org/10.1002/2013JC009004");
+        L"Bab-el-Mandeb is the strait linking the southern [[marine-22:Red Sea]] to the "
+        L"[[marine-59:Gulf of Aden]]. The monsoon changes how the water layers move. In northern"
+        L" summer, water from the gulf can enter at mid-depth while saltier water flows out "
+        L"beneath it.",
+        L"Yao et al. (2014), Red Sea exchange",
+        L"https://doi.org/10.1002/2013JC009004");
     addReading(L"marine-59",
-               L"Dense water emerging from the [[marine-22:Red Sea]] through [[marine-193:Bab-el-Mandeb]] "
-               L"mixes with surrounding water here. Its salinity signal continues below the surface into "
-               L"the [[marine-5:Indian Ocean]].",
-               L"Yao et al. (2014), Red Sea exchange", L"https://doi.org/10.1002/2013JC009004");
-    addReading(
-        L"marine-212",
-        L"The Strait of Tiran narrows the entrance from the [[marine-22:Red Sea]]. A central island "
-        L"and uneven seabed divide the mouth into channels of very different depths.",
+        L"The Gulf of Aden lies between the [[region-728:Arabian Peninsula]] and the "
+        L"[[region-696:Horn of Africa]] and opens east into the [[marine-13:Arabian Sea]]. Salty"
+        L" water entering from the [[marine-22:Red Sea]] through [[marine-193:Bab-el-Mandeb]] "
+        L"mixes with gulf water, forming a layer that extends into the [[marine-5:Indian "
+        L"Ocean]].",
+        L"Yao et al. (2014), Red Sea exchange",
+        L"https://doi.org/10.1002/2013JC009004");
+    addReading(L"marine-212",
+        L"The Gulf of Aqaba is the northeastern arm of the [[marine-22:Red Sea]]. At its "
+        L"southern entrance, the island of Tiran and the uneven seabed divide the Strait of "
+        L"Tiran into channels of very different depths.",
         L"NASA Earth Observatory, Strait of Tiran",
-        L"https://science.nasa.gov/earth/earth-observatory/strait-of-tiran-red-sea-and-gulf-of-aqaba-81772/");
+        L"https://science.nasa.gov/earth/earth-observatory/"
+        L"strait-of-tiran-red-sea-and-gulf-of-aqaba-81772/");
     addReading(L"marine-38",
-               L"On this continental shelf, sandbanks and tidal flats flank major estuaries. The basin "
-               L"opens northward to the [[marine-2:Atlantic]] and southwestward through the "
-               L"[[marine-69:English Channel]]. To the east, narrow passages lead into the "
-               L"[[marine-36:Baltic Sea]].",
-               L"OSPAR, Greater North Sea", L"https://www.ospar.org/convention/the-north-east-atlantic/ii");
-    addReading(
-        L"marine-69",
-        L"This southwestern approach to the [[marine-38:North Sea]] runs along the continental "
-        L"shelf. Water can also enter the [[marine-38:North Sea]] from the [[marine-2:Atlantic]] around the "
-        L"northern end of [[region-655:Great Britain]].",
-        L"OSPAR, Greater North Sea", L"https://www.ospar.org/convention/the-north-east-atlantic/ii");
+        L"The North Sea occupies the continental shelf east of [[region-655:Great Britain]]. It "
+        L"opens to the [[marine-2:Atlantic]] in the north and through the [[marine-69:English "
+        L"Channel]] in the southwest. Shallow passages to the east lead to the "
+        L"[[marine-36:Baltic Sea]]. Sandbanks and tidal flats fringe the southern shores.",
+        L"OSPAR, Greater North Sea",
+        L"https://www.ospar.org/convention/the-north-east-atlantic/ii");
+    addReading(L"marine-69",
+        L"The English Channel separates [[region-655:Great Britain]] from the "
+        L"[[reading-eurasia:Eurasian mainland]]. Its broad western mouth faces the "
+        L"[[marine-2:Atlantic]]. In the northeast, it narrows at the [[strait-dover:Strait of "
+        L"Dover]] before opening into the [[marine-38:North Sea]].",
+        L"OSPAR, Greater North Sea",
+        L"https://www.ospar.org/convention/the-north-east-atlantic/ii");
     addReading(L"marine-36",
-               L"Many rivers supply fresh water. Storms can drive saltier water in from the "
-               L"[[marine-38:North Sea]], where it sinks beneath the fresher layer. Surface salinity "
-               L"generally decreases toward the north and east.",
-               L"HELCOM, Baltic Sea water exchange",
-               L"https://stateofthebalticsea.helcom.fi/overview/about-the-baltic-sea/");
+        L"The Baltic Sea is a nearly enclosed sea in northern Europe. Its narrow western "
+        L"passages restrict exchange with the [[marine-38:North Sea]]. River water keeps the "
+        L"surface relatively fresh, while pulses of saltier seawater sink into the deeper "
+        L"basins.",
+        L"HELCOM, Baltic Sea water exchange",
+        L"https://stateofthebalticsea.helcom.fi/overview/about-the-baltic-sea/");
     addReading(L"marine-169",
-               L"Tidal inlets cut between barrier islands. In one surveyed inlet, a deep channel carries "
-               L"water between the [[marine-38:North Sea]] and a much shallower back-barrier basin. The "
-               L"positions of channels and shoals can change.",
-               L"Ocean Science (2019), tidal channels", L"https://os.copernicus.org/articles/15/1761/2019/");
+        L"The Wadden Sea is a belt of tidal flats and channels along the southeastern "
+        L"[[marine-38:North Sea]]. Behind a chain of barrier islands, broad shallow basins fill "
+        L"and drain through deep inlets with each tide. The channels can shift as sand moves.",
+        L"Ocean Science (2019), tidal channels",
+        L"https://os.copernicus.org/articles/15/1761/2019/");
     addReading(L"marine-19",
-               L"Although called a sea, this is an inland lake. The [[river-68:Volga]], its largest "
-               L"inflow, reaches the shallow northern end. A small change in water level can move the "
-               L"shoreline farther across these flats than along the steep southern margins.",
-               L"NASA Earth Observatory, Caspian Sea",
-               L"https://science.nasa.gov/earth/earth-observatory/caspian-sea-44253/");
+        L"The Caspian Sea is a large inland lake in western [[reading-eurasia:Eurasia]]. The "
+        L"[[river-68:Volga]], its largest tributary, enters the shallow north. The floor deepens"
+        L" southward. A small change in lake level can shift the shoreline a long way over the "
+        L"northern flats.",
+        L"NASA Earth Observatory, Caspian Sea",
+        L"https://science.nasa.gov/earth/earth-observatory/caspian-sea-44253/");
     addReading(L"marine-15",
-               L"A major outlet lies between the [[region-596:Yucatan Peninsula]] and [[region-398:Cuba]]. "
-               L"Warm water passes north through the [[marine-110:Yucatán Channel]] into the "
-               L"[[marine-16:Gulf of Mexico]].",
-               L"NOAA, Loop Current", L"https://oceanservice.noaa.gov/facts/loopcurrent.html");
+        L"The Caribbean Sea lies south of the [[region-1004:Greater Antilles]] in the western "
+        L"[[marine-2:Atlantic]]. Its northwestern outlet, the [[marine-110:Yucatán Channel]], "
+        L"carries warm water between the [[region-596:Yucatan Peninsula]] and "
+        L"[[region-398:Cuba]] into the [[marine-16:Gulf of Mexico]].",
+        L"NOAA, Loop Current",
+        L"https://oceanservice.noaa.gov/facts/loopcurrent.html");
     addReading(L"marine-16",
-               L"Water from the [[marine-15:Caribbean Sea]] enters through the [[marine-110:Yucatán "
-               L"Channel]]. It can turn east almost immediately or loop far to the north before leaving "
-               L"through the [[marine-74:Florida Strait]].",
-               L"NOAA, Loop Current", L"https://oceanservice.noaa.gov/facts/loopcurrent.html");
+        L"The Gulf of Mexico is a broad basin south of [[reading-north-america:mainland North "
+        L"America]]. Warm water enters from the [[marine-15:Caribbean Sea]] through the "
+        L"[[marine-110:Yucatán Channel]]. Its path can loop far north or turn almost immediately"
+        L" toward the eastern outlet at the [[marine-74:Florida Strait]].",
+        L"NOAA, Loop Current",
+        L"https://oceanservice.noaa.gov/facts/loopcurrent.html");
     addReading(L"marine-110",
-               L"Between the [[region-596:Yucatan Peninsula]] and [[region-398:Cuba]], this passage feeds "
-               L"the [[marine-16:Gulf of Mexico]] from the [[marine-15:Caribbean Sea]]. The return to the "
-               L"open ocean is farther east through the [[marine-74:Florida Strait]].",
-               L"NOAA, Loop Current", L"https://oceanservice.noaa.gov/facts/loopcurrent.html");
+        L"The Yucatán Channel is the passage between the [[region-596:Yucatan Peninsula]] and "
+        L"[[region-398:Cuba]]. Warm water from the [[marine-15:Caribbean Sea]] flows north into "
+        L"the [[marine-16:Gulf of Mexico]] here. It returns to the open ocean farther east "
+        L"through the [[marine-74:Florida Strait]].",
+        L"NOAA, Loop Current",
+        L"https://oceanservice.noaa.gov/facts/loopcurrent.html");
     addReading(L"marine-74",
-               L"Warm water leaving the [[marine-16:Gulf of Mexico]] turns north along the coast into the "
-               L"[[marine-2:Atlantic]]. Much of it entered the gulf on the opposite side of "
-               L"[[region-398:Cuba]], through the [[marine-110:Yucatán Channel]].",
-               L"NOAA, Loop Current", L"https://oceanservice.noaa.gov/facts/loopcurrent.html");
+        L"The Florida Strait runs north of [[region-398:Cuba]] between the [[marine-16:Gulf of "
+        L"Mexico]] and the [[marine-2:Atlantic]]. Warm water that entered the gulf through the "
+        L"[[marine-110:Yucatán Channel]] turns east through this strait and then north along the"
+        L" coast.",
+        L"NOAA, Loop Current",
+        L"https://oceanservice.noaa.gov/facts/loopcurrent.html");
     addReading(L"marine-178",
-               L"A winding channel separates [[region-518:Tierra del Fuego]] from mainland "
-               L"[[reading-south-america:South America]]. It connects the [[marine-2:Atlantic]] in the "
-               L"east with the [[marine-3:Pacific]] in the west.",
-               L"NASA MODIS, Strait of Magellan",
-               L"https://modis.gsfc.nasa.gov/gallery/individual.php?db_date=2018-10-22");
+        L"The Strait of Magellan winds between [[reading-south-america:mainland South America]] "
+        L"and [[region-518:Tierra del Fuego]]. It links the [[marine-2:Atlantic]] in the east "
+        L"with the [[marine-3:Pacific]] in the west, north of the open waters of "
+        L"[[marine-57:Drake Passage]].",
+        L"NASA MODIS, Strait of Magellan",
+        L"https://modis.gsfc.nasa.gov/gallery/individual.php?db_date=2018-10-22");
     addReading(L"marine-33",
-               L"This part of the [[marine-5:Indian Ocean]] separates [[region-708:Madagascar]] from "
-               L"[[reading-africa:mainland Africa]]. On the island side, rivers converge in broad "
-               L"estuaries before entering the channel.",
-               L"ESA, Madagascar and its estuaries",
-               L"https://www.esa.int/ESA_Multimedia/Images/2024/05/Earth_from_Space_Madagascar_jellyfish");
+        L"The Mozambique Channel is the arm of the western [[marine-5:Indian Ocean]] between "
+        L"[[region-708:Madagascar]] and [[reading-africa:mainland Africa]]. On the northwest "
+        L"coast of the island, two rivers meet in a broad bay where sediment spreads into the "
+        L"channel.",
+        L"ESA, Madagascar and its estuaries",
+        L"https://www.esa.int/ESA_Multimedia/Images/2024/05/Earth_from_Space_Madagascar_jellyfish");
     addReading(L"marine-25",
-               L"The gulf narrows toward its only marine opening, the [[strait-hormuz:Strait of Hormuz]]. "
-               L"Beyond the strait "
-               L"lies the [[marine-60:Gulf of Oman]], the next stretch of water on the way to the "
-               L"[[marine-13:Arabian Sea]].",
-               L"NASA, Strait of Hormuz",
-               L"https://www.nasa.gov/image-article/strait-of-hormuz-connects-gulf-of-oman-with-persian-gulf/");
+        L"The Persian Gulf is a shallow, elongated basin northeast of the [[region-728:Arabian "
+        L"Peninsula]]. Its only connection to the open ocean runs through the "
+        L"[[strait-hormuz:Strait of Hormuz]], then across the [[marine-60:Gulf of Oman]] to the "
+        L"[[marine-13:Arabian Sea]].",
+        L"NASA, Strait of Hormuz",
+        L"https://www.nasa.gov/image-article/strait-of-hormuz-connects-gulf-of-oman-with-persian-g"
+        L"ulf/");
     addReading(L"marine-60",
-               L"The gulf widens from the [[strait-hormuz:Strait of Hormuz]] into the [[marine-13:Arabian "
-               L"Sea]]. At its "
-               L"narrow end the strait leads into the more enclosed [[marine-25:Persian Gulf]].",
-               L"NASA Earth Observatory, Gulf of Oman",
-               L"https://science.nasa.gov/earth/earth-observatory/a-swirl-of-a-day-for-phytoplankton-154086/");
+        L"The Gulf of Oman is a funnel-shaped inlet of the [[marine-13:Arabian Sea]]. Its broad "
+        L"mouth faces southeast. The narrow northwestern end leads through the "
+        L"[[strait-hormuz:Strait of Hormuz]] into the much more enclosed [[marine-25:Persian "
+        L"Gulf]].",
+        L"NASA Earth Observatory, Gulf of Oman",
+        L"https://science.nasa.gov/earth/earth-observatory/"
+        L"a-swirl-of-a-day-for-phytoplankton-154086/");
     addReading(L"marine-13",
-               L"In this northwestern part of the [[marine-5:Indian Ocean]], summer monsoon winds bring "
-               L"deeper water to the surface in the west. Beneath the productive surface layer, the "
-               L"breakdown of sinking organic matter consumes oxygen.",
-               L"WHOI, Introduction to the Indian Ocean",
-               L"https://www.whoi.edu/introduction-to-the-indian-ocean/");
+        L"The Arabian Sea lies east of the [[region-728:Arabian Peninsula]] in the northwestern "
+        L"[[marine-5:Indian Ocean]]. The summer monsoon draws deeper water to the surface in the"
+        L" west. Its nutrients support abundant plankton, whose remains sink and consume oxygen "
+        L"as they decay.",
+        L"WHOI, Introduction to the Indian Ocean",
+        L"https://www.whoi.edu/introduction-to-the-indian-ocean/");
     addReading(L"marine-11",
-               L"The bay lies in the northeastern [[marine-5:Indian Ocean]]. The monsoon changes the "
-               L"direction of surface circulation. Beneath the surface, oxygen becomes scarce in some "
-               L"layers, as it does in the [[marine-13:Arabian Sea]] farther west.",
-               L"WHOI, Introduction to the Indian Ocean",
-               L"https://www.whoi.edu/introduction-to-the-indian-ocean/");
+        L"The Bay of Bengal is a broad inlet in the northeastern [[marine-5:Indian Ocean]]. "
+        L"Monsoon rains and the discharge of the [[river-55:Ganges]] and other rivers make the "
+        L"surface water fresher than in the [[marine-13:Arabian Sea]] to the west.",
+        L"WHOI, Introduction to the Indian Ocean",
+        L"https://www.whoi.edu/introduction-to-the-indian-ocean/");
+    addReading(L"marine-11",
+        L"",
+        L"NASA JPL, Aquarius salinity observations",
+        L"https://www.jpl.nasa.gov/news/nasas-aquarius-sees-salty-shifts/");
     addReading(L"marine-103",
-               L"A narrow entrance to the [[marine-44:Yellow Sea]] separates this shallow inland-facing "
-               L"gulf from the outer shelf. The [[region-600:Shandong Peninsula]] bounds it on the south. "
-               L"Sediment from the [[river-66:Yellow River]] has built land at different points along its "
-               L"shore.",
-               L"NASA MODIS, Sediment in Bohai Sea",
-               L"https://modis.gsfc.nasa.gov/gallery/individual.php?db_date=2019-06-12");
+        L"The Bohai Sea is a shallow, nearly enclosed arm of the [[marine-44:Yellow Sea]] north "
+        L"of the [[region-600:Shandong Peninsula]]. As the [[river-66:Yellow River]] changed "
+        L"course, it built up different stretches of this coast. The positions of its ancient "
+        L"mouths remain approximate.",
+        L"NASA MODIS, Sediment in Bohai Sea",
+        L"https://modis.gsfc.nasa.gov/gallery/individual.php?db_date=2019-06-12");
+    addReading(L"marine-103",
+        L"",
+        L"He et al. (2019), Yellow River delta, Fig. 7",
+        L"https://www.geog.com.cn/article/2019/0375-5444/0375-5444-74-1-146.shtml");
     addReading(L"marine-44",
-               L"In the northwest the sea narrows at the tip of the [[region-600:Shandong Peninsula]]. "
-               L"Beyond that opening the [[marine-103:Bohai Sea]] spreads inland into smaller bays that "
-               L"receive sediment from rivers.",
-               L"NASA MODIS, Sediment in Bohai Sea",
-               L"https://modis.gsfc.nasa.gov/gallery/individual.php?db_date=2019-06-12");
+        L"The Yellow Sea is a shallow shelf sea west of the [[region-475:Korean Peninsula]]. In "
+        L"the northwest, a passage between the [[region-600:Shandong Peninsula]] and the "
+        L"[[region-478:Liaodong Peninsula]] leads into the [[marine-103:Bohai Sea]]. In the "
+        L"south, the shelf continues into the [[marine-45:East China Sea]].",
+        L"NASA MODIS, Sediment in Bohai Sea",
+        L"https://modis.gsfc.nasa.gov/gallery/individual.php?db_date=2019-06-12");
+    addReading(L"marine-44",
+        L"",
+        L"Ji et al. (2021), regional shelf map",
+        L"https://os.copernicus.org/articles/17/909/2021/");
     addReading(L"marine-86",
-               L"This long channel runs between [[region-652:Sumatra]] and the [[region-660:Malay "
-               L"Peninsula]]. It broadens toward the [[marine-43:Andaman Sea]] in the northwest and "
-               L"narrows toward the [[marine-87:Singapore Strait]] in the southeast.",
-               L"IMO workshop, Strait of Malacca map",
-               L"https://wwwcdn.imo.org/localresources/en/About/Events/Documents/"
-               L"Presentations%20-%20IMO-WMU%20Workshop%20on%20Underwater%20Radiated%20Noise%202024/"
-               L"Session%204/Md%20Redzuan%20Zoolfakar%20-%20Challenges%20and%20Pathways%20Malaysia.pdf#page=3");
+        L"The Strait of Malacca runs along the northeastern shore of [[region-652:Sumatra]], "
+        L"opposite the [[region-660:Malay Peninsula]]. Its broad northwestern entrance faces the"
+        L" [[marine-43:Andaman Sea]]. To the southeast it narrows toward the "
+        L"[[marine-87:Singapore Strait]].",
+        L"IMO workshop, Strait of Malacca map",
+        L"https://wwwcdn.imo.org/localresources/en/About/Events/Documents/"
+        L"Presentations%20-%20IMO-WMU%20Workshop%20on%20Underwater%20Radiated%20Noise%202024/"
+        L"Session%204/Md%20Redzuan%20Zoolfakar%20-%20Challenges%20and%20Pathways%20Malaysia.pdf#pa"
+        L"ge=3");
     addReading(L"marine-87",
-               L"The waterway around the southern tip of the [[region-660:Malay Peninsula]] bends east. It "
-               L"completes the passage from the [[marine-86:Strait of Malacca]] to the [[marine-12:South "
-               L"China Sea]].",
-               L"IMO workshop, Strait of Malacca map",
-               L"https://wwwcdn.imo.org/localresources/en/About/Events/Documents/"
-               L"Presentations%20-%20IMO-WMU%20Workshop%20on%20Underwater%20Radiated%20Noise%202024/"
-               L"Session%204/Md%20Redzuan%20Zoolfakar%20-%20Challenges%20and%20Pathways%20Malaysia.pdf#page=3");
+        L"The Singapore Strait runs east from the [[marine-86:Strait of Malacca]] past the "
+        L"southern tip of the [[region-660:Malay Peninsula]] to the [[marine-12:South China "
+        L"Sea]]. In modern observations the net current usually runs west during the northeast "
+        L"monsoon and reverses in the southwest monsoon.",
+        L"IMO workshop, Strait of Malacca map",
+        L"https://wwwcdn.imo.org/localresources/en/About/Events/Documents/"
+        L"Presentations%20-%20IMO-WMU%20Workshop%20on%20Underwater%20Radiated%20Noise%202024/"
+        L"Session%204/Md%20Redzuan%20Zoolfakar%20-%20Challenges%20and%20Pathways%20Malaysia.pdf#pa"
+        L"ge=3");
+    addReading(L"marine-87",
+        L"",
+        L"Ocean Science (2024), coastal currents",
+        L"https://os.copernicus.org/articles/20/1229/2024/");
     addReading(L"marine-88",
-               L"A shelf along the western side constricts the deep route between [[region-651:Borneo]] "
-               L"and [[region-526:Sulawesi]]. Water from the [[marine-3:Pacific]] flows south through the "
-               L"strait, then divides among passages leading to the [[marine-5:Indian Ocean]].",
-               L"Fritz et al. (2023), Indonesian Throughflow",
-               L"https://os.copernicus.org/articles/19/1203/2023/");
+        L"The Makassar Strait separates [[region-651:Borneo]] from [[region-526:Sulawesi]]. A "
+        L"broad shelf on the west confines most of the southward flow to a narrow channel. Water"
+        L" from the [[marine-3:Pacific]] then takes several routes toward the [[marine-5:Indian "
+        L"Ocean]], including the [[strait-lombok:Lombok Strait]].",
+        L"Fritz et al. (2023), Indonesian Throughflow",
+        L"https://os.copernicus.org/articles/19/1203/2023/");
     addReading(L"marine-114",
-               L"The shelf between [[reading-australia:mainland Australia]] and [[region-649:Tasmania]] "
-               L"dips into a shallow basin. Submerged rises on the east and west form sills between the "
-               L"basin and the deeper ocean on either side.",
-               L"Geoscience Australia, section 3.1.1", L"https://www.ga.gov.au/bigobj/GA7950.pdf#page=23");
+        L"Bass Strait is a shallow seaway between [[reading-australia:mainland Australia]] and "
+        L"[[region-649:Tasmania]]. The shelf dips into a basin in the middle. To the east and "
+        L"west, submerged rises form sills separating this basin from deeper ocean water.",
+        L"Geoscience Australia, section 3.1.1",
+        L"https://www.ga.gov.au/bigobj/GA7950.pdf#page=23");
     addReading(L"marine-164",
-               L"Islands and reefs divide the water between the northern tip of "
-               L"[[reading-australia:mainland Australia]] and [[region-650:New Guinea]]. The northern end "
-               L"of the [[marine-9:Great Barrier Reef]] reaches the eastern approaches.",
-               L"NASA MODIS, Torres Strait",
-               L"https://modis.gsfc.nasa.gov/gallery/individual.php?db_date=2018-08-23");
+        L"Torres Strait lies between the [[region-590:Cape York Peninsula]] at the northern tip "
+        L"of [[reading-australia:mainland Australia]] and [[region-650:New Guinea]]. Islands and"
+        L" reefs divide the shallow water into channels. The [[marine-9:Great Barrier Reef]] "
+        L"reaches the eastern approaches.",
+        L"NASA MODIS, Torres Strait",
+        L"https://modis.gsfc.nasa.gov/gallery/individual.php?db_date=2018-08-23");
     addReading(L"marine-163",
-               L"The passage between [[region-846:North Island]] and [[region-845:South Island]] has "
-               L"strong tidal currents. High water on one side can coincide with low water on the other, "
-               L"driving a rapid flow that reverses with the tide.",
-               L"NIWA, Tidal flows in Cook Strait",
-               L"https://niwa.co.nz/coasts/niwas-energy-projects-are-turning-tide/background");
+        L"Cook Strait separates the [[region-846:North Island]] and [[region-845:South Island]] "
+        L"of New Zealand, linking the [[marine-10:Tasman Sea]] to the [[marine-3:Pacific]]. High"
+        L" tide at one entrance can coincide with low tide at the other. This difference drives "
+        L"strong currents that reverse as the tide turns.",
+        L"NIWA, Tidal flows in Cook Strait",
+        L"https://niwa.co.nz/coasts/niwas-energy-projects-are-turning-tide/background");
 }

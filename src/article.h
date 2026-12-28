@@ -183,21 +183,73 @@ void nameReferences(const Gazetteer::Entry& e) {
         bookSource(a[4], a[5]);
     }
 }
+#include "article_opening.h"
+
 void renderArticle(int row) {
     auto& e = directory.all[row];
     if (e.category == 10 || e.category == 11 || e.category == 14 || e.category == 16)
         articleProse(entryTitle(row), white, 22, 600);
     else
         articleParagraph(entryTitle(row), white, 22, 600);
-    auto geography = [&] {
-        auto found = directory.readings.find(row);
-        if (found == directory.readings.end())
-            return;
-        auto& r = found->second;
-        bookTag(tr(L"Physical geography reference"));
-        articleProse(tr(r.prose));
-        for (auto& [title, url] : r.references)
-            bookSource(tr(title), url);
+    // Preserve the first paragraph ahead of metadata and tools. A source
+    // caption, marker location or date picker is never the article opening.
+    const auto authored = directory.readings.find(row);
+    bool movedText = false, inlineCoordinates = false;
+    if (authored != directory.readings.end())
+        articleProse(tr(authored->second.prose));
+    else if (e.category == 14) {
+        const auto& a = directory.changes.at(e.sourceRow);
+        articleProse(chinese ? a[12] : a[11]);
+        movedText = true;
+    } else if (e.category == 10) {
+        const auto& r = records.at(byId.at(e.source));
+        Str intro;
+        if (e.key.starts_with(L"site-hydro"))
+            intro = readingPhrase(L"Samples from {0} record changes in local moisture conditions. The "
+                                  L"evidence comes from {1}.",
+                                  {coordinate(e.x, e.y), r.kind});
+        else if (e.key.starts_with(L"site-lakes"))
+            intro = readingPhrase(L"Lake levels in the basin near {0} are described "
+                                  L"relative to this basin’s own range.",
+                                  {coordinate(e.x, e.y)});
+        else if (e.key.starts_with(L"site-paired"))
+            intro = readingPhrase(L"Two estimates of relative lake level are available for the basin near {0}.",
+                                  {coordinate(e.x, e.y)});
+        else if (e.key.starts_with(L"site-sea"))
+            intro = readingPhrase(
+                L"Coastal samples near {0} record the height of the sea relative to the local land.",
+                {coordinate(e.x, e.y)});
+        else if (e.key.starts_with(L"site-coral-"))
+            intro = readingPhrase(
+                L"Coral growth near {0} provides a local reference for the height of past sea surfaces.",
+                {coordinate(e.x, e.y)});
+        if (intro.empty()) {
+            articleProse(r.text);
+            movedText = true;
+        } else {
+            articleParagraph(intro);
+            inlineCoordinates = true;
+        }
+    } else if (e.category == 11) {
+        const auto& r = readings.at(e.sourceRow);
+        articleProse(chinese ? r.local : r.note);
+        movedText = true;
+    } else if (auto polar = directory.polarNotes.find(e.key); polar != directory.polarNotes.end()) {
+        articleProse(chinese ? polar->second.second : polar->second.first);
+        movedText = true;
+    } else if (e.category == 15) {
+        const auto& a = directory.ports.at(e.sourceRow);
+        articleProse(chinese ? a[13] : a[12]);
+        movedText = true;
+    } else {
+        Str lead = geographicOpening(row);
+        inlineCoordinates = lead.find(coordinate(e.x, e.y)) != Str::npos;
+        articleProse(lead);
+    }
+    auto references = [&] {
+        if (authored != directory.readings.end())
+            for (auto& [title, url] : authored->second.references)
+                bookSource(tr(title), url);
     };
     const bool researchFeature = e.category < 10 && row >= directory.physical && !e.routed;
     auto relatedEntries = [&] {
@@ -220,8 +272,8 @@ void renderArticle(int row) {
             }
         }
     };
-    if (e.category == 30) {
-        geography();
+    if (e.directoryOnly()) {
+        references();
         indexBlock(e);
         for (int n : e.related) {
             auto page = directory.readings.find(row);
@@ -230,18 +282,31 @@ void renderArticle(int row) {
                 continue;
             articleProse(internal(n, entryTitle(n)) + L"  ·  " + facetName(facets[n]), muted, 13);
         }
-        bookSource(tr(L"Mainland names and island distinction"),
-                   L"https://www.tup.tsinghua.edu.cn/upload/books/yz/069538-01.pdf#page=2");
+        if (e.category == 30)
+            bookSource(tr(L"Mainland names and island distinction"),
+                       L"https://www.tup.tsinghua.edu.cn/upload/books/yz/069538-01.pdf#page=2");
         if (e.key == L"reading-eurasia" && chinese)
             bookSource(tr(L"Chinese name references"),
                        L"https://www.fj.gov.cn/zwgk/ztzl/sxzygwzxsgzx/flsxkmh/202408/t20240809_6499769.htm");
         return;
     }
-    articleParagraph(coordinate(e.x, e.y) +
-                         (e.en.empty() || e.en.starts_with(L"Unnamed ") ? Str{} : L"   ·   " + e.key),
-                     muted, 12);
-    if (!e.region.empty())
-        articleParagraph(tr(Gazetteer::bi(e.region)), muted, 13);
+    if (e.key.starts_with(L"change-work-"))
+        articleParagraph(tr(L"Regional reference point"), muted, 12);
+    Str metadata = inlineCoordinates ? Str{} : coordinate(e.x, e.y);
+    auto append = [&](Str value) {
+        if (value.empty())
+            return;
+        if (!metadata.empty())
+            metadata += L"   ·   ";
+        metadata += value;
+    };
+    if (!e.region.empty() && !e.lakeArea && e.category != 10 &&
+        !(inlineCoordinates && e.category >= 4 && e.category <= 9))
+        append(tr(Gazetteer::bi(e.region)));
+    if (!e.en.empty() && !e.en.starts_with(L"Unnamed "))
+        append(e.key);
+    if (!metadata.empty())
+        articleParagraph(metadata, muted, 12);
     float x = bookX() + 20;
     if (articleTop + 34 > clipTop && articleTop < clipBottom) {
         button(BookLocate, x, articleTop, 138, 32, tr(L"Locate"), true, 14, 600);
@@ -255,7 +320,7 @@ void renderArticle(int row) {
                    true);
         articleTop += 41;
     }
-    geography();
+    references();
     if (e.category >= 17 && e.category <= 29) {
         auto& obj = directory.offshore.at(e.sourceRow);
         bookTag(chinese ? tr(Gazetteer::oceanTerm(obj.type)) : obj.type);
@@ -278,15 +343,9 @@ void renderArticle(int row) {
                                       L"establish an exact depth or ancient limit."));
             articleParagraph(tr(L"Modern reference name. Ocean depth shows the reference bed. Draw a terrain "
                                 L"section across the feature for elevations."));
-            if (e.category == 17)
-                articleParagraph(tr(L"A trench is a long, narrow depression. Compare its relief with the "
-                                    L"independent plate model. Their paths need not coincide."));
+            bookSource(tr(L"Undersea feature terminology"),
+                       L"https://iho.int/uploads/user/pubs/bathy/B-6_e4.2.0_2019-ENG-CHN.pdf");
         } else {
-            articleParagraph(tr(
-                e.category == 28
-                    ? L"Approximate plate geometry. A plate may carry both ocean floor and continental crust."
-                    : L"Deformation is distributed over a broad region. A single fault line cannot represent "
-                      L"the zone."));
             articleParagraph(tr(L"The structural reference stays fixed throughout the timeline. It cannot date "
                                 L"a rupture or give a local slip rate."));
         }
@@ -297,7 +356,8 @@ void renderArticle(int row) {
     }
     if (auto record = directory.polarNotes.find(e.key); record != directory.polarNotes.end()) {
         bookTag(tr(L"Ice record"));
-        articleProse(chinese ? record->second.second : record->second.first);
+        if (!movedText)
+            articleProse(chinese ? record->second.second : record->second.first);
         bookSource(tr(L"Source"), e.source);
     }
     if (e.key == L"river-111" && e.en == L"Ural") {
@@ -305,7 +365,6 @@ void renderArticle(int row) {
         if (target >= 0 && directory.all[target].en == L"Ural Mountains" &&
             directory.contacts.contains({min(row, target), max(row, target)}) &&
             directory.contacts.at({min(row, target), max(row, target)}) == L"headwaters") {
-            articleProse(tr(L"The river rises in the southern [[region-714:Ural Mountains]]."));
             bookSource(L"UNECE  /  Ch. 9",
                        L"https://unece.org/DAM/env/epr/epr_studies/kazakhstan%20II.pdf#page=165");
         }
@@ -320,7 +379,8 @@ void renderArticle(int row) {
         articleTop += 43;
         articleParagraph(
             tr(L"Display window only. It does not establish uninterrupted use or an opening date."), muted, 13);
-        articleProse(chinese ? a[13] : a[12]);
+        if (!movedText)
+            articleProse(chinese ? a[13] : a[12]);
         bookSource(a[15], a[16]);
         indexBlock(e);
         for (int n : e.testimony) {
@@ -336,7 +396,8 @@ void renderArticle(int row) {
     } else if (e.category == 14) {
         auto& a = directory.changes[e.sourceRow];
         bookTag(chinese ? a[10] : a[9]);
-        articleProse(chinese ? a[12] : a[11]);
+        if (!movedText)
+            articleProse(chinese ? a[12] : a[11]);
         if (!a[5].empty()) {
             bookTag(tr(L"View on globe"));
             int x0 = 0;
@@ -361,7 +422,8 @@ void renderArticle(int row) {
         const auto& r = records.at(byId.at(e.source));
         bookTag(r.period);
         articleProse(r.region + L"  ·  " + r.kind, muted, 13);
-        articleProse(r.text);
+        if (!movedText)
+            articleProse(r.text);
         articleProse(r.location, muted);
         if (fieldNotes.contains(r.id))
             articleProse(fieldNotes[r.id]);
@@ -376,7 +438,8 @@ void renderArticle(int row) {
     } else if (e.category == 11) {
         const auto& r = readings.at(e.sourceRow);
         bookTag(bookDates(to_wstring(r.start), to_wstring(r.end)));
-        articleProse(chinese ? r.local : r.note);
+        if (!movedText)
+            articleProse(chinese ? r.local : r.note);
         bookSource(tr(L"Original study"), r.link);
     } else {
         indexBlock(e);
@@ -456,6 +519,8 @@ void renderArticle(int row) {
         } else if (e.category == 2 && e.source == L"NE-G") {
             articleParagraph(tr(L"This area identifies a group of lakes. Each basin needs its own evidence for "
                                 L"ancient water levels and shores."));
+        } else if (e.waterKind == 2) {
+            articleParagraph(tr(L"Modern reservoir extent cannot establish an ancient lake."));
         } else if (e.category == 2) {
             articleParagraph(tr(L"The reference outline locates the lake. Its presence, water level and "
                                 L"shoreline require evidence for each period."));
@@ -464,7 +529,9 @@ void renderArticle(int row) {
                                 L"limits and local conditions are unresolved without dated evidence."));
         }
         if (e.source.find(L"HL") != Str::npos)
-            bookSource(L"HydroLAKES", L"https://www.hydrosheds.org/products/hydrolakes");
+            bookSource(
+                tr(L"HydroLAKES water surface reference"),
+                L"https://data.hydrosheds.org/file/technical-documentation/HydroLAKES_TechDoc_v10.pdf#page=14");
         if (e.source.starts_with(L"NE"))
             bookSource(L"Natural Earth · 1:10M",
                        L"https://www.naturalearthdata.com/downloads/10m-physical-vectors/");

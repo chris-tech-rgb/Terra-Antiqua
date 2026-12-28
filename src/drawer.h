@@ -156,8 +156,8 @@ void terrain() {
                          : currentTour == 3  ? L"ravenna"
                          : currentTour == 4  ? L"bay"
                          : currentTour == 11 ? L"santorini"
-                                             : L"olympus";
-    if (currentTour < 13 && fieldNotes.contains(key))
+                                             : Str(t.title)==L"Mount Olympus" ? L"olympus" : nullptr;
+    if (key && fieldNotes.contains(key))
         para(fieldNotes.at(key));
     command(Section, tr(L"Inspect this terrain"));
     if (currentTour >= 13) {

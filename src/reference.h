@@ -429,7 +429,7 @@ void bookAction(int id) {
     }
     if (id == BookLocate && pageState.id >= 0) {
         auto& e = directory.all[pageState.id];
-        if (e.category == 30)
+        if (e.directoryOnly())
             return;
         if (e.category >= 17 && e.category < 28)
             oceanBits |= 1u << (e.category - 17);
@@ -448,7 +448,7 @@ void bookAction(int id) {
                                                      : 320000.);
         state.camera.bound();
     }
-    if (id == BookProfile && pageState.id >= 0 && directory.all[pageState.id].category != 30) {
+    if (id == BookProfile && pageState.id >= 0 && !directory.all[pageState.id].directoryOnly()) {
         auto& e = directory.all[pageState.id];
         gx = e.x;
         gy = e.y;
@@ -680,11 +680,12 @@ void bookDrawer() {
             float yy = articleTop + r * j;
             if (hot == BookEntry + id)
                 box(x + 13, yy, w - 29, r - 2, 7, raised);
-            if (pageState.category == 30 || pageState.category == Oceans) {
+            if (pageState.category == 30 || pageState.category == Subcontinents ||
+                pageState.category == Oceans) {
                 text(entryTitle(id), x + 21, yy + 1, w - 45, 25, 15, white, 600);
                 Str detail = chinese && !e.en.empty()
                                  ? e.en
-                                 : (e.category == 30 ? tr(L"Directory only") : coordinate(e.x, e.y));
+                                 : (e.directoryOnly() ? tr(L"Directory only") : coordinate(e.x, e.y));
                 text(detail, x + 21, yy + 26, w - 45, 20, 12, muted);
                 line(x + 21, yy + r - 1, x + w - 21, yy + r - 1, stroke);
                 hit(x + 13, yy, w - 29, r - 1, BookEntry + id, entryTitle(id));
@@ -693,11 +694,11 @@ void bookDrawer() {
             text(entryTitle(id), x + 21, yy + 3, w - 45, 26, 15, white, 600);
             Str categoryLine = e.category >= 17 && e.category < 30 ? tr(directory.offshore.at(e.sourceRow).type)
                                                                    : facetName(facets[id]);
-            if (e.category != 30)
+            if (!e.directoryOnly())
                 categoryLine += L"  ·  " + coordinate(e.x, e.y);
             text(categoryLine, x + 21, yy + 29, w - 45, 20, 12, mint);
             Str line3 = e.region.empty() ? e.key : tr(Gazetteer::bi(e.region)) + L" · " + e.key;
-            if (e.category == 30)
+            if (e.directoryOnly())
                 line3 = chinese ? e.en : tr(L"Directory only");
             if (!term.empty())
                 for (int index : e.testimony) {

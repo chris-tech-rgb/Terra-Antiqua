@@ -70,11 +70,21 @@ template <class T> vector<T> binary(Str name, size_t count) {
     readEdits(name, count, [&](unsigned i, unsigned v) { pixels[i] = T(v); });
     return pixels;
 }
+// Apply only reviewed prose and name fields whose original value has not changed.
+// Never redirect an edit after a data update or rewrite the underlying evidence.
+fs::path readingRoot;
+struct ReadingEdit {
+    size_t column;
+    Str original, replacement;
+    int matches = 0;
+};
+map<Str, map<Str, vector<ReadingEdit>>> readingEdits;
 template <class Func> void rows(const Str& name, int count, Func fn) {
     ifstream f(dataRoot / name);
     string line;
     if (!f)
         throw runtime_error("Missing catalog: " + fs::path(name).string());
+    auto edits = readingEdits.find(fs::path(name).filename().wstring());
     getline(f, line);
     while (getline(f, line)) {
         if (line.empty())
@@ -90,7 +100,41 @@ template <class Func> void rows(const Str& name, int count, Func fn) {
         }
         if ((int)cols.size() != count)
             throw runtime_error("Unexpected catalog columns: " + fs::path(name).string());
+        if (edits != readingEdits.end()) {
+            auto at = edits->second.find(cols[0]);
+            if (at != edits->second.end())
+                for (auto& change : at->second)
+                    if (change.column < cols.size() && cols[change.column] == change.original) {
+                        cols[change.column] = change.replacement;
+                        ++change.matches;
+                    }
+        }
         fn(cols);
+    }
+}
+void loadReadingEdits(const fs::path& folder) {
+    readingRoot = folder;
+    auto path = folder / L"reading-edits.tsv";
+    if (!fs::exists(path))
+        return;
+    // No coordinates, dates, external links, primary observations or transcriptions.
+    const map<Str, vector<int>> allowed = {
+        {L"records.tsv", {11}},       {L"records.zh.tsv", {11}},         {L"ports.tsv", {12, 13}},
+        {L"hydraulic.tsv", {5, 6}},   {L"changes.tsv", {9, 10, 11, 12}}, {L"ice-notes.tsv", {1, 2}},
+        {L"hydro-notes.tsv", {6, 8}}, {L"objects.tsv", {5, 7}}};
+    decltype(readingEdits) pending;
+    try {
+        rows(path.wstring(), 5, [&](auto& a) {
+            int col = stoi(a[2]);
+            auto& fields = allowed.at(a[0]);
+            ensure(find(fields.begin(), fields.end(), col) != fields.end() && !a[1].empty() && !a[4].empty() &&
+                       (!a[3].empty() || (a[0] == L"objects.tsv" && col == 7)),
+                   "Invalid editorial field");
+            pending[a[0]][a[1]].push_back({size_t(col), a[3], a[4]});
+        });
+        readingEdits = move(pending);
+    } catch (const exception&) {
+        OutputDebugStringW(L"Reading revisions unavailable. Keeping original prose.");
     }
 }
 bool chinese = false;
