@@ -1,5 +1,9 @@
 // Included in UI. The tests inspect the keys actually painted, not a parallel
 // shortcut inventory. Context is shared with the dispatch functions.
+static constexpr int quickMapCount = 3;
+static bool quickMapKey(int k) {
+    return k >= '1' && k < '1' + quickMapCount;
+}
 bool globeKeys() const {
     return !edit && !mapOpen;
 }
@@ -93,7 +97,7 @@ void keycap(float x, float y, float width, const Str& name, int k = 0, bool ctrl
     if (x < -.1f || x + width > W + .1f || y < 0 || y + 19 > H + .1f || cueWidth(name, size) > width + .1f)
         cueOverflow = true;
     markKey(k, ctrl);
-    const bool primary = k >= '1' && k <= '3';
+    const bool primary = quickMapKey(k);
     const bool chosen = primary && state.material == k - '1';
     if (!plain)
         box(x, y, width, 19, 5, chosen ? 0x564731 : primary ? 0x305268 : 0x203846);
@@ -126,13 +130,12 @@ void cueRow(const vector<Cue>& row, float x, float y, float width, bool compact 
     float pos = x + (width - space - gap * (row.size() - 1)) * .5f;
     for (auto& a : row) {
         float w = cueWidth(a.cap, size) + 10;
-        keycap(pos, y, w, a.cap, a.key, a.ctrl, size, a.key == '4');
+        keycap(pos, y, w, a.cap, a.key, a.ctrl, size);
         pos += w;
         if (!a.meaning.empty()) {
             pos += 5;
             float t = cueWidth(a.meaning, size);
-            paintCaption(a.meaning, pos, y - 1, t, 21, size,
-                         a.key == '4' ? (state.material == 3 ? gold : 0xa5bdca) : 0xc5d4db, false);
+            paintCaption(a.meaning, pos, y - 1, t, 21, size, 0xc5d4db, false);
             pos += t;
         }
         pos += gap;
@@ -227,7 +230,7 @@ void keyStrip() {
             add('C', L"C", L"Swap dates");
             add('E', L"Ctrl+E", L"PNG", true);
         }
-        for (int i = 0; i < 4; ++i)
+        for (int i = 0; i < quickMapCount; ++i)
             add('1' + i, to_wstring(1 + i), themes()[i].title.c_str());
         add('R', L"R", L"River layer");
         add('L', L"L", L"Toggle names");

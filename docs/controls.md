@@ -10,7 +10,7 @@ Keyboard cues appear beside their controls or along the lower edge. The lower st
 | F | Inspect water connections. A traceable article can provide the starting object. |
 | Ctrl+F | Search all directory entries, including from a filtered list. |
 | M | Open the maps menu. Press M again outside its search box, or Esc, to close. |
-| 1, 2, 3, 4 | Natural, Relief, Water, Evidence. All 18 maps remain in Maps. |
+| 1, 2, 3 | Natural, Relief and Water. Choose Evidence from Maps. |
 | L | Hide or restore the label selection. |
 | R | Switch indicative river lines independently. |
 | Ctrl+E | Save a map PNG with its active key and sources. |
@@ -26,7 +26,7 @@ Keyboard cues appear beside their controls or along the lower edge. The lower st
 
 Esc first leaves an active map menu or editor, or restores hidden controls. A tracing or section panel takes precedence over the directory. Otherwise the directory closes before the left panel. The badge indicates the next action.
 
-In full screen the two controls at the top right switch to a window and close the app. The normal Windows title bar in windowed mode includes minimize. The lower command row emphasizes keys 1 through 3. The quieter **4 Evidence** command opens the same thematic map as its entry in **Maps**. This key does not control annotations.
+In full screen the two controls at the top right switch to a window and close the app. The normal Windows title bar in windowed mode includes minimize. The lower command row shows the three direct map shortcuts. Open **Maps** with **M** to choose from all 18 maps. The Evidence map and evidence annotations have separate controls.
 
 ## When a field has focus
 

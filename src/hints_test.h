@@ -27,11 +27,16 @@ void verifyHints(fs::path root) {
             ui.character(c);
         }
     };
+    auto digit = [&](int key) {
+        SendMessageW(gfx.hwnd, WM_KEYDOWN, key, 0);
+        SendMessageW(gfx.hwnd, WM_CHAR, key, 0);
+        SendMessageW(gfx.hwnd, WM_KEYUP, key, 0);
+    };
     auto globe = [&]() {
         for (int k :
-             vector<int>{'T',     'F',    'M',         'L',         'R',          'C',      'H',   '1',
-                         '2',     '3',    '4',         VK_SPACE,    VK_LEFT,      VK_RIGHT, VK_UP, VK_DOWN,
-                         VK_HOME, VK_ADD, VK_SUBTRACT, VK_OEM_PLUS, VK_OEM_MINUS, VK_F11,   VK_F4})
+             vector<int>{'T',    'F',         'M',         'L',          'R',      'C',   'H',     '1',
+                         '2',    '3',         VK_SPACE,    VK_LEFT,      VK_RIGHT, VK_UP, VK_DOWN, VK_HOME,
+                         VK_ADD, VK_SUBTRACT, VK_OEM_PLUS, VK_OEM_MINUS, VK_F11,   VK_F4})
             ensure(ui.hintShown(k), "Missing globe shortcut");
         test(!ui.cueOverflow && ui.hintShown('E', true), "Globe modifiers and key badges fit");
         test(ui.panel == UI::Closed && !ui.mapOpen && !ui.bookOpen && !ui.edit && !ui.hidden,
@@ -57,6 +62,24 @@ void verifyHints(fs::path root) {
                  gfx.showDrainage == initialRivers && labels() == initialLabels && !state.playing,
              "Input context preserves camera, map, visibility and date");
     };
+    const UINT dpi = GetDpiForWindow(gfx.hwnd);
+    for (UINT level : {96u, 120u, 144u, 192u, dpi}) {
+        applicationMark.apply(gfx.hwnd, level);
+        for (int type : {ICON_SMALL, ICON_BIG}) {
+            auto metric = type == ICON_BIG ? SM_CXICON : SM_CXSMICON;
+            auto icon = HICON(SendMessageW(gfx.hwnd, WM_GETICON, type, level));
+            ICONINFO info{};
+            BITMAP bitmap{};
+            ensure(icon && icon == applicationMark.image(metric, level) && GetIconInfo(icon, &info),
+                   "Missing application icon");
+            GetObjectW(info.hbmColor, sizeof(bitmap), &bitmap);
+            DeleteObject(info.hbmMask);
+            DeleteObject(info.hbmColor);
+            log << "Window icon " << level << " dpi " << bitmap.bmWidth << " px" << endl;
+            test(bitmap.bmWidth == GetSystemMetricsForDpi(metric, level) && bitmap.bmHeight == bitmap.bmWidth,
+                 "Window icon matches monitor metrics");
+        }
+    }
     for (bool zh : {false, true}) {
         ui.changeLanguage(zh, false);
         test(chinese == zh, "Requested language available");
@@ -64,6 +87,7 @@ void verifyHints(fs::path root) {
         auto snap = [&](Str name) {
             frame(root / (name + (zh ? L"-zh.png" : L"-en.png")));
             ensure(!ui.cueOverflow, "Visible cue exceeded its available width");
+            ensure(!ui.hintShown('4'), "Unexpected number cue");
         };
         snap(L"01-globe");
         ui.key('E', true);
@@ -83,10 +107,13 @@ void verifyHints(fs::path root) {
         ui.key(VK_HOME);
         ui.key(VK_LEFT);
         ui.key(VK_RIGHT);
-        for (int i = 3; i >= 0; --i) {
-            ui.key('1' + i);
+        for (int i : {1, 2, 0}) {
+            digit('1' + i);
             ensure(state.material == i, "Number shortcut selects correct material");
+            digit('4');
+            ensure(state.material == i, "Fourth digit changed the map");
         }
+        test(!ui.hintShown('4'), "Only the first three maps have direct number keys");
         ui.key(VK_UP);
         test(state.camera.tilt > 0, "Tilt up");
         ui.key(VK_DOWN);
@@ -138,7 +165,8 @@ void verifyHints(fs::path root) {
         SendMessageW(gfx.hwnd, WM_IME_ENDCOMPOSITION, 0, 0);
         test(ui.edit == UI::BookEdit, "Composition escape leaves focus in editor");
         typeText(L"tfmrlch");
-        test(ui.pageState.query == L"tfmrlch" && !ui.mapOpen && ui.panel == UI::Closed,
+        digit('4');
+        test(ui.pageState.query == L"tfmrlch4" && !ui.mapOpen && ui.panel == UI::Closed,
              "Shortcut letters reach the directory editor");
         unchanged();
         ui.key('A', true);
@@ -188,6 +216,18 @@ void verifyHints(fs::path root) {
         test(ui.mapOpen && ui.hintShown('M') && ui.hintShown(VK_ESCAPE) && ui.hintShown(VK_RETURN) &&
                  !ui.hintShown('F', true),
              "M opens the map menu");
+        for (int key = '1'; key <= '4'; ++key) {
+            digit(key);
+            ensure(ui.mapOpen && ui.mapQuery.empty() && state.material == initialLayer && !ui.hintShown(key),
+                   "Menu intercepted a map digit");
+        }
+        click(UI::Layer + 3);
+        snap(L"09-evidence");
+        test(!ui.mapOpen && state.material == 3, "Evidence is available by mouse in Maps");
+        digit('1');
+        unchanged();
+        ui.key('M');
+        frame();
         if (ui.mapPages > 1) {
             test(ui.hintShown(VK_NEXT) && !ui.hintShown(VK_PRIOR), "Available next map page");
             ui.key(VK_NEXT);
@@ -200,7 +240,8 @@ void verifyHints(fs::path root) {
         typeText(L"tfm");
         frame();
         typing();
-        test(ui.mapQuery == L"tfm" && ui.mapOpen && ui.panel == UI::Closed, "Map search owns letter keys");
+        digit('4');
+        test(ui.mapQuery == L"tfm4" && ui.mapOpen && ui.panel == UI::Closed, "Map search owns letter keys");
         click(UI::MapClear);
         typeText(L"precipitation");
         snap(L"10-map-search");
@@ -210,7 +251,7 @@ void verifyHints(fs::path root) {
         ui.key(VK_RETURN);
         frame();
         test(!ui.mapOpen && state.material == layer, "Enter chooses the visible map result");
-        ui.key('1' + initialLayer);
+        digit('1');
         frame();
         globe();
         unchanged();
@@ -231,12 +272,13 @@ void verifyHints(fs::path root) {
         test(state.year == -1, "Left skips year zero");
         frame();
         click(UI::Year);
-        typeText(L"20c");
+        digit('4');
+        typeText(L"0c");
         snap(L"12-year-ce");
         typing();
-        test(ui.ce && ui.typed == L"20" && state.year == -1, "C selects CE instead of comparing");
+        test(ui.ce && ui.typed == L"40" && state.year == -1, "C selects CE instead of comparing");
         ui.key(VK_RETURN);
-        test(state.year == 20, "Commit 20 CE");
+        test(state.year == 40, "Commit 40 CE");
         frame();
         click(UI::Year);
         typeText(to_wstring(abs(initialYear)) + (initialYear < 0 ? L"b" : L"c"));
@@ -254,13 +296,15 @@ void verifyHints(fs::path root) {
     frame();
     test(state.material == 4, "Immediate map submission uses the new query");
     click(UI::DialEdit);
-    typeText(L"125");
+    typeText(L"1");
+    digit('4');
+    typeText(L"5");
     frame(root / L"14-contour-edit.png");
     typing();
     test(ui.hintShown(VK_BACK) && ui.hintShown(VK_RETURN) && ui.hintShown(VK_ESCAPE), "Map value edit cues");
     ui.key(VK_BACK);
     ui.key(VK_RETURN);
-    test(state.contourMetres == 12, "Apply edited contour spacing");
+    test(state.contourMetres == 14, "Apply edited contour spacing");
     ui.key('1');
     frame();
     click(UI::CutTool);
@@ -286,7 +330,9 @@ void verifyHints(fs::path root) {
     unchanged();
     ui.key('H');
     frame(root / L"13-hidden.png");
-    test(!ui.cueOverflow && ui.hidden && ui.buttons.empty(), "H hides the overlay");
+    test(!ui.cueOverflow && ui.hidden && ui.buttons.empty() && !ui.hintShown('4'), "H hides the overlay");
+    digit('4');
+    unchanged();
     ui.key('H');
     frame();
     globe();

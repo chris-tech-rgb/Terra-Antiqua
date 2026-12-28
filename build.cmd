@@ -8,6 +8,12 @@ set OUT=..\Terra Antiqua Desktop
 if not "%~1"=="" set "OUT=%~1"
 if not exist "%OUT%" mkdir "%OUT%"
 if not exist build mkdir build
+cl /nologo /std:c++20 /utf-8 /EHsc /MT /O2 /W3 /Fobuild\make_icon.obj tools\make_icon.cpp /Febuild\make_icon.exe
+if errorlevel 1 exit /b 1
+build\make_icon.exe build\TerraAntiqua.ico
+if errorlevel 1 exit /b 1
+rc /nologo /fo build\desktop.res src\desktop.rc
+if errorlevel 1 exit /b 1
 for %%e in (Sections PackPage) do (
  fxc /nologo /O3 /T cs_5_0 /E %%e /Vn %%e /Fh build\%%e.h src\channel_page.hlsl
  if errorlevel 1 exit /b 1
@@ -20,5 +26,5 @@ for %%e in (EarthPS SkyPS) do (
  fxc /nologo /O3 /T ps_5_0 /E %%e /Vn %%e /Fh build\%%e.h src\terrain.hlsl
  if errorlevel 1 exit /b 1
 )
-cl /nologo /std:c++20 /utf-8 /EHsc /permissive- /MT /O2 /W3 /DUNICODE /D_UNICODE /DNOMINMAX /Ibuild /Fobuild\atlas.obj src\atlas.cpp /Fe"%OUT%\Terra Antiqua.exe" /link /SUBSYSTEM:WINDOWS /INCREMENTAL:NO d3d11.lib dxgi.lib d2d1.lib dwrite.lib windowscodecs.lib user32.lib gdi32.lib ole32.lib shell32.lib uuid.lib
+cl /nologo /std:c++20 /utf-8 /EHsc /permissive- /MT /O2 /W3 /DUNICODE /D_UNICODE /DNOMINMAX /Ibuild /Fobuild\atlas.obj src\atlas.cpp build\desktop.res /Fe"%OUT%\Terra Antiqua.exe" /link /SUBSYSTEM:WINDOWS /INCREMENTAL:NO d3d11.lib dxgi.lib d2d1.lib dwrite.lib windowscodecs.lib user32.lib gdi32.lib ole32.lib shell32.lib uuid.lib
 exit /b %errorlevel%

@@ -879,7 +879,7 @@ void key(int k, bool ctrl = false) {
     }
     if (k == 'H')
         hidden = !hidden;
-    if (k >= '1' && k <= '4')
+    if (quickMapKey(k))
         action(Layer + k - '1');
     if (k == VK_ADD || k == VK_OEM_PLUS)
         zoom(1);

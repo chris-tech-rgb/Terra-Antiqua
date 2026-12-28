@@ -337,10 +337,7 @@ struct UI {
         bool brand = W >= 1380;
         if (state.camera.dist < 4000000)
             box(17, 18, brand ? 211.f : 44.f, 44, 12, base, .85f);
-        dot(39, 40, 13, gold, true);
-        dot(39, 40, 9, gold, true, .5f);
-        line(23, 46, 55, 34, gold, 1.6f);
-        dot(51, 35, 2.6f, gold);
+        gfx.drawBrand(scale);
         if (brand)
             text(L"Terra Antiqua", 66, 15, 210, 48, 24, white, 2);
         float tx = brand ? 236.f : 69.f;

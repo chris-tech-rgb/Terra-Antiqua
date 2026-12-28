@@ -114,10 +114,11 @@ void verifyChrome(fs::path root) {
             << target(UI::NameMenu).w << " upper tools height " << target(UI::CutTool).h
             << " extra window controls " << count << endl;
         for (int k :
-             vector<int>{'T',     'F',         'M',          'R',     'L',         'H',     'C',      '1',
-                         '2',     '3',         '4',          VK_HOME, VK_SPACE,    VK_LEFT, VK_RIGHT, VK_UP,
-                         VK_DOWN, VK_OEM_PLUS, VK_OEM_MINUS, VK_ADD,  VK_SUBTRACT, VK_F11,  VK_F4})
+             vector<int>{'T',         'F',          'M',     'R',         'L',     'H',      'C',   '1',
+                         '2',         '3',          VK_HOME, VK_SPACE,    VK_LEFT, VK_RIGHT, VK_UP, VK_DOWN,
+                         VK_OEM_PLUS, VK_OEM_MINUS, VK_ADD,  VK_SUBTRACT, VK_F11,  VK_F4})
             ensure(ui.hintShown(k), "Missing keyboard cue on the idle globe");
+        ensure(!ui.hintShown('4'), "Unexpected shortcut on the idle globe");
         test(ui.hintShown('E', true) && ui.hintShown('F', true), "Visible command targets and key hints");
     };
     struct View {

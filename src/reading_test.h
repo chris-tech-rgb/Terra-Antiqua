@@ -69,7 +69,19 @@ void verifyReadings(fs::path root) {
                         L"river-75",
                         L"river-219",
                         L"marine-294",
-                        L"marine-54"};
+                        L"marine-54",
+                        L"region-661",
+                        L"region-662",
+                        L"region-507",
+                        L"region-636",
+                        L"region-712",
+                        L"region-713",
+                        L"region-645",
+                        L"region-641",
+                        L"marine-23",
+                        L"marine-53",
+                        L"marine-111",
+                        L"lake-483"};
     for (bool zh : {false, true}) {
         ui.changeLanguage(zh, false);
         window(1366, 768, 1);

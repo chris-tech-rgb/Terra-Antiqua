@@ -31,6 +31,7 @@ void addReading(const Str& key, const Str& text, const Str& title, const Str& ur
 #include "mainland_relief.h"
 #include "area_readings.h"
 #include "regional_guides.h"
+#include "reading_batch.h"
 #include "key_readings.h"
 void loadReadings() {
     if (!physical)
@@ -184,6 +185,7 @@ void loadReadings() {
     mainlandReliefReadings();
     areaReadings();
     regionalGuides();
+    readingBatch();
     addReading(L"region-705",
                L"Anatolia, also called Asia Minor, is a peninsula in the west of [[reading-eurasia:Eurasia]]. "
                L"The [[marine-7:Black Sea]] lies to the north, the [[marine-100:Aegean Sea]] to the west and "

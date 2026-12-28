@@ -26,6 +26,7 @@ struct Renderer {
     ComPtr<IWICImagingFactory> imaging;
     ComPtr<ID2D1Factory> d2;
     ComPtr<ID2D1RenderTarget> canvas;
+    ComPtr<ID2D1Bitmap> brandMark;
     ComPtr<ID2D1SolidColorBrush> brush;
     ComPtr<IDWriteFactory> write;
     map<pair<int, int>, ComPtr<IDWriteTextFormat>> fonts;
@@ -122,6 +123,21 @@ struct Renderer {
         }
         resize();
     }
+    void drawBrand(float scale) {
+        // Match the exact physical size and align to the pixel grid. Sampling
+        // a large rendering at fractional positions breaks fine coast strokes.
+        const auto n = UINT(clamp(lroundf(36 * scale), 16L, 256L));
+        if (!brandMark || brandMark->GetPixelSize().width != n) {
+            brandMark.Reset();
+            const auto pixels = emblem::render(n, true);
+            auto properties = D2D1::BitmapProperties(
+                D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED));
+            check(canvas->CreateBitmap(D2D1::SizeU(n, n), pixels.data(), n * 4, properties, &brandMark));
+        }
+        float x = roundf(39 * scale - .5f * n), y = roundf(40 * scale - .5f * n);
+        canvas->DrawBitmap(brandMark.Get(),
+                           D2D1::RectF(x / scale, y / scale, (x + n) / scale, (y + n) / scale));
+    }
     void resize() {
         RECT r{};
         GetClientRect(hwnd, &r);
@@ -131,6 +147,7 @@ struct Renderer {
         height = r.bottom;
         ctx->OMSetRenderTargets(0, nullptr, nullptr);
         brush.Reset();
+        brandMark.Reset();
         canvas.Reset();
         back.Reset();
         target.Reset();

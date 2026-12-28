@@ -26,6 +26,8 @@
 #include <future>
 #include <thread>
 #include "model.h"
+#include "emblem.h"
+#include "window_icon.h"
 double timeNow();
 #include "renderer.h"
 // Independent from the language preference and research files. A missing or
@@ -122,6 +124,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
         }
         return 0;
     case WM_DPICHANGED:
+        applicationMark.apply(h, LOWORD(w));
         windowMode.fit(h, reinterpret_cast<const RECT*>(l));
         dirty = true;
         return 0;
@@ -296,19 +299,22 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         loadReadingEdits(interfaceLanguage.parent_path());
         loadCatalog();
         ui.load();
-        WNDCLASSW wc{};
+        WNDCLASSEXW wc{};
+        wc.cbSize = sizeof(wc);
         wc.lpfnWndProc = windowProc;
         wc.hInstance = instance;
         wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         wc.lpszClassName = L"TerraAntiquaNativeWindow";
-        wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
-        RegisterClassW(&wc);
+        wc.hIcon = applicationMark.image(SM_CXICON, GetDpiForSystem());
+        wc.hIconSm = applicationMark.image(SM_CXSMICON, GetDpiForSystem());
+        ensure(RegisterClassExW(&wc) != 0, "Could not register the desktop window");
         RECT desktop = WindowMode::startup();
         HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"Terra Antiqua", WindowMode::borderless, desktop.left,
                                     desktop.top, desktop.right - desktop.left, desktop.bottom - desktop.top,
                                     nullptr, nullptr, instance, nullptr);
         ensure(hwnd != nullptr, "Could not create a desktop window");
         windowMode.fit(hwnd);
+        applicationMark.apply(hwnd, GetDpiForWindow(hwnd));
         gfx.init(hwnd);
         if (!test) {
             ShowWindow(hwnd, SW_SHOWNORMAL);
