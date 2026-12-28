@@ -23,6 +23,9 @@ enum {
     BookDesert100,
     BookDesert101,
     BookDeltaMap,
+    BookSoilMap,
+    BookSoilDepth,
+    BookSoilHeight,
     BookPhase = 50030,
     BookCategory = 50100,
     BookGroup = 50200,
@@ -37,6 +40,7 @@ struct PageState {
     vector<int> candidates;
     int branch = 0;
     int roadId = -1, roadPickYear = 0;
+    bool soilHeight = false;
 };
 PageState pageState;
 vector<PageState> previousPages, nextPages;
@@ -579,11 +583,16 @@ void bookAction(int id) {
         state.camera.bound();
         return;
     }
-    if ((id == BookDeltaMap || id == BookLocate) && pageState.id >= 0) {
+    if ((id == BookSoilHeight || id == BookSoilDepth) && pageState.id == directory.find(sarnoStudy)) {
+        pageState.soilHeight = id == BookSoilHeight;
+        return;
+    }
+    if ((id == BookDeltaMap || id == BookSoilMap || id == BookLocate) && pageState.id >= 0) {
         const auto& e = directory.all[pageState.id];
-        bool core = e.key.starts_with(L"site-tiber-");
+        bool soil = e.key.starts_with(L"site-sarno-");
+        bool core = soil || e.key.starts_with(L"site-tiber-");
         if ((id == BookDeltaMap && (e.key == deltaStudy || e.key == L"feature-tiber-mouth")) ||
-            (id == BookLocate && core)) {
+            (id == BookSoilMap && e.key == sarnoStudy) || (id == BookLocate && core)) {
             // This explicit comparison opens the sample map at the user's
             // year, including out-of-range cores as muted reference points.
             open(Closed);
@@ -592,12 +601,17 @@ void bookAction(int id) {
             reading = -1;
             state.selected = core ? byId.at(e.source) : -1;
             Box bounds{180, 90, -180, -90};
-            for (const auto& sample : deltaCores) {
-                if (core && e.source != sample.id) continue;
+            auto extend = [&](const auto& sample) {
+                if (core && e.source != sample.id) return;
                 bounds.w = min(bounds.w, sample.lon);
                 bounds.e = max(bounds.e, sample.lon);
                 bounds.s = min(bounds.s, sample.lat);
                 bounds.n = max(bounds.n, sample.lat);
+            };
+            if (soil || id == BookSoilMap) {
+                for (const auto& sample : sarnoSoils) extend(sample);
+            } else {
+                for (const auto& sample : deltaCores) extend(sample);
             }
             state.camera = fitJourney(bounds, NearDistance);
             state.camera.bound();

@@ -372,8 +372,6 @@ void paintNames() {
                     [&](int i) { offer(i, a, b, labelRanks[i]); });
             }
     }
-    sort(names.begin(), names.end(),
-         [](const auto& a, const auto& b) { return a.score == b.score ? a.id < b.id : a.score < b.score; });
     struct Placed {
         float x, y, r;
     };
@@ -383,9 +381,59 @@ void paintNames() {
         if(port.width>0)
             occupied.push_back({port.start+port.width/2,port.y,port.width/2});
     }
+    // Two short columns beside the soil transects. Split and sort in
+    // screen space so the labels adapt to rotation without moving samples.
+    bool soilLabels = false;
+    if (evidence && t.dist <= 15000) {
+        struct SoilPin { int row; float x, y; const wchar_t* label; };
+        vector<SoilPin> pins;
+        for (const auto& s : sarnoSoils) {
+            int row = directory.find(Str(L"site-") + s.id);
+            if (row < 0 || slots[row] < 0) continue;
+            const auto& a = names[slots[row]].anchors.front();
+            pins.push_back({row, a.x, a.y, s.label});
+        }
+        if (pins.size() == std::size(sarnoSoils)) {
+            sort(pins.begin(), pins.end(), [](auto& a, auto& b) { return a.x < b.x; });
+            float west = pins.front().x - 31, east = pins.back().x + 31;
+            const float width = chinese ? 78.f : 104.f;
+            auto byHeight = [](auto& a, auto& b) { return a.y < b.y; };
+            auto mid = pins.begin() + 2;
+            sort(pins.begin(), mid, byHeight);
+            sort(mid, pins.end(), byHeight);
+            float baseY = pins[2].y - 18;
+            float gap = max(36.f, (pins[4].y - pins[2].y) * .5f + 18);
+            float bottom = max(pins[1].y + 15, baseY + 2 * gap);
+            float top = min(pins[0].y - 15, baseY);
+            if (west - width > l && east + width < r && top > 105 && bottom < H - 132 &&
+                (west - width > 339 || top > 260)) {
+                soilLabels = true;
+                for (int j = 0; j < int(pins.size()); ++j) {
+                    auto& p = pins[j];
+                    float x = j < 2 ? west - width : east;
+                    float y = j < 2 ? p.y + (j == 0 ? -15.f : 15.f) : baseY + (j - 2) * gap;
+                    float edge = j < 2 ? west : east;
+                    bool active = chosen == p.row || hot == BookEntry + p.row;
+                    unsigned ink = active ? gold : white;
+                    line(p.x, p.y, edge, y, 0x112332, 3, .9f);
+                    line(p.x, p.y, edge, y, ink, 1.2f);
+                    box(x, y - 12, width, 24, 6, active ? 0x264555 : base, .96f);
+                    Str caption = tr(Str(p.label) + L" core");
+                    paintCaption(caption, x, y - 13, width, 26, 13, ink);
+                    hit(x, y - 12, width, 24, BookEntry + p.row, entryTitle(p.row));
+                    occupied.push_back({x + width * .5f, y, width * .5f});
+                    occupied.push_back({p.x, p.y, 9});
+                    labelled.push_back(p.row);
+                }
+            }
+        }
+    }
+    sort(names.begin(), names.end(),
+         [](const auto& a, const auto& b) { return a.score == b.score ? a.id < b.id : a.score < b.score; });
     for (auto& obj : names) {
         int i = obj.id;
         auto& e = items[i];
+        if (soilLabels && e.key.starts_with(L"site-sarno-")) continue;
         Str fullTitle = entryTitle(i);
         Str title = fullTitle;
         bool anon = e.en.empty() || e.en.starts_with(L"Unnamed ");

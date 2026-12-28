@@ -100,7 +100,7 @@ These three leads require a local support and licensing review before use. Prese
 #### Tyrrhenian and western Mediterranean shores
 
 - [ ] `WMD-TIB` **S** How did Tiber mouth bars relate to the basins at Portus? Seek borehole sections and basin soundings. [Review the four dated cores, hydraulic interpretation and remaining limits](tiber-harbours.md).
-- [ ] `WMD-CAM` **T** What coastal relief could predate the Vesuvian deposits near Pompeii? Seek buried soils and eruption stratigraphy.
+- [ ] `WMD-CAM` **T** What coastal relief could predate the Vesuvian deposits near Pompeii? Seek buried soils and eruption stratigraphy. [Compare the lava hill, buried ground and dune ridges](sarno.md).
 - [ ] `WMD-RHO` **R** Which lower Rhone branches supplied the Camargue lagoons? Seek dated palaeochannels and salinity proxies.
 - [ ] `WMD-EBR` **S** Where was the Ebro mouth relative to the present delta tip? Seek offshore clinoforms and delta cores.
 
@@ -484,7 +484,7 @@ Trace proposed recharge to aquifer sections, spring-deposit dates and isotope sa
 Require dated horizons, field descriptions and laboratory profiles. Test later burial, groundwater rise and salt redistribution before reconstructing root-zone conditions. Overlay sampled soil horizons on the former ground surface. Compare waterlogging and salinity separately, with an adjacent unsampled control.
 
 - [ ] `XHY-TIG` **PS** Where can salt accumulation in buried lower Euphrates soils be separated from later capillary rise? Seek dated soil pits, salt mineralogy and water-table histories.
-- [ ] `XHY-VES` **PS** Which buried soils on the Sarno plain record seasonal saturation before volcanic cover? Seek soil micromorphology, redox mottles and bounding ash layers.
+- [ ] `XHY-VES` **PS** Which buried soils on the Sarno plain record seasonal saturation before volcanic cover? Seek soil micromorphology, redox mottles and bounding ash layers. [Review the five cores and the limits on dating waterlogging](sarno.md#what-the-water-evidence-can-date).
 
 #### WD · Wind, dunes and dust
 

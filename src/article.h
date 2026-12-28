@@ -255,6 +255,7 @@ void planDetail(float x, float y, float w) {
 #include "road_study_ui.h"
 #include "person_article.h"
 #include "delta_chart.h"
+#include "sarno_chart.h"
 void renderArticle(int row) {
     auto& e = directory.all[row];
     if (e.category == 10 || e.category == 11 || e.category == 14 || e.category == 16)
@@ -332,6 +333,7 @@ void renderArticle(int row) {
     };
     if (e.directoryOnly()) {
         deltaArticle(e, row);
+        sarnoArticle(e, row);
         if (e.hasLocator()) {
             articleParagraph(coordinate(e.x, e.y), muted, 13);
             if (articleTop + 32 > clipTop && articleTop < clipBottom)
@@ -448,15 +450,18 @@ void renderArticle(int row) {
     // Only mapped entries have a locator. Keep this separate from authored measurements,
     // sample codes and source coordinates, including conflicting reported locations.
     Str metadata = coordinate(e.x, e.y);
+    if (e.key.starts_with(L"site-sarno-")) metadata = L"≈ " + metadata;
     if (e.key.starts_with(L"change-work-"))
         metadata += L"  ·  " + tr(L"Regional reference point");
     const Str area = e.category == 10 ? records.at(byId.at(e.source)).region : Str{};
-    if (!area.empty() || !e.region.empty())
+    if (e.key.starts_with(L"site-sarno-") && directory.find(sarnoStudy) >= 0)
+        metadata += L"  ·  " + internal(directory.find(sarnoStudy), area);
+    else if (!area.empty() || !e.region.empty())
         metadata += L"  ·  " + openingRegion(e.region.empty() ? area : e.region, area);
     articleProse(metadata, muted, 12);
     float x = bookX() + 20;
     if (articleTop + 34 > clipTop && articleTop < clipBottom) {
-        bool core = e.key.starts_with(L"site-tiber-");
+        bool core = e.key.starts_with(L"site-tiber-") || e.key.starts_with(L"site-sarno-");
         button(BookLocate, x, articleTop, 138, 32, tr(core ? L"Evidence map" : L"Locate"), true, 14, 600);
         if (e.category == Gazetteer::Settlement) {
             const auto& first = directory.settlements.at(e.sourceRow).phases.front();
@@ -467,6 +472,12 @@ void renderArticle(int row) {
                    true);
     }
     articleTop += 43;
+    if (e.key.starts_with(L"site-sarno-") && directory.find(sarnoStudy) >= 0) {
+        if (articleTop + 31 > clipTop && articleTop < clipBottom)
+            button(BookEntry + directory.find(sarnoStudy), x, articleTop, panelW - 42, 30,
+                   tr(L"Compare five buried soils"), false, 13, 600);
+        articleTop += 36;
+    }
     if (e.key.starts_with(L"site-tiber-") && directory.find(deltaStudy) >= 0) {
         if (articleTop + 31 > clipTop && articleTop < clipBottom)
             button(BookEntry + directory.find(deltaStudy), x, articleTop, panelW - 42, 30,
@@ -490,6 +501,8 @@ void renderArticle(int row) {
         viewSite(BookProfile, tr(L"Map profile"));
         if (e.key == L"settlement-pompeii" && !directory.blocks.empty()) {
             viewSite(BookPlan, tr(sitePlanActive() ? L"Hide plan" : L"Show plan · 79 CE"), sitePlanActive());
+            if (int plain = directory.find(sarnoStudy); plain >= 0)
+                viewSite(BookEntry + plain, tr(L"Sarno plain · buried soils"));
             planDetail(x, articleTop, panelW - 40);
             articleTop += 227;
             articleParagraph(tr(L"Before burial. P-LOD block outlines only. Gaps need not be streets."), muted,
@@ -653,7 +666,10 @@ void renderArticle(int row) {
             articleProse(r.location, muted);
         if (fieldNotes.contains(r.id))
             articleProse(fieldNotes[r.id]);
-        bookSource(r.source, r.url);
+        if (authored == directory.readings.end() ||
+            none_of(authored->second.references.begin(), authored->second.references.end(),
+                    [&](const auto& ref) { return ref.first == r.source && ref.second == r.url; }))
+            bookSource(r.source, r.url);
         if (!r.dates.empty()) {
             bookTag(tr(L"Dated observations") + L"  ·  " + to_wstring(r.dates.size()));
             // Observation rows include bibliographic IDs such as a lake

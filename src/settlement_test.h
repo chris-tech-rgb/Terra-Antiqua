@@ -330,6 +330,76 @@ void verifySettlements(fs::path root) {
         ui.bookArticle(ref(L"894015"));
         shot(L"untitled");
         ui.bookOpen = false;
+
+        // Use the real article, controls and projected sample markers at both scales.
+        ui.open(UI::Closed);
+        state.changeYear(79);
+        state.material = 0;
+        int plain = directory.find(sarnoStudy);
+        test(plain >= 0 && directory.find(L"feature-sarno-river") >= 0 &&
+             directory.find(L"feature-sarno-river") != ref(L"433101"),
+             "Sarno floodplain and river separate from settlement");
+        ui.bookArticle(pom);
+        shot();
+        click(UI::BookEntry + plain, 1);
+        test(ui.pageState.id == plain && state.material == 0 && state.year == 79, "Study from Pompeii");
+        click(UI::BookSoilMap, 1);
+        shot(L"sarno-burial");
+        test(state.material == 3 && ui.bookOpen && state.year == 79, "Core comparison on Evidence");
+        for (const auto& soil : sarnoSoils) {
+            int id = directory.find(Str(L"site-") + soil.id);
+            test(any_of(ui.buttons.begin(), ui.buttons.end(), [&](auto& b) {
+                     return b.action == UI::BookEntry + id && b.x < ui.bookX();
+                 }) &&
+                 find(ui.labelled.begin(), ui.labelled.end(), id) != ui.labelled.end(),
+                 "Five separate map captions beside the sample points");
+        }
+        auto poseBefore = state.camera;
+        click(UI::BookSoilHeight, 1);
+        shot(L"sarno-height");
+        test(ui.pageState.soilHeight && state.camera.x == poseBefore.x && state.camera.y == poseBefore.y &&
+             state.camera.dist == poseBefore.dist, "Vertical reference changes only the chart");
+        const int elevations[] = {160, 280, 210, -30, 10};
+        int i = 0;
+        for (const auto& s : sarnoSoils) {
+            auto row = directory.find(Str(L"site-") + s.id);
+            int site = byId.at(s.id);
+            auto& r = records[site];
+            const auto results = directory.search(s.survey);
+            test(row >= 0 && find(results.begin(), results.end(), row) != results.end() &&
+                 !directory.all[row].zh.empty(), "Survey alias, article and translation");
+            test(s.top() == elevations[i++] && r.covers(79) && !r.covers(78) && !r.covers(80),
+                 "Height above present datum and burial event");
+            click(UI::BookEntry + row, 1);
+            test(ui.pageState.id == row, "Chart opens matching soil");
+            click(UI::BookLocate, 1);
+            test(state.selected == site && hit(UI::Marker + site, 0).first >= 0, "Highlight selected sample");
+            if (s.top() < 0) shot(L"sarno-soil");
+            click(UI::BookBack, 1);
+            test(ui.pageState.id == plain && ui.pageState.soilHeight, "Restore chart mode with article");
+        }
+        ui.pageState.scroll = 0;
+        shot();
+        click(UI::BookSoilDepth, 1);
+        test(!ui.pageState.soilHeight, "Return to local depth");
+        click(UI::BookSoilMap, 1);
+        ui.filter = true;
+        state.changeYear(80);
+        shot();
+        test(hit(UI::Marker + byId.at(sarnoSoils[0].id), 0).first < 0, "No invented post-burial sample");
+        ui.filter = false;
+        state.changeYear(79);
+        for (auto key : {L"feature-sarno-river", L"feature-pompeii-hill", L"feature-bottaro", L"feature-curati"}) {
+            int id = directory.find(key);
+            test(id >= 0 && !directory.readings.at(id).references.empty(), "Linked Sarno study with source");
+            ui.bookArticle(id);
+            shot(key);
+        }
+        state.material = 0;
+        ui.bookOpen = false;
+        shot();
+        for (const auto& s : sarnoSoils)
+            test(hit(UI::Marker + byId.at(s.id), 0).first < 0, "Evidence only on its own map");
     }
     ui.checkDisplay = nullptr;
 }

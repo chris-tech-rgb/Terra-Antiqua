@@ -203,6 +203,7 @@ vector<Record> records;
 map<Str, int> byId;
 map<Str, Str> fieldNotes;
 #include "tiber_cores.h"
+#include "sarno_cores.h"
 void loadCatalog() {
     records.clear();
     byId.clear();
@@ -233,6 +234,7 @@ void loadCatalog() {
         records.push_back(move(r));
     });
     appendDeltaCores();
+    appendSarnoSoils();
     if (!fs::exists(dataRoot / L"details.tsv"))
         return;
     rows(chinese ? L"details.zh.tsv" : L"details.tsv", 4,

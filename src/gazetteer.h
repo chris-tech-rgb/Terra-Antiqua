@@ -352,6 +352,7 @@ struct Gazetteer {
         }
     }
     #include "tiber_readings.h"
+    #include "sarno_readings.h"
     void load() {
         auto loadObject = [&](auto& a) {
             Entry e;
@@ -439,7 +440,8 @@ struct Gazetteer {
                 });
         }
         for (auto& r : records) {
-            if (r.id.starts_with(L"tiber-")) continue; // Append after the existing directory.
+            // Supplementary sites are indexed after the original directory.
+            if (r.id.starts_with(L"tiber-") || r.id.starts_with(L"sarno-")) continue;
             Entry e;
             e.key = L"site-" + r.id;
             e.category = 10;
@@ -533,6 +535,7 @@ struct Gazetteer {
             add(std::move(e));
         }
         if (physical && byId.contains(deltaCores[0].id)) loadTiberStudy();
+        if (byId.contains(sarnoSoils[0].id)) loadSarnoStudy(physical);
         use(L"index-names", 6, [&](auto& a) {
             int i = find(a[0]);
             ensure(i >= 0 && hasHan(a[3]) && !a[4].empty() &&
