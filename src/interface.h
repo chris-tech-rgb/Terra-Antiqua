@@ -151,6 +151,8 @@ struct UI {
         DepthSwitch,
         HighlightSwitch,
         OverlaySpacing,
+        SettlementSwitch,
+        SettlementPlanSwitch,
         TraceRow = 40000,
         Layer = 100,
         Tab = 160,
@@ -698,6 +700,7 @@ struct UI {
         paintNames();
         pins();
         paintPorts();
+        paintSettlements();
         bookPin();
         info();
         toolbar();

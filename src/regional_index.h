@@ -105,6 +105,7 @@ void loadRegionalIndex(bool registerOnly) {
     };
     static constexpr Page pages[] = {
 #include "regional_pages.inc"
+#include "reading_supplement.inc"
     };
     // Register every new subject first. Keep the original map IDs, layers,
     // and source positions on existing subjects. Never fabricate an anchor.
@@ -159,11 +160,13 @@ void loadRegionalIndex(bool registerOnly) {
                L"https://www.antarctica.gov.au/about-antarctica/geography-and-geology/geology/");
     addReading(L"lake-474", L"", L"NASA / Lake Baikal and its outlet",
                L"https://science.nasa.gov/earth/earth-observatory/melting-ice-on-lake-baikal-83646/");
+    addReading(L"hydro-1457", L"", L"Ahlborn et al. · UIC3518", L"https://doi.pangaea.de/10.1594/PANGAEA.869941");
     struct Mention {
         const wchar_t *article, *target, *name;
     };
     static constexpr Mention phrases[] = {
 #include "regional_mentions.inc"
+#include "reading_supplement_links.inc"
     };
     for (const auto& [article, target, name] : phrases) {
         linkPhrase(article, name, target);

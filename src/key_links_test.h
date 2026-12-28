@@ -373,6 +373,12 @@ void verifyKeyLinks(fs::path root) {
         checkCase(ui.pageState.id == directory.find(L"legend-open-water") && state.playing,
                   "History and reading position across era and month");
         state.playing = false;
+        state.camera = {14.4848,40.7493,46000.,0,0};
+        state.changeYear(79);
+        settlementDisplay=true;
+        ui.bookOpen=false;
+        page(L"settlement");
+        settlementDisplay=false;
         ui.printing = true;
         ensure(ui.keyTarget(L"open-water") == -1, "Printed legend registered a link");
         ui.printing = false;

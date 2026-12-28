@@ -307,6 +307,18 @@ bool legendChannels() const {
            gfx.args.channels.z > gfx.args.channels.x;
 }
 void overlayKey(int mode) {
+    if (settlementDisplay && (!shownSites.empty() || drawnBlocks)) {
+        keyNote(L"settlement",tr(L"Settlement evidence"),gold,13,600);
+        bool measured=false,unknown=false;
+        for(int id:shownSites){
+            auto p=directory.settlements[directory.all[id].sourceRow].at(state.year);
+            if(p) (p->area>0?measured:unknown)=true;
+        }
+        if(unknown) keyItems({tr(L"Site · size unresolved"),0xffce78,KeyMark::Ring,L"settlement"});
+        if(measured) keyItems({tr(L"Survey extent · ha"),0xffce78,KeyMark::Solid,L"settlement"});
+        keyNote(L"settlement",tr(L"Codes mark unknown names. Symbol size is indicative. A gap can reflect missing evidence."),muted,13);
+        if(drawnBlocks) keyItems({tr(L"79 CE · blocks · P-LOD"),0xffe3a5,KeyMark::River,L"settlement"});
+    }
     if (legendChannels()) {
         unsigned c = mode == 0   ? 0x34705F
                      : mode == 1 ? 0x144D73

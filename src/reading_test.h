@@ -260,6 +260,8 @@ void verifyReadings(fs::path root) {
             ui.bookAction(UI::BookClear);
             for (auto c : q)
                 ui.character(c);
+            if(ui.pageState.category!=-1 || ui.pageState.query!=q || count(ui.bookRows.begin(),ui.bookRows.end(),id)!=1)
+                log<<"Lookup "<<id<<" rows "<<ui.bookRows.size()<<" category "<<ui.pageState.category<<" expected "<<q.size()<<" actual "<<ui.pageState.query.size()<<" edit "<<ui.edit<<endl;
             ensure(ui.pageState.category == -1 && ui.pageState.query == q &&
                        count(ui.bookRows.begin(), ui.bookRows.end(), id) == 1,
                    "A bilingual title or source alias failed to retrieve the indexed subject once");

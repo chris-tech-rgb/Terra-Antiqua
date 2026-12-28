@@ -40,6 +40,7 @@ enum Facet {
     OceanCurrents,
     LandGlaciers,
     Aquifers,
+    ReferenceLocalities,
     FacetCount
 };
 static Str branchName(int id) {
@@ -82,6 +83,8 @@ static int parentOfFacet(int k) {
         return Marine;
     case 12:
     case 15:
+    case Gazetteer::Settlement:
+    case ReferenceLocalities:
     case Reservoirs:
         return Human;
     case 10:
@@ -103,6 +106,7 @@ static int parentOfFacet(int k) {
     }
 }
 static Str facetName(int k) {
+    if(k==ReferenceLocalities) return tr(L"Reference localities");
     if (k == PolarReferences)
         return tr(L"Poles and parallels");
     if (k == OceanCurrents)
@@ -164,6 +168,10 @@ static int facetOf(const Gazetteer::Entry& e) {
     if (e.category == Gazetteer::GeographicReference) {
         using R = Gazetteer::ReferenceType;
         switch (e.subject) {
+        case R::Harbours:
+            return 15;
+        case R::Localities:
+            return ReferenceLocalities;
         case R::Region:
             return PhysicalRegions;
         case R::Poles:

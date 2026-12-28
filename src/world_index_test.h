@@ -68,6 +68,8 @@ void verifyWorldIndex(fs::path root) {
                 auto sep = text.find(L':', first + 2), last = text.find(L"]]", first + 2);
                 ensure(last != Str::npos && sep < last, "Reading syntax");
                 int i = directory.find(text.substr(first + 2, sep - first - 2));
+                if(i<0 || i==index || !contains(directory.all[index].related,i) || !contains(directory.all[i].related,index))
+                    log<<"Unresolved reference: "<<index<<" -> "<<i<<endl;
                 ensure(i >= 0 && i != index && contains(directory.all[index].related, i) &&
                            contains(directory.all[i].related, index),
                        "Invalid or one-way geographic reference");

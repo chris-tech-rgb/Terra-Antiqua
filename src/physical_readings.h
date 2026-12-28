@@ -34,6 +34,7 @@ void addReading(const Str& key, const Str& text, const Str& title, const Str& ur
 #include "reading_batch.h"
 #include "key_readings.h"
 #include "regional_index.h"
+#include "settlements.h"
 void loadReadings() {
     if (!physical)
         return;

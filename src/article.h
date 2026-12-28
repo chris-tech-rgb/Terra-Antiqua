@@ -185,6 +185,39 @@ void nameReferences(const Gazetteer::Entry& e) {
 }
 #include "article_opening.h"
 
+// North-up detail uses the same block rings as the globe. Local equirectangular
+// metres on WGS84 at the site latitude, shown only over this small excavation.
+void planDetail(float x, float y, float w) {
+    if (inspectParagraph || y>clipBottom || y+224<clipTop) return;
+    double west=1.e9,east=-1.e9,south=1.e9,north=-1.e9;
+    auto metres=[](double lon,double lat) {
+        return pair{(lon-14.4848)*84440., (lat-40.7493)*111049.};
+    };
+    for (auto& b:directory.blocks)
+        for(auto [lon,lat]:b.ring){
+            auto [u,v]=metres(lon,lat);
+            west=min(west,u); east=max(east,u);
+            south=min(south,v); north=max(north,v);
+        }
+    double scaleMetres=min((w-22.)/max(1.,east-west),173./max(1.,north-south));
+    box(x,y,w,218,9,0x091722,1);
+    for(auto& b:directory.blocks){
+        float pu=0,pv=0;
+        bool prior=false;
+        for(auto [lon,lat]:b.ring){
+            auto [u,v]=metres(lon,lat);
+            float px=x+w*.5f+float((u-(west+east)*.5)*scaleMetres);
+            float py=y+95.f-float((v-(south+north)*.5)*scaleMetres);
+            if(prior) line(pu,pv,px,py,0xffd89a,1.2f);
+            pu=px;pv=py;prior=true;
+        }
+    }
+    float end=x+14+float(200*scaleMetres);
+    line(x+14,y+202,end,y+202,mint,1.6f);
+    for(float u:{x+14,end})line(u,y+198,u,y+205,mint,1.5f);
+    text(L"200 m",end+7,y+190,60,23,12,mint);
+    text(tr(L"North up")+L"   ·   "+labelYear(79),x+w-168,y+190,155,23,12,white,400,true);
+}
 void renderArticle(int row) {
     auto& e = directory.all[row];
     if (e.category == 10 || e.category == 11 || e.category == 14 || e.category == 16)
@@ -311,13 +344,17 @@ void renderArticle(int row) {
             metadata += L"   ·   ";
         metadata += value;
     };
-    if (!e.region.empty() && !e.lakeArea && e.category != 10 &&
-        !(inlineCoordinates && e.category >= 4 && e.category <= 9))
+    bool regional = !e.region.empty() && e.category < 10 &&
+        authored != directory.readings.end() && (e.category == 2 || e.category >= 4);
+    if(regional)
+        append(openingRegion(e));
+    else if (!e.region.empty() && !e.lakeArea && e.category != 10 &&
+             !(inlineCoordinates && e.category >= 4 && e.category <= 9))
         append(tr(Gazetteer::bi(e.region)));
     if (!e.en.empty() && !e.en.starts_with(L"Unnamed "))
         append(e.key);
     if (!metadata.empty())
-        articleParagraph(metadata, muted, 12);
+        articleParagraph(metadata, muted, 12, 400, regional);
     float x = bookX() + 20;
     if (articleTop + 34 > clipTop && articleTop < clipBottom) {
         button(BookLocate, x, articleTop, 138, 32, tr(L"Locate"), true, 14, 600);
@@ -330,6 +367,42 @@ void renderArticle(int row) {
             button(TraceRow, x, articleTop, panelW - 42, 32, tr(L"Water connections"), false, 13, 600, {},
                    true);
         articleTop += 41;
+    }
+    if (e.category == Gazetteer::Settlement) {
+        const auto& site = directory.settlements.at(e.sourceRow);
+        auto viewSite=[&](int action,Str label,bool active=false) {
+            if(articleTop+32>clipTop && articleTop<clipBottom)
+                button(action,x,articleTop,panelW-40,32,label,active,13,600);
+            articleTop+=40;
+        };
+        if(e.key==L"settlement-pompeii" && !directory.blocks.empty()){
+            viewSite(BookPlan,tr(sitePlanActive()?L"Hide plan":L"Show plan · 79 CE"),sitePlanActive());
+            planDetail(x,articleTop,panelW-40);
+            articleTop+=227;
+            articleParagraph(tr(L"Before burial. P-LOD block outlines only. Gaps need not be streets."),muted,13);
+        }
+        bookTag(tr(L"Occupation and names"));
+        int action=BookPhase;
+        for (const auto& phase : site.phases) {
+            articleParagraph(tr(phase.period) + L"   ·   " + tr(Gazetteer::settlementKind(phase.type)), gold, 13, 600);
+            if (!phase.name.empty())
+                articleParagraph(tr(phase.name), mint, 14, 600);
+            else
+                articleParagraph(tr(L"Ancient name not established"), muted, 13);
+            if (phase.area > 0)
+                articleParagraph(tr(L"Surveyed site extent") + L"   ~" + decimal(phase.area, 0) + L" ha", mint, 13);
+            if (phase.seasonal)
+                articleParagraph(tr(L"Seasonal occupation"), muted, 13);
+            if (!phase.role.empty())
+                articleParagraph(tr(phase.role), muted, 13);
+            articleProse(tr(phase.note));
+            viewSite(action++,tr(L"View phase") + L"   ·   " + labelYear(phase.sample));
+        }
+        articleParagraph(tr(L"Dates are evidence windows. A gap need not mean abandonment. Modern index names do not date a settlement."), muted, 13);
+        references();
+        indexBlock(e);
+        relatedEntries();
+        return;
     }
     references();
     if (e.category >= 17 && e.category <= 29) {
@@ -431,11 +504,17 @@ void renderArticle(int row) {
         bookSource(a[13], a[14]);
     } else if (e.category == 10) {
         const auto& r = records.at(byId.at(e.source));
+        if (authored != directory.readings.end()) {
+            movedText = true;
+        }
         bookTag(r.period);
         articleProse(r.region + L"  ·  " + r.kind, muted, 13);
         if (!movedText)
             articleProse(r.text);
-        articleProse(r.location, muted);
+        if (authored != directory.readings.end() && e.key.starts_with(L"site-sahel-"))
+            articleParagraph(tr(L"Source locality (as indexed)") + L"   ·   " + entryTitle(row),muted,13);
+        else
+            articleProse(r.location, muted);
         if (fieldNotes.contains(r.id))
             articleProse(fieldNotes[r.id]);
         bookSource(r.source, r.url);

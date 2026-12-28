@@ -16,6 +16,8 @@ enum {
     BookLater,
     BookHarbour,
     BookParent,
+    BookPlan,
+    BookPhase = 50030,
     BookCategory = 50100,
     BookGroup = 50200,
     BookExternal = 51000,
@@ -427,6 +429,29 @@ void bookAction(int id) {
         state.camera.bound();
         return;
     }
+    if ((id==BookPlan || (id>=BookPhase && id<BookCategory)) && pageState.id>=0) {
+        const auto& e=directory.all[pageState.id];
+        if(e.category!=Gazetteer::Settlement) return;
+        const auto& site=directory.settlements.at(e.sourceRow);
+        bool plan=id==BookPlan;
+        if (plan && (e.key!=L"settlement-pompeii" || directory.blocks.empty())) return;
+        if (plan && sitePlanActive()) {
+            settlementPlans=false;
+            siteSettingSaved=saveSettlements();
+            return;
+        }
+        const auto* p=plan?site.at(79):(id-BookPhase<int(site.phases.size())?&site.phases[id-BookPhase]:nullptr);
+        if(!p) return;
+        settlementDisplay=true;
+        settlementMask|=1u<<p->type;
+        if(plan)settlementPlans=true;
+        siteSettingSaved=saveSettlements();
+        state.playing=false;
+        state.changeYear(p->sample);
+        state.camera={e.x,e.y,plan?NearDistance:48000.,0,0};
+        state.camera.bound();
+        return;
+    }
     if (id == BookLocate && pageState.id >= 0) {
         auto& e = directory.all[pageState.id];
         if (e.directoryOnly())
@@ -440,7 +465,7 @@ void bookAction(int id) {
         state.camera.x = e.x;
         state.camera.y = e.y;
         state.camera.dist = clamp(state.camera.dist, NearDistance,
-                                  e.category >= 28   ? 4900000.
+                                  e.category == Gazetteer::Settlement ? 68000. : e.category >= 28   ? 4900000.
                                   : e.category == 17 ? 1650000.
                                   : e.category == 15 ? 24000.
                                   : e.category == 0  ? 2250000.

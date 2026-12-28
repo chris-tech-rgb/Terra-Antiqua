@@ -328,6 +328,17 @@ void action(int id) {
         rememberLabels();
     if (naturalAction(id))
         return;
+    if (id == SettlementSwitch || id == SettlementPlanSwitch || (id >= SettlementFilter && id < SettlementFilter + 4)) {
+        if (id == SettlementSwitch)
+            settlementDisplay = !settlementDisplay;
+        else if (id == SettlementPlanSwitch) {
+            if (settlementDisplay)
+                settlementPlans = !settlementPlans;
+        } else if (settlementDisplay)
+            settlementMask ^= 1u << (id - SettlementFilter);
+        siteSettingSaved = saveSettlements();
+        return;
+    }
     if (id == SeaIceSwitch && gfx.hasFloe) {
         gfx.showSeaIce = !gfx.showSeaIce;
         iceSettingSaved = saveSeaIce();

@@ -45,7 +45,7 @@ void indexLabels() {
         if (i >= directory.physical && e.category == 2 &&
             (e.key.starts_with(L"basin-") || e.key == L"water-fucino"))
             continue;
-        if (e.directoryOnly())
+        if (e.directoryOnly() || e.category == Gazetteer::Settlement)
             continue; // A reading category, never a label at any scale.
         if (e.key.starts_with(L"strait-") && e.category == 1)
             labelRanks[i] = min(labelRanks[i], 2);

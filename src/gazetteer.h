@@ -11,11 +11,12 @@ struct Gazetteer {
         KeyStructure,
         KeyEvidence,
         GeographicReference,
+        Settlement,
         CategoryCount
     };
     enum class ReferenceType {
         Region, Poles, Currents, Glaciers, Lakes, Rivers, Valleys, Plains, Coasts, Lagoons, Islands,
-        Straits, Bays, Waterworks, Peninsulas, Deltas, Mountains, Basins, Deserts, Aquifers, Plateaus
+        Straits, Bays, Waterworks, Peninsulas, Deltas, Mountains, Basins, Deserts, Aquifers, Plateaus, Harbours, Localities
     };
     struct Entry {
         Str key, en, zh, region, aliases, source, words;
@@ -26,7 +27,7 @@ struct Gazetteer {
         vector<int> testimony, works, related;
         bool referenceName = false, routed = false;
         vector<int> indexNames;
-        bool directoryOnly() const { return category >= 30 || key == L"region-725"; }
+        bool directoryOnly() const { return (category >= 30 && category != Settlement) || key == L"region-725"; }
         int shapes = 0;
         int waterKind = 0, lakeHeight = -9999;
         double lakeArea = 0;
@@ -259,7 +260,7 @@ struct Gazetteer {
                                          L"Land cover and biomes",
                                          L"Plate boundary types",
                                          L"Evidence and symbols",
-                                         L"Geographic references"};
+                                         L"Geographic references", L"Settlements"};
         static_assert(sizeof(group) / sizeof(group[0]) == CategoryCount);
         return tr(group[clamp(k, 0, CategoryCount - 1)]);
     }
@@ -456,6 +457,8 @@ struct Gazetteer {
             e.zh = a[6];
             e.region = a[7];
             e.aliases = a[8];
+            if(e.key == L"port-velsen-1" && e.aliases.find(L"|Oer-IJ|")!=Str::npos)
+                e.aliases.erase(e.aliases.find(L"|Oer-IJ|"),7);
             e.source = a[9];
             ensure(stoi(a[3]) && stoi(a[4]) && stoi(a[3]) <= stoi(a[4]), "Bad harbour window");
             ports.push_back(a);
@@ -485,6 +488,7 @@ struct Gazetteer {
         loadOcean();
         loadRegionalIndex(true);
         loadReadings();
+        loadSettlements();
         loadKeyReadings();
         loadRegionalIndex(false);
         use(L"index-names", 6, [&](auto& a) {
@@ -538,6 +542,10 @@ struct Gazetteer {
         use(L"object-links", 3, [&](auto& a) {
             int i = find(a[0]), j = find(a[2]);
             if (i < 0 || j < 0 || i == j)
+                return;
+            // Quarantine this spurious contact in the imported reference graph.
+            // The Semliki drains Lake Edward into Lake Albert (NBI, 2020).
+            if (a[1] == L"lake-contact" && a[0] == L"river-223" && a[2] == L"lake-716")
                 return;
             connect(i, j);
             if (a[1] == L"junction" || a[1] == L"lake-contact" || a[1] == L"headwaters")

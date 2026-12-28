@@ -89,6 +89,7 @@ void exportPng(const fs::path& file) {
             sheet.paintNames();
             sheet.pins();
             sheet.paintPorts();
+            sheet.paintSettlements();
         }
     } catch (...) {
         gfx.canvas->EndDraw();
@@ -124,8 +125,11 @@ void exportPng(const fs::path& file) {
         sheet.para(tr(L"Relief factor") + L"   " + decimal(state.gain, 1) + L"×", UI::muted, 13);
         sheet.line(26, sheet.top, 389, sheet.top, UI::stroke);
         sheet.top += 12;
-        if (ui.hidden)
+        if (ui.hidden) {
             sheet.visiblePorts.clear();
+            sheet.shownSites.clear();
+            sheet.drawnBlocks = 0;
+        }
         sheet.keyPanel();
         if (!ui.hidden && ui.panel == UI::Trace && ui.traceId >= 0) {
             sheet.tag(sheet.entryTitle(sheet.traceId));

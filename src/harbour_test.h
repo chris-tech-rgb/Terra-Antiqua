@@ -27,7 +27,7 @@ void verifyHarbours(fs::path root) {
     click(UI::BookToggle);
     ui.bookAction(UI::BookCategory + 15);
     frame(root / L"catalogue.png");
-    test(ui.bookRows.size() == directory.portIds.size(), "No missed records in group");
+    test(count_if(ui.bookRows.begin(),ui.bookRows.end(),[](int row){return directory.all[row].category==15;})==directory.portIds.size() && ui.bookRows.size()==directory.portIds.size()+1, "No missed records in group");
     for (auto key : {L"Portus Romae", L"Haru-no-Tsuji", L"Berenice Troglodytica", L"\u539f\u306e\u8fbb",
                      L"\u516d\u89d2\u6e2f"}) {
         auto ids = directory.search(key);

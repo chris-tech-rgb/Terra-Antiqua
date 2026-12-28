@@ -60,6 +60,26 @@ bool saveSeaIce() {
     return saveDisplaySetting(seaIcePreference, gfx.showSeaIce ? "on" : "off");
 }
 
+// Separate opt-in. Legacy all-labels settings must never enable this layer.
+fs::path settlementPreference;
+unsigned settlementMask = 15;
+bool settlementDisplay = false, settlementPlans = false;
+void readSettlements(const fs::path& path) {
+    string tag, extra;
+    int enabled, mask, plans = 0;
+    settlementMask = 15;
+    settlementDisplay = settlementPlans = false;
+    ifstream in(path);
+    if ((in >> tag >> enabled >> mask) && (tag == "v1" || (tag == "v2" && (in >> plans) && (plans == 0 || plans == 1))) && (enabled == 0 || enabled == 1) &&
+        mask >= 0 && mask <= 15 && !(in >> extra)) {
+        settlementDisplay = enabled != 0;
+        settlementMask = mask;
+        settlementPlans = plans != 0;
+    }
+}
+bool saveSettlements() {
+    return saveDisplaySetting(settlementPreference, string(settlementDisplay ? "v2 1 " : "v2 0 ") + to_string(settlementMask) + (settlementPlans ? " 1" : " 0"));
+}
 fs::path overlayPreference;
 void loadOverlays() {
     gfx.layers = {};
@@ -212,6 +232,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "catalogue_test.h"
 #include "world_index_test.h"
 #include "reading_test.h"
+#include "settlement_test.h"
 #include "key_links_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -267,6 +288,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         if (!test) {
             seaIcePreference = preferences.parent_path() / L"sea-ice.txt";
             loadSeaIce();
+            settlementPreference = preferences.parent_path() / L"settlements.txt";
+            readSettlements(settlementPreference);
             overlayPreference = preferences.parent_path() / L"overlays.txt";
             loadOverlays();
         }
@@ -328,7 +351,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         ui.loadTrace();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-key-links") != Str::npos)
+            if (Str(command).find(L"--verify-settlements") != Str::npos)
+                verifySettlements(base / L"Settlements");
+            else if (Str(command).find(L"--verify-key-links") != Str::npos)
                 verifyKeyLinks(base / L"KeyLinks");
             else if (Str(command).find(L"--verify-readings") != Str::npos)
                 verifyReadings(base / L"Readings");

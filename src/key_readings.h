@@ -7,6 +7,8 @@ void loadKeyReadings() {
         const wchar_t *title, *terms, *body, *source, *url;
     };
     static constexpr Topic articles[] = {
+        {L"legend-settlement", KeyEvidence, L"Settlement evidence", L"Settlement symbols|Villages|Towns|Block plans",
+         L"Settlement symbols locate archaeological or textual evidence of occupation. A ring marks an unmeasured site. Larger filled circles indicate larger survey estimates in hectares, sometimes maxima for a whole phase. Compare dates within a site. Neither the symbol nor a street block measures population. Codes replace unattested names. The [[settlement-pompeii:Pompeii]] plan shows selected blocks before burial in 79 CE, without roofs or heights.",L"P-LOD · Insulae, CC BY",L"https://p-lod.org/"},
         {L"legend-land", KeyWater, L"Land", L"Surface classes|Land and water|Land surface",
          L"Land is the part of the modelled surface outside [[legend-marine-water:marine]] and "
          L"[[legend-inland-water:inland water]]. The land and water map uses pale beige for land, deep blue "

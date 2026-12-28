@@ -10,6 +10,7 @@ unsigned nameBits = 0, previousNames = 1023;
 int labelsDrawn = 0;
 bool portNames = false;
 #include "harbours.h"
+#include "settlement_layer.h"
 void loadNames() {
     auto path = reconstruction / L"names.tsv";
     if (!fs::exists(path))
@@ -128,6 +129,21 @@ void overlayControls() {
     row(ContourSwitch, tr(L"Land contours"), layer.contours, DepthSwitch, tr(L"Depth contours"),
         layer.isobaths);
     row(HighlightSwitch, tr(L"Highlight inferred extents"), layer.highlight);
+    if (!directory.settlements.empty()) {
+        row(SettlementSwitch, tr(L"Settlements"), settlementDisplay);
+        if (settlementDisplay) {
+            if (!directory.blocks.empty())
+                row(SettlementPlanSwitch, tr(L"Excavated block plans"), settlementPlans);
+            if (settlementPlans && !directory.blocks.empty())
+                para(tr(L"Pompeii · 79 CE before burial. Zoom in to see the documented blocks."), mint, 13);
+            for (int k : {0, 2})
+                row(SettlementFilter + k, tr(Gazetteer::settlementKind(k)), settlementMask & (1u << k),
+                    SettlementFilter + k + 1, tr(Gazetteer::settlementKind(k + 1)), settlementMask & (2u << k));
+            para(tr(L"Select a site for its phases. A code means the ancient name is unknown. Gaps can reflect limited evidence."), muted, 13);
+        }
+        if (!siteSettingSaved)
+            para(tr(L"Overlay settings could not be saved. They apply to this session."), gold, 13);
+    }
     top += 6;
     if (!overlaySettingSaved)
         para(tr(L"Overlay settings could not be saved. They apply to this session."), gold, 13);
