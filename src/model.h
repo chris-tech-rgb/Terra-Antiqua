@@ -202,6 +202,7 @@ struct Record {
 vector<Record> records;
 map<Str, int> byId;
 map<Str, Str> fieldNotes;
+#include "tiber_cores.h"
 void loadCatalog() {
     records.clear();
     byId.clear();
@@ -231,6 +232,7 @@ void loadCatalog() {
         byId[r.id] = (int)records.size();
         records.push_back(move(r));
     });
+    appendDeltaCores();
     if (!fs::exists(dataRoot / L"details.tsv"))
         return;
     rows(chinese ? L"details.zh.tsv" : L"details.tsv", 4,

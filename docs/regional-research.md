@@ -99,7 +99,7 @@ These three leads require a local support and licensing review before use. Prese
 
 #### Tyrrhenian and western Mediterranean shores
 
-- [ ] `WMD-TIB` **S** How did Tiber mouth bars relate to the basins at Portus? Seek borehole sections and basin soundings.
+- [ ] `WMD-TIB` **S** How did Tiber mouth bars relate to the basins at Portus? Seek borehole sections and basin soundings. [Review the four dated cores, hydraulic interpretation and remaining limits](tiber-harbours.md).
 - [ ] `WMD-CAM` **T** What coastal relief could predate the Vesuvian deposits near Pompeii? Seek buried soils and eruption stratigraphy.
 - [ ] `WMD-RHO` **R** Which lower Rhone branches supplied the Camargue lagoons? Seek dated palaeochannels and salinity proxies.
 - [ ] `WMD-EBR` **S** Where was the Ebro mouth relative to the present delta tip? Seek offshore clinoforms and delta cores.

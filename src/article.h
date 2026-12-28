@@ -254,6 +254,7 @@ void planDetail(float x, float y, float w) {
 }
 #include "road_study_ui.h"
 #include "person_article.h"
+#include "delta_chart.h"
 void renderArticle(int row) {
     auto& e = directory.all[row];
     if (e.category == 10 || e.category == 11 || e.category == 14 || e.category == 16)
@@ -330,6 +331,7 @@ void renderArticle(int row) {
         }
     };
     if (e.directoryOnly()) {
+        deltaArticle(e, row);
         if (e.hasLocator()) {
             articleParagraph(coordinate(e.x, e.y), muted, 13);
             if (articleTop + 32 > clipTop && articleTop < clipBottom)
@@ -454,7 +456,8 @@ void renderArticle(int row) {
     articleProse(metadata, muted, 12);
     float x = bookX() + 20;
     if (articleTop + 34 > clipTop && articleTop < clipBottom) {
-        button(BookLocate, x, articleTop, 138, 32, tr(L"Locate"), true, 14, 600);
+        bool core = e.key.starts_with(L"site-tiber-");
+        button(BookLocate, x, articleTop, 138, 32, tr(core ? L"Evidence map" : L"Locate"), true, 14, 600);
         if (e.category == Gazetteer::Settlement) {
             const auto& first = directory.settlements.at(e.sourceRow).phases.front();
             button(BookPhase, x + 146, articleTop, panelW - 186, 32,
@@ -464,6 +467,12 @@ void renderArticle(int row) {
                    true);
     }
     articleTop += 43;
+    if (e.key.starts_with(L"site-tiber-") && directory.find(deltaStudy) >= 0) {
+        if (articleTop + 31 > clipTop && articleTop < clipBottom)
+            button(BookEntry + directory.find(deltaStudy), x, articleTop, panelW - 42, 30,
+                   tr(L"Compare all four cores"), false, 13, 600);
+        articleTop += 36;
+    }
     if (traceable(row)) {
         if (articleTop + 32 > clipTop && articleTop < clipBottom)
             button(TraceRow, x, articleTop, panelW - 42, 32, tr(L"Water connections"), false, 13, 600, {},

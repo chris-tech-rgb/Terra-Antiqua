@@ -22,6 +22,7 @@ enum {
     BookDesert99,
     BookDesert100,
     BookDesert101,
+    BookDeltaMap,
     BookPhase = 50030,
     BookCategory = 50100,
     BookGroup = 50200,
@@ -577,6 +578,31 @@ void bookAction(int id) {
         state.camera = {e.x, e.y, plan ? NearDistance : 48000., 0, 0};
         state.camera.bound();
         return;
+    }
+    if ((id == BookDeltaMap || id == BookLocate) && pageState.id >= 0) {
+        const auto& e = directory.all[pageState.id];
+        bool core = e.key.starts_with(L"site-tiber-");
+        if ((id == BookDeltaMap && (e.key == deltaStudy || e.key == L"feature-tiber-mouth")) ||
+            (id == BookLocate && core)) {
+            // This explicit comparison opens the sample map at the user's
+            // year, including out-of-range cores as muted reference points.
+            open(Closed);
+            state.material = 3;
+            filter = false;
+            reading = -1;
+            state.selected = core ? byId.at(e.source) : -1;
+            Box bounds{180, 90, -180, -90};
+            for (const auto& sample : deltaCores) {
+                if (core && e.source != sample.id) continue;
+                bounds.w = min(bounds.w, sample.lon);
+                bounds.e = max(bounds.e, sample.lon);
+                bounds.s = min(bounds.s, sample.lat);
+                bounds.n = max(bounds.n, sample.lat);
+            }
+            state.camera = fitJourney(bounds, NearDistance);
+            state.camera.bound();
+            return;
+        }
     }
     if (id == BookLocate && pageState.id >= 0) {
         auto& e = directory.all[pageState.id];

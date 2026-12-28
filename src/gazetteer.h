@@ -351,6 +351,7 @@ struct Gazetteer {
             e.waterKind = v.kind;
         }
     }
+    #include "tiber_readings.h"
     void load() {
         auto loadObject = [&](auto& a) {
             Entry e;
@@ -438,6 +439,7 @@ struct Gazetteer {
                 });
         }
         for (auto& r : records) {
+            if (r.id.starts_with(L"tiber-")) continue; // Append after the existing directory.
             Entry e;
             e.key = L"site-" + r.id;
             e.category = 10;
@@ -516,6 +518,21 @@ struct Gazetteer {
             loadSeaRecords();
             loadPeople();
         }
+        for (const auto& core : deltaCores) {
+            if (!byId.contains(core.id)) continue;
+            Entry e;
+            e.key = L"site-" + Str(core.id);
+            e.category = 10;
+            e.x = core.lon;
+            e.y = core.lat;
+            e.en = L"Tiber delta · " + Str(core.label);
+            e.zh = translatedKey(e.en);
+            e.region = L"Europe";
+            e.source = core.id;
+            e.aliases = core.code;
+            add(std::move(e));
+        }
+        if (physical && byId.contains(deltaCores[0].id)) loadTiberStudy();
         use(L"index-names", 6, [&](auto& a) {
             int i = find(a[0]);
             ensure(i >= 0 && hasHan(a[3]) && !a[4].empty() &&

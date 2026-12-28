@@ -27,7 +27,14 @@ void verifyHarbours(fs::path root) {
     click(UI::BookToggle);
     ui.bookAction(UI::BookCategory + 15);
     frame(root / L"catalogue.png");
-    test(count_if(ui.bookRows.begin(),ui.bookRows.end(),[](int row){return directory.all[row].category==15;})==directory.portIds.size() && ui.bookRows.size()==directory.portIds.size()+1, "No missed records in group");
+    set<int> expected(directory.portIds.begin(), directory.portIds.end());
+    for (int id = 0; id < int(directory.all.size()); ++id) {
+        const auto& e = directory.all[id];
+        if (e.category == Gazetteer::GeographicReference && e.subject == Gazetteer::ReferenceType::Harbours)
+            expected.insert(id);
+    }
+    test(ui.bookRows.size() == expected.size() && set<int>(ui.bookRows.begin(), ui.bookRows.end()) == expected,
+         "All mapped harbours and directory-only references, each once");
     for (auto key : {L"Portus Romae", L"Haru-no-Tsuji", L"Berenice Troglodytica", L"\u539f\u306e\u8fbb",
                      L"\u516d\u89d2\u6e2f"}) {
         auto ids = directory.search(key);
@@ -87,6 +94,82 @@ void verifyHarbours(fs::path root) {
             test(gfx.readback(true) == depth, "Shared basin geometry");
         }
         state.material = 0;
+    }
+    // The river mouth, the canal and the harbour basins have separate evidence.
+    {
+        int river = directory.find(L"feature-tiber-mouth");
+        test(river >= 0, "Tiber study available");
+        int canal = directory.find(deltaStudy);
+        int south = directory.find(L"site-tiber-isn1");
+        const auto& s = records.at(byId.at(L"tiber-isn1"));
+        test(canal >= 0 && south >= 0 && s.dates.size() == 6 && s.covers(-780) &&
+             !s.covers(-200) && s.covers(75) && s.covers(245) && !s.covers(246),
+             "Canal dates preserve the gap and omit rejected shells");
+        auto& wood = records.at(byId.at(L"tiber-cpo2"));
+        test(wood.covers(-1) && wood.covers(1) && !wood.covers(16), "Sample spans the era boundary");
+        auto beforeStudy = state;
+        auto present = [&](int id) {
+            return any_of(ui.buttons.begin(), ui.buttons.end(),
+                          [&](const auto& b) { return b.action == id && b.h > 6; });
+        };
+        for (bool local : {false, true}) {
+            ui.changeLanguage(local, false);
+            auto capture = [&](Str file) { frame(root / (file + (local ? L"-zh.png" : L"-en.png"))); };
+            ui.open(UI::Closed);
+            state.material = 0;
+            state.changeYear(100);
+            ui.bookArticle(river);
+            ui.pageState.scroll = 0;
+            frame();
+            test(state.material == 0 && state.year == 100, "Reading preserves map and date");
+            click(UI::BookDeltaMap);
+            capture(L"delta-mouth");
+            test(state.material == 3 && state.year == 100 && ui.pageState.id == river && ui.bookOpen,
+                 "Evidence comparison keeps the reader and year");
+            click(UI::BookEntry + south);
+            capture(L"delta-south");
+            test(ui.pageState.id == south, "Chart row opens core");
+            click(UI::BookLocate);
+            capture(L"delta-selected");
+            test(state.selected == byId.at(L"tiber-isn1") && present(UI::Marker + state.selected),
+                 "Locate highlights the requested core");
+            click(UI::BookEntry + canal);
+            capture(L"delta-canal");
+            test(ui.pageState.id == canal && state.year == 100, "Core returns to comparison");
+            click(UI::BookDeltaMap);
+            frame();
+            int samples = 0;
+            for (auto& core : deltaCores) {
+                auto key = Str(L"site-") + core.id;
+                int t = directory.find(key), index = byId.at(core.id);
+                auto result = directory.search(core.code);
+                test(t >= 0 && find(result.begin(), result.end(), t) != result.end() &&
+                     !directory.all[t].zh.empty(), "Published core alias and bilingual title");
+                samples += int(records[index].dates.size());
+                test(present(UI::BookEntry + t), "Visible chart entry for each core");
+            }
+            test(samples == 14, "Included radiocarbon intervals");
+            auto pose = state.camera;
+            ui.filter = true;
+            state.changeYear(-200);
+            capture(L"delta-before");
+            test(!present(UI::Marker + byId.at(L"tiber-isn1")) && present(UI::Marker + byId.at(L"tiber-isf1")),
+                 "Only former mouth dated at 200 BCE");
+            state.changeYear(150);
+            capture(L"delta-later");
+            test(present(UI::Marker + byId.at(L"tiber-isn1")) && !present(UI::Marker + byId.at(L"tiber-isf1")) &&
+                 state.camera.x == pose.x && state.camera.y == pose.y && state.camera.dist == pose.dist,
+                 "Southern fill dated at 150 CE with unchanged view");
+            ui.filter = false;
+            state.material = 0;
+            frame();
+            test(!present(UI::Marker + byId.at(L"tiber-isn1")), "No core markers outside Evidence");
+            ui.bookArticle(directory.find(L"feature-portus-outer"));
+            capture(L"outer-basin");
+        }
+        ui.bookOpen = false;
+        ui.changeLanguage(false, false);
+        state = beforeStudy;
     }
     state.camera = {90.55, 40.25, 213000, 0, 0};
     state.changeYear(-203);

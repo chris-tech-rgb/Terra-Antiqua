@@ -5,6 +5,17 @@ struct Reading {
     vector<pair<Str, Str>> references;
 };
 map<int, Reading> readings;
+void connectReading(int row, const Str& text) {
+    // A reference is scoped to a whole entry. Never infer relationships from proximity.
+    size_t start = 0;
+    while ((start = text.find(L"[[", start)) != Str::npos) {
+        auto end = text.find(L"]]", start + 2), sep = text.find(L':', start + 2);
+        if (end == Str::npos || sep >= end)
+            break;
+        connect(row, find(text.substr(start + 2, sep - start - 2)));
+        start = end + 2;
+    }
+}
 void addReading(const Str& key, const Str& text, const Str& title, const Str& url) {
     const int row = find(key);
     if (row < 0)
@@ -12,15 +23,7 @@ void addReading(const Str& key, const Str& text, const Str& title, const Str& ur
     auto& item = readings[row];
     if (!text.empty()) {
         item.prose = text;
-        // A reference is scoped to a whole entry. Never infer relationships from proximity.
-        size_t start = 0;
-        while ((start = text.find(L"[[", start)) != Str::npos) {
-            auto end = text.find(L"]]", start + 2), sep = text.find(L':', start + 2);
-            if (end == Str::npos || sep >= end)
-                break;
-            connect(row, find(text.substr(start + 2, sep - start - 2)));
-            start = end + 2;
-        }
+        connectReading(row, text);
     }
     if (url.starts_with(L"https://") || url.starts_with(L"http://"))
         item.references.emplace_back(title, url);
