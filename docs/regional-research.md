@@ -2,6 +2,8 @@
 
 This is a prospective checklist for the physical geography of Terra Antiqua. It contains 209 questions in 52 natural regions and [24 cross-regional questions](#cross-regional-research-themes) across 12 additional themes. Every box starts open. It makes no claim about what the application already shows, what data exist or whether a proposed reconstruction will be feasible.
 
+The separate [roads and settlements checklist](routes-and-settlements-checklist.md) adds 112 questions across 56 study areas. Each topic has its own progress and evidence requirements.
+
 ## How to use an entry
 
 1. Keep the printed ID stable across revisions and languages. Select one question, read its method below, and record the exact locality or transect. The suggested inputs are search targets. Verify primary sources, rights, data versions, coordinates, units, sample support and age model before using them.
