@@ -35,7 +35,7 @@ bool bookOpen = false, bookSelectAll = false;
 float bookMax = 0, bookY = 0, bookView = 0, bookDrag = 0;
 vector<Str> bookActions;
 vector<int> bookRows, categories, alphabet;
-array<int, 31> totals{};
+array<int, Gazetteer::CategoryCount> totals{};
 map<int, vector<int>> surveyNeighbors;
 float bookX() const {
     return W - panelW - 20;
@@ -66,7 +66,7 @@ void groupDirectory() {
     keys.reserve(items.size());
     for (int i = 0; i < int(items.size()); ++i) {
         auto& e = items[i];
-        totals[e.category]++;
+        ++totals.at(e.category);
         bool empty = e.en.empty() || e.en.starts_with(L"Unnamed ");
         keys.push_back(empty ? Str(1, wchar_t(0xffff)) + e.key : sortText(entryTitle(i)));
         alphabet.push_back(i);
@@ -680,8 +680,7 @@ void bookDrawer() {
             float yy = articleTop + r * j;
             if (hot == BookEntry + id)
                 box(x + 13, yy, w - 29, r - 2, 7, raised);
-            if (pageState.category == 30 || pageState.category == Subcontinents ||
-                pageState.category == Oceans) {
+            if (compactDirectoryList(pageState.category)) {
                 text(entryTitle(id), x + 21, yy + 1, w - 45, 25, 15, white, 600);
                 Str detail = chinese && !e.en.empty()
                                  ? e.en

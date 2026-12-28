@@ -273,6 +273,10 @@ void renderArticle(int row) {
         }
     };
     if (e.directoryOnly()) {
+        if (e.category == Gazetteer::WorldRegion)
+            articleParagraph(tr(L"These modern regions are reading guides. Their examples can overlap and "
+                                L"imply no ancient division or fixed border."),
+                             muted, 13);
         references();
         indexBlock(e);
         for (int n : e.related) {
@@ -281,6 +285,13 @@ void renderArticle(int row) {
                 page->second.prose.find(L"[[" + directory.all[n].key + L":") != Str::npos)
                 continue;
             articleProse(internal(n, entryTitle(n)) + L"  ·  " + facetName(facets[n]), muted, 13);
+        }
+        if (e.category == Gazetteer::WorldRegion) {
+            if (e.key != L"world-north-america")
+                bookSource(tr(L"National Geographic / Continents and islands"),
+                           L"https://education.nationalgeographic.org/resource/Continent/?hl=en_US");
+            bookSource(tr(L"World regions and names, p. 2"),
+                       L"https://www.tup.tsinghua.edu.cn/upload/books/yz/069538-01.pdf#page=2");
         }
         if (e.category == 30)
             bookSource(tr(L"Mainland names and island distinction"),

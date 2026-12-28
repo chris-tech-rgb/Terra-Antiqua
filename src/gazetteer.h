@@ -1,6 +1,8 @@
 #pragma once
 // The directory is independent of State. A witness dates a record, not a cursor.
 struct Gazetteer {
+    static constexpr int WorldRegion = 31;
+    static constexpr int CategoryCount = WorldRegion + 1;
     struct Entry {
         Str key, en, zh, region, aliases, source, words;
         int category = 0;
@@ -9,7 +11,7 @@ struct Gazetteer {
         vector<int> testimony, works, related;
         bool referenceName = false, routed = false;
         vector<int> indexNames;
-        bool directoryOnly() const { return category == 30 || key == L"region-725"; }
+        bool directoryOnly() const { return category == 30 || category == WorldRegion || key == L"region-725"; }
         int shapes = 0;
         int waterKind = 0, lakeHeight = -9999;
         double lakeArea = 0;
@@ -229,13 +231,15 @@ struct Gazetteer {
                                          L"Other seabed features",
                                          L"Tectonic plates",
                                          L"Diffuse deformation",
-                                         L"Physical landmasses"};
-        return tr(group[clamp(k, 0, 30)]);
+                                         L"Physical landmasses",
+                                         L"World regions"};
+        static_assert(sizeof(group) / sizeof(group[0]) == CategoryCount);
+        return tr(group[clamp(k, 0, CategoryCount - 1)]);
     }
     int add(Entry e) {
         int i = int(all.size());
-        ensure(!e.key.empty() && abs(e.y) <= 90 && abs(e.x) <= 180 && e.category >= 0 && e.category <= 30 &&
-                   byKey.emplace(e.key, i).second,
+        ensure(!e.key.empty() && abs(e.y) <= 90 && abs(e.x) <= 180 && e.category >= 0 &&
+                   e.category < CategoryCount && byKey.emplace(e.key, i).second,
                "Invalid feature index");
         e.words = L"|" + fold(e.en) + L"|" + fold(e.zh) + L"|" + fold(e.key) + L"|";
         wistringstream in(e.aliases);

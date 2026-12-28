@@ -88,7 +88,7 @@ void verifyCatalogue(fs::path root) {
         ui.nextPages.clear();
         ui.rebuildBook();
         draw(L"subjects");
-        test(ui.children[UI::Root].size() == 4, "Two geography branches, evidence and changes");
+        test(ui.children[UI::Root].size() == 5, "Physical, human and regional geography, evidence and changes");
         vector<int> seen(directory.all.size());
         int leaves = 0;
         for (int b = 0; b < UI::BranchCount; ++b) {
@@ -117,7 +117,7 @@ void verifyCatalogue(fs::path root) {
         out << leaves << " nonempty leaves, " << seen.size() << " articles" << endl;
         ui.bookAction(UI::BookIndex);
         draw();
-        for (auto b : {UI::EvidenceSources, UI::Changes, UI::Human}) {
+        for (auto b : {UI::EvidenceSources, UI::Changes, UI::Human, UI::Regional}) {
             click(UI::BookGroup + b, L"branch-" + to_wstring(b));
             click(ui.children[b].front());
             click(UI::BookEntry + ui.bookRows.front());

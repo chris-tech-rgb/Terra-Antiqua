@@ -63,7 +63,13 @@ void verifyReadings(fs::path root) {
                         L"region-704",
                         L"region-504",
                         L"region-88",
-                        L"region-682"};
+                        L"region-682",
+                        L"region-656",
+                        L"region-987",
+                        L"river-75",
+                        L"river-219",
+                        L"marine-294",
+                        L"marine-54"};
     for (bool zh : {false, true}) {
         ui.changeLanguage(zh, false);
         window(1366, 768, 1);
@@ -76,7 +82,8 @@ void verifyReadings(fs::path root) {
             ensure(ui.pageState.id == i, "Wrong article");
         }
         window(1000, 670, 1.5f);
-        for (auto k : {L"reading-antarctica", L"region-725", L"reading-eurasia", L"hydro-61", L"change-lop"}) {
+        for (auto k : {L"reading-antarctica", L"region-725", L"reading-eurasia", L"hydro-61", L"change-lop",
+                       L"world-asia", L"world-oceania", L"marine-294"}) {
             ui.bookArticle(directory.find(k));
             ui.pageState.scroll = 0;
             render(Str(L"small-") + k);
@@ -136,33 +143,55 @@ void verifyReadings(fs::path root) {
                    state.march == initial.march;
         };
         click(UI::BookGroup + UI::Physical);
-        click(UI::BookGroup + UI::TerrainForms, L"subcontinent-folder");
+        click(UI::BookGroup + UI::TerrainForms, L"landforms-folder");
         expect(chinese == zh && ui.currentBranch() == UI::TerrainForms &&
                    UI::branchParent(UI::TerrainForms) == UI::Physical &&
-                   (zh ? Gazetteer::hasHan(UI::facetName(UI::Subcontinents))
-                       : UI::facetName(UI::Subcontinents) == L"Subcontinents"),
-               "Localized Physical geography / Landforms / Subcontinents path");
-        click(UI::BookCategory + UI::Subcontinents, L"subcontinent-list");
-        expect(ui.pageState.category == UI::Subcontinents && ui.currentBranch() == UI::TerrainForms &&
-                   ui.bookRows.size() == size_t(ui.facetTotals[UI::Subcontinents]) &&
+                   (zh ? Gazetteer::hasHan(UI::facetName(UI::PhysicalRegions))
+                       : UI::facetName(UI::PhysicalRegions) == L"Physical regions"),
+               "Localized Physical geography / Landforms / Physical regions path");
+        click(UI::BookCategory + UI::PhysicalRegions, L"regions-list");
+        expect(ui.pageState.category == UI::PhysicalRegions && ui.currentBranch() == UI::TerrainForms &&
+                   ui.bookRows.size() == size_t(ui.facetTotals[UI::PhysicalRegions]) &&
                    count(ui.bookRows.begin(), ui.bookRows.end(), india) == 1 &&
                    all_of(ui.bookRows.begin(), ui.bookRows.end(),
-                          [&](int id) { return ui.facets[id] == UI::Subcontinents; }),
-               "Indian subcontinent is reachable once from its own landform list");
+                          [&](int id) { return ui.facets[id] == UI::PhysicalRegions; }),
+               "Indian subcontinent appears once in the shared regional list");
+        const auto regionList = ui.bookRows;
+        for (auto key : {L"region-736", L"region-706", L"region-319"}) {
+            int id = directory.find(key);
+            ensure(id >= 0 && !directory.all[id].directoryOnly() &&
+                       count(regionList.begin(), regionList.end(), id) == 1,
+                   "Expected a mapped region exactly once in the same category");
+        }
+        log << "Regional entries " << regionList.size() << endl;
+        expect(ui.facetTotals[30] == 6 && ui.facetTotals[UI::PhysicalRegions] >= 4,
+               "The six mainland records stay separate from the shared regional list");
+        click(UI::BookEntry + india, L"regional-entry");
+        expect(ui.currentFacet() == UI::PhysicalRegions && ui.pageState.id == india && stable(),
+               "Unfiltered list opens the regional article in place");
+        ui.changeLanguage(!zh, false);
+        render();
+        ensure(ui.currentFacet() == UI::PhysicalRegions && ui.pageState.id == india && stable(),
+               "Localized breadcrumb");
+        ui.changeLanguage(zh, false);
+        render();
+        click(UI::BookBack);
+        expect(ui.bookRows == regionList && ui.currentFacet() == UI::PhysicalRegions && stable(),
+               "Language round trip preserves order and regional navigation");
         click(UI::BookSearch);
         const Str term = zh ? directory.all[india].zh : directory.all[india].en;
         for (auto c : term)
             ui.character(c);
         render();
         expect(ui.pageState.query == term && ui.bookRows == vector<int>{india},
-               "Title filters the subcontinent folder to the intended entry");
+               "Title filters the regions folder to the intended entry");
         click(UI::BookEntry + india, L"subcontinent-open");
-        expect(ui.pageState.id == india && directory.all[india].directoryOnly() &&
-                   inDrawer(UI::BookLocate) == ui.buttons.end() &&
+        expect(ui.pageState.id == india && ui.currentFacet() == UI::PhysicalRegions &&
+                   directory.all[india].directoryOnly() && inDrawer(UI::BookLocate) == ui.buttons.end() &&
                    inDrawer(UI::BookProfile) == ui.buttons.end(),
                "No point or profile button for the directory-only subcontinent");
         click(UI::BookBack);
-        expect(ui.pageState.query == term && ui.pageState.category == UI::Subcontinents &&
+        expect(ui.pageState.query == term && ui.pageState.category == UI::PhysicalRegions &&
                    ui.bookRows == vector<int>{india},
                "Back restores the localized query and filtered folder");
         click(UI::BookForward);
@@ -170,12 +199,13 @@ void verifyReadings(fs::path root) {
         expect(ui.pageState.id == eurasia && state.year == -1 && stable(),
                "The subcontinent links to Eurasia without moving the globe");
         click(UI::BookEntry + india, L"eurasia-to-subcontinent");
-        expect(ui.pageState.id == india && state.year == -1 && stable(),
+        expect(ui.pageState.id == india && ui.currentFacet() == UI::PhysicalRegions && state.year == -1 &&
+                   stable(),
                "Eurasia links back to the same subcontinent");
         for (int id : {himalayas, plain, deccan}) {
             click(UI::BookEntry + id);
             ensure(ui.pageState.id == id && ui.currentBranch() == UI::TerrainForms &&
-                       ui.facets[id] != UI::Subcontinents && stable(),
+                       ui.facets[id] != UI::PhysicalRegions && stable(),
                    "Expected a separate mountain, plain or plateau entry");
             click(UI::BookBack);
             ensure(ui.pageState.id == india, "Return to subcontinent after each linked landform");
@@ -210,8 +240,8 @@ void verifyReadings(fs::path root) {
         state.play();
         click(UI::BookForward);
         click(UI::BookParent);
-        expect(ui.pageState.category == UI::Subcontinents && ui.nextPages.empty(),
-               "Up returns to the subcontinent list and starts a new history branch");
+        expect(ui.pageState.category == UI::PhysicalRegions && ui.nextPages.empty(),
+               "Up returns to the regional list and starts a new history branch");
         click(UI::BookAll);
         auto lookup = [&](int id, const Str& q) {
             ensure(!q.empty(), "Missing search term");
@@ -232,6 +262,13 @@ void verifyReadings(fs::path root) {
         lookup(india, L"South Asian subcontinent");
         auto alias = Gazetteer::translatedKey(L"South Asian subcontinent");
         lookup(india, alias);
+        render(L"regional-global-alias");
+        click(UI::BookEntry + india, L"regional-alias-open");
+        expect(ui.pageState.id == india && ui.currentFacet() == UI::PhysicalRegions && stable(),
+               "Global alias opens the correct breadcrumb");
+        click(UI::BookBack);
+        expect(ui.pageState.category == -1 && ui.pageState.query == alias && stable(),
+               "Back restores the global alias results");
         if (zh)
             expect(directory.paired(directory.all[india], L"South Asian subcontinent") ==
                        L"South Asian subcontinent · " + alias,

@@ -11,10 +11,12 @@ enum Branch {
     TerrainForms,
     Offshore,
     Structure,
+    Regional,
     BranchCount
 };
 enum Facet {
-    Reservoirs = 31,
+    WorldRegions = Gazetteer::WorldRegion,
+    Reservoirs = Gazetteer::CategoryCount,
     Reefs,
     Deltas,
     Wetlands,
@@ -32,22 +34,24 @@ enum Facet {
     Straits,
     Isthmuses,
     Estuaries,
-    Subcontinents,
+    PhysicalRegions,
     FacetCount
 };
 static Str branchName(int id) {
     static constexpr const wchar_t* titles[] = {
-        L"Browse by category", L"Physical geography", L"Human geography", L"Evidence & sources",
-        L"Geographic changes", L"Water systems",      L"Seas and coasts", L"Landforms",
-        L"Seafloor relief",    L"Tectonic setting"};
+        L"Browse by category", L"Physical geography", L"Human geography",   L"Evidence & sources",
+        L"Geographic changes", L"Water systems",      L"Seas and coasts",   L"Landforms",
+        L"Seafloor relief",    L"Tectonic setting",   L"Regional geography"};
     return tr(titles[id]);
 }
 static int branchParent(int id) {
-    return id >= Drainage ? Physical : Root;
+    return id >= Drainage && id <= Structure ? Physical : Root;
 }
 static int parentOfFacet(int k) {
     switch (k) {
-    case Subcontinents:
+    case WorldRegions:
+        return Regional;
+    case PhysicalRegions:
         return TerrainForms;
     case 2:
     case 3:
@@ -88,8 +92,8 @@ static int parentOfFacet(int k) {
     }
 }
 static Str facetName(int k) {
-    if (k == Subcontinents)
-        return tr(L"Subcontinents");
+    if (k == PhysicalRegions)
+        return tr(L"Physical regions");
     if (k == 2)
         return tr(L"Lakes and lake basins");
     if (k == 30)
@@ -138,8 +142,10 @@ static Str facetName(int k) {
 }
 static int facetOf(const Gazetteer::Entry& e) {
     const auto& id = e.key;
-    if (id == L"region-725")
-        return Subcontinents;
+    // Cross-landform regions have one directory home. Preserve the underlying
+    // index and map classes, including the catalogue-only Indian subcontinent.
+    if (id == L"region-725" || id == L"region-736" || id == L"region-706" || id == L"region-319")
+        return PhysicalRegions;
     if (e.category == 0 &&
         (id == L"marine-0" || id == L"marine-1" || id == L"marine-2" || id == L"marine-3" || id == L"marine-5"))
         return Oceans;
@@ -251,8 +257,11 @@ int currentBranch() const {
     int k = currentFacet();
     return k >= 0 ? parentOfFacet(k) : pageState.branch;
 }
+static bool compactDirectoryList(int category) {
+    return category == 30 || category == WorldRegions || category == PhysicalRegions || category == Oceans;
+}
 static float listPitch(int category) {
-    return category == 30 || category == Subcontinents || category == Oceans ? 50.f : 79.f;
+    return compactDirectoryList(category) ? 50.f : 79.f;
 }
 void moveUpDirectory() {
     PageState next;

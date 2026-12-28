@@ -33,9 +33,11 @@ void verifyWorldIndex(fs::path root) {
     };
     capture();
     auto initial = state;
-    vector<int> mainlands, passages, oceans;
+    vector<int> mainlands, passages, oceans, worlds;
     for (int i : ui.alphabet) {
         auto& e = directory.all[i];
+        if (e.category == Gazetteer::WorldRegion)
+            worlds.push_back(i);
         if (e.category == 30)
             mainlands.push_back(i);
         if (e.key.starts_with(L"strait-"))
@@ -43,6 +45,7 @@ void verifyWorldIndex(fs::path root) {
         if (ui.facets[i] == UI::Oceans)
             oceans.push_back(i);
     }
+    checkCase(worlds.size() == 7, "Seven conventional regions in their own branch");
     checkCase(mainlands.size() == 6 && oceans.size() == 5 && passages.size() >= 9,
               "Six mainlands, five oceans and added passage anchors");
     checkCase(ui.facetTotals[UI::Waterfalls] == 4 && ui.facetTotals[UI::Isthmuses] >= 3,
@@ -80,6 +83,7 @@ void verifyWorldIndex(fs::path root) {
                      L"point-177", L"point-178"})
         ensure(directory.readings.contains(directory.find(key)), "Missing lake or falls reading");
     checkCase(true, "Bilingual physical relationships and sources");
+    log << "Authored introductions " << directory.readings.size() << endl;
     for (bool zh : {false, true}) {
         state = initial;
         ui.pageState = {};
@@ -89,40 +93,49 @@ void verifyWorldIndex(fs::path root) {
         ui.changeLanguage(zh, false);
         ui.action(UI::NamesNone);
         capture();
+        auto reviewList = [&](int category, const vector<int>& expected) {
+            checkCase(ui.bookRows.size() == expected.size(), "All expected directory-only records");
+            auto rows = ui.bookRows;
+            for (int i : rows) {
+                auto& entry = directory.all[i];
+                ensure(contains(expected, i) && directory.readings.contains(i) && Gazetteer::hasHan(entry.zh),
+                       "Missing subject or translation");
+                if (!visible(UI::BookEntry + i)) {
+                    ui.pageState.scroll = ui.bookMax;
+                    capture();
+                }
+                float saved = ui.pageState.scroll;
+                click(UI::BookEntry + i, entry.key);
+                checkCase(ui.pageState.id == i && !visible(UI::BookLocate) && !visible(UI::BookProfile) &&
+                              !entry.shapes,
+                          "Reading without a coordinate or map action");
+                auto& text = directory.readings.at(i).prose;
+                auto begin = text.find(L"[[") + 2;
+                int n = directory.find(text.substr(begin, text.find(L':', begin) - begin));
+                auto prior = state;
+                click(UI::BookEntry + n);
+                log << "Body destination " << ui.pageState.id << " expected " << n << " year " << state.year
+                    << " vs " << prior.year << " distance " << state.camera.dist << " vs " << prior.camera.dist
+                    << endl;
+                checkCase(ui.pageState.id == n && state.camera.x == prior.camera.x &&
+                              state.camera.y == prior.camera.y && state.camera.dist == prior.camera.dist &&
+                              state.year == prior.year,
+                          "Body link reached a real geographic object without moving the globe");
+                click(UI::BookBack);
+                click(UI::BookBack);
+                ensure(ui.pageState.scroll == saved && ui.pageState.category == category,
+                       "Restore original folder and scroll");
+            }
+        };
+        click(UI::BookGroup + UI::Regional, L"regional");
+        click(UI::BookCategory + UI::WorldRegions, L"world-regions");
+        reviewList(UI::WorldRegions, worlds);
+        click(UI::BookParent);
+        click(UI::BookParent);
         click(UI::BookGroup + UI::Physical);
         click(UI::BookGroup + UI::TerrainForms, L"landforms");
         click(UI::BookCategory + 30, L"mainlands");
-        checkCase(ui.bookRows.size() == mainlands.size(), "All mainland articles in one folder");
-        auto rows = ui.bookRows;
-        for (int i : rows) {
-            auto& entry = directory.all[i];
-            ensure(contains(mainlands, i) && directory.readings.contains(i) && Gazetteer::hasHan(entry.zh),
-                   "Missing subject or translation");
-            if (!visible(UI::BookEntry + i)) {
-                ui.pageState.scroll = ui.bookMax;
-                capture();
-            }
-            float saved = ui.pageState.scroll;
-            click(UI::BookEntry + i, entry.key);
-            checkCase(ui.pageState.id == i && !visible(UI::BookLocate) && !visible(UI::BookProfile) &&
-                          !entry.shapes,
-                      "Reading without a coordinate or map action");
-            auto& text = directory.readings.at(i).prose;
-            auto begin = text.find(L"[[") + 2;
-            int n = directory.find(text.substr(begin, text.find(L':', begin) - begin));
-            auto prior = state;
-            click(UI::BookEntry + n);
-            log << "Body destination " << ui.pageState.id << " expected " << n << " year " << state.year
-                << " vs " << prior.year << " distance " << state.camera.dist << " vs " << prior.camera.dist
-                << endl;
-            checkCase(ui.pageState.id == n && state.camera.x == prior.camera.x &&
-                          state.camera.y == prior.camera.y && state.camera.dist == prior.camera.dist &&
-                          state.year == prior.year,
-                      "Body link reached a real geographic object without moving the globe");
-            click(UI::BookBack);
-            click(UI::BookBack);
-            ensure(ui.pageState.scroll == saved && ui.pageState.category == 30, "Restore landmass folder");
-        }
+        reviewList(30, mainlands);
         click(UI::BookParent);
         click(UI::BookParent);
         click(UI::BookGroup + UI::Marine, L"marine");
@@ -143,7 +156,7 @@ void verifyWorldIndex(fs::path root) {
         for (int i : passages)
             ensure(contains(ui.bookRows, i), "Passage not in folder");
         click(UI::BookAll);
-        for (auto ids : {mainlands, oceans, passages})
+        for (auto ids : {mainlands, oceans, passages, worlds})
             for (int i : ids) {
                 auto& e = directory.all[i];
                 for (auto& q : {e.en, e.zh}) {
@@ -157,10 +170,29 @@ void verifyWorldIndex(fs::path root) {
                            "Global bilingual search missing target");
                 }
             }
-        checkCase(true, "All reviewed mainlands, oceans and straits found by both names");
+        checkCase(true, "All reviewed mainlands, regions, oceans and straits found by both names");
+        for (const auto& [key, target] : {pair{L"river-75", L"river-942"}, pair{L"region-656", L"seabed-1990"},
+                                          pair{L"marine-54", L"marine-20"}}) {
+            const int from = directory.find(key), to = directory.find(target);
+            ensure(from >= 0 && to >= 0, "Unknown reading subject");
+            ui.bookArticle(from);
+            capture();
+            auto pose = state.camera;
+            int year = state.year;
+            click(UI::BookEntry + to);
+            ensure(ui.pageState.id == to, "Incorrect geographic destination");
+            click(UI::BookBack);
+            ensure(ui.pageState.id == from && ui.pageState.scroll == 0, "Restore revised paragraph");
+            click(UI::BookForward);
+            ensure(ui.pageState.id == to && state.year == year && state.camera.x == pose.x &&
+                       state.camera.y == pose.y && state.camera.dist == pose.dist,
+                   "Follow reading history without affecting the globe");
+        }
+        checkCase(true, "Revised river, island and strait links with history");
         ui.bookAction(UI::BookClose);
         ui.action(UI::NamesAll);
         auto catalogueOnly = mainlands;
+        catalogueOnly.insert(catalogueOnly.end(), worlds.begin(), worlds.end());
         catalogueOnly.push_back(directory.find(L"region-725"));
         for (int i : catalogueOnly)
             ensure(i >= 0 && directory.all[i].directoryOnly(), "Catalogue-only physical regions");
@@ -176,7 +208,8 @@ void verifyWorldIndex(fs::path root) {
                     "Mainland is a name candidate");
             }
         }
-        checkCase(true, "All names, near through whole globe, no mainland or subcontinent candidates");
+        checkCase(true,
+                  "All names, near through whole globe, no mainland, world region or subcontinent candidates");
         ui.action(UI::NamesNone);
         ui.nameBits = 2;
         for (int i : passages) {
