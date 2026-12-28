@@ -1,42 +1,58 @@
-# Comparing journeys on the globe
+# Journeys and lifetime footprints
 
-Open **Directory → Human geography → People** in the research edition. Choose **Horace** or **Paul**. Each article covers one journey and gives the passage, activity and location evidence for each stop. Reading the article leaves the map in place.
+In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace** or **Pliny the Elder**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
 
-## Try a comparison
+## Try the map
 
-1. Open Horace and choose **View trip · c. 37 BCE**. This pauses playback, sets a working year and frames the journey. Both dates used in this guide are approximate.
-2. Hover over a small cyan mark. Its number, place, activity and source appear. Move away to restore the small mark. Click the mark for its place page. **Locate this passage** in the article takes you to one location.
-3. Open Paul and choose **Add to comparison** to keep the date, month and view. Enable **Cross-period** in the lower-left **Footprints** list and choose **Fit journeys**. Paul's marks are rose. Each travel account retains its own colour when the other is removed.
-4. Select either mark at Rome. **Accounts at this place** puts each account beside its own date and activity. The visits belong to different centuries. The road station at Forum Appii also appears in both accounts.
-5. Toggle **Inferred routes** to compare just the places. This switch leaves road layers and sea voyages unchanged.
+1. Choose Paul's **First journey**. The globe frames the relevant places and sets a working year. The two cities named Antioch have separate records. Hover over a small mark to see the activity, location quality and source.
+2. Select **Lifetime footprints**. The camera frames all six groups, the timeline keeps its year and **Cross-period** turns on. The colours match the journey buttons. Every journey starts a new sequence. No line connects the end of one journey to the next.
+3. At Antioch on the Orontes, look for the small white dot on the marker. A single marker represents multiple references by the same person. Hover for the count and an example. Click for **Accounts at this place** to read each mention separately with its date, number and source. A reference can describe a departure, a return or a landmark seen from a ship.
+4. Choose **Third journey** to isolate one journey again. **Locate this passage** in the reading panel frames a particular stop. **Places on other journeys** keeps the remaining places accessible without adding their marks.
+5. To compare people, choose another person and use **Add to comparison**. This keeps the date, month and camera. Use **Fit journeys** to bring the visible selections into the frame. At Rome, compare Horace's activities with Paul's journey centuries later.
 
-The list's circular buttons hide or restore a selection. Select a name to reopen the article and frame the journey. **×** removes one person and **Clear list** removes all people. Removing people preserves the [sea voyage list](sea-records.md), date and view. Selections last for the current session. Turning off **Cross-period** restricts each display to its working year. This rule says nothing about where a person spent the remaining years.
+The lower-left **Footprints** list holds one row per person. Click a name to return to that person's selection. Use the circle for visibility, **×** for removal, or **Clear list** for all people. Removal preserves the date, view, other layers and [sea voyage list](sea-records.md). Selections last for the current session.
 
-## Reading the marks
+Turning off **Cross-period** filters entire journeys by their editorial date windows. Broad groups such as early-life references have only a working year or short reference interval for comparison. A displayed point does not establish presence in the selected year. **Inferred routes** toggles possible paths separately from geographic roads.
 
-| Symbol | Reading |
+| Symbol | Meaning |
 | --- | --- |
-| Filled circle | Named place. A city position gives no street address. |
-| Ring | Approximate locality or nearby landmark. |
+| Filled circle | Named place. A city mark gives no street address. |
+| Ring | Approximate locality, area or nearby landmark. |
 | Open corners | Identification inferred from context. |
-| Coloured dashes | Possible travel corridor. Gaps leave unresolved sections open. |
-| No marker | The passage is available in the article but has no reliable position. |
+| White dot or × count | Repeated mentions of the same place in the active selection. |
+| Coloured dashes | Possible corridor. The paths have gaps where the route is unresolved. |
+| Text without a locator | The source does not permit a reliable position. |
 
-The expanded key explains these symbols. An exported map retains station numbers, the key and source attribution so the reader can follow the order without a pointer.
+## Paul
 
-## Horace from Rome to Brundisium
+The 86 entries include departures and returns, references to broad regions, and places used to describe the position of a ship. Of these, 77 have a representative position. They occupy 51 distinct places. The [Cambridge Companion to St Paul chronology, p. xx](https://assets.cambridge.org/97805217/81558/frontmatter/9780521781558_frontmatter.pdf#page=19) supplies a broad framework. The working dates are editorial approximations. The letters and Acts remain separate accounts.
 
-The speaker in [*Satires* 1.5](https://www.poetryintranslation.com/PITBR/Latin/HoraceSatiresBkISatV.php) describes a mule towing a boat at night. The party washes in water sacred to Feronia after disembarking. The map leaves the landing, boat track and towpath open. A second gap after Beneventum covers the lodging near Trivicum (13) and the unnamed town (14). Both passages remain in the article. The 17 mapped references keep their original positions in the sequence of 19.
+| Selection | References | How to read the map |
+| --- | ---: | --- |
+| Early places | 9 | [Acts 22](https://bible.usccb.org/bible/acts/22), [Acts 9](https://bible.usccb.org/bible/acts/9), [Galatians 1](https://bible.usccb.org/bible/galatians/1) and [Acts 11](https://bible.usccb.org/bible/acts/11) give different perspectives on Tarsus, Jerusalem, Damascus and Antioch. Arabia remains unplaced. |
+| First journey | 15 | [Acts 13](https://bible.usccb.org/bible/acts/13) and [14](https://bible.usccb.org/bible/acts/14) describe Cyprus and the inland circuit. The landfall before Perga is unknown. |
+| Council visit | 3 | [Acts 15](https://bible.usccb.org/bible/acts/15) names Phoenicia and Samaria en route. Neither is represented as a particular stop. |
+| Second journey | 18 | [Acts 16](https://bible.usccb.org/bible/acts/16), [17](https://bible.usccb.org/bible/acts/17) and [18](https://bible.usccb.org/bible/acts/18) describe the crossing from Troas, travel in Macedonia and the return. The approach to Athens is open. Jerusalem in 18:22 is an inference. |
+| Third journey | 20 | [Acts 19](https://bible.usccb.org/bible/acts/19), [20](https://bible.usccb.org/bible/acts/20) and [21](https://bible.usccb.org/bible/acts/21) include Ephesus, the Aegean and the approach to Jerusalem. Paul went overland to Assos. The separate voyage layer also shows the ship his companions took from Troas. |
+| To Rome | 21 | The transfer via [Antipatris](https://bible.usccb.org/bible/acts/23) precedes [the voyage and storm](https://bible.usccb.org/bible/acts/27). The drift and wreck bay remain unplaced. [Acts 28](https://bible.usccb.org/bible/acts/28) continues via Malta to Italy. |
 
-The possible road corridors run from Rome to Forum Appii, from near Feronia to Beneventum and from the vicinity of Canusium through Rubi, Barium and Gnatia to Brundisium. Even the stop at Canusium is inferred. [Strabo, Geography 6.3.7](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:6.3.7/) describes alternative roads. Later road geometry cannot establish the alignment or construction date in Horace's time.
+The two meeting places in Acts 28:15 are ordered along the approach to Rome. [Three Taverns](https://pleiades.stoa.org/places/423106) and Forum Appii are separate locations. The approach from Puteoli remains open. The reconstruction stops with the account in Rome. It does not assign a subsequent itinerary on the basis of travel plans.
 
-## Paul from Syracuse to Rome
+## Horace
 
-[Acts 28:12–17](https://bible.usccb.org/bible/acts/28?28=) supplies six locations. An offshore sketch links Syracuse, Rhegium and Puteoli. The text describes a stay at Syracuse and an invitation to stay at Puteoli. The line leaves harbour positions open, and the land journey from Puteoli to Forum Appii has no trace. The final stretch follows a possible Appian corridor. The account names Forum Appii and [Three Taverns](https://pleiades.stoa.org/places/423106) in the same verse. Their order follows the approach to Rome. The [Cambridge chronology, p. xx](https://assets.cambridge.org/97805217/81558/frontmatter/9780521781558_frontmatter.pdf#page=19) informs the working date of about 60 CE.
+The 26 references in three groups have 21 distinct mapped places. **Life and study** brings together Venusia, schooling in [Rome](https://www.poetryintranslation.com/PITBR/Latin/HoraceSatiresBkISatVI.php), study in [Athens](https://www.poetryintranslation.com/PITBR/Latin/HoraceEpistlesBkIIEpII.php), [Philippi](https://assets.cambridge.org/97805218/30027/excerpt/9780521830027_excerpt.pdf#page=6) and a separate Roman scene. The battle date anchors the view. The map leaves the crossings open.
+
+**Sabine farm** pairs Rome and a proposed rural location described in connection with [Epistles 1.14](https://www.poetryintranslation.com/PITBR/Latin/HoraceEpistlesBkIEpXIV.php). The [villa near Licenza](https://pleiades.stoa.org/places/431558511) is a [debated identification](https://ajaonline.org/book-review/956/). The reference year of 20 BCE is for display only.
+
+**To Brundisium** preserves the sequence of *Satires* 1.5. Of 19 passages, 17 retain numbered positions. The lodging near Trivicum (13) and the unnamed town (14) have no reliable coordinates. The overnight boat and its towpath are unresolved. The sanctuary of Feronia follows the landing. Further east, the possible road after Canusium is a comparison with later geometry. [Strabo, Geography 6.3.7](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:6.3.7/) describes alternatives.
+
+## Pliny the Elder
+
+[Pliny the Younger, Letters 6.16](https://dcc.dickinson.edu/pliny-letters/6-16) describes his uncle's departure from Misenum during the eruption of Vesuvius in 79 CE. His nephew remained at Misenum. The [ship's possible passage](https://dcc.dickinson.edu/images/sketch-bay-naples-79ad-showing-approximate-route-taken-pliny-elder) across the Bay of Naples to Stabiae is schematic. The bay marker represents a general area. A fourth record describes the shore without inventing a position for the final landing.
 
 ## Sources and limits
 
-Road traces reuse selected geometry from [Itiner-e, de Soto et al.](https://doi.org/10.5281/zenodo.17122148) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The atlas selects, reverses and clips segments for comparison. At the water transfer the clips use projections onto the mapped road. All inferred lines are editorial. They imply neither a surveyed itinerary nor proof that a particular road was in use in the selected year.
+Road traces reuse selected geometry from [Itiner-e, de Soto et al.](https://doi.org/10.5281/zenodo.17122148) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The atlas selects, reverses and clips segments for comparison. At the water transfer the clips use projections onto the mapped road. The offshore sketches use the named places and coastlines as constraints. All inferred lines are editorial. They imply neither a surveyed itinerary nor proof that a particular road was in use in the selected year.
 
 Read [the Latin poem](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi0893.phi004.perseus-lat2:1.5/) alongside [A. S. Kline's English translation](https://www.poetryintranslation.com/PITBR/Latin/HoraceSatiresBkISatV.php). Compare [Strabo, Geography 5.3.6](https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:5.3.6/) for the transport setting. The atlas does not use Strabo to fix the poet's embarkation point.
 

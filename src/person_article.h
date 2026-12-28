@@ -9,40 +9,69 @@ bool personArticle(int row) {
     articleProse(tr(reading.prose));
     personButtons(row);
     const bool poem = person.horace();
-    articleParagraph(poem ? tr(L"The envoys mentioned in lines 27–33 have led scholars to suggest 37 BCE. The "
-                        L"date and how closely the satire follows an actual journey remain open to debate.")
-                          : tr(L"The chronology places the journey to Rome in 59–60 CE. The map uses 60 CE for "
-                               L"the Italian leg. The account gives no fixed date for each stop."),
-                     muted, 13);
-
-    bookTag(tr(L"Reading the route"));
-    articleProse(tr(poem ? L"The first road ends near Forum Appii. After the night on the boat, the road "
-                           L"resumes near Feronia. Neither point identifies a quay. The line east of Canusium "
-                           L"follows a possible corridor. The road survey covers other centuries as well."
-                         : L"The sea passage and the final approach to Rome are illustrative. No approach "
-                           L"from Puteoli to Forum Appii is assumed."), muted, 13);
-    bookTag(tr(poem ? L"Places in the order of the poem" : L"Places in the order of the account"));
-    for (int i = 0; i < int(person.stops.size()); ++i) {
-        const auto& stop = person.stops[i];
-        Str name = tr(stop.name);
-        if (name.empty() && stop.row >= 0)
-            name = entryTitle(stop.row);
-        const auto place = stop.row >= 0 ? internal(stop.row, name) : name;
-        articleProse(to_wstring(i + 1) + L"    " + place, white, 15, 600);
-        const auto lines = poem ? tr(L"Latin lines") : tr(L"Acts 28 · verses");
-        const auto evidence = tr(stop.kind == 0   ? (poem ? L"Named in the poem" : L"Named in Acts")
-                                 : stop.kind == 1 ? L"Approximate location"
-                                 : stop.kind == 2 ? L"Inferred from context"
-                                                  : L"Location unresolved");
-        articleParagraph(lines + L"  " + stop.lines + L"   ·   " + evidence, stop.kind ? gold : muted, 13);
-        articleProse(tr(stop.activity));
-        if (!poem || stop.kind || i == 0 || i == 2 || i == 9 || i == 11)
-            articleProse(tr(stop.note), muted, 13);
-        if (!stop.url.empty())
-            bookSource(L"Pleiades  ·  " + name, stop.url);
-        personStopButton(person.row, i);
+    const int selected = chosenTrip(entry.sourceRow);
+    if (selected < 0)
+        articleParagraph(tr(L"Recorded journeys only. A white dot marks repeated mentions. Open a place for all its passages."), muted, 13);
+    else
+        articleParagraph(tr(L"The map year is a reference for the whole journey. Individual stops may have different dates."), muted, 13);
+    for (int section = 0; section < int(person.trips.size()); ++section) {
+        if (selected >= 0 && selected != section)
+            continue;
+        const auto& t = person.trips[section];
+        articleParagraph(tr(t.label) + L"   ·   " + tr(t.date), tripColour(entry.sourceRow, section), 15, 600);
+        if (!t.summary.empty())
+            articleProse(tr(t.summary), muted, 13);
+        if (poem && section == person.primary) {
+            articleParagraph(tr(L"The envoys mentioned in lines 27–33 have led scholars to suggest 37 BCE. The "
+                                L"date and how closely the satire follows an actual journey remain open to debate."), muted, 13);
+            articleProse(tr(L"The first road ends near Forum Appii. After the night on the boat, the road "
+                            L"resumes near Feronia. Neither point identifies a quay. The line east of Canusium "
+                            L"follows a possible corridor. The road survey covers other centuries as well."), muted, 13);
+        }
+        bookTag(tr(t.citation));
+        for (int i = t.start; i < t.end; ++i) {
+            const auto& stop = person.stops[i];
+            Str name = tr(stop.name);
+            if (name.empty() && stop.row >= 0)
+                name = entryTitle(stop.row);
+            const auto place = stop.row >= 0 ? internal(stop.row, name) : name;
+            articleProse(to_wstring(person.number(i)) + L"    " + place, white, 15, 600);
+            const auto lines = passageRef(person, i);
+            const auto evidence = tr(stop.kind == 0   ? L"Named in the text"
+                                     : stop.kind == 1 ? L"Approximate location"
+                                     : stop.kind == 2 ? L"Inferred from context"
+                                                      : L"Location unresolved");
+            articleParagraph(lines + L"   ·   " + evidence, stop.kind ? gold : muted, 13);
+            articleProse(tr(stop.activity));
+            if (!stop.note.empty() && (!poem || section != person.primary || stop.kind || i == t.start || i == t.start + 2 || i == t.start + 9 || i == t.start + 11))
+                articleProse(tr(stop.note), muted, 13);
+            if (!stop.url.empty())
+                bookSource(L"Pleiades  ·  " + name, stop.url);
+            personStopButton(person.row, i);
+        }
     }
 
+    // Keep other places discoverable while the reader shows one journey.
+    if (selected >= 0 && person.trips.size() > 1) {
+        bookTag(tr(L"Places on other journeys"));
+        for (int k = 0; k < int(person.trips.size()); ++k) {
+            if (selected == k)
+                continue;
+            const auto& other = person.trips[k];
+            articleParagraph(tr(other.label), other.colour, 13, 600);
+            Str places;
+            set<int> seen;
+            for (int i = other.start; i < other.end; ++i) {
+                const auto& stop = person.stops[i];
+                if (stop.row >= 0 && seen.insert(stop.row).second) {
+                    if (!places.empty())
+                        places += L"   ·   ";
+                    places += internal(stop.row, tr(stop.name));
+                }
+            }
+            articleProse(places, muted, 13);
+        }
+    }
     bookTag(tr(L"Text and commentary"));
     for (const auto& [title, url] : reading.references)
         bookSource(tr(title), url);
@@ -70,20 +99,21 @@ void placePassages(int row) {
         return;
     bool heading = false;
     for (const auto& f : footprints) {
-        if (!f.shown)
+        if (!visiblePerson(f))
             continue;
         const auto& record = directory.people[f.person];
-        for (const auto& p : record.stops) {
-            if (p.row != row || p.kind == 3)
+        for (int i = 0; i < int(record.stops.size()); ++i) {
+            const auto& p = record.stops[i];
+            if (p.row != row || p.kind == 3 || !tripOnMap(f.person, p.trip))
                 continue;
             if (!heading)
                 bookTag(tr(L"Accounts at this place"));
             heading = true;
             const auto title = internal(record.row, entryTitle(record.row));
-            articleProse(title + L"   ·   " + tr(record.date), personColours[f.colour % std::size(personColours)], 14, 600);
+            const auto& t = record.trips[p.trip];
+            articleProse(title + L"  ·  " + tr(t.label) + L"  ·  " + tr(t.date), tripColour(f.person, p.trip), 14, 600);
             articleProse(tr(p.activity));
-            const Str cite = record.horace() ? tr(L"Satires 1.5 · lines") : tr(L"Acts 28 · verses");
-            articleParagraph(cite + L"  " + p.lines, muted, 13);
+            articleParagraph(to_wstring(record.number(i)) + L"  ·  " + passageRef(record, i), muted, 13);
         }
     }
 }

@@ -6,14 +6,22 @@ struct PersonStop {
     Str name, lines, note;
     int kind; // 0 named, 1 nearby or approximate, 2 inferred, 3 unplaced
     Str url, activity;
+    int trip = 0;
+};
+struct Trip {
+    Str label, date, summary, citation;
+    int sample, first, last;
+    int start, end;
+    unsigned colour;
 };
 struct PersonRecord {
     int row;
     vector<PersonStop> stops;
-    int year;
-    Str date, view;
-    enum Account { Satire, Acts } account = Satire;
+    enum Account { Satire, Acts, Pliny } account = Satire;
+    vector<Trip> trips;
+    int primary = 0;
     bool horace() const { return account == Satire; }
+    int number(int k) const { return k - trips[stops[k].trip].start + 1; }
 };
 vector<PersonRecord> people;
 void loadPeople() {
@@ -26,7 +34,11 @@ void loadPeople() {
     person.zh = translatedKey(person.en);
     person.aliases = L"Quintus Horatius Flaccus|Q. Horatius Flaccus|Horatius";
     person.sourceRow = int(people.size());
-    PersonRecord journey{add(std::move(person)), {}, -37, L"c. 37 BCE", L"View trip · c. 37 BCE"};
+    PersonRecord journey{add(std::move(person))};
+    auto trip = [&](Str name, Str date, Str summary, Str cite, int sample, int first, int last, unsigned colour) {
+        int i = int(journey.stops.size());
+        journey.trips.push_back({name, date, summary, cite, sample, first, last, i, i, colour});
+    };
 
     // Locations are representative points from Pleiades (CC BY 3.0, 2026-12-21)
     // or the established settlement anchors. Use the latter whenever installed.
@@ -61,9 +73,54 @@ void loadPeople() {
         ensure(kind >= 0 && kind <= 3 && ((entry.x == 0 && entry.y == 0) == (kind == 3)),
                "Invalid literary location");
         connect(journey.row, row);
-        journey.stops.push_back({row, entry.x, entry.y, std::move(name), std::move(lines),
-                                 std::move(note), kind, std::move(url)});
+        // A passage may describe a shore by an island, not the island centroid.
+        bool anchor = entry.category == Settlement || entry.category == GeographicReference;
+        journey.stops.push_back({row, anchor ? entry.x : x, anchor ? entry.y : y, std::move(name), std::move(lines),
+                                 std::move(note), kind, std::move(url), {}, int(journey.trips.size()) - 1});
+        journey.trips.back().end++;
+        if (!journey.stops.back().name.empty())
+            entry.words += fold(journey.stops.back().name) + L"|";
     };
+    auto visit = [&](const Str& key, const Str& title, Str ref, int kind, int id, double lon, double lat,
+                     const Str& activity, const Str& precision) {
+        Str target = key;
+        if (target.empty()) {
+            target = L"settlement-pleiades-" + to_wstring(id);
+            if (find(target) < 0)
+                target = L"feature-journey-" + to_wstring(id);
+        }
+        const bool create = find(target) < 0;
+        stop(target, title, std::move(ref), kind, id, lon, lat, precision.empty() ? activity : precision);
+        auto& p = journey.stops.back();
+        p.activity = activity;
+        if (precision.empty())
+            p.note.clear();
+        if (create)
+            readings[p.row].prose = activity;
+        // A place record for an unlocated passage still needs a source.
+        // A geography index can locate a town, but cannot document a visit.
+        if (create || target.starts_with(L"place-")) {
+            Str link, title = p.lines;
+            if (journey.account == PersonRecord::Acts) {
+                if (p.lines.starts_with(L"Gal."))
+                    link = L"https://bible.usccb.org/bible/galatians/1";
+                else {
+                    title = L"Acts " + p.lines;
+                    link = L"https://bible.usccb.org/bible/acts/" + p.lines.substr(0, p.lines.find(L':'));
+                }
+            } else if (journey.account == PersonRecord::Pliny)
+                link = L"https://dcc.dickinson.edu/pliny-letters/6-16";
+            else if (p.lines.starts_with(L"Epistles"))
+                link = L"https://www.poetryintranslation.com/PITBR/Latin/Horace" +
+                       Str(p.lines.starts_with(L"Epistles 1.") ? L"EpistlesBkIEpXIV.php" : L"EpistlesBkIIEpII.php");
+            else
+                link = L"https://www.poetryintranslation.com/PITBR/Latin/HoraceSatiresBkIISatI.php";
+            addReading(target, L"", title, link);
+        }
+    };
+    #include "horace_travels.inc"
+    journey.primary = int(journey.trips.size());
+    trip(L"To Brundisium", L"c. 37 BCE", L"", L"Satires 1.5", -37, -38, -37, 0x64efff);
     stop(L"settlement-rome", L"Roma", L"1–3", 0, 423025, 12.486, 41.891,
          L"The narrator leaves Rome. He gives no starting address or gate.");
     stop(L"settlement-pleiades-422844", L"Aricia", L"1–6", 0, 422844, 12.674053, 41.721691,
@@ -142,11 +199,7 @@ void loadPeople() {
         addReading(key, prose, L"Getty Thesaurus of Geographic Names · Rubi",
                    L"https://www.getty.edu/vow/TGNFullDisplay?english=Y&find=&nation=&place=&subjectid=7004107");
     };
-    citeLatin(L"person-horace",
-              L"In Satires 1.5 Horace narrates a journey from [[settlement-rome:Rome]] to "
-              L"[[settlement-pleiades-442509:Brundisium]]. He names the [[road-appia:Via Appia]] "
-              L"early in the poem and describes an overnight boat trip before reaching "
-              L"[[settlement-tarracina:Anxur]]. The poem gives no year or continuous route.");
+    citeLatin(L"person-horace", L"Horace recalls his education and travels in several poems. In Satires 1.5 he recounts the journey from [[settlement-rome:Rome]] to [[settlement-pleiades-442509:Brundisium]] along the [[road-appia:Via Appia]] and by boat near [[settlement-tarracina:Anxur]].");
     citeKline(L"person-horace");
     citeSmart(L"person-horace");
     citeStrabo(L"person-horace");
@@ -198,9 +251,10 @@ void loadPeople() {
               L"[[settlement-pleiades-442509:Brundisium]]. In lines 97–103, [[person-horace:Horace]] "
               L"recounts a local story about incense. The site of the sanctuary in the story remains "
               L"uncertain.");
+    int activityStart = journey.trips.back().start;
     auto activities = [&](initializer_list<const wchar_t*> notes) {
-        ensure(notes.size() == journey.stops.size(), "A passage requires one activity");
-        int i = 0;
+        ensure(notes.size() == journey.stops.size() - activityStart, "A passage requires one activity");
+        int i = activityStart;
         for (auto text : notes)
             journey.stops[i++].activity = text;
     };
@@ -225,6 +279,7 @@ void loadPeople() {
         L"The narrator laughs at a local claim that incense melts without a flame at a sacred threshold.",
         L"The speaker ends both the journey and the poem at Brundisium, with no account of sailing onward."
     });
+    #include "sabine_travels.inc"
     people.push_back(std::move(journey));
 
     Entry paul;
@@ -234,7 +289,10 @@ void loadPeople() {
     paul.zh = translatedKey(paul.en);
     paul.aliases = L"Paul of Tarsus|Paulus|Saint Paul|St Paul";
     paul.sourceRow = int(people.size());
-    journey = {add(std::move(paul)), {}, 60, L"c. 60 CE", L"View trip · c. 60 CE", PersonRecord::Acts};
+    journey = {add(std::move(paul)), {}, PersonRecord::Acts};
+    journey.primary = 1;
+    #include "paul_travels.inc"
+    activityStart = int(journey.stops.size());
     // Acts 28 reports the calls, not harbour positions or the roads between them.
     stop(L"feature-syracuse", L"Syracuse", L"12", 0, 462503, 15.283336, 37.070079,
          L"The town anchors the stop. The harbour berth is uncertain.");
@@ -249,11 +307,10 @@ void loadPeople() {
          L"Tres Tabernae|Tres Tabernas|Three Taverns on the Via Appia");
     stop(L"settlement-rome", L"Rome", L"16–17", 0, 423025, 12.486, 41.891,
          L"The city marker gives no address for the meeting.");
+    for (int i = activityStart; i < int(journey.stops.size()); ++i)
+        journey.stops[i].lines = L"28:" + journey.stops[i].lines;
     const Str acts = L"https://bible.usccb.org/bible/acts/28?28=";
-    addReading(L"person-paul",
-               L"Acts 28 describes [[voyage-syracuse:the crossing from Syracuse to Rhegium]] on the way to "
-               L"[[settlement-pleiades-432815:Puteoli]]. The account places Paul on the approach to "
-               L"[[settlement-rome:Rome]] at two meeting places along the [[road-appia:Via Appia]].",
+    addReading(L"person-paul", L"Acts and Galatians describe Paul's travels across the eastern Mediterranean. His final journey here follows his transfer to [[settlement-rome:Rome]], including [[voyage-syracuse:the crossing to Rhegium]], [[settlement-pleiades-432815:Puteoli]] and the [[road-appia:Appian Way]].",
                L"Acts 28:11–31", acts);
     addReading(L"person-paul", L"", L"Cambridge Companion to St Paul · chronology, p. xx",
                L"https://assets.cambridge.org/97805217/81558/frontmatter/9780521781558_frontmatter.pdf#page=19");
@@ -271,8 +328,19 @@ void loadPeople() {
         L"According to Acts, Paul enters Rome and three days later invites local leaders to meet him."
     });
     people.push_back(std::move(journey));
+    #include "pliny_travels.inc"
+    #include "passage_travels.inc"
+    for (auto& record : people) {
+        ensure(!record.trips.empty() && record.primary < int(record.trips.size()), "Missing trip");
+        for (auto& t : record.trips)
+            ensure(t.start < t.end && t.end <= int(record.stops.size()) &&
+                   t.first <= t.sample && t.sample <= t.last, "Invalid trip interval");
+        for (auto& p : record.stops)
+            ensure(!p.activity.empty() && !p.lines.empty(), "Missing stop evidence");
+    }
     for (const auto& record : people)
-        addReading(all[record.row].key, L"", L"Itiner-e · de Soto et al. · CC BY 4.0",
+        if (record.account != PersonRecord::Pliny)
+            addReading(all[record.row].key, L"", L"Itiner-e · de Soto et al. · CC BY 4.0",
                    L"https://doi.org/10.5281/zenodo.17122148");
     addReading(L"person-horace", L"", L"Strabo · Geography 6.3.7 · Alternative roads",
                L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:6.3.7/");

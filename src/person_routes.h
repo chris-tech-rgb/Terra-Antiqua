@@ -5,6 +5,7 @@ struct PassageTrace {
     int fid;
     bool shared;
     vector<SeaPoint> points;
+    int trip;
 };
 vector<vector<PassageTrace>> personPaths;
 int trailDashes = 0, seaGaps = 0;
@@ -14,7 +15,7 @@ void loadPersonPaths() {
         const auto& record = directory.people[i];
         const bool poem = record.horace();
         auto& traces = personPaths[i];
-        auto road = [&](int signedId, bool shared = false, bool resume = false) {
+        auto road = [&](int signedId, bool shared = false, bool resume = false, int trip = -1) {
             int id = abs(signedId);
             const vector<SeaPoint>* source = nullptr;
             for (auto& r : directory.roadParts)
@@ -30,7 +31,7 @@ void loadPersonPaths() {
             if (id == 14090) {
                 // This file runs from Tarracina towards Rome. Cut at the
                 // nearest point on the source line, never at the town pin.
-                const auto& place = record.stops[poem ? (resume ? 3 : 2) : 3];
+                const auto& place = record.stops[poem ? record.trips[record.primary].start + (resume ? 3 : 2) : int(record.stops.size()) - 3];
                 double best = .0001;
                 size_t split = 0;
                 SeaPoint cut;
@@ -60,8 +61,67 @@ void loadPersonPaths() {
             }
             if (signedId < 0)
                 reverse(points.begin(), points.end());
-            traces.push_back({id, shared, std::move(points)});
+            traces.push_back({id, shared, std::move(points), trip >= 0 ? trip : (poem ? record.primary : 5)});
         };
+        auto sea = [&](int trip, const Str& key, int begin = 0) {
+            auto v = directory.seaRecords.find(directory.find(key));
+            if (v == directory.seaRecords.end())
+                return;
+            for (int k = begin; k < int(v->second.legs.size()); ++k)
+                traces.push_back({0, false, courseSamples(v->second.legs[k], 400.), trip});
+        };
+        // Additional paths are possible open-water corridors only. Leave
+        // unknown landfalls, offshore references and storm drift unresolved.
+        auto offshore = [&](int trip, const vector<SeaPoint>& points) {
+            traces.push_back({0, false, courseSamples(points, 225.), trip});
+        };
+        if (record.account == Gazetteer::PersonRecord::Pliny) {
+            offshore(0, {{14.102,40.762}, {14.15,40.746}, {14.24,40.744},
+                         {14.32,40.752}, {14.4,40.737}, {14.463,40.712}});
+            continue;
+        }
+        if (!poem) {
+            auto roads = [&](int trip, initializer_list<int> ids) {
+                for (int id : ids)
+                    road(id, false, false, trip);
+            };
+            roads(1, {5008, 5009, 5126});
+            sea(1, L"voyage-seleucia");
+            sea(1, L"voyage-paphos");
+            roads(1, {5572, 5611, 5613, 5620, 5621, -5563, -6167, 6160,
+                      6163, 6164, -6150, -6148, -6149, -6147, -6015});
+            roads(1, {-5570, -5521, 5527, 5528});
+            offshore(1, {{30.69,36.834}, {30.79,36.42}, {31.51,36.01}, {32.53,35.81},
+                         {33.43,35.89}, {34.46,36.03}, {35.1,36.08}, {35.84,36.1}});
+            sea(3, L"voyage-samothrace");
+            roads(3, {-3013, -3014, -3012, -3011, -3003, -3002, -3001, -3000, -2994, -2993,
+                      -2988, -2987, -2986, -2985, -2982, 2447, 2446});
+            offshore(3, {{23.026, 37.879}, {23.208, 37.844}, {23.477, 37.834}, {23.638, 37.755},
+                         {23.93, 37.59}, {24.122, 37.569}, {24.257, 37.482}, {24.339, 37.494},
+                         {24.442, 37.532}, {24.534, 37.535}, {24.735, 37.543}, {24.823, 37.507},
+                         {24.815, 37.384}, {24.92, 37.32}, {25.38, 37.355}, {25.66, 37.45},
+                         {25.94, 37.667}, {26.17, 37.874}, {26.54, 37.932}, {26.941, 37.945},
+                         {27.18, 37.92}});
+            offshore(4, {{24.43, 40.892}, {24.55, 40.839}, {24.654, 40.804}, {24.744, 40.804},
+                         {24.817, 40.817}, {24.964, 40.737}, {25.18, 40.57}, {25.3, 40.356},
+                         {25.57, 40.06}, {25.896, 39.98}, {26.106, 39.876}, {26.11, 39.77}});
+            // Only the second leg belongs to Paul. Acts 20:13 separates his
+            // overland walk to Assos from the companions' course by ship.
+            roads(4, {-7004, -7003, -7002, -7001});
+            sea(4, L"voyage-assos", 1);
+            offshore(4, {{26.609, 39.117}, {26.648, 38.924}, {26.36, 38.769}, {26.294, 38.634},
+                         {26.333, 38.534}, {26.316, 38.467}, {26.208, 38.401}, {26.207, 38.231},
+                         {26.36, 37.951}, {26.38, 37.673}, {26.397, 37.55}, {26.5, 37.488},
+                         {26.68, 37.512}, {26.892, 37.545}, {27.091, 37.524}});
+            for (const auto& leg : sailingLegs())
+                offshore(4, leg);
+            offshore(4, {{35.161,33.257}, {35.113,33.168}, {35.066,33.02}, {35.038,32.911}});
+            roads(4, {-3320, -3321, -3319, -3270, -3269, -3268, 3342, 3343, 3351, 3626, 3630, 3627, 3628, 3629});
+            roads(5, {-3629, -3628, -3627, -3630, -3626, -3351, -3343, -3342, 3268, 3269, 3270, 3319, 3321, 3320});
+            sea(5, L"voyage-sidon");
+            offshore(5, {{14.64,35.94}, {14.92,36.22}, {15.24,36.5},
+                         {15.38,36.76}, {15.392,37.043}});
+        }
         if (poem) {
             for (int id : {-14485, -14092, -14093, -14091, -14090})
                 road(id, true);
@@ -77,14 +137,14 @@ void loadPersonPaths() {
             const auto voyage = directory.seaRecords.find(directory.find(L"voyage-syracuse"));
             if (voyage != directory.seaRecords.end())
                 for (auto& leg : voyage->second.legs)
-                    traces.push_back({0, false, courseSamples(leg, 175.)});
+                    traces.push_back({0, false, courseSamples(leg, 175.), 5});
             // Offshore guide only. Do not infer a berth or the road from Puteoli.
             traces.push_back({0, false, courseSamples({
                 {15.591, 38.062}, {15.585, 38.129}, {15.60, 38.18}, {15.618, 38.216},
                 {15.63, 38.237}, {15.642, 38.249}, {15.658, 38.26}, {15.665, 38.278},
                 {15.651, 38.301}, {15.56, 38.38}, {15.36, 38.68}, {15.12, 39.26},
                 {14.80, 39.91}, {14.43, 40.34}, {14.12, 40.50}, {14.10, 40.66},
-                {14.118, 40.76}}, 175.)});
+                {14.118, 40.76}}, 175.), 5});
             for (int id : {14090, 14091, 14093, 14092, 14485})
                 road(id, true);
         }
@@ -101,10 +161,12 @@ void paintPersonRoutes() {
     for (const auto& f : footprints) {
         if (!visiblePerson(f))
             continue;
-        const auto colour = personColours[f.colour % std::size(personColours)];
-        vector<array<float, 4>> marks;
-        float phase = 0;
         for (const auto& trace : personPaths[f.person]) {
+            if (!tripOnMap(f.person, trace.trip))
+                continue;
+            const auto colour = tripColour(f.person, trace.trip);
+            vector<array<float, 4>> marks;
+            float phase = 0;
             // Opposing directions separate the shared corridor on screen only.
             const float shift = trace.shared && comparison ? 2.35f : 0.f;
             bool connected = false;
@@ -157,10 +219,10 @@ void paintPersonRoutes() {
                 }
                 sample(x, y);
             }
+            for (int pass : {0, 1})
+                for (auto [x, y, u, v] : marks)
+                    line(x, y, u, v, pass ? colour : 0x071d30, pass ? 1.95f : 3.8f, pass ? .97f : .8f);
+            trailDashes += int(marks.size());
         }
-        for (int pass : {0, 1})
-            for (auto [x, y, u, v] : marks)
-                line(x, y, u, v, pass ? colour : 0x071d30, pass ? 1.95f : 3.8f, pass ? .97f : .8f);
-        trailDashes += int(marks.size());
     }
 }
