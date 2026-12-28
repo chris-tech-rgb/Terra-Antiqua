@@ -194,3 +194,6 @@
     {L"marine-301", L"feature-marius-canal", L"Marius canal"},
     {L"river-255", L"feature-marius-canal", L"channel of Marius"},
     {L"change-work-fos", L"feature-marius-canal", L"channel of Marius"},
+    {L"port-apollonia-pontica", L"feature-st-kirik", L"St Kirik Island"},
+    {L"port-apollonia-pontica", L"feature-skamni", L"Skamni"},
+    {L"port-sumhuram", L"feature-wadi-darbat", L"Wadi Darbat"},

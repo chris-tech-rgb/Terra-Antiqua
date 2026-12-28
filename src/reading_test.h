@@ -331,6 +331,31 @@ void verifyReadings(fs::path root) {
             }
         }
         expect(true, "Physical geography links, homonyms, history, source study and return");
+        for (const auto& [article, target, alias] :
+             {array<Str, 3>{L"port-apollonia-pontica", L"feature-st-kirik", L"Island of Sts. Kirik and Julita"},
+              array<Str, 3>{L"port-apollonia-pontica", L"feature-skamni", L"Skamni"},
+              array<Str, 3>{L"port-sumhuram", L"feature-wadi-darbat", L"Wadi Darbat"}}) {
+            int from = directory.find(article), to = directory.find(target);
+            ensure(from >= 0 && to >= 0, "Missing harbour setting");
+            ui.bookAction(UI::BookAll);
+            lookup(to, alias);
+            ui.bookArticle(from);
+            ui.pageState.scroll = 0;
+            render();
+            scroll(-2);
+            float saved = ui.pageState.scroll;
+            render(L"passage-" + article);
+            ensure(saved > 0 && inDrawer(UI::BookEntry + to) != ui.buttons.end(),
+                   "Expected a link in the harbour text");
+            click(UI::BookEntry + to, L"linked-" + target);
+            ensure(ui.pageState.id == to && stable(), "Incorrect harbour setting");
+            click(UI::BookBack);
+            ensure(ui.pageState.id == from && ui.pageState.scroll == saved, "Restore the harbour paragraph");
+            click(UI::BookForward);
+            click(UI::BookEntry + from);
+            ensure(ui.pageState.id == from && stable() && state.year == 2, "Backlink into the harbour");
+        }
+        expect(true, "Island, peninsula and wadi references in later harbour paragraphs");
         ui.bookAction(UI::BookAll);
         lookup(plain, L"Indo-Gangetic Plain");
         expect(state.year == 2 && stable(), "Bilingual title and alias search left the map unchanged");

@@ -883,6 +883,27 @@
      L"delta]].",
      L"French Ministry of Culture / Port de Fos and the Fossae Marianae",
      L"https://archeologie.culture.gouv.fr/archeo-sous-marine/fr/port-de-fos"},
+    {L"feature-st-kirik", L"St Kirik Island", Kind::Islands, L"Island of Sts. Kirik and Julita|Sts. Kirik and Julita|St Kirik",
+     L"St Kirik Island shelters one side of the [[port-apollonia-pontica:ancient harbour of "
+     L"Apollonia Pontica]] on the western [[marine-7:Black Sea]]. The deepest part of the harbour "
+     L"lay close to the island. Opposite the [[feature-skamni:Skamni Peninsula]], the narrow "
+     L"northern entrance was later blocked by a modern breakwater.",
+     L"Centre for Underwater Archaeology / Sozopol, 2020 harbour excavations and bathymetry",
+     L"https://cua-sozopol.com/en/projects/ancient-towns-and-harbors/sozopol-2/"},
+    {L"feature-skamni", L"Skamni Peninsula", Kind::Peninsulas, L"Skamni",
+     L"The Skamni Peninsula projects into the western [[marine-7:Black Sea]] opposite "
+     L"[[feature-st-kirik:St Kirik Island]]. The [[port-apollonia-pontica:ancient inner harbour]] "
+     L"occupied the water between them. Shallow ground restricted access from the south. Modern "
+     L"harbour works have altered the passages around the island.",
+     L"Centre for Underwater Archaeology / Sozopol, harbour approaches and twentieth-century works",
+     L"https://cua-sozopol.com/en/projects/ancient-towns-and-harbors/sozopol-2/"},
+    {L"feature-wadi-darbat", L"Wadi Darbat", Kind::Valleys, L"Wadi Darbāt",
+     L"Wadi Darbat is a valley that carries fresh water to the lagoon beside "
+     L"[[port-sumhuram:Sumhuram at Khor Rori]]. Two headlands flank its outlet on the "
+     L"[[marine-13:Arabian Sea]]. Rainfall affects the freshwater supply, while changes in the sand "
+     L"barrier affect exchange with the sea. The date of each opening or closure is uncertain.",
+     L"Crippa et al. / Journal of Quaternary Science, figure 1 and discussion of the sand barrier",
+     L"https://doi.org/10.1002/jqs.3610"},
     {L"feature-heart-lake", L"Heart Lake", Kind::Lakes, L"",
      L"Heart Lake is a coastal basin in the Larsemann Hills on the southern shore of "
      L"[[marine-183:Prydz Bay]], [[phys-east-antarctica:East Antarctica]]. Its sill stands about 5 "
