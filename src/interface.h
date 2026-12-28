@@ -180,6 +180,7 @@ struct UI {
         float x, y, w, h;
         int action;
         Str hint;
+        int roadPart = -1;
         bool has(float a, float b) const { return a >= x && a < x + w && b >= y && b < y + h; }
     };
     static constexpr unsigned gold = 0xf0d099, white = 0xf1f5f7, muted = 0xa6b7c3, pale = 0x8299aa,
@@ -294,13 +295,13 @@ struct UI {
         gfx.canvas->DrawTextLayout(Point2F(x, y), layout.Get(), ink(c));
         return ceilf(metric.height);
     }
-    void hit(float x, float y, float w, float h, int id, Str note = L"") {
+    void hit(float x, float y, float w, float h, int id, Str note = L"", int roadPart = -1) {
         if (clipBottom > 0) {
             h = min(h + y, clipBottom) - max(y, clipTop);
             y = max(y, clipTop);
         }
         if (h > 0)
-            buttons.push_back({x, y, w, h, id, note});
+            buttons.push_back({x, y, w, h, id, note, roadPart});
     }
     void button(int id, float x, float y, float w, float h, Str s, bool on = false, int size = 14,
                 int weight = 600, Str note = {}, bool outline = false) {

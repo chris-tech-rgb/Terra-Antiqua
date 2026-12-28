@@ -299,6 +299,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "reading_test.h"
 #include "settlement_test.h"
 #include "transport_test.h"
+#include "map_time_test.h"
 #include "key_links_test.h"
 #include "group_test.h"
 #include "article_layout_test.h"
@@ -425,7 +426,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         ui.loadTrace();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-groups") != Str::npos)
+            if (Str(command).find(L"--verify-map-time") != Str::npos)
+                verifyMapTime(base / L"MapTime");
+            else if (Str(command).find(L"--verify-groups") != Str::npos)
                 verifyGroups(base / L"Groups");
             else if (Str(command).find(L"--verify-article-layout") != Str::npos)
                 verifyArticleLayout(base / L"ArticleLayout");

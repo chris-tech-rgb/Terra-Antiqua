@@ -190,11 +190,12 @@ void overlayControls() {
         if (!directory.roadParts.empty())
             row(UndatedSwitch, tr(L"Via Appia · undated stretches"), roadReference);
         if (!directory.network.empty()) {
-            row(SingleDate, tr(L"One date limit"), singleDateRoads, ReferenceGrid, tr(L"Undated network"),
+            row(SingleDate, tr(L"One date limit"), singleDateRoads, ReferenceGrid, tr(L"Cross-period roads"),
                 networkReference);
             row(SpeculativeGrid, tr(L"Hypothetical alignments"), networkHypotheses);
             para(tr(L"Reference lines do not establish travel in the selected year."), muted, 13);
-        }
+        } else if (!directory.roadParts.empty())
+            row(ReferenceGrid, tr(L"Cross-period roads"), networkReference);
     }
     top += 6;
     if (!overlaySettingSaved || !groupSettingSaved || !transportSaved || !siteSettingSaved || !iceSettingSaved)

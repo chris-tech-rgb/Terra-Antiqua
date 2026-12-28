@@ -331,19 +331,17 @@ void overlayKey(int mode) {
                         false, 50);
                 top += 25;
             };
-            swatch(0xffce61, L"Two date limits");
-            if (singleDateRoads)
-                swatch(0xe8b07a, L"One date limit");
-            if (networkReference)
-                swatch(0xffebc6, L"Undated · across periods");
-            {
-                if (networkHypotheses && !(mode == State::Roads && state.documentedRoadsOnly())) {
-                    for (int j = 0; j < 8; ++j)
-                        dot(left() + 2 + 5 * j, top + 11, 1.25, 0xfabca0);
-                    keyText(L"@road-network", tr(L"Hypothetical alignments"), left() + 52, top, width() - 54,
-                            22, 13, white, 400, false, 50);
-                    top += 25;
-                }
+            swatch(RoadDated, L"Two date limits");
+            if (singleDateRoads || visibleOneDate)
+                swatch(RoadOpen, L"One date limit");
+            if (networkReference || roadReference)
+                swatch(RoadUnknown, L"Undated or outside the period");
+            if (networkHypotheses && !(mode == State::Roads && state.documentedRoadsOnly())) {
+                for (int j = 0; j < 6; ++j)
+                    dot(left() + 2 + 6.5f * j, top + 11, 1.1f, RoadHypothesis);
+                keyText(L"@road-network", tr(L"Hypothetical alignments"), left() + 52, top, width() - 54,
+                        22, 13, white, 400, false, 50);
+                top += 25;
             }
             if (waterOverlap)
                 keyNote(L"@road-network", tr(L"Faint dots · trace over model water"), mint, 13);

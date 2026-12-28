@@ -58,20 +58,43 @@ float3 atlasBiome(uint id, float3 missing) {
     return id==28 ? atlasRGB(0xE5F6FD) : atlasRGB(0xA096B7);
 }
 
-float3 atlasCover(float2 st, float3 missing) {
+// An empty BIOME4 cell can straddle a real coast. Check the finer shoreline
+// at the centre and four corners of its 20 x 20 footprint. Inland gaps,
+// lakes and the unmodelled area south of 60 S do not qualify.
+bool atlasMarineCell(int2 cell) {
+    if (cell.y >= 300) return false;
+    int2 origin = cell * 20;
+    bool seaFound = false;
+    [unroll] for (int i = 0; i < 5; ++i) {
+        int2 offset = i == 4 ? int2(10,10) : int2(i&1,i>>1)*15+2;
+        int3 p = int3(origin + offset, 0);
+        seaFound = seaFound || (coast.Load(p) < 0. && oceanSupport.Load(p) > .5);
+    }
+    return seaFound;
+}
+
+float3 atlasCover(float2 st, float3 missing, float land) {
     uint frameIndex = Options.w>=2500 ? 0u : Options.w>=1500 ? 1u : 2u;
-    uint centre = themeBiome.Load(int3(coord(st,720,360),0))[frameIndex];
+    int2 current = coord(st,720,360);
+    uint centre = themeBiome.Load(int3(current,0))[frameIndex];
     uint group = atlasGroup(centre);
-    if (group==0u) return missing;
+    bool soften = ThemeSettings.y>.5 && ThemeSettings.x==0;
+    // A colour transition cannot assign a class. Keep unsupported cells
+    // grey in the source view and when filtering for a particular group.
+    bool draw = group!=0u;
+    [branch] if (!draw && soften && land>0.)
+        draw = atlasMarineCell(current);
+    if (!draw) return missing;
     float3 colour = atlasBiome(centre,missing);
     [branch] if (ThemeSettings.y>.5) {
-        // Interpolate the palette only. Preserve the source cell for support
-        // and class filtering, wrap longitude and clamp the two polar rows.
+        // Interpolate colours only. Keep the source cell for class filtering,
+        // wrap longitude and clamp the two polar rows.
         float2 p = st*float2(720,360)-.5;
         int2 first = int2(floor(p));
         float2 f = frac(p);
         float3 sum = 0.;
         float total = 0.;
+        float support = 0.;
         [unroll] for (int i=0;i<16;++i) {
             int2 offset = int2(i&3,i>>2)-1;
             int2 cell = first+offset;
@@ -82,11 +105,19 @@ float3 atlasCover(float2 st, float3 missing) {
             float2 d=abs(float2(offset)-f);
             float2 inner=(4.-6.*d*d+3.*d*d*d)/6.;
             float2 w=lerp(inner,(2.-d)*(2.-d)*(2.-d)/6.,step(1.,d));
-            float weight = id>0 && id<=28 ? w.x*w.y : 0.;
+            bool valid = id>0 && id<=28;
+            float weight = valid ? w.x*w.y : 0.;
+            // Only the four immediate samples affect coverage. A distant
+            // class in the wider colour kernel cannot support an island.
+            if (all(offset>=0) && all(offset<=1))
+                support += valid ? (1.-d.x)*(1.-d.y) : 0.;
             sum += weight*atlasBiome(id,missing);
             total += weight;
         }
         colour = sum/max(total,.0001);
+        // Fade through the missing-data colour on both sides of an edge.
+        // Keep the actual water coverage in mapTheme, independent of BIOME4.
+        if (soften) colour = lerp(missing,colour,smoothstep(0.,1.,support));
     }
     return atlasFocus(colour,ThemeSettings.x==0 || group==(uint)ThemeSettings.x);
 }
@@ -101,8 +132,36 @@ float3 atlasForest(float2 ll, float3 missing) {
     float2 a = forestA.SampleLevel(bounded,pos,0);
     float2 b = forestB.SampleLevel(bounded,pos,0);
     float fraction = lerp(a.x/max(a.y,.001), b.x/max(b.y,.001), t)*255./254.;
-    return atlasRange(atlasScale(fraction, 0,.2,.4,.6,.8,1,
+    float3 colour = atlasRange(atlasScale(fraction, 0,.2,.4,.6,.8,1,
         0xEDDDA4,0xD2CF78,0x98BB69,0x5A9D68,0x267B61,0x104C49),fraction*100.);
+    // On the supported side of a coastal gap, fade only the displayed
+    // colour over the bilinear footprint. No tree fraction or study area
+    // is extended. Preserve inland observations and range-filter colours.
+    float support = min(t<1 ? a.y : 1.,t>0 ? b.y : 1.);
+    [branch] if (support < 1. && ThemeSettings.z==0 && ThemeSettings.w==0) {
+        // A coastal coverage edge can be several cells inland of the
+        // reconstructed sea. Probe up to two forest cells in each direction.
+        // Keep all unobserved cells grey and the centres of valid cells intact.
+        float2 st = uv(ll);
+        float nearSea = oceanSupport.SampleLevel(repeatX,st,0);
+        [unroll] for (int n=0;n<9;++n) {
+            float2 shift = float2(n%3-1,n/3-1);
+            if (n!=4)
+                nearSea = max(nearSea,oceanSupport.SampleLevel(repeatX,st+shift/float2(2160.,1080.),0));
+        }
+        float2 rel = pos*float2(648,510)-cell.xy;
+        int2 dir = int2(rel.x>.5 ? 1 : -1,rel.y>.5 ? 1 : -1);
+        float2 dist = min(rel,1.-rel);
+        float edge = .5;
+        [unroll] for (int k=1;k<=3;++k) {
+            int2 axis = int2(k&1,k>>1);
+            int3 other = int3(clamp(cell.xy+dir*axis,int2(0,0),int2(647,509)),0);
+            if ((t<1 && forestA.Load(other).y<.5) || (t>0 && forestB.Load(other).y<.5))
+                edge = min(edge,length(axis*dist));
+        }
+        colour = lerp(colour,missing,nearSea*(1.-smoothstep(0.,.5,edge)));
+    }
+    return colour;
 }
 
 // Gradients use symmetric samples in the source grid without mesh gain.
@@ -277,7 +336,7 @@ float3 mapTheme(float2 ll,float2 st,Sample s,float3 dir,float3 water,float3 natu
         wet = s.marine>.5 ? atlasRGB(0x246590) : atlasRGB(0x40BBC1);
         wet = atlasFocus(wet,ThemeSettings.x==0 || ThemeSettings.x==(s.marine>.5 ? 2 : 3));
     } else if (mode==14) {
-        dry = atlasCover(st,missing);
+        dry = atlasCover(st,missing,land);
     } else if (mode==15) {
         dry = atlasForest(ll,missing);
     } else if (mode==17) {

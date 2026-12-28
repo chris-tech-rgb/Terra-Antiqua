@@ -1,5 +1,5 @@
 static constexpr int RoadSwitch = 132, SeaTravelSwitch = 133, UndatedSwitch = 134;
-bool transportSaved = true;
+bool transportSaved = true, visibleOneDate = false;
 vector<int> visibleRoads;
 int shownCalls = 0;
 bool showRoads() const {
@@ -8,16 +8,22 @@ bool showRoads() const {
 #include "network_layer.h"
 void paintRoads() {
     networkPicks.clear();
+    roadFocus.clear();
     roadTally = {};
     waterOverlap = false;
     visibleRoads.clear();
+    visibleOneDate = false;
     if (!showRoads()) {
         gfx.strokes.clear();
         return;
     }
-    paintReferenceRoads();
+    const float detail = roadDetail(state.camera.dist * .808 / max(1.f, H));
+    paintReferenceRoads(detail);
     for (const auto& r : directory.roadParts) {
-        if (!Gazetteer::applies(r, state.year, roadReference) ||
+        // Keep the itinerary switch for undated Appian sections. The
+        // cross-period option also exposes traces beyond their date limits.
+        const bool active = Gazetteer::applies(r, state.year, roadReference);
+        if ((!active && (!networkReference || (!r.start && !roadReference))) ||
             (state.material == State::Roads && state.documentedRoadsOnly() && r.style))
             continue;
         // Each piece retains its source vertices. Interpolation here subdivides
@@ -53,41 +59,28 @@ void paintRoads() {
         if (edges.empty())
             continue;
         visibleRoads.push_back(r.fid);
+        visibleOneDate |= active && r.start && !r.end;
         int id = BookEntry + r.article;
         auto title = entryTitle(r.article) + L"  ·  " + tr(themes()[State::Roads].labels[r.style]);
-        if (!r.start)
-            title += L"  ·  " + tr(L"Undated alignment");
-        unsigned hue = r.start ? 0xffca69 : 0xffebc6;
-        for (auto [x, y, u, v] : edges)
-            line(x, y, u, v, 0x331e17, 5, .9f);
+        title += L"  ·  " + tr(roadStatus(r.start, r.end, state.year));
+        const auto pen = roadPen(r.style, !active || !r.start, !r.end, true, detail, true);
+        const bool focus = bookOpen && pageState.id == r.article &&
+                           (pageState.roadId < 0 || pageState.roadId == r.fid);
         float phase = 0;
         for (auto [x, y, u, v] : edges) {
-            float length = hypotf(x - u, y - v);
-            if (!r.style)
-                line(x, y, u, v, hue, 2.3f);
-            else {
-                float cycle = r.style == 1 ? 11.f : 5.f;
-                for (float t = -phase; t < length; t += cycle) {
-                    if (r.style == 2) {
-                        if (t >= 0)
-                            dot(lerp(x, u, t / length), lerp(y, v, t / length), 1.35f, hue);
-                    } else {
-                        float a = max(0.f, t) / length, b = min(length, t + 7) / length;
-                        if (b > a)
-                            line(lerp(x, u, a), lerp(y, v, a), lerp(x, u, b), lerp(y, v, b), hue, 2.3f);
-                    }
-                }
-                phase = fmodf(phase + length, cycle);
-            }
+            roadEdge(x, y, u, v, pen, phase, focus);
             if (!printing && !hidden) {
-                int count = clamp(int(ceil(length / 7.f)), 1, 2000);
+                int count = clamp(int(ceil(hypotf(x - u, y - v) / 7.f)), 1, 2000);
                 for (int k = 0; k < count; ++k) {
                     float t = (k + .5f) / count;
-                    hit(lerp(x, u, t) - 5, lerp(y, v, t) - 5, 10, 10, id, title);
+                    hit(lerp(x, u, t) - 5, lerp(y, v, t) - 5, 10, 10, id, title, r.fid);
                 }
             }
         }
     }
+    // Draw the active record above intersections without registering it twice.
+    gfx.strokes.insert(gfx.strokes.end(), roadFocus.begin(), roadFocus.end());
+    gfx.drawStrokes();
 }
 // Four independent, illustrative offshore legs. Intermediate bends are
 // drafting controls for open water, not historical observations or extra calls.

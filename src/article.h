@@ -301,6 +301,26 @@ void renderArticle(int row) {
         }
     };
     if (e.directoryOnly()) {
+        auto roadDates = [&](int first, int last) {
+            articleParagraph(tr(L"Source date limits") + L"   " +
+                                 (first ? labelYear(first) : tr(L"Unknown")) + L" – " +
+                                 (last ? labelYear(last) : tr(L"Unknown")),
+                             gold, 13);
+            // Freeze the year at selection so playback cannot rewrite a page being read.
+            if (pageState.roadPickYear)
+                articleParagraph(tr(L"Selected at") + L" " + labelYear(pageState.roadPickYear) + L"  ·  " +
+                                     tr(roadStatus(first, last, pageState.roadPickYear)),
+                                 muted, 13);
+        };
+        if ((row == directory.appia || row == directory.desertRoad) && pageState.roadId >= 0) {
+            for (const auto& r : directory.roadParts)
+                if (r.article == row && r.fid == pageState.roadId) {
+                    bookTag(tr(L"Road segment"));
+                    articleParagraph(tr(themes()[State::Roads].labels[r.style]), mint, 13);
+                    roadDates(r.start, r.end);
+                    break;
+                }
+        }
         if (row == directory.networkIndex) {
             if (directory.network.empty())
                 articleParagraph(tr(L"Regional road network unavailable."), muted, 13);
@@ -313,10 +333,7 @@ void renderArticle(int row) {
                 articleParagraph(tr(themes()[State::Roads].labels[r.grade]) + L"   ·   " +
                                      tr(r.mainRoad ? L"Main road" : L"Secondary road"),
                                  mint, 13);
-                articleParagraph(tr(L"Source date limits") + L"   " +
-                                     (r.first ? labelYear(r.first) : tr(L"Unknown")) + L" – " +
-                                     (r.last ? labelYear(r.last) : tr(L"Unknown")),
-                                 gold, 13);
+                roadDates(r.first, r.last);
                 articleParagraph(r.credit, muted, 13);
             }
         }

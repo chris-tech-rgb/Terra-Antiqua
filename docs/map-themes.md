@@ -29,7 +29,7 @@ A range keeps the original colour scale. Values outside the inclusive limits are
 | 15 | Forest cover | 0–100% |
 | 16 | Warm-season contrast | 0–100 °C |
 | 17 | Local relief | Sampling radius 1–100 km, default 5 km |
-| 18 | [Roads](roads-and-voyages.md) | Location grades, one-sided time limits and an optional undated network on relief |
+| 18 | [Roads](roads-and-voyages.md) | Location grades, date limits and optional cross-period reference lines on relief |
 
 ## Terrain and water
 
@@ -65,7 +65,7 @@ Every fifth contour receives a stronger stroke. The shader estimates the local e
 
 The [CHELSA-TraCE21k fields](climate.md) represent modelled century averages at four nominal ages spaced 500 years apart. Linear interpolation between windows supports the date slider. BIO10 describes the warmest consecutive three months at each location, including in the Southern Hemisphere. Material 16 subtracts BIO01 from BIO10. This difference cannot determine the coldest quarter or a daily extreme. Climate support is checked in the nearest five-arcminute cell. The themes use the stored model fields directly, without visual lapse corrections or fallback values.
 
-**Material 14** maps [BIOME4 potential vegetation](vegetation.md#global-potential-vegetation) in broad groups. Vegetation supported by climate may differ from actual land use. The shader selects the nearest available age, using the older field for ties. **Smooth colours** decodes the four neighbouring half-degree cells separately and bilinearly blends their display colours. Weights are normalised over valid neighbours only, with longitude wrapping and latitude clamping. The containing cell determines data availability and class selection in both modes. **Source grid** shows its exact group colour. A blended colour has no separate class ID and gives no additional spatial evidence. The red, green and blue bytes of the integer texture in slot 37 encode 3000, 2000 and 1000 BP. A source cell with no support is coded zero regardless of any nearby colour padding.
+**Material 14** maps [BIOME4 potential vegetation](vegetation.md#global-potential-vegetation) in broad groups. Vegetation supported by climate may differ from actual land use. The shader selects the nearest available age, using the older field for ties. **Source grid** displays the containing cell. The same cell controls filtering and the point readout. **Smooth colours** blends the palette in a 4 × 4 cubic B-spline footprint, normalising over valid cells and wrapping longitude. Only the nearest four samples determine support for a colour transition. With all groups visible a coarse empty cell can take part in this transition on land where the finer shoreline grid also detects sea in the cell. Five checks across its footprint can miss narrow inlets. A patch with no contributing neighbour stays grey. This visual estimate supplies no class, observation or extra resolution. The red, green and blue bytes of the integer texture in slot 37 encode 3000, 2000 and 1000 BP. A source cell with no support is coded zero regardless of any nearby colour padding.
 
 | Group | BIOME4 IDs | RGB |
 | --- | --- | --- |
@@ -79,8 +79,13 @@ The [CHELSA-TraCE21k fields](climate.md) represent modelled century averages at 
 | Tundra | 22-26 | A096B7 |
 | Land ice | 28 | E5F6FD |
 
-**Material 15** reads the [Zanon et al. pollen reconstruction](vegetation.md#european-forest-cover). Its seven 250-year windows span 3000 to 1500 cal BP. The nearest grid cell must have support in every contributing time window. Spatial interpolation excludes missing values before linear interpolation through time. Zero percent is a valid estimate. A displayed cell represents an interpolated regional estimate and cannot locate an individual pollen core, tree or historical clearing.
+**Material 15** reads the [Zanon et al. pollen reconstruction](vegetation.md#european-forest-cover). Its seven 250-year windows span 3000 to 1500 cal BP. The nearest grid cell must have support in every contributing time window. Spatial interpolation excludes missing values before linear interpolation through time. The point reader uses the same interpolation. Zero percent is a valid estimate. In the unfiltered view, a partial sampling footprint near coastal waters fades toward grey on the supported side. The blend depends on the distance to an adjoining missing cell, using marine support checked up to two forest cells away on each axis. Valid cell centres retain the original colour. Unknown cells stay grey. This display treatment changes no percentage. A displayed cell represents an interpolated regional estimate and cannot locate an individual pollen core, tree or historical clearing.
 
 ## Verification
 
 The native [map settings checks](../src/contour_test.h) exercise all 19 maps through the desktop interface. They compare unlabelled colour buffers and depth for fine contours and vegetation display modes, check invalid and signed input, and capture the compact settings in both languages when translations are available. The report records changed pixels and per-view reset results. A passing check tests the display and controls. It cannot certify historical geography or the accuracy of the underlying grids.
+
+
+## Coastal and time regression
+
+Run `--verify-map-time` with the full local data in an isolated output directory. It captures the Aegean in every map, compares 1000 BCE, 1 CE and 500 CE, and writes closer views of Crete, Corinth, the coast near Rome and the Venetian lagoon. Counts of exact grey pixels are a diagnostic. Other masks or shading can yield the same colour. Pixel differences include changes in shared water, relief and overlays. Check the source schedule above before attributing a change to the main variable.

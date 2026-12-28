@@ -46,9 +46,10 @@ void loadTransport() {
                           L"Ancient road network|Reference roads|Itiner-e");
     addReading(L"road-network",
                L"Itiner-e brings together roads recorded across the Mediterranean and adjacent inland regions. "
-               L"Gold lines have two date limits. Ochre lines have only one. Pale lines are an undated "
-               L"comparison across periods. Solid and dashed lines distinguish better located and conjectured "
-               L"routes. Optional dotted lines are hypotheses and can be straight approximations. Neither "
+               L"Gold lines have two date limits. Ochre lines have only one. Pale lines show undated "
+               L"routes or sections outside their recorded periods. A gold edge marks the selection. "
+               L"Solid and dashed lines distinguish better located and conjectured routes. Optional "
+               L"dotted lines are hypotheses and can be straight approximations. Neither "
                L"dates nor alignments establish continuous use. Coastal traces can overlap model water or "
                L"lagoons. They have not been moved to fit the shore.",
                L"Itiner-e · de Soto et al. · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");

@@ -275,6 +275,70 @@ void kameniNote() {
          mint, 13);
     para(tr(L"Ancient depths are unknown. Compare the Kameni studies in Sources."), muted, 13);
 }
+// Match atlasCover and the key. At a midpoint the older BIOME4 snapshot wins.
+static constexpr int biomeFrame(int bp) {
+    return bp >= 2500 ? 0 : bp >= 1500 ? 1 : 2;
+}
+// Match atlasForest's two valid, spatially normalised samples. Negative means
+// unavailable. A real zero is a valid pollen estimate.
+static double pollenPercent(double lon, double lat, double frame) {
+    constexpr Box area{-11, 29, 43, 71.5};
+    constexpr int w = 648, h = 510;
+    if (!area.contains(lon, lat))
+        return -1;
+    int cell = area.index(lon, lat, w, h), first = int(floor(frame)), last = int(ceil(frame));
+    if (gfx.forest[first][cell] == 255 || gfx.forest[last][cell] == 255)
+        return -1;
+    double x = (lon - area.w) / (area.e - area.w) * w - .5;
+    double y = (area.n - lat) / (area.n - area.s) * h - .5;
+    int left = int(floor(x)), top = int(floor(y));
+    auto sample = [&](int period) {
+        double total = 0, weight = 0;
+        for (int j = top; j <= top + 1; ++j)
+            for (int i = left; i <= left + 1; ++i) {
+                int value = gfx.forest[period][clamp(j, 0, h - 1) * w + clamp(i, 0, w - 1)];
+                if (value == 255)
+                    continue;
+                double part = (1 - abs(x - i)) * (1 - abs(y - j));
+                total += part * value;
+                weight += part;
+            }
+        // The containing cell is valid and contributes at least a quarter.
+        return total / weight;
+    };
+    double a = sample(first);
+    return (first == last ? a : lerp(a, sample(last), frame - first)) * 100. / 254.;
+}
+void vegetationNote() {
+    int k = biomeFrame(state.bp());
+    unsigned v = gfx.biome[k][globalBox.index(gx == 180 ? -180 : gx, gy, 720, 360)], id = v & 255;
+    if (id && id <= 28 && (v >> 24)) {
+        // Zero-based legend rows for BIOME4 classes 1 through 28, as in atlasGroup.
+        static constexpr int groups[] = {0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 3, 4, 4,
+                                         3, 3, 3, 3, 5, 5, 6, 7, 7, 7, 7, 7, 6, 8};
+        const auto& theme = themes()[14];
+        para(tr(theme.labels[groups[id - 1]]) + L"    ·    BIOME4    " + to_wstring(3000 - 1000 * k) + L" BP",
+             mint);
+        if (id == 28)
+            para(tr(L"Regional ice signal only. Snow colour follows summer temperature and local relief. The "
+                    L"glacier margin is unknown."),
+                 gold, 13);
+        para(tr(theme.notes), muted, 13);
+    } else
+        para(tr(L"No local BIOME4 cell. Any land colour here is a visual estimate."), muted, 13);
+    double frame = state.forestFrame();
+    double cover = pollenPercent(gx, gy, frame);
+    if (cover >= 0) {
+        int first = int(floor(frame)), last = int(ceil(frame));
+        Str age = to_wstring(3000 - 250 * first);
+        if (first != last)
+            age += L"–" + to_wstring(3000 - 250 * last);
+        para(tr(L"Pollen-based forest cover") + L"    ·    " + decimal(cover, 1) + L"%    /    " + age +
+                 L" cal BP    ·    Zanon et al.  5′",
+             mint, 13);
+    } else if (state.material == 15)
+        para(tr(L"Pollen-based forest cover") + L"    ·    " + tr(L"No coverage"), muted, 13);
+}
 void environmentNote() {
     const auto surface = gfx.surfaceLayers();
     tag(tr(L"Environment") + L"   ·   " + labelYear(state.year));
@@ -284,36 +348,7 @@ void environmentNote() {
         para(tr(L"Near the lower Nile the greener lowlands suggest seasonal water and alluvium. Valley height "
                 L"and river proximity guide colour. Only dated study drawings indicate former channels."),
              mint, 13);
-    int k = clamp(int(round((3000. - state.bp()) / 1000.)), 0, 2);
-    unsigned v = gfx.biome[k][globalBox.index(gx, gy, 720, 360)], id = v & 255;
-    if (id && (v >> 24) == 255) {
-        Str biome = tr(id <= 3    ? L"Tropical forest or woodland"
-                       : id <= 11 ? L"Temperate or boreal forest"
-                       : id <= 18 ? L"Savanna, woodland or scrub"
-                       : id <= 20 ? L"Grassland"
-                       : id == 21 ? L"Desert"
-                       : id <= 26 ? L"Tundra"
-                       : id == 27 ? L"Bare ground"
-                                  : L"Land ice");
-        para(biome + L"    ·    BIOME4    " + to_wstring(3000 - 1000 * k) + L" BP", mint);
-        if (id == 28)
-            para(tr(L"Regional ice signal only. Snow colour follows summer temperature and local relief. The "
-                    L"glacier margin is unknown."),
-                 gold, 13);
-        para(tr(L"Nearest model of potential cover at 0.5°. Colour blends adjacent periods. The model cannot "
-                L"locate fields or individual trees."),
-             muted, 13);
-    } else
-        para(tr(L"No local BIOME4 cell. Any land colour here is a visual estimate."), muted, 13);
-    Box pollen = {-11, 29, 43, 71.5};
-    if (pollen.contains(gx, gy)) {
-        int i = pollen.index(gx, gy, 648, 510), j = clamp(int(round(state.forestFrame())), 0, 6);
-        int cover = gfx.forest[j][i];
-        if (cover != 255)
-            para(tr(L"Pollen-based forest cover") + L"    ·    " + decimal(cover * 100. / 254., 0) +
-                     L"%    /    " + to_wstring(3000 - 250 * j) + L" cal BP    ·    Zanon et al.  5′",
-                 mint, 13);
-    }
+    vegetationNote();
     int c = globalBox.index(gx, gy, 4320, 2160);
     if (gfx.hasFloe) {
         int wet = 0;

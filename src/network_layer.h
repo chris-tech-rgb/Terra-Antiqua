@@ -26,7 +26,58 @@ int networkAt(float x, float y) const {
     }
     return best;
 }
-void paintReferenceRoads() {
+// Hue encodes time support. Width and opacity control density only.
+static constexpr unsigned RoadDated = 0xf5bc5c, RoadOpen = 0xe59c63, RoadUnknown = 0xebdabe,
+                          RoadHypothesis = 0xe4a789, RoadConflict = 0xf1debe;
+struct RoadPen {
+    unsigned ink;
+    float width, opacity, casing, cycle, duty;
+};
+static float roadDetail(double metres) {
+    const float t = clamp(float(log2(10000. / max(10., metres)) / 5.6), 0.f, 1.f);
+    return t * t * (3.f - 2.f * t);
+}
+static RoadPen roadPen(int grade, bool undated, bool oneDate, bool main, float detail, bool curated) {
+    const unsigned ink = grade == 2 ? RoadHypothesis : undated ? RoadUnknown : oneDate ? RoadOpen : RoadDated;
+    float width = undated ? .91f + .85f * detail : 1.42f + .64f * detail;
+    float opacity = undated ? .39f + .43f * detail : oneDate ? .78f + .15f * detail : .97f;
+    if (!main) {
+        width *= .80f;
+        opacity *= undated ? .79f : .91f;
+    }
+    if (curated) {
+        width = undated ? 1.18f + .47f * detail : 1.95f + .42f * detail;
+        opacity = undated ? .55f + .17f * detail : 1.f;
+    }
+    const float casing = (undated && !curated ? .08f : .36f) + .32f * detail;
+    const float period = grade == 2 ? 6.5f : grade ? 9.5f + detail * 4.5f : 0.f;
+    return {ink, width, opacity, casing, period, grade == 2 ? .32f : .71f};
+}
+vector<Renderer::RoadStroke> roadFocus;
+void roadEdge(float x, float y, float u, float v, RoadPen pen, float& phase, bool focus,
+              bool wet = false, float length = -1) {
+    if (wet)
+        pen = {RoadConflict, 1.65f, .56f, 0, 9.f, .26f};
+    else if (focus) {
+        pen.width = max(2.45f, pen.width + .86f);
+        pen.casing = .68f;
+        pen.opacity = pen.ink == RoadUnknown ? .82f : 1.f;
+    }
+    auto& buffer = focus ? roadFocus : gfx.strokes;
+    buffer.push_back({x * scale, y * scale, u * scale, v * scale, pen.width * scale, pen.casing * scale,
+                      pen.cycle * scale, phase * scale, 2.f / gfx.width, -2.f / gfx.height, pen.duty,
+                      focus && !wet ? 2.25f * scale : 0.f, ((pen.ink >> 16) & 255) / 255.f,
+                      ((pen.ink >> 8) & 255) / 255.f, (pen.ink & 255) / 255.f, pen.opacity});
+    phase = pen.cycle ? fmodf(phase + (length >= 0 ? length : hypotf(x - u, y - v)), pen.cycle) : 0;
+}
+static const wchar_t* roadStatus(int start, int end, int year) {
+    if (!start && !end)
+        return L"Undated alignment";
+    if ((start && year < start) || (end && year > end))
+        return L"Outside the recorded period";
+    return start && end ? L"Within the recorded period" : L"Only one date limit is known";
+}
+void paintReferenceRoads(float detail) {
     gfx.strokes.clear();
     const double metres = state.camera.dist * .808 / max(1.f, H);
     const int lod = metres > 4200 ? 2 : metres > 1100 ? 1 : metres > 180 ? 0 : -1;
@@ -35,19 +86,15 @@ void paintReferenceRoads() {
         if (!pass && !networkReference)
             continue;
         for (auto& [fid, row] : directory.network) {
-            if (row.undated() != (pass == 0) || (!row.undated() && !row.overlaps(state.year)) ||
+            const bool reference = row.undated() || !row.overlaps(state.year);
+            if (reference != (pass == 0) ||
                 (row.open() && !singleDateRoads) || (strict && row.grade) ||
                 (row.grade == 2 && !networkHypotheses))
                 continue;
             if (!gfx.visible(row.bounds, 20000))
                 continue;
-            float w =
-                clamp(float(2.8 - log10(max(10., metres)) * .40), .76f, 2.2f) * (row.mainRoad ? 1.f : .84f);
-            float opacity = metres > 5000 ? .60f : metres > 1800 ? .78f : .97f;
-            unsigned colour = row.grade == 2  ? 0xfabca0
-                              : row.undated() ? 0xffebc6
-                              : row.open()    ? 0xe8b07a
-                                              : 0xffce61;
+            const RoadPen pen = roadPen(row.grade, reference, row.open(), row.mainRoad, detail, false);
+            const bool focus = bookOpen && pageState.id == directory.networkIndex && pageState.roadId == fid;
             float px = 0, py = 0, phase = 0;
             bool last = false, any = false, water = false;
             auto point = [&](double x, double y) {
@@ -69,7 +116,7 @@ void paintReferenceRoads() {
                     if (d < .035f)
                         return;
                     if (!any) {
-                        ++roadTally[row.grade == 2 ? 3 : row.undated() ? 2 : row.open() ? 1 : 0];
+                        ++roadTally[row.grade == 2 ? 3 : reference ? 2 : row.open() ? 1 : 0];
                         any = true;
                     }
                     if (!printing && !hidden)
@@ -78,18 +125,7 @@ void paintReferenceRoads() {
                     // its actual position but never draw that part as a solid road.
                     bool conflict = water || wet > 0;
                     waterOverlap |= conflict;
-                    float cycle = conflict         ? 8.f
-                                  : row.grade == 2 ? 5.f
-                                  : row.grade == 0 ? 0.f
-                                  : metres > 1300  ? 7.f
-                                                   : 10.f;
-                    float duty = conflict ? .34f : row.grade == 2 ? .29f : .65f;
-                    gfx.strokes.push_back({px * scale, py * scale, u * scale, v * scale, w * scale,
-                                           !conflict && metres < 2400 ? .9f * scale : 0.f, cycle * scale,
-                                           phase * scale, 2.f / gfx.width, -2.f / gfx.height, duty, 0,
-                                           ((colour >> 16) & 255) / 255.f, ((colour >> 8) & 255) / 255.f,
-                                           (colour & 255) / 255.f, conflict ? .58f : opacity});
-                    phase = cycle ? fmodf(phase + d, cycle) : 0;
+                    roadEdge(px, py, u, v, pen, phase, focus, conflict, d);
                 }
                 water = wet > 0;
                 px = u;
@@ -112,5 +148,4 @@ void paintReferenceRoads() {
             }
         }
     }
-    gfx.drawStrokes();
 }

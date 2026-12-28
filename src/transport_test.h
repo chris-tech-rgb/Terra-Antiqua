@@ -117,6 +117,19 @@ void verifyTransport(fs::path root) {
         parts(-100, 11, L"early");
         parts(10, 9, L"gap");
         parts(150, 12, L"late");
+        parts(251, 0, L"outside");
+        click(UI::ReferenceGrid);
+        parts(-201, 14, L"reference-before");
+        parts(-100, 14, L"reference-early");
+        parts(10, 14);
+        parts(150, 14, L"reference-late");
+        parts(251, 14, L"reference-after");
+        click(UI::BookEntry + directory.desertRoad);
+        test(ui.bookOpen && ui.pageState.roadId > 0 && ui.pageState.roadPickYear == 251,
+             "Out-of-period example opens its own dates");
+        shot(L"outside-detail");
+        ui.bookOpen = false;
+        click(UI::ReferenceGrid);
         parts(251, 0);
         parts(150, 12);
         click(UI::DialUp);
@@ -156,6 +169,12 @@ void verifyTransport(fs::path root) {
         test(state.year == 334 && roadReference && roadDisplay, "Itinerary witness");
         ui.bookOpen = false;
         parts(-313, 0);
+        networkReference = true;
+        parts(-313, 13);
+        roadReference = false;
+        parts(-313, 4);
+        networkReference = false;
+        roadReference = true;
         parts(333, 13);
         parts(334, 13, L"appia");
         settlementDisplay = true;
@@ -331,7 +350,7 @@ void verifyTransport(fs::path root) {
         click(UI::ReferenceGrid);
         shot(L"network");
         log << "Visible network " << ui.roadTally[0] << " two dates, " << ui.roadTally[1] << " open, "
-            << ui.roadTally[2] << " undated, " << ui.networkPicks.size() << " edges" << endl;
+            << ui.roadTally[2] << " comparison, " << ui.networkPicks.size() << " edges" << endl;
         test(ui.roadTally[1] > 0 && ui.roadTally[2] > 500 && !ui.roadTally[3],
              "Separate reference and single-bound comparisons");
         ui.open(UI::Names);
@@ -371,10 +390,12 @@ void verifyTransport(fs::path root) {
         }
         test(selected, "Inspect displayed network segment");
         shot(L"segment");
+        test(ui.pageState.roadPickYear == 150 && !ui.roadFocus.empty(), "Selected road and year");
         int previous = ui.pageState.roadId;
         state.changeYear(-500);
         shot();
-        test(ui.pageState.roadId == previous, "Segment stays readable across time");
+        test(ui.pageState.roadId == previous && ui.pageState.roadPickYear == 150,
+             "Segment stays readable across time");
         ui.bookOpen = false;
         state.changeYear(150);
         state.camera = {11.3488, 33.2559, 132000, 0, 0};

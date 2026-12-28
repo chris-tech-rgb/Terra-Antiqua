@@ -46,6 +46,19 @@ The test build produced 23,351,792 bytes with SHA-256 `9692a8d5239b381ffe5fef798
 * Credit annotations `before=N` and `after=N` preserve positive Low_Date_E and Up_Date_E allowances in years, respectively. They record possible earlier starts and later ends. There are 366 positive lower and 168 positive upper allowances on 429 distinct rows. Four lower allowances lack a lower date (4962, 4963, 5130, 14051). The importer never manufactures a date from these values or widens a window.
 * Raw starts span 514 BCE to 700 CE and ends span 250 BCE to 725 CE. Nine starts and thirteen ends exceed 500 CE. No bound is clamped. The paper discusses the Appian Way in 312 BCE as the earliest dated road, yet 29 stored starts give 514 BCE with a 513-year allowance, and four give 500 BCE with a 100-year allowance. Retain these as source estimates. They cannot justify precise opening years. The archive also includes dates later than the paper's stated collection horizon.
 
+## Date filters on land roads
+
+After excluding the two ferries, 188 records have both limits, 299 have exactly one and 14,280 have neither. The table counts all location grades and includes the 27 curated rows once. It counts records before applying camera, layer and location filters. The display year has no year zero.
+
+| Selected year | Within both limits | Outside a pair of limits | Meets one known limit | Outside one known limit |
+| --- | ---: | ---: | ---: | ---: |
+| 300 BCE | 1 | 187 | 46 | 253 |
+| 1 CE | 68 | 120 | 58 | 241 |
+| 150 CE | 132 | 56 | 202 | 97 |
+| 500 CE | 12 | 176 | 281 | 18 |
+
+For a known lower date, compare the selected year using an inclusive greater-than-or-equal test. For a known upper date, use an inclusive less-than-or-equal test. With **Cross-period roads** enabled a section outside either applicable limit uses the same background treatment as an undated section. The point reader distinguishes those cases. The **One date limit** and **Hypothetical alignments** switches still gate their respective records. The [two examples](roads-and-voyages.md) have additional itinerary controls. No operation changes a source date or creates a connecting edge.
+
 ## Geometry and tests
 
 Every source record has one XYZ line in a MultiLineString in WGS 84 / World Mercator (EPSG 3395). The conversion preserves all 1,015,723 ordered XY positions, including endpoints, with no extra simplification or snapping. The longest row has 3,471 vertices. The original layer already incorporates simplification. The exported extent is 9.4467460° W to 41.5737200° E and 22.6892124° N to 55.9766651° N.

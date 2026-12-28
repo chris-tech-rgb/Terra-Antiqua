@@ -455,7 +455,7 @@ void action(int id) {
         break;
     case MapReset:
         if (state.material == State::Roads) {
-            networkReference = singleDateRoads = networkHypotheses = false;
+            roadReference = networkReference = singleDateRoads = networkHypotheses = false;
             transportSaved = saveTransport();
         }
         state.mapValues[state.material] = State::defaults(state.material);
@@ -676,11 +676,13 @@ void action(int id) {
     }
     state.camera.bound();
 }
-int under() {
+int under(int* roadPart = nullptr) {
     hint.clear();
     for (auto i = buttons.rbegin(); i != buttons.rend(); ++i)
         if (i->has(mx, my)) {
             hint = i->hint;
+            if (roadPart)
+                *roadPart = i->roadPart;
             return i->action;
         }
     return -1;
@@ -688,7 +690,8 @@ int under() {
 void down(int x, int y, bool right) {
     mx = x / scale;
     my = y / scale;
-    int id = under();
+    int part = -1;
+    int id = under(&part);
     hint.clear();
     if (hidden && my >= H - keyStripHeight())
         return;
@@ -707,7 +710,14 @@ void down(int x, int y, bool right) {
         }
     }
     if (id >= 0) {
-        action(id);
+        if (part >= 0) {
+            PageState dest;
+            dest.id = id - BookEntry;
+            dest.roadId = part;
+            dest.roadPickYear = state.year;
+            navigate(dest);
+        } else
+            action(id);
         return;
     }
     edit = 0;
@@ -734,7 +744,8 @@ bool move(int x, int y) {
             int road = networkAt(mx, my);
             if (road >= 0) {
                 id = RoadArchive + road;
-                hint = tr(L"Road segment");
+                const auto& segment = directory.network.at(road);
+                hint = tr(roadStatus(segment.first, segment.last, state.year));
             }
         }
         SetCursor(LoadCursor(nullptr, id > 0 ? IDC_HAND : IDC_ARROW));
@@ -782,6 +793,7 @@ void up(int x, int y) {
             PageState dest;
             dest.id = directory.networkIndex;
             dest.roadId = road;
+            dest.roadPickYear = state.year;
             navigate(dest);
             drag = 0;
             hint.clear();

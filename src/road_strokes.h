@@ -1,7 +1,7 @@
 // Stream transient projected edges once. The same stroke pass serves
 // normal navigation, the unobstructed view and the frozen image export.
 struct RoadStroke {
-    float x, y, u, v, width, outline, cycle, phase, sx, sy, duty, unused, r, g, b, a;
+    float x, y, u, v, width, outline, cycle, phase, sx, sy, duty, focus, r, g, b, a;
 };
 vector<RoadStroke> strokes;
 ComPtr<ID3D11Buffer> strokeBuffer;

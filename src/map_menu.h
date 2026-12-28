@@ -118,7 +118,7 @@ const vector<Theme>& themes() const {
          1},
         {L"Roads",
          L"Road evidence",
-         {0x331E17, 0xFFCA69},
+         {0x2A1E14, RoadDated},
          {L"Well located", L"Conjectured alignment", L"Hypothetical"},
          L"Line styles describe the evidence for a route. Gaps may reflect missing evidence.",
          3},
@@ -139,18 +139,16 @@ void dismissMaps() {
     hot = 0;
     hint.clear();
 }
-// Each style has the same dark casing, including the spaces between marks.
 void roadSample(float x, float y, float w, int kind) {
-    const auto& colours = themes()[State::Roads].colours;
-    line(x, y, x + w, y, colours[0], 5);
-    if (!kind) {
-        line(x, y, x + w, y, colours[1], 2.2f);
-    } else if (kind == 1) {
-        for (float left = x; left < x + w; left += 11)
-            line(left, y, min(left + 7, x + w), y, colours[1], 2.2f);
+    const auto pen = roadPen(kind, false, false, true, .75f, true);
+    if (!kind)
+        line(x, y, x + w, y, pen.ink, pen.width);
+    else if (kind == 1) {
+        for (float a = x; a < x + w; a += pen.cycle)
+            line(a, y, min(a + pen.cycle * pen.duty, x + w), y, pen.ink, pen.width);
     } else {
-        for (float center = x + 2; center < x + w - 1; center += 5)
-            dot(center, y, 1.35f, colours[1]);
+        for (float center = x + 2; center < x + w - 1; center += pen.cycle)
+            dot(center, y, pen.width * .5f, pen.ink);
     }
 }
 void mapStrip(const Theme& t, float x, float y, float w, float h) {
@@ -298,13 +296,13 @@ float mapControls(float x, float y, float w, bool compact) {
     bool dual = mode <= 2 || mode == 5 || mode == 14 || State::hasRange(mode);
     bool changed = state.mapValues[mode] != State::defaults(mode);
     if (mode == State::Roads)
-        changed |= networkReference || singleDateRoads || networkHypotheses;
+        changed |= roadReference || networkReference || singleDateRoads || networkHypotheses;
     if (mode == 3)
         changed = state.direct || filter;
     if (mode == 4)
         changed = state.contourMetres > 0;
     float h = expanded ? (dual ? 144.f : 108.f) : 36.f;
-    bool extraRoads = mode == State::Roads && !directory.network.empty();
+    bool extraRoads = mode == State::Roads && (!directory.network.empty() || !directory.roadParts.empty());
     if (expanded && extraRoads)
         h += 36;
     box(x, y, w, h, 10, base, .97f, true);
@@ -334,10 +332,10 @@ float mapControls(float x, float y, float w, bool compact) {
         bool direct = state.documentedRoadsOnly();
         choices(y + 38, DialDown, DialUp, tr(L"All evidence"), tr(L"Well located only"), !direct, direct);
         if (extraRoads) {
-            choices(y + 74, SingleDate, ReferenceGrid, tr(L"One date limit"), tr(L"Undated network"),
+            choices(y + 74, SingleDate, ReferenceGrid, tr(L"One date limit"), tr(L"Cross-period roads"),
                     singleDateRoads, networkReference);
             caption = tr(waterOverlap       ? L"Faint dots · trace over model water"
-                         : networkReference ? L"Undated comparison · no year of use implied"
+                         : networkReference ? L"Pale lines do not establish use in this year."
                                             : L"Time limits do not prove use in a given year.");
         } else
             caption = tr(L"Regional road network unavailable.");
@@ -552,7 +550,7 @@ float themeLegend(float x, float y, bool compact) {
     float h = missingClimate ? 39.f : i == 14 ? 168.f : 81.f;
     int roadRows = state.documentedRoadsOnly() ? 1 : 2;
     if (i == State::Roads)
-        h = 38.f + 24 * roadRows + (compact ? (roadReference ? 48 : 25) : 0);
+        h = 38.f + 24 * roadRows + (compact ? 25 + 23 * (roadReference + networkReference) : 0);
     float height = h + 34 + (missingKey ? 24 : 0) + (!limit.empty() && !missingClimate ? 23 : 0);
     box(x, y, w, height, 11, base, .96f, true);
     if (compact) {
@@ -570,6 +568,12 @@ float themeLegend(float x, float y, bool compact) {
             keyText(L"roads", tr(t.labels[j]), x + 75, v, w - 90, 24, 13, white, 400, false, 60);
         }
         if (compact) {
+            if (networkReference) {
+                float v = y + h - (roadReference ? 71 : 48);
+                line(x + 16, v + 11, x + 63, v + 11, RoadUnknown, 1.6f);
+                keyText(L"@road-network", tr(L"Undated or outside the period"), x + 75, v, w - 90, 23, 13,
+                        white, 400, false, 60);
+            }
             if (roadReference)
                 keyText(L"roads", tr(L"Via Appia · undated stretches included."), x + 15, y + h - 48, w - 30,
                         23, 13, white, 400);

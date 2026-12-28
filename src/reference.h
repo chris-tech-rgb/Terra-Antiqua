@@ -32,7 +32,7 @@ struct PageState {
     Str query;
     vector<int> candidates;
     int branch = 0;
-    int roadId = -1;
+    int roadId = -1, roadPickYear = 0;
 };
 PageState pageState;
 vector<PageState> previousPages, nextPages;
