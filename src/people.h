@@ -5,11 +5,15 @@ struct PersonStop {
     double x, y;
     Str name, lines, note;
     int kind; // 0 named, 1 nearby or approximate, 2 inferred, 3 unplaced
-    Str url;
+    Str url, activity;
 };
 struct PersonRecord {
     int row;
     vector<PersonStop> stops;
+    int year;
+    Str date, view;
+    enum Account { Satire, Acts } account = Satire;
+    bool horace() const { return account == Satire; }
 };
 vector<PersonRecord> people;
 void loadPeople() {
@@ -22,7 +26,7 @@ void loadPeople() {
     person.zh = translatedKey(person.en);
     person.aliases = L"Quintus Horatius Flaccus|Q. Horatius Flaccus|Horatius";
     person.sourceRow = int(people.size());
-    PersonRecord journey{add(std::move(person)), {}};
+    PersonRecord journey{add(std::move(person)), {}, -37, L"c. 37 BCE", L"View trip · c. 37 BCE"};
 
     // Locations are representative points from Pleiades (CC BY 3.0, 2026-12-21)
     // or the established settlement anchors. Use the latter whenever installed.
@@ -46,16 +50,23 @@ void loadPeople() {
             if (place)
                 addReading(key, note, L"Pleiades contributors · CC BY 3.0", url);
         }
-        const auto& entry = all[row];
+        auto& entry = all[row];
+        // A voyage-only locality may have a position on its call but none on its reading.
+        if (kind < 3 && entry.category == GeographicReference && entry.x == 0 && entry.y == 0) {
+            entry.x = x;
+            entry.y = y;
+        }
+        if (auto alias = translatedKey(name); !alias.empty())
+            entry.words += fold(alias) + L"|";
         ensure(kind >= 0 && kind <= 3 && ((entry.x == 0 && entry.y == 0) == (kind == 3)),
                "Invalid literary location");
         connect(journey.row, row);
         journey.stops.push_back({row, entry.x, entry.y, std::move(name), std::move(lines),
                                  std::move(note), kind, std::move(url)});
     };
-    stop(L"settlement-rome", L"Roma", L"1", 0, 423025, 12.486, 41.891,
+    stop(L"settlement-rome", L"Roma", L"1–3", 0, 423025, 12.486, 41.891,
          L"The narrator leaves Rome. He gives no starting address or gate.");
-    stop(L"settlement-pleiades-422844", L"Aricia", L"1–3", 0, 422844, 12.674053, 41.721691,
+    stop(L"settlement-pleiades-422844", L"Aricia", L"1–6", 0, 422844, 12.674053, 41.721691,
          L"He finds modest lodgings here. The point locates the town, not the inn.");
     stop(L"feature-forum-appii", L"Forum Appii", L"3–23", 0, 422927, 12.9975, 41.46639,
          L"The narrative turns to a night on a boat towed by a mule. The boarding place near the "
@@ -79,7 +90,7 @@ void loadPeople() {
     stop(L"settlement-capua", L"Capua", L"47–49", 0, 432754, 14.25, 41.086,
          L"The mules shed their pack saddles at ancient Capua. The town now called Capua stands "
          L"elsewhere.");
-    stop(L"settlement-pleiades-432773", L"Caudium", L"50–51", 1, 432773, 14.641281, 41.064121,
+    stop(L"settlement-pleiades-432773", L"Caudium", L"50–70", 1, 432773, 14.641281, 41.064121,
          L"Their host’s villa overlooks the inns at Caudium. The point locates the town. The "
          L"villa site is unknown.");
     stop(L"settlement-pleiades-432721", L"Beneventum", L"71–76", 0, 432721, 14.781161, 41.130437,
@@ -187,5 +198,82 @@ void loadPeople() {
               L"[[settlement-pleiades-442509:Brundisium]]. In lines 97–103, [[person-horace:Horace]] "
               L"recounts a local story about incense. The site of the sanctuary in the story remains "
               L"uncertain.");
+    auto activities = [&](initializer_list<const wchar_t*> notes) {
+        ensure(notes.size() == journey.stops.size(), "A passage requires one activity");
+        int i = 0;
+        for (auto text : notes)
+            journey.stops[i++].activity = text;
+    };
+    activities({
+        L"The narrator sets out from Rome for Aricia with Heliodorus as his travelling companion.",
+        L"The narrator lodges in Aricia on the way to Forum Appii, a journey the party divides into two stages.",
+        L"The narrator skips supper because of the bad water, then describes a night aboard a mule-towed boat.",
+        L"The travellers in the poem wash their faces and hands in water sacred to Feronia after going ashore.",
+        L"The narrator treats his sore eyes as Maecenas and his companions arrive at the hilltop town.",
+        L"The narrator recalls leaving Fundi with his companions, laughing at the local magistrate’s finery.",
+        L"The poem describes a tired party finding lodging and a meal in a town thought to be Formiae.",
+        L"The narrator recalls embracing Virgil, Varius and Plotius when they meet at Sinuessa.",
+        L"The party in the poem finds shelter by the bridge and receives firewood and salt.",
+        L"The narrator and Virgil go to sleep at Capua while Maecenas goes off to play ball.",
+        L"The narrator recalls lingering over supper at a villa overlooking the inns of Caudium.",
+        L"The poem describes diners scrambling to save their supper as flames spread through the inn kitchen.",
+        L"The speaker recalls taking shelter in the hills near Trivicum, where damp branches filled a house with smoke.",
+        L"The poem describes a carriage ride of 24 Roman miles to stay in an unnamed town where water is sold.",
+        L"The narrator compares local bread and water with those at Canusium, where a stop is only inferred.",
+        L"The narrator describes the party reaching Rubi exhausted after a long trek on a road damaged by rain.",
+        L"The narrator recalls better weather but a worse road all the way to the walls of Barium.",
+        L"The narrator laughs at a local claim that incense melts without a flame at a sacred threshold.",
+        L"The speaker ends both the journey and the poem at Brundisium, with no account of sailing onward."
+    });
     people.push_back(std::move(journey));
+
+    Entry paul;
+    paul.key = L"person-paul";
+    paul.category = Person;
+    paul.en = L"Paul";
+    paul.zh = translatedKey(paul.en);
+    paul.aliases = L"Paul of Tarsus|Paulus|Saint Paul|St Paul";
+    paul.sourceRow = int(people.size());
+    journey = {add(std::move(paul)), {}, 60, L"c. 60 CE", L"View trip · c. 60 CE", PersonRecord::Acts};
+    // Acts 28 reports the calls, not harbour positions or the roads between them.
+    stop(L"feature-syracuse", L"Syracuse", L"12", 0, 462503, 15.283336, 37.070079,
+         L"The town anchors the stop. The harbour berth is uncertain.");
+    stop(L"settlement-pleiades-452416", L"Rhegium", L"13", 0, 452416, 15.64393, 38.109279,
+         L"The city marks the crossing. The text gives no track through the strait.");
+    stop(L"settlement-pleiades-432815", L"Puteoli", L"13–14", 0, 432815, 14.121869, 40.827957,
+         L"The account leaves the way from the port to the Appian Way unspecified.", L"Pozzuoli|Dikaiarcheia");
+    stop(L"feature-forum-appii", L"Forum Appii", L"15", 1, 422927, 12.9975, 41.46639,
+         L"The station is a reference point. No exact place or duration of the meeting is given.");
+    stop(L"feature-tres-tabernae", L"Three Taverns", L"15", 1, 423106, 12.87428228, 41.56167513,
+         L"Both meetings appear in one verse. Their order here follows the road towards Rome.",
+         L"Tres Tabernae|Tres Tabernas|Three Taverns on the Via Appia");
+    stop(L"settlement-rome", L"Rome", L"16–17", 0, 423025, 12.486, 41.891,
+         L"The city marker gives no address for the meeting.");
+    const Str acts = L"https://bible.usccb.org/bible/acts/28?28=";
+    addReading(L"person-paul",
+               L"Acts 28 describes [[voyage-syracuse:the crossing from Syracuse to Rhegium]] on the way to "
+               L"[[settlement-pleiades-432815:Puteoli]]. The account places Paul on the approach to "
+               L"[[settlement-rome:Rome]] at two meeting places along the [[road-appia:Via Appia]].",
+               L"Acts 28:11–31", acts);
+    addReading(L"person-paul", L"", L"Cambridge Companion to St Paul · chronology, p. xx",
+               L"https://assets.cambridge.org/97805217/81558/frontmatter/9780521781558_frontmatter.pdf#page=19");
+    addReading(L"feature-tres-tabernae",
+               L"Three Taverns was a road station southeast of [[settlement-rome:Rome]] on the "
+               L"[[road-appia:Via Appia]]. Acts 28:15 names it alongside [[feature-forum-appii:Forum Appii]] "
+               L"when describing people coming to meet [[person-paul:Paul]]. The meeting spot is unknown.",
+               L"Acts 28:11–16 · Place sequence", acts);
+    activities({
+        L"The narrative records a three-day stay at Syracuse before sailing on.",
+        L"The ship reaches Rhegium. After a day a south wind helps the party sail north.",
+        L"They reach Puteoli on the second day and receive an invitation to stay for seven days.",
+        L"People from Rome come out to meet the party as far as Forum Appii.",
+        L"The same passage also names Three Taverns as a meeting place. Paul takes heart on seeing the visitors.",
+        L"According to Acts, Paul enters Rome and three days later invites local leaders to meet him."
+    });
+    people.push_back(std::move(journey));
+    for (const auto& record : people)
+        addReading(all[record.row].key, L"", L"Itiner-e · de Soto et al. · CC BY 4.0",
+                   L"https://doi.org/10.5281/zenodo.17122148");
+    addReading(L"person-horace", L"", L"Strabo · Geography 6.3.7 · Alternative roads",
+               L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng4/section:6.3.7/");
 }

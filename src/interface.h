@@ -180,6 +180,7 @@ struct UI {
         int action;
         Str hint;
         int roadPart = -1;
+        bool footprint = false;
         bool has(float a, float b) const { return a >= x && a < x + w && b >= y && b < y + h; }
     };
     static constexpr unsigned gold = 0xf0d099, white = 0xf1f5f7, muted = 0xa6b7c3, pale = 0x8299aa,
@@ -702,6 +703,7 @@ struct UI {
             paintTrace();
         bookActions.clear();
         paintRoads();
+        paintPersonRoutes();
         paintNames();
         pins();
         paintPorts();
@@ -721,7 +723,8 @@ struct UI {
         if (mapOpen)
             drawMaps();
         keyStrip();
-        if (!hint.empty() && !drag && !edit && !mapOpen) {
+        hoverPerson();
+        if (enlarged < 0 && !hint.empty() && !drag && !edit && !mapOpen) {
             float w = min(370.f, max(110.f, float(hint.size()) * (chinese ? 14.2f : 7.4f) + 24));
             float x = clamp(mx - w / 2, 6.f, W - w - 6), y = my > H - 100 ? my - 46 : my + 23;
             box(x, y, w, 30, 7, 0x263848, 1, true);

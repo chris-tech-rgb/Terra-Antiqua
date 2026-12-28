@@ -305,7 +305,8 @@ void renderArticle(int row) {
         }
     };
     if (e.directoryOnly()) {
-        personLocality(row, false);
+        personLocality(row);
+        placePassages(row);
         auto roadDates = [&](int first, int last) {
             articleParagraph(tr(L"Source date limits") + L"   " +
                                  (first ? labelYear(first) : tr(L"Unknown")) + L" – " +
@@ -436,6 +437,7 @@ void renderArticle(int row) {
         articleTop += 41;
     }
     if (e.category == Gazetteer::Settlement) {
+        placePassages(row);
         const auto& site = directory.settlements.at(e.sourceRow);
         auto viewSite = [&](int action, Str label, bool active = false) {
             if (articleTop + 32 > clipTop && articleTop < clipBottom)

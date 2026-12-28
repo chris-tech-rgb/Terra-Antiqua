@@ -29,7 +29,9 @@ bool showsVoyage(int row) const {
     return humanVisible() && seaTravel && (voyageCrossTime || sailingPeriod(row));
 }
 int voyagePageSize() const {
-    return showPeople && !footprints.empty() && H < 800 ? 2 : H >= 820 ? 4 : 3;
+    return showPeople && !footprints.empty() && !peopleFolded
+               ? (H < 745 ? 1 : H < 820 ? 2 : 3)
+               : H >= 820 ? 4 : 3;
 }
 int voyageVisibleRows() const {
     return voyagesFolded ? 0 : min(voyagePageSize(), int(voyages.size()) - voyagePage * voyagePageSize());

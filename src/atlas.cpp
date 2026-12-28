@@ -231,7 +231,17 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
         return DefWindowProc(h, msg, w, l);
     int x = GET_X_LPARAM(l), y = GET_Y_LPARAM(l);
     switch (msg) {
+    case WM_MOUSELEAVE:
+        ui.mx = ui.my = -1;
+        ui.hot = 0;
+        ui.hint.clear();
+        dirty = true;
+        return 0;
     case WM_MOUSEMOVE:
+        if (!ui.personMarks.empty()) {
+            TRACKMOUSEEVENT watch{sizeof(TRACKMOUSEEVENT), TME_LEAVE, h, 0};
+            TrackMouseEvent(&watch);
+        }
         if (ui.move(x, y))
             dirty = true;
         return 0;

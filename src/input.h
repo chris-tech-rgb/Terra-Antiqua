@@ -678,6 +678,12 @@ int under(int* roadPart = nullptr) {
     hint.clear();
     for (auto i = buttons.rbegin(); i != buttons.rend(); ++i)
         if (i->has(mx, my)) {
+            if (i->footprint) {
+                int index = closestMark();
+                if (index < 0)
+                    continue;
+                return BookEntry + markStop(personMarks[index]).row;
+            }
             hint = i->hint;
             if (roadPart)
                 *roadPart = i->roadPart;
@@ -748,7 +754,7 @@ bool move(int x, int y) {
         }
         SetCursor(LoadCursor(nullptr, id > 0 ? IDC_HAND : IDC_ARROW));
         if (hot == id)
-            return false;
+            return !personMarks.empty() && closestMark() != enlarged;
         hot = id;
         return true;
     }

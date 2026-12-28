@@ -90,6 +90,7 @@ void exportPng(const fs::path& file) {
             if (sheet.panel == UI::Trace)
                 sheet.paintTrace();
             sheet.paintRoads();
+            sheet.paintPersonRoutes();
             sheet.paintNames();
             sheet.pins();
             sheet.paintPorts();

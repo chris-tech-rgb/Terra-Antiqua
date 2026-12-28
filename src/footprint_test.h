@@ -10,8 +10,11 @@ void verifyFootprints(fs::path root) {
     transportPreference = root / L"transport-test.txt";
     groupPreference = root / L"group-test.txt";
     const int row = directory.find(L"person-horace");
-    test(row >= 0 && directory.people.size() == 1 && directory.people.front().row == row,
-         "Only the individually approved person is in the directory");
+    const int paul = directory.find(L"person-paul");
+    test(paul >= 0 && directory.people.at(1).row == paul && directory.people[1].stops.size() == 6,
+         "Acts 28 has six Italian places");
+    test(row >= 0 && directory.people.size() == 2 && directory.people.front().row == row,
+         "Each reviewed person is in the directory");
     auto& person = directory.people.front();
     test(person.stops.size() == 19 && person.stops[12].kind == 3 && person.stops[13].kind == 3,
          "All passages retained, two locations unresolved");
@@ -46,6 +49,15 @@ void verifyFootprints(fs::path root) {
     };
     for (bool zh : {false, true}) {
         ui.changeLanguage(zh, false);
+        if (zh) {
+            for (const auto& a : directory.people) {
+                test(tr(a.view) != a.view && tr(directory.readings.at(a.row).prose) != directory.readings.at(a.row).prose,
+                     "Localized journey and opening");
+                for (const auto& p : a.stops)
+                    ensure(!p.activity.empty() && tr(p.activity) != p.activity && tr(p.note) != p.note,
+                           "Missing localized activity or location note");
+            }
+        }
         Str suffix = zh ? L"-zh.png" : L"-en.png";
         auto shot = [&](const Str& name) { frame(root / (name + suffix)); };
         ui.open(UI::Closed);
@@ -60,7 +72,7 @@ void verifyFootprints(fs::path root) {
         frame();
         ui.action(UI::PeoplePicker);
         shot(L"people");
-        test(ui.currentBranch() == UI::Human && ui.bookRows == vector<int>{row}, "Human geography and People");
+        test(ui.currentBranch() == UI::Human && (ui.bookRows == vector<int>{row, paul} || ui.bookRows == vector<int>{paul, row}), "Human geography and People");
         click(UI::BookEntry + row);
         shot(L"reading");
         test(ui.footprints.empty() && !ui.footprintCount && state.year == 57, "Reading has no map side effects");
@@ -85,6 +97,40 @@ void verifyFootprints(fs::path root) {
              ui.footprints.size() == 1, "One representative year and 17 mapped passages");
         ui.bookOpen = false;
         shot(L"map");
+        test(ui.trailDashes && ui.personPaths.size() == 2 && ui.personPaths[0].size() == 27,
+             "The Appian segment is split at the water transfer");
+        roadDisplay = networkReference = singleDateRoads = true;
+        ui.move(0, 0);
+        shot(L"roads");
+        const auto fullItinerary = state.camera;
+        state.camera = {13.9, 41.37, 326000., 0, 0};
+        shot(L"road-detail");
+        state.camera = fullItinerary;
+        frame();
+        auto visitMark = [&](int n, int k, Str file) {
+            for (int j = 0; j < int(ui.personMarks.size()); ++j) {
+                auto m = ui.personMarks[j];
+                if (m.person != n || m.index != k)
+                    continue;
+                ui.move(int(m.x * ui.scale + .5f), int(m.y * ui.scale + .5f));
+                shot(file);
+                test(ui.enlarged == j && ui.under() == UI::BookEntry + ui.markStop(m).row,
+                     "Hover expands only the selected location and preserves the link");
+                ui.move(1, 1);
+                frame();
+                test(ui.enlarged < 0, "Pointer leave restores the small marker");
+                return;
+            }
+            ensure(false, "Expected footprint was not drawn");
+        };
+        visitMark(0, 9, L"hover");
+        click(UI::PeopleRoutes);
+        test(!ui.trailDashes && ui.footprintCount == 17 && !ui.visibleRoads.empty(),
+             "Hide inferred routes without hiding stops or roads");
+        shot(L"points");
+        click(UI::PeopleRoutes);
+        roadDisplay = networkReference = singleDateRoads = false;
+        ui.move(1, 1);
         exportPng(root / (L"export" + suffix));
         frame();
         click(UI::BookEntry + person.stops[2].row);
@@ -134,6 +180,60 @@ void verifyFootprints(fs::path root) {
         click(UI::PeopleFold);
         click(UI::PeopleClear);
         test(ui.footprints.empty() && !ui.footprintCount && ui.voyages.size() == 1, "Clear folded footprints only");
+        ui.bookArticle(paul);
+        shot(L"paul-reading");
+        click(UI::PersonView);
+        ui.move(0, 0);
+        shot(L"paul");
+        const auto fullPaul = state.camera;
+        state.camera = {15.78, 38.23, 46000., 0, 0};
+        shot(L"strait");
+        state.camera = fullPaul;
+        frame();
+        log << "Paul " << state.year << " marks " << ui.footprintCount << " gaps " << ui.seaGaps
+            << " strokes " << ui.trailDashes << endl;
+        int oceanSamples = 0, dry = 0;
+        for (const auto& path : ui.personPaths.at(1)) {
+            if (path.fid)
+                continue;
+            for (auto [lon, lat] : path.points) {
+                int wet = 0;
+                gfx.heightAt(lon, lat, -1, &wet);
+                ++oceanSamples;
+                if (wet != 1 && dry++ < 5)
+                    log << "Dry at " << lon << ", " << lat << endl;
+            }
+        }
+        log << oceanSamples << " sea samples, " << dry << " dry" << endl;
+        test(oceanSamples > 2000 && !dry && !ui.seaGaps, "Paul's illustrative passage stays at sea");
+        test(state.year == 60 && ui.footprintCount == 6 && ui.trailDashes > 0, "Italian journey in Acts");
+        visitMark(1, 2, L"puteoli");
+        ui.bookArticle(row);
+        frame();
+        click(UI::PersonMember);
+        click(UI::PersonFocus + 1);
+        ui.move(0, 0);
+        shot(L"together");
+        test(ui.footprints.size() == 2 && ui.footprintCount == 23 && state.year == 60,
+             "Two dated accounts without losing a shared stop");
+        click(UI::PeopleFit);
+        ui.move(1, 1);
+        shot(L"fit");
+        test(state.year == 60 && ui.footprintCount == 23, "Fit both journeys without changing the date");
+        visitMark(0, 0, L"rome-horace");
+        visitMark(1, 5, L"rome-paul");
+        click(UI::BookEntry + person.stops[0].row);
+        shot(L"rome-activities");
+        test(ui.pageState.id == person.stops[0].row, "Open shared location");
+        click(UI::PersonFocus + 1);
+        click(UI::PeopleFit);
+        click(UI::PeopleTime);
+        test(ui.footprintCount == 6, "Time filter leaves only Paul");
+        click(UI::PeopleTime);
+        click(UI::PersonRemove);
+        test(ui.footprintCount == 6 && ui.footprints[0].person == 1 && ui.footprints[0].colour == 1,
+             "Paul keeps his own colour after removing Horace");
+        click(UI::PeopleClear);
         click(UI::VoyageClear);
         test(ui.voyages.empty(), "Separate voyage clear");
     }
