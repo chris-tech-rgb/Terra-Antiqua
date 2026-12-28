@@ -91,17 +91,19 @@ bool saveSeaIce() {
 // Separate opt-in. Legacy all-labels settings must never enable this layer.
 // Optional transport is independent of settlement and label preferences.
 fs::path transportPreference;
-bool roadDisplay = false, seaTravel = false, roadReference = false;
+bool roadDisplay = false, seaTravel = false;
 bool networkReference = false, networkHypotheses = false, singleDateRoads = false;
 void readTransport(const fs::path& file) {
     ifstream in(file);
     string tag, extra;
-    bool land, sea, ref;
-    roadDisplay = seaTravel = roadReference = false;
+    // The third flag used to apply to Via Appia alone. Discard it without
+    // enabling the whole regional network or changing any other preference.
+    bool land, sea, oldAppia;
+    roadDisplay = seaTravel = false;
     networkReference = networkHypotheses = false;
     singleDateRoads = false;
     bool full = false, speculative = false, single = false;
-    if (!(in >> tag >> land >> sea >> ref))
+    if (!(in >> tag >> land >> sea >> oldAppia))
         return;
     if (tag == "v2") {
         if (!(in >> full >> speculative >> single))
@@ -112,16 +114,16 @@ void readTransport(const fs::path& file) {
         return;
     roadDisplay = land;
     seaTravel = sea;
-    roadReference = ref;
     networkReference = full;
     networkHypotheses = speculative;
     singleDateRoads = single;
 }
 bool saveTransport() {
+    // Keep the retired slot zero so earlier builds can still read the file.
     return saveDisplaySetting(transportPreference,
-                              "v2 " + to_string(roadDisplay) + " " + to_string(seaTravel) + " " +
-                                  to_string(roadReference) + " " + to_string(networkReference) + " " +
-                                  to_string(networkHypotheses) + " " + to_string(singleDateRoads));
+                              "v2 " + to_string(roadDisplay) + " " + to_string(seaTravel) + " 0 " +
+                                  to_string(networkReference) + " " + to_string(networkHypotheses) + " " +
+                                  to_string(singleDateRoads));
 }
 fs::path settlementPreference;
 unsigned settlementMask = 15;

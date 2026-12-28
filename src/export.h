@@ -104,7 +104,9 @@ void exportPng(const fs::path& file) {
     auto mapImage = gfx.readback(false);
     UINT w = gfx.width, h = gfx.height;
     float scale = clamp(h / 856.f, 1.f, 3.f);
-    UINT side = UINT(ceil(416 * scale)), height = UINT(ceil(2700 * scale));
+    UINT side = UINT(ceil(416 * scale));
+    // Allow space for the individual dates and sources of compared journeys.
+    UINT height = UINT(ceil((2700 + 110 * sheet.voyages.size()) * scale));
     ComPtr<IWICBitmap> key;
     check(gfx.imaging->CreateBitmap(side, height, GUID_WICPixelFormat32bppPBGRA, WICBitmapCacheOnLoad, &key));
     {

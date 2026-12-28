@@ -296,7 +296,7 @@ float mapControls(float x, float y, float w, bool compact) {
     bool dual = mode <= 2 || mode == 5 || mode == 14 || State::hasRange(mode);
     bool changed = state.mapValues[mode] != State::defaults(mode);
     if (mode == State::Roads)
-        changed |= roadReference || networkReference || singleDateRoads || networkHypotheses;
+        changed |= networkReference || singleDateRoads || networkHypotheses;
     if (mode == 3)
         changed = state.direct || filter;
     if (mode == 4)
@@ -332,7 +332,7 @@ float mapControls(float x, float y, float w, bool compact) {
         bool direct = state.documentedRoadsOnly();
         choices(y + 38, DialDown, DialUp, tr(L"All evidence"), tr(L"Well located only"), !direct, direct);
         if (extraRoads) {
-            choices(y + 74, SingleDate, ReferenceGrid, tr(L"One date limit"), tr(L"Cross-period roads"),
+            choices(y + 74, SingleDate, ReferenceGrid, tr(L"Single-limit emphasis"), tr(L"Cross-period roads"),
                     singleDateRoads, networkReference);
             caption = tr(waterOverlap       ? L"Faint dots · trace over model water"
                          : networkReference ? L"Pale lines do not establish use in this year."
@@ -550,7 +550,7 @@ float themeLegend(float x, float y, bool compact) {
     float h = missingClimate ? 39.f : i == 14 ? 168.f : 81.f;
     int roadRows = state.documentedRoadsOnly() ? 1 : 2;
     if (i == State::Roads)
-        h = 38.f + 24 * roadRows + (compact ? 53 + 23 * (roadReference + networkReference) : 0);
+        h = 38.f + 24 * roadRows + (compact ? 53 + 23 * networkReference : 0);
     float height = h + 34 + (missingKey ? 24 : 0) + (!limit.empty() && !missingClimate ? 23 : 0);
     box(x, y, w, height, 11, base, .96f, true);
     if (compact) {
@@ -569,14 +569,11 @@ float themeLegend(float x, float y, bool compact) {
         }
         if (compact) {
             if (networkReference) {
-                float v = y + h - (roadReference ? 99 : 76);
+                float v = y + h - 76;
                 line(x + 16, v + 11, x + 63, v + 11, RoadUnknown, 1.6f);
-                keyText(L"@road-network", tr(L"Undated or outside the period"), x + 75, v, w - 90, 23, 13,
+                keyText(L"@road-network", tr(referenceCaption()), x + 75, v, w - 90, 23, 13,
                         white, 400, false, 60);
             }
-            if (roadReference)
-                keyText(L"roads", tr(L"Via Appia · undated stretches included."), x + 15, y + h - 76, w - 30,
-                        23, 13, white, 400);
             keyText(L"@road-appia", tr(L"Via Appia"), x + 15, y + h - 53, 102, 23, 13, mint, 600);
             keyText(L"@road-coptos", tr(L"Coptos to Myos Hormos"), x + 120, y + h - 53, w - 135, 23, 13, mint,
                     600);
@@ -585,7 +582,7 @@ float themeLegend(float x, float y, bool compact) {
                    tr(L"Compare"), false, 12, 600, {}, true);
             button(BookCategory + NamedRoads, x + 18 + cell, y + h - 26, cell, 25,
                    tr(L"By name"), false, 12, 600, {}, true);
-            button(BookCategory + Gazetteer::Voyage, x + 24 + 2 * cell, y + h - 26, cell, 25,
+            button(VoyagePicker, x + 24 + 2 * cell, y + h - 26, cell, 25,
                    tr(L"Sea voyages"), false, 12, 600, {}, true);
         }
     } else if (i == 14) {

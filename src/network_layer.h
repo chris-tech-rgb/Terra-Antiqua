@@ -70,6 +70,21 @@ void roadEdge(float x, float y, float u, float v, RoadPen pen, float& phase, boo
                       ((pen.ink >> 8) & 255) / 255.f, (pen.ink & 255) / 255.f, pen.opacity});
     phase = pen.cycle ? fmodf(phase + (length >= 0 ? length : hypotf(x - u, y - v)), pen.cycle) : 0;
 }
+// The same evidence and visibility rules apply to the original examples
+// and the regional inventory. Source dates remain intact for inspection.
+enum class RoadTime { Hidden, Reference, Single, Bounded };
+static RoadTime roadTime(int start, int end, int year, bool emphasize, bool context) {
+    if ((!start || year >= start) && (!end || year <= end)) {
+        if (start && end)
+            return RoadTime::Bounded;
+        if ((start || end) && emphasize)
+            return RoadTime::Single;
+    }
+    return context ? RoadTime::Reference : RoadTime::Hidden;
+}
+static const wchar_t* referenceCaption() {
+    return singleDateRoads ? L"Undated or outside the period" : L"References incl. single limits";
+}
 static const wchar_t* roadStatus(int start, int end, int year) {
     if (!start && !end)
         return L"Undated alignment";
@@ -86,14 +101,14 @@ void paintReferenceRoads(float detail) {
         if (!pass && !networkReference)
             continue;
         for (auto& [fid, row] : directory.network) {
-            const bool reference = row.undated() || !row.overlaps(state.year);
-            if (reference != (pass == 0) ||
-                (row.open() && !singleDateRoads) || (strict && row.grade) ||
+            auto period = roadTime(row.first, row.last, state.year, singleDateRoads, networkReference);
+            const bool reference = period == RoadTime::Reference;
+            if (period == RoadTime::Hidden || reference != (pass == 0) || (strict && row.grade) ||
                 (row.grade == 2 && !networkHypotheses))
                 continue;
             if (!gfx.visible(row.bounds, 20000))
                 continue;
-            const RoadPen pen = roadPen(row.grade, reference, row.open(), row.mainRoad, detail, false);
+            const RoadPen pen = roadPen(row.grade, reference, period == RoadTime::Single, row.mainRoad, detail, false);
             const bool focus = bookOpen &&
                 (directory.inNamedRoad(pageState.id, fid) ||
                  (pageState.id == directory.networkIndex && pageState.roadId == fid) ||

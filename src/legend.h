@@ -323,7 +323,7 @@ void overlayKey(int mode) {
                 top += 26;
             }
         }
-        if (!directory.network.empty()) {
+        if (!directory.network.empty() || !directory.roadParts.empty()) {
             keyNote(L"@road-network", tr(L"Itiner-e road network"), mint, 13, 600);
             auto swatch = [&](unsigned colour, const wchar_t* caption) {
                 line(left() + 1, top + 10, left() + 40, top + 10, colour, 2.4f);
@@ -332,11 +332,12 @@ void overlayKey(int mode) {
                 top += 25;
             };
             swatch(RoadDated, L"Two date limits");
-            if (singleDateRoads || visibleOneDate)
+            if (singleDateRoads)
                 swatch(RoadOpen, L"One date limit");
-            if (networkReference || roadReference)
-                swatch(RoadUnknown, L"Undated or outside the period");
-            if (networkHypotheses && !(mode == State::Roads && state.documentedRoadsOnly())) {
+            if (networkReference)
+                swatch(RoadUnknown, referenceCaption());
+            if (!directory.network.empty() && networkHypotheses &&
+                !(mode == State::Roads && state.documentedRoadsOnly())) {
                 for (int j = 0; j < 6; ++j)
                     dot(left() + 2 + 6.5f * j, top + 11, 1.1f, RoadHypothesis);
                 keyText(L"@road-network", tr(L"Hypothetical alignments"), left() + 52, top, width() - 54,
@@ -353,10 +354,6 @@ void overlayKey(int mode) {
         else {
             keyNote(L"@road-appia", tr(L"Via Appia · from 312 BCE · 334 CE itinerary"), mint, 13);
             keyNote(L"@road-coptos", tr(L"Desert road · 200 BCE to 250 CE, with gaps"), mint, 13);
-            keyNote(L"roads",
-                    tr(roadReference ? L"Via Appia · undated stretches included."
-                                     : L"Via Appia · undated stretches hidden."),
-                    muted, 13);
             if (!printing && visibleRoads.empty() && roadTally == array<int, 4>{})
                 para(tr(L"No matching segments in this view. Open a road above for examples."), muted, 13);
         }
@@ -366,32 +363,38 @@ void overlayKey(int mode) {
                  muted, 12);
         }
     }
-    if (humanVisible() && seaTravel && directory.voyage >= 0 && (!hidden || printing)) {
-        const Str skey = L"@" + directory.all[seaRow()].key;
-        const bool custom = selectedSea >= 0;
-        keyNote(skey.c_str(), custom ? entryTitle(selectedSea) : tr(L"Sea voyage · places 1–5 · c. 57 CE"),
-                mint, 13, 600);
-        if (custom) {
-            keyNote(skey.c_str(), seaWindow(selectedSea), muted, 13);
-            auto& stops = directory.seaRecords.at(selectedSea).calls;
-            if (sailingPeriod() && any_of(stops.begin(), stops.end(), [](auto& p) { return p.passed; }))
-                keyNote(skey.c_str(), tr(L"Amber squares mark places passed offshore."), gold, 13);
+    if (humanVisible() && seaTravel && !voyages.empty() && (!hidden || printing)) {
+        bool passed = false, explained = false;
+        for (const auto& picked : voyages) {
+            int row = picked.row;
+            if (!showsVoyage(row))
+                continue;
+            const Str skey = L"@" + directory.all[row].key;
+            const auto ink = voyageColours[picked.colour % std::size(voyageColours)];
+            if (!explained) {
+                keyNote(skey.c_str(), tr(courseTitle), gold, 13, 600);
+                keyNote(skey.c_str(), tr(seaCaution), muted, 13);
+                explained = true;
+            }
+            seaKeyLine(left() + 1, top + 11, ink);
+            top += keyText(skey.c_str(), entryTitle(row), left() + 56, top, width() - 60, 0, 13, ink,
+                           600, false, 54, 23) + 3;
+            Str span = row == directory.voyage ? tr(L"The sailing example is available in 50–60 CE.")
+                                                : seaWindow(row);
+            if (!sailingPeriod(row))
+                span = tr(L"Other date") + L" · " + span;
+            keyNote(skey.c_str(), span, muted, 13);
+            if (row != directory.voyage) {
+                auto& stops = directory.seaRecords.at(row).calls;
+                if (!passed && any_of(stops.begin(), stops.end(), [](auto& p) { return p.passed; })) {
+                    keyNote(skey.c_str(), tr(L"Amber squares mark places passed offshore."), gold, 13);
+                    passed = true;
+                }
+            }
+            if (printing)
+                para(row == directory.voyage ? tr(L"Acts 20–21 · order of calls")
+                                              : directory.seaRecords.at(row).cite, muted, 12);
         }
-        if (sailingPeriod()) {
-            seaKeyLine(left() + 1, top + 11);
-            keyText(skey.c_str(), tr(courseTitle), left() + 56, top, width() - 60, 23, 13, white, 600,
-                    false, 54);
-            top += 26;
-        }
-        if (!custom || sailingPeriod())
-            keyNote(skey.c_str(),
-                    custom ? tr(seaCaution)
-                           : tr(sailingPeriod() ? L"Numbers follow the account. Dashes suggest a passage offshore. Exact "
-                                                   L"landings and the track are unknown."
-                                                 : L"The sailing example is available in 50–60 CE."),
-                    muted, 13);
-        if (printing)
-            para(custom ? directory.seaRecords.at(selectedSea).cite : tr(L"Acts 20–21 · order of calls"), muted, 12);
     }
     if (humanVisible() && settlementDisplay && (!shownSites.empty() || drawnBlocks)) {
         keyNote(L"settlement", tr(L"Settlement evidence"), gold, 13, 600);

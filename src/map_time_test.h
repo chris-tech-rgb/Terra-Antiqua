@@ -9,7 +9,7 @@ void verifyMapTime(fs::path root) {
     ui.open(UI::Closed);
     ui.hidden = true;
     ui.bookOpen = false;
-    roadDisplay = networkReference = networkHypotheses = singleDateRoads = roadReference = seaTravel = false;
+    roadDisplay = networkReference = networkHypotheses = singleDateRoads = seaTravel = false;
     ensure(SetWindowPos(gfx.hwnd, nullptr, 0, 0, 1040, 700, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE) != FALSE,
            "Resize for coast comparison");
     gfx.resize();

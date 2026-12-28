@@ -57,7 +57,7 @@ After excluding the two ferries, 188 records have both limits, 299 have exactly 
 | 150 CE | 132 | 56 | 202 | 97 |
 | 500 CE | 12 | 176 | 281 | 18 |
 
-For a known lower date, compare the selected year using an inclusive greater-than-or-equal test. For a known upper date, use an inclusive less-than-or-equal test. With **Cross-period roads** enabled a section outside either applicable limit uses the same background treatment as an undated section. The point reader distinguishes those cases. The **One date limit** and **Hypothetical alignments** switches still gate their respective records. The [two original examples](roads-and-voyages.md) have additional itinerary controls. No operation changes a source date or creates a connecting edge.
+For a known lower date, compare the selected year using an inclusive greater-than-or-equal test. For a known upper date, use an inclusive less-than-or-equal test. With **Cross-period roads** enabled a section outside either applicable limit uses the same background treatment as an undated section. The point reader distinguishes those cases. With **Single-limit emphasis** off, all one-sided records also use the background layer. With it on, a record becomes ochre only on the supported side of its date. **Hypothetical alignments** independently controls the visibility of source hypotheses. The [shared rules](roads-and-voyages.md#reading-the-additional-layers) cover both original examples and the entire reference network. No operation changes a source date or creates a connecting edge.
 
 ## Geometry and tests
 

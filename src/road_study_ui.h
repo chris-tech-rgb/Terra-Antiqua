@@ -86,8 +86,6 @@ void viewRoadStudy(int n, bool later) {
     if (state.material != State::Roads)
         roadDisplay = true;
     state.mapValues[State::Roads][0] = 0;
-    if (study.includesAppia)
-        roadReference = true;
     if (study.open)
         singleDateRoads = true;
     if (study.showHypotheses())

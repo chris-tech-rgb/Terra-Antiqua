@@ -162,6 +162,15 @@ void overlayControls() {
                 roadDisplay, directory.voyage >= 0 ? SeaTravelSwitch : None, tr(L"Sea voyages"), seaTravel);
         else if (directory.voyage >= 0)
             row(SeaTravelSwitch, tr(L"Sea voyages"), seaTravel);
+        if (directory.voyage >= 0 && (seaTravel || !voyages.empty())) {
+            const float clear = voyages.empty() ? 0.f : 92.f;
+            button(VoyagePicker, left() + 14, top, width() - 14 - clear, 29,
+                   tr(L"Choose voyage") + L"  ·  " + to_wstring(voyages.size()), false, 13, 600, {}, true);
+            if (clear)
+                button(VoyageClear, left() + width() - clear + 5, top, clear - 5, 29, tr(L"Clear list"),
+                       false, 12, 600, tr(L"Remove all voyages"), true);
+            top += 33;
+        }
         if (!directory.settlements.empty()) {
             const bool hasPlans = !directory.blocks.empty();
             row(SettlementSwitch, tr(L"Settlements"), settlementDisplay);
@@ -188,19 +197,15 @@ void overlayControls() {
         }
     } else
         para(tr(L"Human layers hidden. Your choices are saved."), muted, 13);
-    if (showRoads()) {
+    if (showRoads() && (!directory.network.empty() || !directory.roadParts.empty())) {
         top += 3;
         text(tr(L"Road comparisons"), left(), top, width(), 25, 13, gold, 600);
         top += 27;
-        if (!directory.roadParts.empty())
-            row(UndatedSwitch, tr(L"Via Appia · undated stretches"), roadReference);
-        if (!directory.network.empty()) {
-            row(SingleDate, tr(L"One date limit"), singleDateRoads, ReferenceGrid, tr(L"Cross-period roads"),
-                networkReference);
+        row(SingleDate, tr(L"Single-limit emphasis"), singleDateRoads, ReferenceGrid, tr(L"Cross-period roads"),
+            networkReference);
+        if (!directory.network.empty())
             row(SpeculativeGrid, tr(L"Hypothetical alignments"), networkHypotheses);
-            para(tr(L"Reference lines do not establish travel in the selected year."), muted, 13);
-        } else if (!directory.roadParts.empty())
-            row(ReferenceGrid, tr(L"Cross-period roads"), networkReference);
+        para(tr(L"Reference lines do not establish travel in the selected year."), muted, 13);
     }
     top += 6;
     if (!overlaySettingSaved || !groupSettingSaved || !transportSaved || !siteSettingSaved || !iceSettingSaved)

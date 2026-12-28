@@ -7,13 +7,6 @@ struct RoadPart {
 };
 vector<RoadPart> roadParts;
 int appia = -1, desertRoad = -1, voyage = -1;
-static bool applies(const RoadPart& part, int year, bool includeReference) {
-    if (!part.start && !includeReference)
-        return false;
-    // The Appian corridor is attested into late antiquity. Its partial dates
-    // constrain a reference display, not the service history of each surface.
-    return year >= (part.start ? part.start : -312) && (!part.end || year <= part.end);
-}
 struct Call {
     const wchar_t* name;
     const wchar_t* ref;
@@ -47,8 +40,10 @@ void loadTransport() {
                           L"Ancient road network|Reference roads|Itiner-e");
     addReading(L"road-network",
                L"Itiner-e brings together roads recorded across the Mediterranean and adjacent inland regions. "
-               L"Gold lines have two date limits. Ochre lines have only one. Pale lines show undated "
-               L"routes or sections outside their recorded periods. A gold edge marks the selection. "
+               L"Gold lines have two date limits. Ochre lines have one. Cross-period roads include undated "
+               L"lines and sections outside their recorded periods. Turning off single-limit emphasis "
+               L"leaves roads with one date limit as pale references when cross-period roads are on. "
+               L"A gold edge marks the selection. "
                L"Solid and dashed lines distinguish better located and conjectured routes. Optional "
                L"dotted lines are hypotheses and can be straight approximations. Neither "
                L"dates nor alignments establish continuous use. Coastal traces can overlap model water or "

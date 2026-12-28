@@ -349,20 +349,21 @@ void renderArticle(int row) {
         else if (e.category == Gazetteer::Voyage ||
             (e.category == Gazetteer::Road && row != directory.networkIndex && !directory.roadParts.empty())) {
             bool ship = e.category == Gazetteer::Voyage;
-            if (articleTop + 34 > clipTop && articleTop < clipBottom) {
-                button(BookTravel, bookX() + 20, articleTop, ship ? panelW - 40 : 154, 33,
-                       ship ? tr(L"View voyage · c. 57 CE") : tr(L"View") + L" · " + labelYear(-100), true, 13,
-                       600);
-                if (!ship)
+            if (ship)
+                voyageButtons(row, tr(L"View voyage · c. 57 CE"));
+            else {
+                if (articleTop + 34 > clipTop && articleTop < clipBottom) {
+                    button(BookTravel, bookX() + 20, articleTop, 154, 33,
+                           tr(L"View") + L" · " + labelYear(-100), true, 13, 600);
                     button(BookTravelLater, bookX() + 182, articleTop, panelW - 202, 33,
-                           tr(L"View") + L" · " + labelYear(row == directory.appia ? 334 : 150), false, 13,
-                           600);
+                           tr(L"View") + L" · " + labelYear(row == directory.appia ? 334 : 150), false, 13, 600);
+                }
+                articleTop += 43;
             }
-            articleTop += 43;
             if (e.category == Gazetteer::Road)
                 articleParagraph(
                     tr(row == directory.appia
-                           ? L"Viewing enables the undated reference sections and all location classes."
+                           ? L"Viewing includes cross-period lines. Faint stretches do not establish use in that year."
                            : L"Compare the source lines at the same scale. Both buttons show all location "
                              L"classes."),
                     muted, 13);

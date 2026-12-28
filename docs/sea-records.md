@@ -1,8 +1,15 @@
 # Documented sea journeys
 
-Eleven optional episodes augment the existing Miletus to Tyre example. Open a sea voyage in the reference library and choose **View voyage**. Opening an article alone leaves the current map untouched. The button selects one episode, enables the human geography group and the voyage layer, pauses playback and frames the route at a representative year. To restore the original, choose **View voyage** in Miletus to Tyre. A new session uses that original selection. The layer visibility preference is independent.
+The reference library contains twelve reported voyages. Reading an article leaves the map unchanged. The two article actions serve different purposes.
 
-Numbers give the order of the places in the account. A place can be an island or an inland destination. Turquoise dashes trace an illustrative passage through modelled sea water. Short gaps between the line and the markers leave the uncertain approach to a harbour unspecified. Month selection changes the climate scenario without assigning either March or September to the journey.
+* **View voyage** adds the episode, enables its layer, pauses playback and frames the course at a representative year. It respects the current date filter and retains the rest of the list.
+* **Add to comparison** keeps the year, camera and month. It enables **Cross-period**, so a journey from another time is visible alongside the current selection. Adding a voyage twice never creates a second copy. An entry already on the map offers **Remove from map**.
+
+Use **+** in the lower-left list to browse the voyages. A previous search in the library does not filter this list. Each row has its own colour, an article link and an **×** for removing that voyage. **Clear trips** empties the whole list, including other pages. Collapsing the list leaves the marks on the map. Switching off **Cross-period** limits drawing to the dates below and the 50–60 CE display window for Miletus to Tyre. Entries outside their window remain available for removal.
+
+Hiding Sea voyages or the human geography group preserves membership. Removing a voyage clears its marks and click targets even after the layer is switched back on. Every session starts with an empty list. Only layer visibility is saved.
+
+Numbers give the order of the places in the account. A place can be an island or an inland destination. Dashes in each journey’s colour trace an illustrative passage through modelled sea water. Short gaps between the line and the markers leave the uncertain approach to a harbour unspecified. Month selection changes the climate scenario without assigning either March or September to the journey.
 
 ## Sources and map dates
 

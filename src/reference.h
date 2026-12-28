@@ -497,29 +497,24 @@ void bookAction(int id) {
     }
     if ((id == BookTravel || id == BookTravelLater) && pageState.id >= 0) {
         int n = pageState.id;
-        if (directory.seaRecords.contains(n)) {
+        if (n == directory.voyage || directory.seaRecords.contains(n)) {
             viewSea(n);
             return;
         }
         if (directory.roadStudies.contains(n)) {
             viewRoadStudy(n, id == BookTravelLater);
-        } else if (n == directory.voyage) {
-            selectedSea = -1;
-            state.changeYear(57);
-            seaTravel = true;
-            state.camera = {33.35, 36.35, 1550000., 0, 0};
         } else if (n == directory.appia || n == directory.desertRoad) {
             const bool appia = n == directory.appia;
             state.changeYear(id == BookTravelLater ? (appia ? 334 : 150) : -100);
             if (state.material != State::Roads)
                 roadDisplay = true;
             if (appia)
-                roadReference = true;
+                singleDateRoads = networkReference = true;
             state.mapValues[State::Roads][0] = 0;
             state.camera = appia ? Pose{13.84, 41.82, 385000., 0, 0} : Pose{33.88, 26.28, 325000., 0, 0};
         } else
             return;
-        if (n == directory.voyage || state.material != State::Roads)
+        if (state.material != State::Roads)
             revealGroup(HumanGroup);
         transportSaved = saveTransport();
         state.playing = false;

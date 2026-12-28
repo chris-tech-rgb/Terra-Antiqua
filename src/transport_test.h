@@ -9,8 +9,35 @@ void verifyTransport(fs::path root) {
 
     test(!IsWindowVisible(gfx.hwnd) && transportPreference.empty(), "Isolated renderer");
     transportPreference = root / L"transport-test.txt";
+    auto legacy = [&](const char* record) {
+        ofstream(transportPreference) << record;
+        readTransport(transportPreference);
+    };
+    legacy("v1 1 0 1");
+    test(roadDisplay && !seaTravel && !networkReference && !singleDateRoads, "Ignore former local v1 flag");
+    legacy("v2 0 1 1 0 1 1");
+    test(!roadDisplay && seaTravel && !networkReference && networkHypotheses && singleDateRoads,
+         "Old local flag cannot turn on the whole network");
+    legacy("v2 1 0 0 1 0 0");
+    test(roadDisplay && !seaTravel && networkReference && !networkHypotheses && !singleDateRoads,
+         "Old local flag cannot suppress cross-period lines");
     readTransport(root / L"no-settings");
-    test(!roadDisplay && !roadReference && !seaTravel, "Opt-in default");
+    test(!roadDisplay && !networkReference && !seaTravel && !singleDateRoads, "Opt-in default");
+    using Time = UI::RoadTime;
+    for (bool context : {false, true}) {
+        auto faint = context ? Time::Reference : Time::Hidden;
+        for (bool emphasis : {false, true}) {
+            auto single = emphasis ? Time::Single : faint;
+            auto status = [&](int a, int b, int y) { return UI::roadTime(a, b, y, emphasis, context); };
+            test(status(-312, 0, -313) == faint && status(-312, 0, -312) == single &&
+                     status(-312, 0, 334) == single, "Inclusive start only");
+            test(status(0, 12, -1) == single && status(0, 12, 12) == single &&
+                     status(0, 12, 13) == faint, "Inclusive end only");
+            test(status(-200, 250, -201) == faint && status(-200, 250, -200) == Time::Bounded &&
+                     status(-200, 250, 250) == Time::Bounded && status(-200, 250, 251) == faint &&
+                     status(0, 0, -500) == faint && status(0, 0, 1) == faint, "Independent bounds and gaps");
+        }
+    }
     test(directory.roadParts.size() == 27 && directory.appia >= 0 && directory.desertRoad >= 0 &&
              directory.voyage >= 0,
          "Inventory");
@@ -63,13 +90,13 @@ void verifyTransport(fs::path root) {
         state.mapValues[State::Roads][0] = 0;
         state.camera = {33.53, 26.02, 245000., 0, 0};
         state.changeYear(-100);
-        roadDisplay = seaTravel = roadReference = settlementDisplay = false;
+        roadDisplay = seaTravel = networkReference = singleDateRoads = settlementDisplay = false;
         ui.action(UI::NamesAll);
         ui.action(UI::NaturalMenu);
         ui.action(UI::NaturalAll);
         ui.action(UI::NaturalNone);
         shot();
-        test(!roadDisplay && !seaTravel && !roadReference && ui.visibleRoads.empty() && !ui.shownCalls,
+        test(!roadDisplay && !seaTravel && !networkReference && ui.visibleRoads.empty() && !ui.shownCalls,
              "Independent of names");
         ui.action(UI::NamesNone);
         ui.open(UI::Names);
@@ -77,18 +104,18 @@ void verifyTransport(fs::path root) {
         click(UI::OverlayTab);
         click(UI::RoadSwitch, -1);
         test(roadDisplay && !settlementDisplay && !seaTravel, "Road switch");
-        click(UI::UndatedSwitch, -1);
+        click(UI::ReferenceGrid, -1);
         click(UI::SeaTravelSwitch, -1);
         shot(L"layers");
-        roadDisplay = seaTravel = roadReference = false;
+        roadDisplay = seaTravel = networkReference = false;
         readTransport(transportPreference);
-        test(roadDisplay && seaTravel && roadReference, "Separate saved choices");
-        click(UI::UndatedSwitch, -1);
+        test(roadDisplay && seaTravel && networkReference && !singleDateRoads, "Separate saved choices");
+        click(UI::ReferenceGrid, -1);
         click(UI::SeaTravelSwitch, -1);
         click(UI::RoadSwitch, -1);
         ui.open(UI::Closed);
         shot();
-        test(ui.visibleRoads.empty() && !roadReference && !seaTravel && !roadDisplay, "All three off");
+        test(ui.visibleRoads.empty() && !networkReference && !seaTravel && !roadDisplay, "All three off");
         click(UI::MapPicker);
         shot(L"families");
         click(UI::MapSearch);
@@ -166,22 +193,36 @@ void verifyTransport(fs::path root) {
         ui.bookArticle(directory.appia);
         shot();
         click(UI::BookTravelLater, 1);
-        test(state.year == 334 && roadReference && roadDisplay, "Itinerary witness");
+        test(state.year == 334 && networkReference && singleDateRoads && roadDisplay, "Itinerary witness");
         ui.bookOpen = false;
-        parts(-313, 0);
-        networkReference = true;
         parts(-313, 13);
-        roadReference = false;
-        parts(-313, 4);
-        networkReference = false;
-        roadReference = true;
-        parts(333, 13);
+        parts(-312, 13);
         parts(334, 13, L"appia");
         settlementDisplay = true;
         shot(L"witness");
         settlementDisplay = false;
         exportPng(root / (zh ? L"export-appia-zh.png" : L"export-appia-en.png"));
-        ui.action(UI::UndatedSwitch);
+        ui.open(UI::Names);
+        shot();
+        click(UI::OverlayTab);
+        click(UI::SingleDate, -1);
+        shot(L"shared-options");
+        ui.open(UI::Closed);
+        test(!singleDateRoads && networkReference, "Overlay switch demotes single limits");
+        parts(334, 13, L"appia-reference");
+        test(any_of(ui.buttons.begin(), ui.buttons.end(), [](auto& b) { return b.roadPart == 14090; }),
+             "Faint single-limit road retains its source hit");
+        click(UI::BookEntry + directory.appia);
+        test(ui.bookOpen && ui.pageState.roadId > 0 && ui.pageState.roadPickYear == 334,
+             "Faint road opens its own source record");
+        ui.bookOpen = false;
+        ui.action(UI::ReferenceGrid);
+        parts(334, 0);
+        test(none_of(ui.buttons.begin(), ui.buttons.end(), [](auto& b) { return b.roadPart >= 0; }),
+             "No hidden example hits");
+        ui.action(UI::SingleDate);
+        parts(-313, 0);
+        parts(-312, 4);
         parts(334, 4, L"dated");
         settlementDisplay = true;
         auto seen = [&](Str key) {
@@ -337,7 +378,7 @@ void verifyTransport(fs::path root) {
         state.material = State::Roads;
         state.changeYear(150);
         state.camera = {19., 40., 3500000., 0, 0};
-        roadReference = roadDisplay = networkReference = networkHypotheses = singleDateRoads = false;
+        roadDisplay = networkReference = networkHypotheses = singleDateRoads = false;
         shot(L"bounded");
         log << "Inventory " << directory.network.size() << " error " << directory.roadFileError << " bounded "
             << ui.roadTally[0] << endl;
@@ -346,9 +387,14 @@ void verifyTransport(fs::path root) {
              "Road source inventory");
         test(!ui.roadTally[1] && !ui.roadTally[2] && !ui.roadTally[3],
              "No undated or open comparison by default");
-        click(UI::SingleDate);
         click(UI::ReferenceGrid);
+        shot(L"network-reference");
+        const auto pale = ui.roadTally;
+        test(!pale[1] && pale[2] > 500 && !pale[3], "Single limits share the reference layer");
+        click(UI::SingleDate);
         shot(L"network");
+        test(pale[0] == ui.roadTally[0] && pale[2] == ui.roadTally[1] + ui.roadTally[2],
+             "Single-limit emphasis changes style without changing coverage");
         log << "Visible network " << ui.roadTally[0] << " two dates, " << ui.roadTally[1] << " open, "
             << ui.roadTally[2] << " comparison, " << ui.networkPicks.size() << " edges" << endl;
         test(ui.roadTally[1] > 0 && ui.roadTally[2] > 500 && !ui.roadTally[3],

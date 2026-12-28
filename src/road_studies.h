@@ -4,7 +4,7 @@ struct RoadStudy {
     vector<int> ids;
     Box bounds{180, 90, -180, -90};
     int earlier = 0, later = 0, open = 0, undated = 0, hypothetical = 0;
-    bool byTitle = false, includesAppia = false;
+    bool byTitle = false;
     double mappedKm = 0;
     int components = 0;
     vector<int> limits;
@@ -103,7 +103,6 @@ void loadRoadStudies() {
             if (!network.contains(id) && !original.contains(id))
                 return; // Legacy editions can omit the optional examples.
             const auto& r = network.contains(id) ? network.at(id) : original.at(id);
-            s.includesAppia |= r.article == appia;
             for (auto [x, y] : r.points) {
                 s.bounds.w = min(s.bounds.w, x);
                 s.bounds.e = max(s.bounds.e, x);

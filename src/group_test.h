@@ -93,7 +93,7 @@ void verifyGroups(const fs::path& root) {
         test(ui.legendChannels(), "Row restores R");
         click(UI::HumanToggle);
         test(roadDisplay && seaTravel && settlementDisplay && ui.portNames && ui.waterworkNames &&
-                 !networkReference && !roadReference && !singleDateRoads && !networkHypotheses,
+                 !networkReference && !singleDateRoads && !networkHypotheses,
              "Human starter selection leaves research road filters off");
         portCheck(true);
         click(UI::PlateSwitch);
@@ -208,6 +208,7 @@ void verifyGroups(const fs::path& root) {
         state.changeYear(-215);
         draw();
         workCheck(false);
+        ui.selectVoyage(directory.voyage, false);
         state.changeYear(57);
         state.camera = {33.35, 36.35, 1550000., 0, 0};
         draw();

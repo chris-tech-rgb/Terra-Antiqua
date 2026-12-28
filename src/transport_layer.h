@@ -1,5 +1,5 @@
-static constexpr int RoadSwitch = 132, SeaTravelSwitch = 133, UndatedSwitch = 134;
-bool transportSaved = true, visibleOneDate = false;
+static constexpr int RoadSwitch = 132, SeaTravelSwitch = 133;
+bool transportSaved = true;
 vector<int> visibleRoads;
 int shownCalls = 0;
 bool showRoads() const {
@@ -12,7 +12,6 @@ void paintRoads() {
     roadTally = {};
     waterOverlap = false;
     visibleRoads.clear();
-    visibleOneDate = false;
     if (!showRoads()) {
         gfx.strokes.clear();
         return;
@@ -20,11 +19,9 @@ void paintRoads() {
     const float detail = roadDetail(state.camera.dist * .808 / max(1.f, H));
     paintReferenceRoads(detail);
     for (const auto& r : directory.roadParts) {
-        // Keep the itinerary switch for undated Appian sections. The
-        // cross-period option also exposes traces beyond their date limits.
-        const bool active = Gazetteer::applies(r, state.year, roadReference);
-        if ((!active && (!networkReference || (!r.start && !roadReference))) ||
-            (state.material == State::Roads && state.documentedRoadsOnly() && r.style))
+        auto period = roadTime(r.start, r.end, state.year, singleDateRoads, networkReference);
+        if (period == RoadTime::Hidden || (state.material == State::Roads && state.documentedRoadsOnly() && r.style) ||
+            (r.style == 2 && !networkHypotheses))
             continue;
         // Each piece retains its source vertices. Interpolation here subdivides
         // existing edges for clipping and terrain sampling, never between records.
@@ -59,11 +56,11 @@ void paintRoads() {
         if (edges.empty())
             continue;
         visibleRoads.push_back(r.fid);
-        visibleOneDate |= active && r.start && !r.end;
         int id = BookEntry + r.article;
         auto title = entryTitle(r.article) + L"  ·  " + tr(themes()[State::Roads].labels[r.style]);
         title += L"  ·  " + tr(roadStatus(r.start, r.end, state.year));
-        const auto pen = roadPen(r.style, !active || !r.start, !r.end, true, detail, true);
+        const auto pen = roadPen(r.style, period == RoadTime::Reference, period == RoadTime::Single,
+                                 true, detail, true);
         const bool focus = bookOpen &&
             (directory.inNamedRoad(pageState.id, r.fid) ||
              (pageState.id == r.article && (pageState.roadId < 0 || pageState.roadId == r.fid)));
@@ -148,32 +145,18 @@ static vector<SeaPoint> courseSamples(const vector<SeaPoint>& leg, double step) 
     return out;
 }
 #include "sea_ui.h"
-static constexpr unsigned seaInk = 0x72e3d5;
 int courseEdges = 0;
-bool sailingPeriod() const {
-    if (selectedSea >= 0) {
-        const auto& record = directory.seaRecords.at(selectedSea);
-        return state.year >= record.first && state.year <= record.last;
-    }
-    return state.year >= 50 && state.year <= 60;
-}
 static constexpr auto courseTitle = L"Illustrative sailing course";
-void seaKeyLine(float x, float y) {
+void seaKeyLine(float x, float y, unsigned seaInk) {
     for (int i = 0; i < 4; ++i)
         line(x + 11 * i, y, x + 11 * i + 7, y, seaInk, 1.85f);
 }
-void paintSeaLegs() {
-    static const auto paths = []() {
-        vector<vector<SeaPoint>> p;
-        for (auto& leg : sailingLegs())
-            p.push_back(courseSamples(leg, 175.));
-        return p;
-    }();
-    const int action = BookEntry + seaRow();
+void paintSeaLegs(const Sailing& trip, unsigned seaInk) {
+    const int action = BookEntry + trip.row;
     const auto tooltip = tr(courseTitle);
     // Split on a failed projection or nonmarine sample. Screen-space
     // dash spacing stays legible at every scale. No straight port leaders.
-    for (auto& path : (selectedSea < 0 ? paths : seaPaths)) {
+    for (const auto& path : trip.paths) {
         vector<pair<float, float>> screen;
         auto flush = [&]() {
             float length = 0;
@@ -252,14 +235,10 @@ void paintSeaLegs() {
     }
 }
 
-void paintVoyage() {
-    courseEdges = 0;
-    shownCalls = 0;
-    if (!humanVisible() || !seaTravel || directory.voyage < 0 || !sailingPeriod())
-        return;
-    paintSeaLegs();
+void paintJourneyStops(const Sailing& chosen, vector<pair<float, float>>& used) {
+    const auto ink = voyageColours[chosen.colour % std::size(voyageColours)];
     int order = 0;
-    const auto* trip = selectedSea < 0 ? nullptr : &directory.seaRecords.at(selectedSea);
+    const auto* trip = chosen.row == directory.voyage ? nullptr : &directory.seaRecords.at(chosen.row);
     size_t count = trip ? trip->calls.size() : std::size(Gazetteer::calls);
     for (size_t i = 0; i < count; ++i) {
         const auto& call = trip ? trip->calls[i] : Gazetteer::calls[i];
@@ -269,36 +248,111 @@ void paintVoyage() {
             continue;
         x /= scale;
         y /= scale;
-        if (x < 15 || y < 81 || x > W - 15 || y > H - 82)
+        auto inside = [&](float u, float v) {
+            return u >= 15 && v >= 81 && u <= W - 15 && v <= H - 82;
+        };
+        if (!inside(x, y))
             continue;
-        ++shownCalls;
-        // Leave an independent harbour symbol selectable where both are on.
-        if (portNames && (trip || order == 1 || order == 5)) {
-            line(x, y, x + 19, y - 18, mint, 1.3f);
-            x += 19;
-            y -= 18;
+        const float origX = x, origY = y;
+        const bool harbour = portNames && (trip || order == 1 || order == 5);
+        auto available = [&](float u, float v) {
+            return inside(u, v) && none_of(used.begin(), used.end(), [&](auto p) {
+                return hypotf(u - p.first, v - p.second) < 23;
+            });
+        };
+        if (harbour || !available(x, y)) {
+            // Displace the marker, never the geographic anchor. Keep the leader
+            // inside the viewport even when a harbour sits by the frame edge.
+            bool found = false;
+            for (int j = -1; j < 40; ++j) {
+                const float a = j * .78539816f, d = (1 + j / 8) * 25.f;
+                float u = origX + (j < 0 ? 19.f : d * cosf(a)), v = origY + (j < 0 ? -18.f : d * sinf(a));
+                if (!available(u, v))
+                    continue;
+                line(origX, origY, u, v, ink, harbour ? 1.3f : 1.f, harbour ? 1.f : .72f);
+                x = u;
+                y = v;
+                found = true;
+                break;
+            }
+            if (!found)
+                continue;
         }
+        ++shownCalls;
+        used.emplace_back(x, y);
         Str n = to_wstring(order);
         dot(x, y, 10.5f, 0x122435);
         if (call.passed)
             box(x - 9, y - 9, 18, 18, 3, 0x735328, 1, true);
         else
-            dot(x, y, 9, mint, true);
+            dot(x, y, 9, ink, true);
         text(n, x - 9, y - 10, 18, 20, 13, white, 600, true);
         if (!printing && !hidden)
-            hit(x - 11, y - 11, 22, 22, BookEntry + seaRow(), n + L"  ·  " + tr(call.name)
+            hit(x - 11, y - 11, 22, 22, BookEntry + chosen.row, entryTitle(chosen.row) + L" · " + n + L" · " + tr(call.name)
                 + (call.passed ? L"  ·  " + tr(L"Passed offshore") : Str{}));
     }
 
-    if (courseEdges && !printing && !hidden && panel == Closed && !mapOpen) {
-        float x = 22, y = H - 150;
-        const Str key = L"@" + directory.all[seaRow()].key;
-        Str label = tr(courseTitle);
-        if (trip)
-            label = entryTitle(selectedSea) + L" · " + label;
-        float w = cueWidth(label, 13) + 86;
-        box(x, y, w, 30, 7, base, .92f, true);
-        seaKeyLine(x + 12, y + 15);
-        keyText(key.c_str(), label, x + 64, y + 2, w - 68, 25, 13, mint, 600, false, 62);
+}
+// Keep controls out of exports. Membership survives panning and timeline changes.
+void voyageList() {
+    if (hidden || printing || mapOpen || panel != Closed || voyages.empty() || !humanVisible() || !seaTravel)
+        return;
+    voyagePage = min(voyagePage, voyagePages() - 1);
+    const int first = voyagePage * voyagePageSize();
+    int rows = voyagesFolded ? 0 : min(voyagePageSize(), int(voyages.size()) - first);
+    const float x = 20, w = 335, h = 38 + 32.f * rows, y = H - 115 - h;
+    box(x, y, w, h, 9, base, .96f, true);
+    hit(x, y, w, h, None);
+    const int count = int(voyages.size());
+    button(VoyageFold, x + 4, y + 4, 91, 29,
+           Str(voyagesFolded ? L"▸ " : L"▾ ") + tr(L"Voyages") + L" " + to_wstring(count), false, 12);
+    button(VoyageTime, x + 96, y + 4, 94, 29, tr(L"Cross-period"), voyageCrossTime, 12, 600,
+           tr(L"Include voyages outside the selected year"), true);
+    button(VoyageClear, x + 191, y + 4, 59, 29, tr(L"Clear trips"), false, 12, 500, tr(L"Remove all voyages"));
+    button(VoyagePicker, x + w - 38, y + 4, 33, 29, L"+", false, 18, 500,
+           tr(L"Sea voyages"), true);
+    if (voyagePages() > 1 && !voyagesFolded) {
+        button(VoyagePrev, x + 252, y + 4, 22, 29, L"‹", false, 18, 600);
+        button(VoyageNext, x + 274, y + 4, 22, 29, L"›", false, 18, 600);
     }
+    for (int k = 0; k < rows; ++k) {
+        const auto& v = voyages[first + k];
+        float topY = y + 36 + k * 32.f;
+        const bool dated = sailingPeriod(v.row);
+        const unsigned ink = dated || voyageCrossTime ? voyageColours[v.colour % std::size(voyageColours)] : muted;
+        line(x + 10, topY, x + w - 10, topY, stroke, 1, .55f);
+        for (int j = 0; j < 3; ++j)
+            line(x + 12 + j * 9, topY + 16, x + 18 + j * 9, topY + 16, ink, 2);
+        Str title = entryTitle(v.row);
+        const Str status = dated ? Str{} : tr(voyageCrossTime ? L"Other date" : L"Hidden");
+        const float tag = status.empty() ? 0 : (chinese ? 46.f : 71.f);
+        const float room = w - 83 - tag;
+        int size = cueWidth(title, 13) <= room ? 13 : 12;
+        Str shown = title;
+        if (cueWidth(shown, size) > room) {
+            while (!shown.empty() && cueWidth(shown, size) > room - 16)
+                shown.pop_back();
+            shown += L"…";
+        }
+        text(shown, x + 45, topY, room, 31, size, ink, 600);
+        if (tag)
+            text(status, x + w - 36 - tag, topY, tag, 31, 11, voyageCrossTime ? gold : muted, 500, true);
+        hit(x + 6, topY, w - 43, 31, BookEntry + v.row, title + L" · " + tr(courseTitle));
+        button(VoyageRemove + v.colour, x + w - 35, topY + 2, 30, 27, L"×", false, 18, 400,
+               tr(L"Remove this voyage only"));
+    }
+}
+
+void paintVoyage() {
+    courseEdges = shownCalls = 0;
+    if (!humanVisible() || !seaTravel || voyages.empty())
+        return;
+    vector<pair<float, float>> used;
+    for (const auto& v : voyages)
+        if (showsVoyage(v.row))
+            paintSeaLegs(v, voyageColours[v.colour % std::size(voyageColours)]);
+    for (const auto& v : voyages)
+        if (showsVoyage(v.row))
+            paintJourneyStops(v, used);
+    voyageList();
 }

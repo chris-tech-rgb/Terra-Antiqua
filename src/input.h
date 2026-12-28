@@ -202,6 +202,8 @@ void accept() {
     invalid = false;
 }
 void action(int id) {
+    if (voyageAction(id))
+        return;
     if (id == TraceTool || id == CutTool) {
         if (id == TraceTool && panel != Trace && bookOpen && traceable(pageState.id)) {
             focusNetwork(pageState.id, false);
@@ -342,8 +344,8 @@ void action(int id) {
         transportSaved = saveTransport();
         return;
     }
-    if (id == RoadSwitch || id == SeaTravelSwitch || id == UndatedSwitch) {
-        auto& option = id == RoadSwitch ? roadDisplay : id == SeaTravelSwitch ? seaTravel : roadReference;
+    if (id == RoadSwitch || id == SeaTravelSwitch) {
+        auto& option = id == RoadSwitch ? roadDisplay : seaTravel;
         option = !option;
         transportSaved = saveTransport();
         return;
@@ -455,7 +457,7 @@ void action(int id) {
         break;
     case MapReset:
         if (state.material == State::Roads) {
-            roadReference = networkReference = singleDateRoads = networkHypotheses = false;
+            networkReference = singleDateRoads = networkHypotheses = false;
             transportSaved = saveTransport();
         }
         state.mapValues[state.material] = State::defaults(state.material);
