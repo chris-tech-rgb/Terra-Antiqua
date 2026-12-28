@@ -33,6 +33,7 @@ void addReading(const Str& key, const Str& text, const Str& title, const Str& ur
 #include "regional_guides.h"
 #include "reading_batch.h"
 #include "key_readings.h"
+#include "regional_index.h"
 void loadReadings() {
     if (!physical)
         return;
@@ -123,7 +124,7 @@ void loadReadings() {
         L"reading-antarctica",
         L"The Antarctic mainland surrounds the South Pole and is encircled by the [[marine-1:Southern Ocean]]. "
         L"An ice sheet covers most of the land. The [[region-748:Transantarctic Mountains]] extend from the "
-        L"[[marine-302:Ross Sea]] to the [[marine-24:Weddell Sea]], separating East and West Antarctica. Where "
+        L"[[marine-302:Ross Sea]] to the [[marine-24:Weddell Sea]], separating East Antarctica and West Antarctica. Where "
         L"the ice flows out over the sea, it can form floating shelves whose fronts lie beyond the coast.",
         L"Australian Antarctic Program / Geology",
         L"https://www.antarctica.gov.au/about-antarctica/geography-and-geology/geology/");

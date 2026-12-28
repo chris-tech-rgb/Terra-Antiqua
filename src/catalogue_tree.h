@@ -36,6 +36,10 @@ enum Facet {
     Isthmuses,
     Estuaries,
     PhysicalRegions,
+    PolarReferences,
+    OceanCurrents,
+    LandGlaciers,
+    Aquifers,
     FacetCount
 };
 static Str branchName(int id) {
@@ -49,13 +53,16 @@ static int branchParent(int id) {
     return id >= Drainage && id <= Structure ? Physical : Root;
 }
 static int parentOfFacet(int k) {
-    if (k >= Gazetteer::KeyRelief && k < Gazetteer::CategoryCount)
+    if (k >= Gazetteer::KeyRelief && k <= Gazetteer::KeyEvidence)
         return MapConcepts;
     switch (k) {
     case WorldRegions:
         return Regional;
+    case PolarReferences:
+    case LandGlaciers:
     case PhysicalRegions:
         return TerrainForms;
+    case Aquifers:
     case 2:
     case 3:
     case Waterfalls:
@@ -67,6 +74,7 @@ static int parentOfFacet(int k) {
     case 4:
     case 5:
     case Reefs:
+    case OceanCurrents:
     case Oceans:
     case Straits:
     case Estuaries:
@@ -95,6 +103,14 @@ static int parentOfFacet(int k) {
     }
 }
 static Str facetName(int k) {
+    if (k == PolarReferences)
+        return tr(L"Poles and parallels");
+    if (k == OceanCurrents)
+        return tr(L"Ocean currents");
+    if (k == Aquifers)
+        return tr(L"Aquifers");
+    if (k == LandGlaciers)
+        return tr(L"Glaciers");
     if (k == PhysicalRegions)
         return tr(L"Physical regions");
     if (k == 2)
@@ -145,9 +161,54 @@ static Str facetName(int k) {
 }
 static int facetOf(const Gazetteer::Entry& e) {
     const auto& id = e.key;
+    if (e.category == Gazetteer::GeographicReference) {
+        using R = Gazetteer::ReferenceType;
+        switch (e.subject) {
+        case R::Region:
+            return PhysicalRegions;
+        case R::Poles:
+            return PolarReferences;
+        case R::Currents:
+            return OceanCurrents;
+        case R::Glaciers:
+            return LandGlaciers;
+        case R::Lakes:
+            return 2;
+        case R::Rivers:
+            return 3;
+        case R::Valleys:
+        case R::Basins:
+            return 8;
+        case R::Aquifers:
+            return Aquifers;
+        case R::Plateaus:
+        case R::Plains:
+            return 7;
+        case R::Peninsulas:
+        case R::Coasts:
+            return 5;
+        case R::Lagoons:
+            return Estuaries;
+        case R::Islands:
+            return 4;
+        case R::Straits:
+            return Straits;
+        case R::Bays:
+            return 1;
+        case R::Waterworks:
+            return 12;
+        case R::Deltas:
+            return Deltas;
+        case R::Mountains:
+            return 6;
+        case R::Deserts:
+            return 9;
+        }
+    }
     // Cross-landform regions have one directory home. Preserve the underlying
     // index and map classes, including the catalogue-only Indian subcontinent.
-    if (id == L"region-725" || id == L"region-736" || id == L"region-706" || id == L"region-319")
+    if (id == L"region-725" || id == L"region-736" || id == L"region-706" || id == L"region-319" ||
+        id == L"region-682" || id == L"region-843" || id == L"region-686")
         return PhysicalRegions;
     if (e.category == 0 &&
         (id == L"marine-0" || id == L"marine-1" || id == L"marine-2" || id == L"marine-3" || id == L"marine-5"))
@@ -261,7 +322,7 @@ int currentBranch() const {
     return k >= 0 ? parentOfFacet(k) : pageState.branch;
 }
 static bool compactDirectoryList(int category) {
-    return (category >= Gazetteer::KeyRelief && category < Gazetteer::CategoryCount) || category == 30 ||
+    return (category >= Gazetteer::KeyRelief && category <= Gazetteer::KeyEvidence) || category == 30 ||
            category == WorldRegions || category == PhysicalRegions || category == Oceans;
 }
 static float listPitch(int category) {

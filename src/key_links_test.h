@@ -102,7 +102,7 @@ void verifyKeyLinks(fs::path root) {
         int subjects = 0;
         for (int n : ui.alphabet) {
             auto& e = directory.all[n];
-            if (e.category < Gazetteer::KeyRelief)
+            if (e.category < Gazetteer::KeyRelief || e.category > Gazetteer::KeyEvidence)
                 continue;
             ++subjects;
             ensure(e.directoryOnly() && !e.shapes && !e.zh.empty() &&
@@ -134,7 +134,8 @@ void verifyKeyLinks(fs::path root) {
                     continue;
                 int n = b.action - UI::BookEntry;
                 auto& e = directory.all[n];
-                if (e.category < Gazetteer::KeyRelief && !e.key.starts_with(L"change-"))
+                if ((e.category < Gazetteer::KeyRelief || e.category > Gazetteer::KeyEvidence) &&
+                    !e.key.starts_with(L"change-"))
                     continue;
                 targets << (zh ? "zh" : "en") << '\t' << token(name) << '\t' << state.material << '\t'
                         << state.year << '\t' << token(e.key) << '\t' << b.x << '\t' << b.y << '\t' << b.w
@@ -379,7 +380,7 @@ void verifyKeyLinks(fs::path root) {
         log << checks << " hit rectangles, " << seen.size() << " destinations" << endl;
         int linked = 0;
         for (auto& record : directory.all)
-            if (record.category >= Gazetteer::KeyRelief) {
+            if (record.category >= Gazetteer::KeyRelief && record.category <= Gazetteer::KeyEvidence) {
                 if (seen.contains(record.key))
                     ++linked;
                 else

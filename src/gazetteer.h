@@ -10,11 +10,17 @@ struct Gazetteer {
         KeyCover,
         KeyStructure,
         KeyEvidence,
+        GeographicReference,
         CategoryCount
+    };
+    enum class ReferenceType {
+        Region, Poles, Currents, Glaciers, Lakes, Rivers, Valleys, Plains, Coasts, Lagoons, Islands,
+        Straits, Bays, Waterworks, Peninsulas, Deltas, Mountains, Basins, Deserts, Aquifers, Plateaus
     };
     struct Entry {
         Str key, en, zh, region, aliases, source, words;
         int category = 0;
+        ReferenceType subject = ReferenceType::Region;
         double x = 0, y = 0;
         int sourceRow = -1;
         vector<int> testimony, works, related;
@@ -252,7 +258,8 @@ struct Gazetteer {
                                          L"Climate measures",
                                          L"Land cover and biomes",
                                          L"Plate boundary types",
-                                         L"Evidence and symbols"};
+                                         L"Evidence and symbols",
+                                         L"Geographic references"};
         static_assert(sizeof(group) / sizeof(group[0]) == CategoryCount);
         return tr(group[clamp(k, 0, CategoryCount - 1)]);
     }
@@ -348,6 +355,14 @@ struct Gazetteer {
             if (e.key == L"region-689" && e.en == L"Indo-Gangetic Plain" && e.aliases == L"GANGES PLAIN")
                 e.aliases.clear();
             e.source = a[8];
+            // Homonymous streams. The indexed Yi lies in the eastern drainage,
+            // not in the Luo catchment. Do not keep a wrong title as an alias.
+            if (e.key == L"river-1071" && e.en == L"Yi" && e.x > 118 && e.x < 119 &&
+                e.y > 35 && e.y < 36) {
+                auto corrected = translatedKey(L"Yi River / eastern drainage");
+                if (!corrected.empty())
+                    e.zh = corrected;
+            }
             add(std::move(e));
         };
         use(L"objects", 9, loadObject);
@@ -378,6 +393,7 @@ struct Gazetteer {
                 e.south = min(e.south, p.s * 1e-6);
                 e.north = max(e.north, p.n * 1e-6);
             }
+            checkLakeRegions();
             use(L"objects-labels", 1, [&](auto& a) { labels.push_back(find(a[0])); });
         }
         use(L"lake-suggestions", 5, [&](auto& a) {
@@ -467,8 +483,10 @@ struct Gazetteer {
             }
         });
         loadOcean();
+        loadRegionalIndex(true);
         loadReadings();
         loadKeyReadings();
+        loadRegionalIndex(false);
         use(L"index-names", 6, [&](auto& a) {
             int i = find(a[0]);
             ensure(i >= 0 && hasHan(a[3]) && !a[4].empty() &&
@@ -525,18 +543,7 @@ struct Gazetteer {
             if (a[1] == L"junction" || a[1] == L"lake-contact" || a[1] == L"headwaters")
                 contacts[{min(i, j), max(i, j)}] = a[1];
         });
-        use(L"article-links", 3, [&](auto& a) {
-            int i = find(a[0]), j = find(a[2]);
-            if (i < 0 || j < 0 || i == j || a[1].empty())
-                return;
-            auto& rules = links[i];
-            auto prev = find_if(rules.begin(), rules.end(), [&](auto& r) { return r.first == a[1]; });
-            if (prev == rules.end())
-                rules.push_back({a[1], j});
-            else if (prev->second != j)
-                prev->second = -1; // no arbitrary choice between homonyms
-            connect(i, j);
-        });
+        use(L"article-links", 3, [&](auto& a) { linkPhrase(a[0], a[1], a[2]); });
         for (int i = 0; i < int(all.size()); ++i) {
             auto scan = [&](const Str& text) {
                 size_t pos = 0;

@@ -146,7 +146,16 @@ void verifyWorldIndex(fs::path root) {
         click(UI::BookParent);
         click(UI::BookCategory + UI::Estuaries, L"estuaries");
         checkCase(ui.bookRows.size() >= 6, "Estuaries and coastal lagoon entries");
-        click(UI::BookEntry + directory.find(L"marine-203"), L"estuary");
+        const int estuary = directory.find(L"marine-203");
+        ensure(contains(ui.bookRows, estuary), "Estuary missing from the folder");
+        // The localized sort can put this item below the fold.
+        while (!visible(UI::BookEntry + estuary) && ui.pageState.scroll < ui.bookMax) {
+            float prior = ui.pageState.scroll;
+            ui.wheel(int((ui.bookX() + 40) * ui.scale), int((ui.panelY + 280) * ui.scale), -1.);
+            capture();
+            ensure(ui.pageState.scroll > prior, "Estuary list did not scroll");
+        }
+        click(UI::BookEntry + estuary, L"estuary");
         click(UI::BookEntry + directory.find(L"river-23"));
         ensure(ui.pageState.id == directory.find(L"river-23"), "Distinct downstream and upstream records");
         click(UI::BookBack);
@@ -194,6 +203,9 @@ void verifyWorldIndex(fs::path root) {
         auto catalogueOnly = mainlands;
         catalogueOnly.insert(catalogueOnly.end(), worlds.begin(), worlds.end());
         catalogueOnly.push_back(directory.find(L"region-725"));
+        for (int i : ui.alphabet)
+            if (directory.all[i].category == Gazetteer::GeographicReference)
+                catalogueOnly.push_back(i);
         for (int i : catalogueOnly)
             ensure(i >= 0 && directory.all[i].directoryOnly(), "Catalogue-only physical regions");
         for (double distance : {NearDistance, 76000., 320000., 3600000., 15000000.}) {

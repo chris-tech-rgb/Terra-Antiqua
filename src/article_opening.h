@@ -30,6 +30,30 @@ Str referenceContact(int row) {
     }
     return {};
 }
+// The structured location field is a reference to the conventional
+// world guide. It is not a membership list on that guide, a boundary
+// or an invitation to link every occurrence of the same string elsewhere.
+Str openingRegion(const Gazetteer::Entry& e) {
+    static const map<Str, Str> guides = {{L"Africa", L"world-africa"},
+                                         {L"Asia", L"world-asia"},
+                                         {L"Europe", L"world-europe"},
+                                         {L"Oceania", L"world-oceania"},
+                                         {L"Antarctica", L"world-antarctica"},
+                                         {L"North America", L"world-north-america"},
+                                         {L"South America", L"world-south-america"},
+                                         {L"Eurasia", L"reading-eurasia"},
+                                         {L"Bonaire", L"feature-bonaire"},
+                                         {L"Kerguelen Islands", L"region-1029"},
+                                         {L"Arctic region", L"phys-arctic"}};
+    Str value = tr(Gazetteer::bi(e.region));
+    if (!chinese && e.region == L"Kerguelen Islands")
+        value = L"the " + value;
+    if (!chinese && e.region == L"Arctic region")
+        value = L"the " + value;
+    auto guide = guides.find(e.region.substr(0, e.region.find(L'|')));
+    int id = guide == guides.end() ? -1 : directory.find(guide->second);
+    return id >= 0 && id != pageState.id ? internal(id, value) : value;
+}
 Str geographicOpening(int row) {
     const auto& e = directory.all[row];
     const Str position = coordinate(e.x, e.y);
@@ -69,7 +93,7 @@ Str geographicOpening(int row) {
         return a;
     };
     if (e.category == 2 && e.lakeArea > 0) {
-        auto where = tr(Gazetteer::bi(e.region));
+        auto where = openingRegion(e);
         Str start = readingPhrase(
             e.waterKind == 2   ? L"The water body near {0} in {1} is classified as a reservoir in HydroLAKES."
             : e.waterKind == 3 ? L"This lake in {1}, near {0}, has a regulated water level today."
@@ -269,7 +293,7 @@ Str geographicOpening(int row) {
     };
     auto loc = position;
     if (!e.region.empty() && e.category >= 4 && e.category <= 9)
-        loc += L" (" + tr(Gazetteer::bi(e.region)) + L")";
+        loc += L" (" + openingRegion(e) + L")";
     auto opening = readingPhrase(phrase(), {loc});
     if (e.category == 2)
         opening = join(opening, referenceContact(row));

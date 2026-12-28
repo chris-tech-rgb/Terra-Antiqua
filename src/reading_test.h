@@ -286,6 +286,52 @@ void verifyReadings(fs::path root) {
                        L"South Asian subcontinent · " + alias,
                    "Subcontinent alias pairing");
 
+        // Follow real body hit areas from old articles into the new pages.
+        // Verify both link directions without relying on title-only search.
+        int references = 0;
+        for (int i : ui.alphabet) {
+            const auto& entry = directory.all[i];
+            if (entry.category != Gazetteer::GeographicReference)
+                continue;
+            ++references;
+            ensure(entry.directoryOnly() && !entry.shapes && directory.readings.contains(i) &&
+                       !directory.readings.at(i).references.empty() && !entry.related.empty(),
+                   "A reference lacks evidence or escaped onto the map");
+            if (entry.subject == Gazetteer::ReferenceType::Region)
+                ensure(count(regionList.begin(), regionList.end(), i) == 1, "Missing physical region");
+        }
+        log << "New directory references " << references << endl;
+        expect(references > 0, "Regional pages are sourced, connected and catalogue-only");
+        lookup(directory.find(L"river-113"), L"Yenisei");
+        lookup(directory.find(L"feature-nz"), L"New Zealand");
+        lookup(directory.find(L"feature-fossa-traiana"), L"Fiumicino channel");
+        lookup(directory.find(L"phys-altai-sayan"), directory.all[directory.find(L"phys-altai-sayan")].zh);
+        window(1366, 768, 1);
+        for (auto [article, target] :
+             {pair{L"region-713", L"phys-central-asia"}, pair{L"region-736", L"region-691"},
+              pair{L"lake-474", L"region-736"}, pair{L"reading-antarctica", L"phys-east-antarctica"},
+              pair{L"marine-53", L"feature-pine-island"}, pair{L"marine-212", L"feature-tiran-strait"},
+              pair{L"marine-212", L"feature-tiran-island"}, pair{L"region-672", L"feature-shigar-valley"},
+              pair{L"site-syr-darya-delta", L"feature-janadarya"},
+              pair{L"marine-294", L"feature-gulf-stream"}}) {
+            int from = directory.find(article), to = directory.find(target);
+            ensure(from >= 0 && to >= 0, "Unknown geographic reference");
+            ui.bookArticle(from);
+            ui.pageState.scroll = 0;
+            render(Str(L"link-") + article);
+            click(UI::BookEntry + to, Str(L"linked-") + target);
+            ensure(ui.pageState.id == to && stable() && state.year == 2, "Wrong linked article");
+            click(UI::BookBack);
+            ensure(ui.pageState.id == from && ui.pageState.scroll == 0, "Did not recover old reading");
+            click(UI::BookForward);
+            ensure(ui.pageState.id == to && stable(), "Did not restore the new article");
+            if (Str(article) == L"region-713" || Str(article) == L"region-736") {
+                click(UI::BookEntry + from);
+                ensure(ui.pageState.id == from && stable(), "Expected a real link in the reverse direction");
+            }
+        }
+        expect(true, "Physical geography links, homonyms, history, source study and return");
+        ui.bookAction(UI::BookAll);
         lookup(plain, L"Indo-Gangetic Plain");
         expect(state.year == 2 && stable(), "Bilingual title and alias search left the map unchanged");
     }

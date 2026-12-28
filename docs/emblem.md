@@ -19,4 +19,4 @@ python tools/project_emblem.py ne_10m_land.zip
 python tools/emblem_master.py ne_10m_land.zip build/mark 4096 8192 16384
 ```
 
-The master preserves the full projected coastline paths. The three desktop levels use successively simplified paths and island cutoffs. Supersampling and a minimum stroke width keep small sizes readable. A high-resolution print does not add geographic accuracy beyond the source scale.
+The master preserves the full projected coastline paths. The projection includes three levels of detail. Windows frames smaller than 36 pixels use the 36-pixel toolbar design, including its coast geometry, relative rim width, stroke weights and land tint. The renderer samples each frame directly. Larger frames follow the toolbar at that same physical size. Supersampling and a minimum stroke width keep small sizes readable. A high-resolution print does not add geographic accuracy beyond the source scale.

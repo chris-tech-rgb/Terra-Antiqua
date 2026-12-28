@@ -1,0 +1,174 @@
+// Included by Gazetteer. Curated phrases are scoped to ONE article. Matching
+// a name in an audit never changes a link without a reviewed destination.
+void linkPhrase(const Str& article, const Str& phrase, const Str& target) {
+    int i = find(article), j = find(target);
+    if (i < 0 || j < 0 || i == j || phrase.empty())
+        return;
+    auto& rules = links[i];
+    auto prev = find_if(rules.begin(), rules.end(), [&](auto& r) { return r.first == phrase; });
+    if (prev == rules.end())
+        rules.push_back({phrase, j});
+    else if (prev->second != j)
+        prev->second = -1; // never choose between competing homonyms
+    connect(i, j);
+}
+
+// Test the existing indexed rings, including holes. A bounding box is
+// only a rejection test. Do not attach a lake to the nearest island.
+bool containsAnchor(const Part& p, double x, double y) const {
+    if (p.kind != 2 || x < p.w || x > p.e || y < p.s || y > p.n)
+        return false;
+    bool inside = false, prior = false;
+    XY first{}, last{};
+    auto edge = [&](XY v) {
+        if ((last.y > y) != (v.y > y) &&
+            x < last.x + (double(v.x) - last.x) * (y - last.y) / (double(v.y) - last.y))
+            inside = !inside;
+        last = v;
+    };
+    for (unsigned i = 0; i < p.count; ++i) {
+        XY v = points[p.first + i];
+        if (v.x == INT_MIN) {
+            if (prior)
+                edge(first);
+            prior = false;
+        } else if (prior) {
+            edge(v);
+        } else {
+            first = last = v;
+            prior = true;
+        }
+    }
+    if (prior)
+        edge(first);
+    return inside;
+}
+
+// Some HydroLAKES area tags follow source-group assignments, putting
+// even Baikal in Europe. Audit only that import, without modifying source
+// files. Island evidence takes precedence. For ambiguous interior sites
+// retain the shared landmass rather than drawing a Europe/Asia boundary.
+void checkLakeRegions() {
+    int ural = find(L"region-714");
+    if (ural < 0 || all[ural].en != L"Ural Mountains" || !all[ural].shapes || offsets.empty())
+        return;
+    const auto& range = all[ural];
+    for (auto& e : all) {
+        if (e.category != 2 || (e.source != L"HL" && e.source != L"NE-L+HL") ||
+            (e.region != L"Europe" && e.region != L"Oceania"))
+            continue;
+        if (e.key == L"hydro-9826" && abs(e.x + 68.2723283) < .00001 && abs(e.y - 12.0667740) < .00001) {
+            e.region = L"Bonaire";
+            continue;
+        }
+        int cell = clamp(int(90 - e.y), 0, 179) * 360 + clamp(int(e.x + 180), 0, 359);
+        Str island;
+        bool inPlain = false;
+        for (unsigned j = offsets[cell]; j < offsets[cell + 1]; ++j) {
+            auto& p = parts[refs[j]];
+            auto& f = all[p.row];
+            if ((f.category != 4 && f.key != L"region-643" && f.key != L"region-658") ||
+                !containsAnchor(p, e.x * 1e6, e.y * 1e6))
+                continue;
+            if (f.category != 4)
+                inPlain = true;
+            else if (f.key == L"region-1029")
+                island = f.en;
+            else if (f.region == L"Europe" || f.region == L"Asia")
+                island = f.region;
+        }
+        if (e.region == L"Oceania") {
+            if (island == L"Kerguelen Islands")
+                e.region = island;
+            continue;
+        }
+        if (e.y < 42 || e.y > 82 || !e.shapes)
+            continue;
+        if (!island.empty()) {
+            e.region = island;
+        } else if (inPlain || (e.y < 70 && ((e.west > range.east) || e.east < -165))) {
+            e.region = L"Asia";
+        } else if (e.east >= range.west || e.east < -165) {
+            e.region = e.y >= 70 ? L"Arctic region" : L"Eurasia";
+        }
+    }
+}
+
+void loadRegionalIndex(bool registerOnly) {
+    if (!physical)
+        return;
+    using Kind = ReferenceType;
+    struct Page {
+        const wchar_t *id, *title;
+        Kind subject;
+        const wchar_t *aliases, *text, *source, *url;
+    };
+    static constexpr Page pages[] = {
+#include "regional_pages.inc"
+    };
+    // Register every new subject first. Keep the original map IDs, layers,
+    // and source positions on existing subjects. Never fabricate an anchor.
+    if (registerOnly) {
+        for (const auto& p : pages) {
+            int i = find(p.id);
+            const Str id = p.id;
+            if (i < 0) {
+                if (!id.starts_with(L"phys-") && !id.starts_with(L"feature-"))
+                    continue;
+                Entry e;
+                e.category = GeographicReference;
+                e.subject = p.subject;
+                e.key = id;
+                e.en = p.title;
+                e.zh = translatedKey(p.title);
+                i = add(std::move(e));
+            }
+            auto& entry = all[i];
+            auto append = [&](const Str& word) {
+                const Str norm = fold(word);
+                if (norm.empty() || entry.words.find(L"|" + norm + L"|") != Str::npos)
+                    return;
+                if (!entry.aliases.empty())
+                    entry.aliases += L"|";
+                entry.aliases += word;
+                entry.words += norm + L"|";
+            };
+            for (const Str& aliases : {Str(p.aliases), translatedKey(L"Other names / " + id)}) {
+                wistringstream in(aliases);
+                Str name;
+                while (getline(in, name, L'|'))
+                    append(name);
+            }
+            Str revised = translatedKey(L"Display name / " + id);
+            if (!revised.empty()) {
+                entry.zh = revised;
+                entry.words += fold(revised) + L"|";
+            }
+        }
+        return;
+    }
+    for (const auto& p : pages)
+        addReading(p.id, p.text, p.source, p.url);
+    addReading(L"feature-chad-basin", L"", L"NASA / Lake Chad and its tributaries",
+               L"https://science.nasa.gov/earth/earth-observatory/lake-chads-water-wetlands-and-dunes-154407/");
+    addReading(L"feature-south-pole", L"", L"NSF / Interior ice sheet",
+               L"https://www.nsf.gov/od/opp/ail/amundson-scott-south-pole-station");
+    addReading(L"feature-gulf-stream", L"", L"NASA / The Gulf Stream",
+               L"https://science.nasa.gov/earth/earth-observatory/the-gulf-stream-5432/");
+    addReading(L"phys-west-antarctica", L"", L"Australian Antarctic Program / Antarctic geology",
+               L"https://www.antarctica.gov.au/about-antarctica/geography-and-geology/geology/");
+    addReading(L"lake-474", L"", L"NASA / Lake Baikal and its outlet",
+               L"https://science.nasa.gov/earth/earth-observatory/melting-ice-on-lake-baikal-83646/");
+    struct Mention {
+        const wchar_t *article, *target, *name;
+    };
+    static constexpr Mention phrases[] = {
+#include "regional_mentions.inc"
+    };
+    for (const auto& [article, target, name] : phrases) {
+        linkPhrase(article, name, target);
+        const auto label = translatedKey(Str(L"Mention / ") + article + L" / " + name);
+        if (!label.empty() && label != name)
+            linkPhrase(article, label, target);
+    }
+}

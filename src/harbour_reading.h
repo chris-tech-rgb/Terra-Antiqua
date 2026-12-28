@@ -75,7 +75,7 @@ void harbourReadings() {
                L"The wharf at Seal House stood on the north bank of the [[river-302:Thames]] in London.", L"",
                L"");
     addReading(L"port-portus",
-               L"The hexagonal basin at Portus lay in the [[river-443:Tiber]] delta, inland from the "
+               L"The hexagonal basin at Portus lay in the [[feature-tiber-delta:Tiber delta]], inland from the "
                L"outer harbour on the [[marine-61:Tyrrhenian Sea]].",
                L"", L"");
 }

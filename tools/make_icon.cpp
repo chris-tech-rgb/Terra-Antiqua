@@ -33,7 +33,7 @@ int main(int argc, char** argv) {
         offset += bytes;
     }
     for (int n : emblem::sizes) {
-        auto pixels = emblem::render(n);
+        auto pixels = emblem::render(n, false, true);
         dword(40);
         dword(n);
         dword(2 * n);

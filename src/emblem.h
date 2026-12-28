@@ -16,17 +16,21 @@ struct Tint {
 inline Tint mix(Tint a, Tint b, double k) {
     return {a.r + (b.r - a.r) * k, a.g + (b.g - a.g) * k, a.b + (b.b - a.b) * k};
 }
-inline std::vector<std::uint32_t> render(int side, bool premultiply = false) {
+inline std::vector<std::uint32_t> render(int side, bool premultiply = false, bool shell = false) {
+    // Keep the live toolbar pixel-identical. Even a 16 px shell icon uses
+    // the 36 px toolbar's coast geometry, colour, rim and stroke ratios.
+    // Rasterize at the requested resolution rather than resampling a bitmap.
+    const int style = shell ? std::max(36, side) : side;
     const int ss = side < 64 ? 16 : 6;
     const int w = side * ss;
     const double pitch = 2. / w;
-    const double outer = 1 - std::max(.024, 1.65 / side);
+    const double outer = 1 - std::max(.024, 1.65 / style);
     const bool twin = side >= 64;
     const double inset = outer - .040;
-    const double edge = std::max(.0045, .68 / side);
+    const double edge = std::max(.0045, .68 / style);
     const bool fine = side >= 96;
-    const auto* points = fine ? atlas : side > 28 ? badge : tiny;
-    const auto count = fine ? std::size(atlas) : side > 28 ? std::size(badge) : std::size(tiny);
+    const auto* points = fine ? atlas : style > 28 ? badge : tiny;
+    const auto count = fine ? std::size(atlas) : style > 28 ? std::size(badge) : std::size(tiny);
     std::vector<std::vector<int>> cuts(w);
     std::vector<unsigned char> gilded(w * w);
     // Bin intersections by row and rasterize a narrow round stroke. Breaks
@@ -87,7 +91,7 @@ inline std::vector<std::uint32_t> render(int side, bool premultiply = false) {
                 c = mix(c, gold, .86);
             else if (r < (twin ? inset - .005 : outer - .006)) {
                 if (ground) {
-                    Tint light = side < 32 ? Tint{163, 204, 180} : Tint{89, 158, 151};
+                    Tint light = style < 32 ? Tint{163, 204, 180} : Tint{89, 158, 151};
                     c = mix({25, 76, 82}, light, shine);
                 }
                 if (side >= 56) {

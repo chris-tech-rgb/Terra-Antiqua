@@ -92,7 +92,7 @@ void readingBatch() {
         L"Linares Matás and Lim / Aoukar Depression and Tagant escarpment, p. 67",
         L"https://ora.ox.ac.uk/objects/uuid%3A8b4b950f-6315-45b8-8805-8e9b8734f0e6/files/dh989r406d#page=67");
     addReading(L"region-631",
-               L"The Kyzyl Kum is a sandy desert in central [[world-asia:Asia]]. Mineral grains in the "
+               L"The Kyzyl Kum is a sandy desert in [[phys-central-asia:Central Asia]]. Mineral grains in the "
                L"sand trace much of it back to the southwestern [[region-713:Tian Shan]]. The "
                L"[[river-170:Syr Darya]] and its tributaries carried sediment out of the mountains before "
                L"the wind redistributed it.",

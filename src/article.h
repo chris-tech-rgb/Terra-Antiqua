@@ -4,7 +4,7 @@ struct BookRun {
 };
 float articleTop = 0;
 // Read the exact post-localization paragraph stream in the offline catalogue check.
-function<void(const Str&, const vector<BookRun>&, int, int)> inspectParagraph;
+function<void(const Str&, const vector<BookRun>&, int, int, bool)> inspectParagraph;
 Str internal(int id, const Str& label) const {
     return L"[[" + directory.all[id].key + L":" + label + L"]]";
 }
@@ -62,7 +62,7 @@ void articleParagraph(const Str& raw, unsigned colour = 0xdce7eb, int size = 14,
             plain += raw[i++];
     }
     if (inspectParagraph) {
-        inspectParagraph(plain, spans, size, weight);
+        inspectParagraph(plain, spans, size, weight, prose);
         return;
     }
     ComPtr<IDWriteTextLayout> layout;

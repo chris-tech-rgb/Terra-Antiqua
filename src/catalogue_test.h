@@ -204,11 +204,37 @@ void verifyCatalogue(fs::path root) {
         };
         ofstream audit(root / (zh ? L"targets-zh.tsv" : L"targets-en.tsv"));
         audit << "id\tparagraphs\tlinks\ttargets\tunlinked_relations\n";
+        ofstream paragraphsFile(root / (zh ? L"paragraphs-zh.tsv" : L"paragraphs-en.tsv"));
+        ofstream spansFile(root / (zh ? L"links-zh.tsv" : L"links-en.tsv"));
+        ofstream namesFile(root / (zh ? L"names-zh.tsv" : L"names-en.tsv"));
+        paragraphsFile << "id\tparagraph\tprose\tsize\tweight\ttext\n";
+        spansFile << "id\tparagraph\tstart_utf16\tlength_utf16\ttarget\tlabel\n";
+        namesFile << "id\tcategory\ttitle\tenglish\tlocal\taliases\tindex_names\tattested_forms\n";
         for (int i : ui.alphabet) {
+            auto& e = directory.all[i];
+            Str indexNames, forms;
+            auto join = [](Str& dest, const Str& value) {
+                if (!value.empty())
+                    dest += (dest.empty() ? L"" : L"|") + value;
+            };
+            for (auto j : e.indexNames) {
+                join(indexNames, directory.indexNames[j][2]);
+                join(indexNames, directory.indexNames[j][3]);
+            }
+            for (auto j : e.testimony) {
+                join(forms, directory.names[j][1]);
+                join(forms, directory.names[j][2]);
+            }
+            namesFile << asKey(i) << '\t' << e.category << '\t' << utfLine(ui.entryTitle(i)) << '\t'
+                      << utfLine(e.en) << '\t' << utfLine(e.zh) << '\t' << utfLine(e.aliases) << '\t'
+                      << utfLine(indexNames) << '\t' << utfLine(forms) << '\n';
             vector<int> clicked;
             auto prior = paragraphs, priorLinks = countLinks;
-            ui.inspectParagraph = [&](const Str& s, const vector<UI::BookRun>& spans, int size, int weight) {
+            ui.inspectParagraph = [&](const Str& s, const vector<UI::BookRun>& spans, int size, int weight,
+                                      bool prose) {
                 ++paragraphs;
+                paragraphsFile << asKey(i) << '\t' << paragraphs - prior << '\t' << prose << '\t' << size
+                               << '\t' << weight << '\t' << utfLine(s) << '\n';
                 if (paragraphs == prior + 1)
                     leads << asKey(i) << "\t" << directory.all[i].category << "\t" << utfLine(s) << "\t";
                 if (paragraphs == prior + 2)
@@ -225,6 +251,9 @@ void verifyCatalogue(fs::path root) {
                                span.length && span.start + span.length <= s.size(),
                            "Invalid, self or overlapping link");
                     end = span.start + span.length;
+                    spansFile << asKey(i) << '\t' << paragraphs - prior << '\t' << span.start << '\t'
+                              << span.length << '\t' << asKey(id) << '\t'
+                              << utfLine(s.substr(span.start, span.length)) << '\n';
                     ++countLinks;
                     if (find(clicked.begin(), clicked.end(), id) == clicked.end())
                         clicked.push_back(id);
