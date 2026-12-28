@@ -2,6 +2,8 @@
 
 In **Maps → Human geography → Roads**, choose **Compare** in the compact map key. The directory lists 17 comparison pages and one gateway to the wider road inventory. **By name** opens the separate road-name index. **Sea voyages** opens a separate list of [reported voyages](sea-records.md). Selecting a page preserves the view and date. Use its view buttons to frame the geometry or change the year.
 
+For the Eastern Desert comparison, see [the water stations and three connecting road groups](nile-journeys.md#where-the-mapped-records-join). The study explains why the endpoint test changes between 99, 100 and 101 CE.
+
 ## Scope
 
 The [Itiner-e static release](https://zenodo.org/records/17122148) supplies the same 14,767 land records as the previous build. No source polylines have been added, moved or joined. Two temporary ferry links are excluded. The [methods paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12592351/) and [local processing notes](road-network-source.md) explain the uneven evidence. A numbered period is an inclusive source interval. A repair or milestone date need not be a construction date.

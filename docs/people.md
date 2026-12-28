@@ -50,6 +50,10 @@ The 26 references in three groups have 21 distinct mapped places. **Life and stu
 
 [Pliny the Younger, Letters 6.16](https://dcc.dickinson.edu/pliny-letters/6-16) describes his uncle's departure from Misenum during the eruption of Vesuvius in 79 CE. His nephew remained at Misenum. The [ship's possible passage](https://dcc.dickinson.edu/images/sketch-bay-naples-79ad-showing-approximate-route-taken-pliny-elder) across the Bay of Naples to Stabiae is schematic. The bay marker represents a general area. A fourth record describes the shore without inventing a position for the final landing.
 
+## Research for review
+
+[Strabo in Egypt](nile-journeys.md) covers eight first-person place reports, alternative dates for the Nile journey and the original site of Philae. It is a candidate for review. The desktop catalogue still contains the three people above.
+
 ## Sources and limits
 
 Road traces reuse selected geometry from [Itiner-e, de Soto et al.](https://doi.org/10.5281/zenodo.17122148) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The atlas selects, reverses and clips segments for comparison. At the water transfer the clips use projections onto the mapped road. The offshore sketches use the named places and coastlines as constraints. All inferred lines are editorial. They imply neither a surveyed itinerary nor proof that a particular road was in use in the selected year.
