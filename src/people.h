@@ -8,6 +8,7 @@ struct PersonStop {
     Str url, activity;
     int trip = 0;
     Str passageUrl;
+    pair<Str, Str> parallel; // Optional second account of the same stop.
 };
 struct Trip {
     Str label, date, summary, citation;
@@ -20,10 +21,10 @@ struct Trip {
 struct PersonRecord {
     int row;
     vector<PersonStop> stops;
-    enum Account { Satire, Acts, Pliny, Geography } account = Satire;
+    enum Account { Satire, Acts, Pliny, Geography, Correspondence } account = Satire;
     vector<Trip> trips;
     int primary = 0;
-    bool usesRoads() const { return account == Satire || account == Acts; }
+    bool usesRoads() const { return account == Satire || account == Acts || account == Correspondence; }
     bool horace() const { return account == Satire; }
     int number(int k) const { return k - trips[stops[k].trip].start + 1; }
 };
@@ -335,6 +336,7 @@ void loadPeople() {
     #include "pliny_travels.inc"
     #include "passage_travels.inc"
     #include "strabo_travels.inc"
+    #include "cicero_travels.inc"
     for (auto& record : people) {
         ensure(!record.trips.empty() && record.primary < int(record.trips.size()), "Missing trip");
         for (auto& t : record.trips)

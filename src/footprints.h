@@ -11,7 +11,7 @@ struct Footprint {
 vector<Footprint> footprints;
 bool showPeople = false, peopleFolded = false, peopleCrossTime = true;
 int footprintCount = 0;
-static constexpr unsigned personColours[] = {0x64efff, 0xff96cf, 0xb7f579, 0xbfadff};
+static constexpr unsigned personColours[] = {0x64efff, 0xff96cf, 0xb7f579, 0xbfadff, 0xff858a};
 bool showPersonRoutes = true;
 int personIndex(int row) const {
     for (int i = 0; i < int(directory.people.size()); ++i)
@@ -318,7 +318,68 @@ void drawPersonMark(const PersonMark& mark, bool large) {
     if (large)
         text(mark.visits > 1 ? L"×" + to_wstring(mark.visits) : to_wstring(directory.people[mark.person].number(mark.index)), x - 12, y - 12, 24, 24, 12, p.kind ? white : rim, 600, true);
 }
+// Readable even when a voyage spans the whole Mediterranean and the
+// surviving stretches are too short for a chevron. Never promote a nearby
+// stop to first or last when the actual endpoint has no location.
+int endpointLabels = 0;
+void labelJourneyEnds(const vector<pair<float, float>>& used) {
+    if (personMarks.empty() || printing || (inMotion() && drag))
+        return;
+    int n = personMarks.front().person, t = chosenTrip(n);
+    const auto& rec = directory.people[n];
+    using Account = Gazetteer::PersonRecord;
+    if (t < 0 || rec.account == Account::Geography || (rec.horace() && t != rec.primary) ||
+        (rec.account == Account::Acts && t == 0) ||
+        count_if(footprints.begin(), footprints.end(), [&](auto& f) { return visiblePerson(f); }) != 1)
+        return;
+    const auto& trip = rec.trips[t];
+    if (trip.end <= trip.start + 1) return;
+    int first = rec.stops[trip.start].row, last = rec.stops[trip.end - 1].row;
+    float lastX = 0, lastY = 0, lastWidth = 0;
+    for (const auto& m : personMarks) {
+        const auto& p = markStop(m);
+        if (p.row != first && p.row != last) continue;
+        Str tag = tr(first == last ? L"Round trip" : p.row == first
+                     ? (p.kind ? L"First mention" : L"First stop")
+                     : (p.kind ? L"Last mention" : L"Last stop"));
+        float titleW = cueWidth(tag), w = titleW + 23 + cueWidth(tr(p.name));
+        float right = bookOpen ? bookX() - 112.f : W - 115.f;
+        // Put the tags outside clusters. They carry no new hit area.
+        for (int i = 0; i < 18; ++i) {
+            float x = m.x - w * .5f;
+            if (i % 6 >= 2) x = i % 6 < 4 ? m.x - w + 7 : m.x - 7;
+            const float reach = 15.f + (i / 6) * 11.f;
+            float y = i % 2 ? m.y + reach : m.y - 23 - reach;
+            if (x < 12 || x + w >= right || y < 81 || y + 23 > H - 102 ||
+                (lastWidth && x < lastX + lastWidth + 4 && x + w > lastX - 4 && abs(y - lastY) < 27))
+                continue;
+            auto covers = [&](float u, float v) {
+                return u >= x - 10 && u <= x + w + 10 && v >= y - 10 && v <= y + 33;
+            };
+            auto onStem = [&](float u, float v) {
+                float distance = (i % 2 ? 1.f : -1.f) * (v - m.y);
+                return abs(u - m.x) < 6 && distance > 5 && distance < reach;
+            };
+            if (any_of(used.begin(), used.end(), [&](auto a) {
+                    return covers(a.first, a.second) || onStem(a.first, a.second);
+                }) || any_of(visibleBearings.begin(), visibleBearings.end(), [&](auto& a) {
+                    return covers(a.x, a.y) || onStem(a.x, a.y);
+                }))
+                continue;
+            line(m.x, m.y, m.x, y < m.y ? y + 23 : y, m.colour, 1.3f);
+            box(x, y, w, 23, 6, 0x091d2d, .96f, true);
+            text(tag, x + 7, y, titleW, 23, 12, m.colour, 600);
+            text(tr(p.name), x + titleW + 15, y, w - titleW - 20, 23, 12, white, 600);
+            lastX = x;
+            lastY = y;
+            lastWidth = w;
+            ++endpointLabels;
+            break;
+        }
+    }
+}
 void paintFootprints() {
+    endpointLabels = 0;
     footprintCount = 0;
     enlarged = -1;
     personMarks.clear();
@@ -396,6 +457,8 @@ void paintFootprints() {
             }
         }
     }
+    paintBearings(used);
+    labelJourneyEnds(used);
     for (const auto& m : personMarks) {
         drawPersonMark(m, printing);
         if (!printing) {
@@ -427,7 +490,20 @@ void hoverPerson() {
     const Str title = entryTitle(record.row) + L"  ·  " + tr(stop.name);
     const Str kind = tr(stop.kind == 0 ? L"Place in the account" :
                         stop.kind == 1 ? L"Approximate place" : L"Inferred stop");
-    const Str note = tr(record.trips[stop.trip].label) + L"  ·  " + tr(stop.activity) +
+    // This is text order even where geography or a return leg is uncertain.
+    const auto& section = record.trips[stop.trip];
+    Str neighbours;
+    if (section.end > section.start + 1 && mark.visits == 1) {
+        auto label = [&](int i) {
+            return to_wstring(record.number(i)) + L" " + tr(record.stops[i].name);
+        };
+        neighbours = tr(L"Order in the account") + L"  ·  ";
+        if (mark.index > section.start) neighbours += label(mark.index - 1) + L" → ";
+        neighbours += label(mark.index);
+        if (mark.index + 1 < section.end) neighbours += L" → " + label(mark.index + 1);
+        neighbours += L"\n";
+    }
+    const Str note = neighbours + tr(section.label) + L"  ·  " + tr(stop.activity) +
         (mark.visits > 1 ? L"\n" + tr(L"Click for all visits") + L"  ×" + to_wstring(mark.visits) : Str{});
     const float right = bookOpen ? bookX() - 9.f : W - 9.f;
     const float w = min(302.f, right - 10.f);
@@ -557,7 +633,7 @@ void personKey() {
             keyNote(key.c_str(), tr(printing ? L"Numbers restart on each journey. × counts mentions."
                                             : L"A white dot marks repeated mentions. Numbers restart with each journey."), muted, 13);
             if (showPersonRoutes && routesInComparison())
-                keyNote(key.c_str(), tr(L"The dashes trace possible routes. Gaps indicate uncertain paths."), muted, 13);
+                keyNote(key.c_str(), tr(L"Arrows give the direction along a possible route. Gaps leave the path open."), muted, 13);
             first = false;
         }
         for (int i = 0; i < int(record.trips.size()); ++i)
@@ -565,6 +641,10 @@ void personKey() {
                 const auto& t = record.trips[i];
                 keyNote(key.c_str(), tr(t.label) + L" · " + tr(t.date), tripColour(f.person, i), 12, 600);
             }
+        if (showPersonRoutes && record.account == Gazetteer::PersonRecord::Acts && tripOnMap(f.person, 1))
+            keyNote(key.c_str(), tr(L"The first journey’s inland arrows show the outward leg. The return through the same towns has no separate road trace."), muted, 13);
+        if (record.account == Gazetteer::PersonRecord::Correspondence)
+            keyNote(key.c_str(), tr(L"A letter written at one place may recall another. Dashes trace possible corridors."), muted, 13);
         if (record.account == Gazetteer::PersonRecord::Geography)
             keyNote(key.c_str(), tr(L"Strabo’s numbers follow the reading order. The course between places is unresolved."), muted, 13);
         if (record.horace() && tripOnMap(f.person, record.primary))

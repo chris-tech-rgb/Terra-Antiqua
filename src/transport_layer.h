@@ -229,6 +229,20 @@ void routeStroke(const vector<array<float, 4>>& pieces, unsigned colour, float w
     for (auto [x, y, u, v] : pieces)
         gfx.canvas->DrawLine(Point2F(x, y), Point2F(u, v), brush, width);
 }
+// The dark keyline stays legible across pale roads and open water.
+void courseArrow(float x, float y, float dx, float dy, unsigned colour) {
+    for (int pass : {0, 1}) {
+        const float r = pass ? 1.28f : 2.4f;
+        const auto c = pass ? colour : 0x061729u;
+        for (int sign : {-1, 1}) {
+            float u = x - 3.6f * dx + 4.4f * sign * dy;
+            float v = y - 3.6f * dy - 4.4f * sign * dx;
+            line(u, v, x + 3.5f * dx, y + 3.5f * dy, c, r * 2);
+            dot(u, v, r, c);
+        }
+        dot(x + 3.5f * dx, y + 3.5f * dy, r, c);
+    }
+}
 int courseEdges = 0;
 static constexpr auto courseTitle = L"Illustrative sailing course";
 void seaKeyLine(float x, float y, unsigned seaInk) {
@@ -256,10 +270,10 @@ void paintSeaLegs(const Sailing& trip, unsigned seaInk) {
                 return;
             }
             float along = 0;
-            int arrows = length >= 85 ? max(1, int(length / 173)) : 0;
+            int arrows = length >= 48 ? max(1, int(length / 100.f + .5f)) : 0;
             float spacing = length / max(1, arrows), next = arrows ? spacing * .55f : length + 1;
             float reach = 0;
-            vector<array<float, 4>> strokes, chevrons;
+            vector<array<float, 4>> strokes, arrowsAt;
             for (size_t i = 1; i < screen.size(); ++i) {
                 auto [x, y] = screen[i - 1];
                 auto [u, v] = screen[i];
@@ -274,9 +288,7 @@ void paintSeaLegs(const Sailing& trip, unsigned seaInk) {
                 }
                 if (next >= along && next < along + len) {
                     float ex = x + dx * (next - along), ey = y + dy * (next - along);
-                    for (int sign : {-1, 1})
-                        chevrons.push_back(
-                            {ex - dx * 5 + dy * 3.5f * sign, ey - dy * 5 - dx * 3.5f * sign, ex, ey});
+                    arrowsAt.push_back({ex, ey, dx, dy});
                     next += spacing;
                 }
                 if (!hidden && !printing) {
@@ -293,8 +305,9 @@ void paintSeaLegs(const Sailing& trip, unsigned seaInk) {
                     routeStroke(pieces, pass ? seaInk : 0x082c39, pass ? 1.85f : 3.8f, pass ? .98f : .76f);
                 };
                 stroke(strokes);
-                stroke(chevrons);
             }
+            for (auto [x, y, dx, dy] : arrowsAt)
+                courseArrow(x, y, dx, dy, seaInk);
             screen.clear();
         };
         for (size_t j = 0; j < path.size(); ++j) {

@@ -1,4 +1,4 @@
-// The selected lines provide geographical context for the two accounts.
+// The selected lines provide geographical context for the travel accounts.
 // Read original road vertices, independently of the road display filters.
 // Never interpolate between disconnected records or between stop markers.
 struct PassageTrace {
@@ -81,6 +81,32 @@ void loadPersonPaths() {
                          {14.32,40.752}, {14.4,40.737}, {14.463,40.712}});
             continue;
         }
+        if (record.account == Gazetteer::PersonRecord::Correspondence) {
+            // The letters constrain the order of the stops, not the surface
+            // underfoot. Preserve separate series of Itiner-e lines.
+            for (int id : {-14737, -14736, -14069, -14068, -14066, -14067, -14065,
+                           14028, 14029, 14030, -14041, -14040, -14039})
+                road(id, false, false, 0); // Venusia to Brundisium via Tarentum
+            for (int id : {6675, 6685, 6682, 6683, 6684, 6676, 6677})
+                road(id, false, false, 1); // Ephesus to Tralles
+            for (int id : {6551, 6552, 6553, 6558, 6554, 6556, 6557, 6555})
+                road(id, false, false, 2); // Apamea via Synnada to Philomelium
+            for (int id : {-5287, -5286, -5285, -5284, -5282, -5283, 5215, 5216, 5210, 5209})
+                road(id, false, false, 2); // Taurus crossing to the vicinity of Mopsuestia
+            // Offshore guides only. Stop short of shore, without inventing
+            // quays or treating the first anchorage at Corcyra as known.
+            offshore(0, {{18.06,40.68}, {18.35,40.61}, {18.67,40.44}, {19.03,40.17}, {19.39,39.87}});
+            offshore(1, {{23.631,37.894}, {23.65,37.843}, {23.745,37.782},
+                         {23.93,37.59}, {24.122,37.569}, {24.234,37.581}});
+            offshore(1, {{24.416,37.644}, {24.552,37.635}, {24.644,37.6}});
+            offshore(1, {{24.736,37.579}, {24.81,37.544}, {24.892,37.516},
+                         {24.996,37.483}, {25.062,37.432}, {25.176,37.392}});
+            offshore(1, {{25.327,37.352}, {25.626,37.441}, {25.956,37.694}, {26.196,37.77}, {26.506,37.796}});
+            offshore(4, {{19.852,39.85}, {19.531,39.921}, {19.166,39.997},
+                         {18.801,40.065}, {18.566,40.148}});
+            offshore(4, {{18.561,40.197}, {18.49,40.346}, {18.348,40.514}, {18.145,40.64}, {18.056,40.675}});
+            continue;
+        }
         // Textual observations with no surveyed route must never inherit a different traveller's lines.
         if (!record.usesRoads())
             continue;
@@ -154,7 +180,37 @@ void loadPersonPaths() {
         }
     }
 }
+// A bearing belongs to one contiguous piece of a projected route. Collect
+// candidates while projecting, then reserve the actual symbol positions
+// before choosing arrows. Never use the direction between two stop pins.
+struct FlowCue {
+    float x, y, dx, dy;
+    unsigned colour;
+    int person, trip;
+};
+vector<FlowCue> bearings, visibleBearings;
+void paintBearings(const vector<pair<float, float>>& occupied) {
+    for (const auto& c : bearings) {
+        if (any_of(occupied.begin(), occupied.end(), [&](auto p) {
+            const float r = printing ? 20.f : 13.f;
+            const float x = c.x - p.first, y = c.y - p.second;
+            return x*x + y*y < r*r;
+        })) continue;
+        // Leave room for the reciprocal direction when two accounts share
+        // a road or a journey retraces a sea crossing.
+        if (any_of(visibleBearings.begin(), visibleBearings.end(), [&](const FlowCue& a) {
+            const float x = a.x - c.x, y = a.y - c.y;
+            float r = a.person == c.person && a.trip == c.trip ? 69.f : 32.f;
+            if (a.dx*c.dx + a.dy*c.dy < -.5f) r = 21.f;
+            return x*x + y*y < r*r;
+        })) continue;
+        visibleBearings.push_back(c);
+        courseArrow(c.x, c.y, c.dx, c.dy, c.colour);
+    }
+}
 void paintPersonRoutes() {
+    bearings.clear();
+    visibleBearings.clear();
     trailDashes = seaGaps = 0;
     if (!showPeople || !humanVisible() || footprints.empty() || hidden || !showPersonRoutes)
         return;
@@ -205,7 +261,7 @@ void paintPersonRoutes() {
             // Negative owners keep personal passages separate from voyage rows.
             auto* levels = moving ? routeWaterPage(-1 - int(f.person), leg, points.size()) : nullptr;
             vector<array<float, 4>> marks;
-            float phase = 0;
+            float phase = 0, arc = 0, fromX = 0, fromY = 0;
             // Opposing directions separate the shared corridor on screen only.
             const float shift = trace.shared && comparison ? 2.35f : 0.f;
             bool connected = false, joinDash = false;
@@ -245,6 +301,24 @@ void paintPersonRoutes() {
                     if (d > .0001f) {
                         const float dx = (x - px) / d, dy = (y - py) / d;
                         const float a = px - dy * shift, b = py + dx * shift;
+                        // The chord of a short screen interval smooths noisy
+                        // vertices. Reject hairpins and starts of clipped runs.
+                        if (d + arc >= 9.f) {
+                            float offset = 9.f - arc;
+                            for (; offset <= d; offset += 9.f) {
+                                float ex = a + dx * offset, ey = b + dy * offset;
+                                float tx = ex - fromX, ty = ey - fromY;
+                                float chord = hypotf(tx, ty);
+                                if (chord > 7.f && ex > 6 && ey > 6 && ex < W - 6 && ey < H - 6)
+                                    bearings.push_back({(fromX + ex) * .5f, (fromY + ey) * .5f,
+                                                        tx / chord, ty / chord, colour, int(f.person), trace.trip});
+                                fromX = ex;
+                                fromY = ey;
+                            }
+                            arc = d - (offset - 9.f);
+                        } else {
+                            arc += d;
+                        }
                         if (max(px, x) >= -4 && min(px, x) <= W + 4 &&
                             max(py, y) >= -4 && min(py, y) <= H + 4)
                             for (float t = -phase; t < d; t += 11.f) {
@@ -270,8 +344,12 @@ void paintPersonRoutes() {
                             joinDash = false;
                     } else
                         joinDash = false;
-                } else
+                } else {
                     joinDash = false;
+                    arc = 0;
+                    fromX = x;
+                    fromY = y;
+                }
                 px = x;
                 py = y;
                 connected = true;

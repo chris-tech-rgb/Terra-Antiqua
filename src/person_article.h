@@ -49,6 +49,8 @@ bool personArticle(int row) {
                 articleProse(tr(stop.note), muted, 13);
             if (!stop.passageUrl.empty())
                 bookSource(lines, stop.passageUrl);
+            if (!stop.parallel.second.empty())
+                bookSource(tr(stop.parallel.first), stop.parallel.second);
             if (!stop.url.empty())
                 bookSource(L"Pleiades  ·  " + name, stop.url);
             personStopButton(person.row, i);
@@ -117,7 +119,15 @@ void placePassages(int row) {
             const auto& t = record.trips[p.trip];
             articleProse(title + L"  ·  " + tr(t.label) + L"  ·  " + tr(t.date), tripColour(f.person, p.trip), 14, 600);
             articleProse(tr(p.activity));
-            articleParagraph(to_wstring(record.number(i)) + L"  ·  " + passageRef(record, i), muted, 13);
+            auto citation = to_wstring(record.number(i)) + L"  ·  " + passageRef(record, i);
+            if (record.account == Gazetteer::PersonRecord::Correspondence) {
+                if (!p.note.empty()) articleProse(tr(p.note), muted, 13);
+                bookSource(citation, p.passageUrl);
+                if (!p.parallel.second.empty())
+                    bookSource(tr(p.parallel.first), p.parallel.second);
+            } else {
+                articleParagraph(citation, muted, 13);
+            }
         }
     }
 }

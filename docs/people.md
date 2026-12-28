@@ -1,8 +1,12 @@
 # Journeys and lifetime footprints
 
-In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace**, **Pliny the Elder** or **Strabo**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
+In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace**, **Pliny the Elder**, **Strabo** or **Cicero**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
 
 ## Try the map
+
+With a single journey selected, the first and last places are labelled where there is room. An unlocated endpoint stays in the text. A place mentioned offshore may identify a stretch of coast, even when the author never landed.
+
+Arrows on a dashed line show travel direction along the proposed corridor. Turn off **Inferred routes** to hide both. The arrowheads follow each visible section and leave uncertain gaps open. Hover over a single stop for the preceding and following entries in the text. At a repeated place, click to read all visits. For the first journey of Paul, the inland arrows in Asia Minor follow the outward itinerary. Several towns recur on the way back, but the alignment of the return road is unknown.
 
 1. Choose Paul's **First journey**. The globe frames the relevant places and sets a working year. The two cities named Antioch have separate records. Hover over a small mark to see the activity, location quality and source.
 2. Select **Lifetime footprints**. The camera frames all six groups, the timeline keeps its year and **Cross-period** turns on. The colours match the journey buttons. Every journey starts a new sequence. No line connects the end of one journey to the next.
@@ -55,6 +59,12 @@ The 26 references in three groups have 21 distinct mapped places. **Life and stu
 The [Egypt and Asia Minor records](nile-journeys.md) link each observation to its passage in *Geography*. **Nile Valley** uses 26 BCE as a comparison year within two competing chronologies. The eight places include the original island of Philae. Open the article on that island to compare it with the separately located modern temple on Agilkia.
 
 **Asia Minor notes** retains the current year. Five places are locatable. The Pyramus gorge has a description but no secure site for Strabo's observation. Turn off **Cross-period** to exclude undated records. The numbers in each group help locate passages. The text leaves the route and order of travel open, so the atlas draws no connecting lines for Strabo.
+
+## Cicero
+
+Start with **Across the Aegean**. At Ephesus, distinguish the arrival on 22 July 51 BCE from the letter dated 26 July. At Tralles, the account of reading a dispatch on 27 July comes from a second letter. Open either citation in the place panel. See the [letters and chronology](cicero-letters.md).
+
+The five groups follow the outward journey, the Aegean crossing, the passage over the Taurus, the court circuit and the return to Italy. They cover selected events in 51 and 50 BCE. In **Lifetime footprints**, 57 of the 59 entries share 46 mapped places. Click Tarsus for four separate passages. Pindenissus and the camp by the Pyramus remain in the text without coordinates. The inland hearings have no connecting track.
 
 ## Sources and limits
 

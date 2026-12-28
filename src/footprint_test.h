@@ -13,7 +13,7 @@ void verifyFootprints(fs::path root) {
     const int paul = directory.find(L"person-paul");
     test(paul >= 0 && directory.people.at(1).row == paul && directory.people[1].trips.size() == 6,
          "Paul has six groups including the journey to Rome");
-    test(row >= 0 && directory.people.size() == 4 && directory.people.front().row == row,
+    test(row >= 0 && directory.people.size() == 5 && directory.people.front().row == row,
          "Each reviewed person is in the directory");
     auto& person = directory.people.front();
     int h = person.trips[person.primary].start;
@@ -76,7 +76,7 @@ void verifyFootprints(fs::path root) {
         frame();
         ui.action(UI::PeoplePicker);
         shot(L"people");
-        test(ui.currentBranch() == UI::Human && ui.bookRows.size() == 4 && elder >= 0, "Human geography and People");
+        test(ui.currentBranch() == UI::Human && ui.bookRows.size() == directory.people.size() && elder >= 0, "Human geography and People");
         click(UI::BookEntry + row);
         shot(L"reading");
         test(ui.footprints.empty() && !ui.footprintCount && state.year == 57, "Reading has no map side effects");
@@ -106,6 +106,7 @@ void verifyFootprints(fs::path root) {
         roadDisplay = networkReference = singleDateRoads = true;
         ui.move(0, 0);
         shot(L"roads");
+        test(!ui.visibleBearings.empty(), "Arrows visible with the background road network");
         const auto fullItinerary = state.camera;
         state.camera = {13.9, 41.37, 326000., 0, 0};
         shot(L"road-detail");
@@ -129,7 +130,7 @@ void verifyFootprints(fs::path root) {
         };
         visitMark(0, h + 9, L"hover");
         click(UI::PeopleRoutes);
-        test(!ui.trailDashes && ui.footprintCount == 17 && !ui.visibleRoads.empty(),
+        test(!ui.trailDashes && ui.visibleBearings.empty() && ui.footprintCount == 17 && !ui.visibleRoads.empty(),
              "Hide inferred routes without hiding stops or roads");
         shot(L"points");
         click(UI::PeopleRoutes);
@@ -239,7 +240,7 @@ void verifyFootprints(fs::path root) {
              "Paul keeps his own colour after removing Horace");
         click(UI::PeopleClear);
         click(UI::VoyageClear);
-        for (int n : {1, 0, 2, 3}) {
+        for (int n : {4, 1, 0, 2, 3}) {
             const auto& rec = directory.people[n];
             ui.bookArticle(rec.row);
             ui.pageState.scroll = 0;
@@ -262,10 +263,39 @@ void verifyFootprints(fs::path root) {
                         gfx.heightAt(x, y, -1, &wet);
                         if (wet != 1 && !gaps++) log << "First dry " << x << ", " << y << endl;
                     }
+                    if (n == 4) test(!gaps, "Cicero guide stays offshore at every sample");
                     if (gaps) log << "Dry " << gaps << " / " << path.points.size() << " from " << path.points.front().first << endl;
                 }
                 test(ui.footprintCount == int(expected.size()), "All mapped places fit the selected journey");
                 test(!ui.seaGaps, "Sea legs stay over model water");
+                log << "Ends " << n << " " << t << ": " << ui.endpointLabels << endl;
+                log << "Directions " << n << " " << t << ": " << ui.visibleBearings.size() << endl;
+                for (auto& a : ui.visibleBearings) {
+                    ensure(a.person == n && a.trip == t, "An arrow from another itinerary survived");
+                    for (auto& m : ui.personMarks)
+                        ensure(hypotf(m.x - a.x, m.y - a.y) >= 12.99f, "Direction obscures a place");
+                }
+                if (n == 3 || (n == 4 && t == 3))
+                    test(ui.visibleBearings.empty(), "Unconnected places have no direction arrows");
+                if (n == 4) {
+                    constexpr int counts[] = {14, 10, 13, 3, 15};
+                    test(t < 5 && int(expected.size()) == counts[t] &&
+                         state.year == (t < 3 ? -51 : -50), "Cicero stop and date filter");
+                    test(ui.routesInComparison() == (t != 3), "No line invented for the hearings");
+                    if (t == 1 || t == 4)
+                        test(ui.endpointLabels == 2, "Far view retains both ends of the crossing");
+                    if (t == 1) {
+                        test(any_of(ui.visibleBearings.begin(), ui.visibleBearings.end(),
+                                    [](auto c) { return c.dx > .7f; }), "Eastbound across the Aegean");
+                        visitMark(n, rec.trips[t].end - 2, L"cicero-ephesus");
+                        scrollTo(UI::PersonPin + rec.trips[t].end - 1);
+                        shot(L"cicero-tralles");
+                        click(UI::PersonPin + rec.trips[t].end - 1);
+                        test(state.year == -51, "Tralles retains the letter year");
+                        ui.pageState.scroll = 0;
+                        frame();
+                    }
+                }
                 test(state.year == (rec.trips[t].dated() ? rec.trips[t].sample : priorYear) && ui.chosenTrip(n) == t &&
                      all_of(ui.personMarks.begin(), ui.personMarks.end(), [&](auto& m){ return m.person == n && ui.markStop(m).trip == t; }),
                      "Only the selected trip is active");
@@ -314,6 +344,49 @@ void verifyFootprints(fs::path root) {
                 } else
                     test(any_of(ui.personMarks.begin(), ui.personMarks.end(), [](auto& m){return m.visits > 1;}),
                          "Repeated visits share their pin");
+                if (n == 4) {
+                    test(rec.row == directory.find(L"person-cicero") && rec.stops.size() == 59 &&
+                         rec.trips.size() == 5 && ui.footprintCount == 46 && ui.personPaths[n].size() == 45,
+                         "Cicero complete lifetime and reconstructed sections");
+                    int unresolved = 0;
+                    for (auto& p : rec.stops) {
+                        if (p.kind == 3) ++unresolved;
+                        ensure(p.row >= 0 && !p.passageUrl.empty() && !p.activity.empty() &&
+                               (p.kind != 3 || (!p.x && !p.y)), "Missing Cicero passage or spurious point");
+                    }
+                    test(unresolved == 2 && rec.stops[22].row == directory.find(L"feature-journey-599612") &&
+                         rec.stops[23].row == directory.find(L"settlement-pleiades-599987") &&
+                         rec.stops[23].parallel.second.ends_with(L"adfam3.html#5"),
+                         "Cicero readings distinguish arrival from writing, two gaps retained");
+                    test(any_of(ui.personMarks.begin(), ui.personMarks.end(), [&](auto& p) {
+                        return ui.markStop(p).row == directory.find(L"feature-journey-648789") && p.visits == 4;
+                    }), "Four mentions at Tarsus, one marker");
+                    int k = rec.trips[2].start + 8;
+                    visitMark(n, k, L"cicero-tarsus-hover");
+                    click(UI::BookEntry + rec.stops[k].row);
+                    test(ui.pageState.id == directory.find(L"feature-journey-648789"), "Open the four Tarsus passages");
+                    shot(L"cicero-tarsus");
+                    click(UI::PersonFocus + n);
+                    click(UI::PeopleTime);
+                    test(ui.footprintCount == 18 && state.year == -50, "Cicero in 50 BCE");
+                    state.changeYear(-51);
+                    frame();
+                    test(ui.footprintCount == 37, "Cicero in 51 BCE");
+                    click(UI::PeopleTime);
+                    click(UI::PersonTrip + 3);
+                    test(!ui.routesInComparison() && ui.footprintCount == 3, "Hearings remain unconnected");
+                    click(UI::PersonTrip + 4);
+                    shot(L"cicero-home");
+                    const auto overview = state.camera;
+                    state.camera = {19.12, 39.98, 345000., 0, 0};
+                    shot(L"cicero-westbound");
+                    test(any_of(ui.visibleBearings.begin(), ui.visibleBearings.end(),
+                                [](auto a){ return a.dx < -.7f; }), "Westbound return to Italy");
+                    state.camera = overview;
+                    frame();
+                    exportPng(root / (L"cicero-return-export" + suffix));
+                    frame();
+                }
                 if (n == 1) {
                     click(UI::BookClose);
                     ui.focusPerson(n);
