@@ -75,6 +75,7 @@ struct UI {
         Explore,
         Library,
         Legend,
+        KeyBackground,
         Home,
         In,
         Out,
@@ -327,6 +328,7 @@ struct UI {
         gfx.canvas->EndDraw();
         gfx.chain->Present(1, 0);
     }
+#include "key_links.h"
 #include "map_menu.h"
 #include "reference.h"
 #include "shortcuts.h"
@@ -547,13 +549,21 @@ struct UI {
         float x = 20, y = 82;
         int lines = state.material == 3 ? 4 : state.material == 2 ? 3 : 2;
         box(x, y, 315, 36 + 22.f * lines, 11, base, .92f, true);
-        hit(x, y, 315, 36 + 22.f * lines, Legend, tr(L"Map key"));
+        hit(x, y, 315, 36 + 22.f * lines, KeyBackground, tr(L"Map key"));
+        hit(x + 248, y + 3, 63, 31, Legend, tr(L"Open map key"));
         x += 15;
         y += 8;
         Str head = state.direct ? tr(L"Sites only")
                                 : tr(L"Sea model") + L"   " + to_wstring(state.epoch() * 500) + L" BP";
-        if (activeRegion(state.camera.x, state.camera.y) && state.camera.dist < 900000)
+        ConceptId topic = state.direct ? L"sample-site" : L"relative-sea";
+        int local = activeRegion(state.camera.x, state.camera.y);
+        if (local && state.camera.dist < 900000) {
             head = tr(L"Local reconstruction");
+            topic = local == 13   ? L"@change-titicaca"
+                    : local == 14 ? L"@change-baltic"
+                    : local == 16 ? L"@change-longmu"
+                                  : L"study-water";
+        }
         Str interpretation;
         if (state.camera.dist < 1250000) {
             auto& cam = state.camera;
@@ -563,40 +573,47 @@ struct UI {
                      (item.includes(state.year) && !item.grid.empty() &&
                       item.grid[item.box.index(cam.x, cam.y, item.width, item.height)] != SHRT_MIN))) {
                     bool harbour = directory.find(L"port-" + item.id) >= 0;
+                    topic = harbour ? L"harbour-basin" : L"lake-stage";
                     head = tr(harbour ? L"Harbour scenario" : L"Lake scenario");
                     interpretation = tr(L"No dated shoreline in this window");
                     if (item.includes(state.year)) {
                         if (item.mode == L"highstand")
                             head = tr(L"Highstand scenario");
                         if (item.mode == L"reference") {
+                            topic = L"inferred-water";
                             head = tr(L"Approximate water margin");
                             interpretation = tr(L"Unknown shore · terrain proxy");
                             break;
                         }
                         if (item.unknown()) {
+                            topic = L"unknown-water";
                             head = tr(L"Lake extent unknown");
                             interpretation = tr(L"No water or dry-bed inference");
                             break;
                         }
                         if (item.possible()) {
+                            topic = L"inferred-water";
                             head = tr(L"Possible lake extent");
                             interpretation = tr(L"Grey-green · inferred water") + L"  " +
                                              labelYear(item.start) + L" – " + labelYear(item.end);
                             break;
                         }
-                        if (item.exposed)
+                        if (item.exposed) {
+                            topic = L"exposed-bed";
                             head = tr(L"Exposed bed scenario");
-                        else
+                        } else
                             head += L"   ·   " + decimal(item.level, 1) + L" m";
                         interpretation = labelYear(item.start) + L" – " + labelYear(item.end);
                         break;
                     }
                 }
-            if (!state.direct && gfx.showDrainage)
+            if (!state.direct && gfx.showDrainage && interpretation.empty())
                 for (int ph : gfx.currentPhases) {
                     auto& p = gfx.phases[ph];
-                    if (p.mask.empty() || !p.box.contains(cam.x, cam.y))
+                    if (p.mask.empty() || !p.box.contains(cam.x, cam.y) ||
+                        !p.mask[p.box.index(cam.x, cam.y, p.w, p.h)])
                         continue;
+                    topic = L"rivers";
                     head = tr(L"Indicative route");
                     interpretation =
                         tr(L"Water phases") + L"   ·   " + labelYear(p.start) + L" – " + labelYear(p.end);
@@ -617,44 +634,51 @@ struct UI {
                 }
         }
         if (gfx.formerBay(state.camera.x, state.camera.y)) {
+            topic = L"tidal-flats";
             head = tr(L"Possible tidal water and flats");
             interpretation = tr(L"Grey-green · inferred water");
         }
-        text(head, x, y, 212, 22, 13, gold, 600);
+        keyText(topic, head, x, y, 228, 22, 13, gold, 600);
         text(tr(L"Key") + L"  ›", x + 238, y, 53, 22, 13, muted, 600);
         y += 25;
-        auto row = [&](Str s, unsigned c = white) {
-            text(s, x, y, 290, 22, 13, c);
+        auto row = [&](ConceptId id, Str s, unsigned c = white) {
+            keyText(id, s, x, y, 290, 22, 13, c);
             y += 22;
         };
         if (state.material == 3) {
             dot(x + 5, y + 11, 4, mint);
-            dot(x + 147, y + 11, 4, gold, true);
-            text(tr(L"Sample site"), x + 18, y, 118, 22, 13, mint);
-            text(tr(L"Study area"), x + 160, y, 129, 22, 13, gold);
+            keyText(L"sample-site", tr(L"Sample site"), x + 18, y, 118, 22, 13, mint, 400, false, 18);
+            if (!state.direct) {
+                dot(x + 147, y + 11, 4, gold, true);
+                keyText(L"study-area", tr(L"Study area"), x + 160, y, 129, 22, 13, gold, 400, false, 18);
+            }
             y += 22;
-            row(tr(L"Grey • other dates or undated"), muted);
+            row(L"dating", tr(filter ? L"Undated record" : L"Grey • other dates or undated"), muted);
         }
         if (state.material == 2)
-            row(tr(L"Blue • lower    Orange • higher"), mint);
+            row(L"relative-sea", tr(L"Blue • lower    Orange • higher"), mint);
         if (!interpretation.empty())
-            row(interpretation, mint);
-        else if (activeRegion(state.camera.x, state.camera.y) && state.camera.dist < 900000)
-            row(waterCaption(activeRegion(state.camera.x, state.camera.y)), mint);
+            row(topic, interpretation, mint);
+        else if (local && state.camera.dist < 900000)
+            row(topic, waterCaption(local), mint);
         else if (calderaBox.contains(state.camera.x, state.camera.y) && state.camera.dist < 90000)
-            row(kameniLabel(), mint);
+            row(L"@change-kameni", kameniLabel(), mint);
         else if (gfx.maskIndex())
-            row(tr(L"Generalised coast") + L"   ·   " + labelYear(state.year), mint);
+            row(L"study-water", tr(L"Generalised coast") + L"   ·   " + labelYear(state.year), mint);
         else if (state.history() == 1)
-            row(state.historyIndex() ? tr(L"Mobile Bay  /  scenario") : tr(L"Mobile Bay  /  control"), mint);
+            row(L"@change-place-mobile",
+                state.historyIndex() ? tr(L"Mobile Bay  /  scenario") : tr(L"Mobile Bay  /  control"), mint);
         else if (state.history() == 2)
-            row(tr(L"Buried surface model") + L"  ~" + labelYear(state.historyIndex() == 1 ? -1000 : 100),
+            row(L"@change-ravenna",
+                tr(L"Buried surface model") + L"  ~" + labelYear(state.historyIndex() == 1 ? -1000 : 100),
                 mint);
         else if (hasIce && iceBox.contains(state.camera.x, state.camera.y))
-            row(tr(L"Ice model") + L"   ·   " + to_wstring(gfx.iceIdx * 50) + tr(L" years before 2000"), mint);
+            row(L"@change-greenland",
+                tr(L"Ice model") + L"   ·   " + to_wstring(gfx.iceIdx * 50) + tr(L" years before 2000"), mint);
         else
-            row(tr(L"Estimated land cover and sea"), muted);
-        row(coordinate(state.camera.x, state.camera.y) + L"    ·    " + decimal(state.gain, 1) + L"×", muted);
+            row(L"surface", tr(L"Estimated land cover and sea"), muted);
+        row(L"coordinates",
+            coordinate(state.camera.x, state.camera.y) + L"    ·    " + decimal(state.gain, 1) + L"×", muted);
         mapControls(20, 82 + 36 + 22.f * lines + 6, 315, true);
     }
     void paint() {

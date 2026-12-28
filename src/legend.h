@@ -5,6 +5,7 @@ struct KeyItem {
     Str label;
     unsigned colour;
     KeyMark mark = KeyMark::Fill;
+    ConceptId topic = nullptr;
 };
 void keyItems(const KeyItem& first, const KeyItem& second = {L"", 0, KeyMark::Fill}) {
     bool pair = !second.label.empty();
@@ -55,7 +56,8 @@ void keyItems(const KeyItem& first, const KeyItem& second = {L"", 0, KeyMark::Fi
             box(x, y - 6, 20, 12, 3, c, 1);
             break;
         }
-        height = max(height, paragraph(item.label, x + 28, top, cell - 34, 13));
+        height = max(height,
+                     keyText(item.topic, item.label, x + 28, top, cell - 34, 0, 13, white, 400, false, 28, 22));
     };
     put(left(), first);
     if (pair)
@@ -64,15 +66,23 @@ void keyItems(const KeyItem& first, const KeyItem& second = {L"", 0, KeyMark::Fi
 }
 void naturalKey() {
     if (gfx.layers.vegetation) {
-        keyItems({tr(L"Open water"), 0x0E354D}, {tr(L"Wooded land"), 0x2D4A3F});
-        keyItems({tr(L"Open vegetation"), 0x808044}, {tr(L"Dry ground"), 0xCAA576});
+        keyItems({tr(L"Open water"), 0x0E354D, KeyMark::Fill, L"open-water"},
+                 {tr(L"Wooded land"), 0x2D4A3F, KeyMark::Fill, L"woodland"});
+        keyItems({tr(L"Open vegetation"), 0x808044, KeyMark::Fill, L"open-vegetation"},
+                 {tr(L"Dry ground"), 0xCAA576, KeyMark::Fill, L"dry-ground"});
     } else
-        keyItems({tr(L"Open water"), 0x0E354D}, {tr(L"Terrain tint"), 0x958269});
-    keyItems({tr(L"Exposed rock"), 0x837465}, {tr(L"Land snow and ice"), 0xEEF4F9});
+        keyItems({tr(L"Open water"), 0x0E354D, KeyMark::Fill, L"open-water"},
+                 {tr(L"Terrain tint"), 0x958269, KeyMark::Fill, L"terrain-tint"});
+    keyItems({tr(L"Exposed rock"), 0x837465, KeyMark::Fill, L"exposed-rock"},
+             {tr(L"Land ice and glaciers"), 0xEEF4F9, KeyMark::Fill, L"land-ice"});
+    if (gfx.layers.snow && gfx.hasFloe)
+        keyItems({tr(L"Land snow cover") + L"   ·   " + tr(state.march ? L"March" : L"September"), 0xEEF4F9,
+                  KeyMark::Fill, L"land-snow"});
     if (gfx.hasFloe && gfx.showSeaIce)
-        keyItems({tr(L"Sea ice cover") + L"   ·   " + tr(state.march ? L"March" : L"September"), 0xD7E9EE});
+        keyItems({tr(L"Sea ice cover") + L"   ·   " + tr(state.march ? L"March" : L"September"), 0xD7E9EE,
+                  KeyMark::Fill, L"sea-ice"});
     if (gfx.hasIceSupport && state.camera.y - state.camera.dist / 80000. < -60) {
-        keyItems({tr(L"Possible ice shelf"), 0xD1E1EF});
+        keyItems({tr(L"Possible ice shelf"), 0xD1E1EF, KeyMark::Fill, L"ice-shelf"});
         para(tr(L"Shelf tint uses broad modern support. Ancient edges are unknown. Ice shelves are separate "
                 L"from seasonal sea ice."),
              muted, 12);
@@ -84,20 +94,25 @@ void naturalKey() {
              muted, 13);
     else {
         if (!gfx.layers.vegetation)
-            para(tr(L"Vegetation tint hidden. Brown terrain does not imply bare ground."), gold, 13);
+            keyNote(L"vegetation", tr(L"Vegetation tint hidden. Brown terrain does not imply bare ground."),
+                    gold, 13);
         if (!gfx.layers.snow && gfx.hasFloe)
-            para(tr(L"Seasonal snow hidden. Persistent snow and land ice remain visible."), gold, 13);
+            keyNote(L"land-snow", tr(L"Seasonal snow hidden. Persistent snow and land ice remain visible."),
+                    gold, 13);
         if (gfx.layers.snow && gfx.hasFloe)
-            para(tr(L"Seasonal snow is estimated from model climate and terrain."), muted, 13);
+            keyNote(L"land-snow", tr(L"Seasonal snow is estimated from model climate and terrain."), muted, 13);
     }
     if (gfx.hasFloe && !gfx.showSeaIce) {
-        para(tr(L"Sea ice cover hidden. Water colour cannot establish ice-free conditions."), gold, 13);
+        keyNote(L"sea-ice", tr(L"Sea ice cover hidden. Water colour cannot establish ice-free conditions."),
+                gold, 13);
     } else if (!gfx.marineContext.empty()) {
-        keyItems({tr(L"Supplemental ice estimate"), 0x477F94}, {tr(L"No marine estimate"), 0x213D4B});
+        keyItems({tr(L"Supplemental ice estimate"), 0x477F94, KeyMark::Fill, L"ice-supplement"},
+                 {tr(L"No marine estimate"), 0x213D4B, KeyMark::Fill, L"no-marine"});
         para(tr(L"Blue-grey ice tint uses a second model or adjacent cells. The grid spans hundreds of "
                 L"kilometres. Colour changes at lake mouths cannot locate ice edges."),
              muted, 13);
-        para(tr(L"Dark sea can indicate zero model ice. Inland ice is not simulated."), muted, 13);
+        keyNote(L"ice-zero", tr(L"Dark sea can indicate zero model ice. Inland ice is not simulated."), muted,
+                13);
     } else if (gfx.hasFloe)
         para(tr(L"Paler water indicates more sea ice in a typical month. Ice-covered sea remains water."),
              muted, 13);
@@ -107,10 +122,11 @@ void reliefKey() {
     vector<Str> ticks;
     for (int k : {0, 650, 1600, 3100, 4700})
         ticks.push_back(decimal(k * v[0] * .01, (k * v[0]) % 100 ? 1 : 0));
-    tag(tr(L"Elevation (m)"));
+    keyNote(L"elevation", tr(L"Elevation (m)"), gold, 13, 600);
     keyScale(left(), top, width(), {0x386B4D, 0xA6AB61, 0xBF8A4F, 0x826654, 0xF0EBDB}, ticks, 1);
+    keyZone(L"elevation", left(), top, width(), 38);
     top += 43;
-    tag(tr(L"Depth (m)"));
+    keyNote(L"marine-depth", tr(L"Depth (m)"), gold, 13, 600);
     vector<unsigned> shades;
     ticks.clear();
     for (int k : {0, 100, 300, 540, 1000, 2000}) {
@@ -119,6 +135,7 @@ void reliefKey() {
         ticks.push_back(decimal(k * v[1] * .01, (k * v[1]) % 100 ? 1 : 0));
     }
     keyScale(left(), top, width(), shades, ticks, 1);
+    keyZone(L"marine-depth", left(), top, width(), 38);
     top += 43;
     para(tr(L"The two scales adjust colour only. Lighting and local water models affect the final shade. "
             L"Ancient depths are often unknown."),
@@ -163,25 +180,29 @@ bool keyFootprint(const Box& bounds, double elevation = 0) const {
 }
 void waterKey() {
     auto v = state.mapValues[2];
-    tag(themeDate(10) + L"   ·   ±" + to_wstring(v[0]) + L" m");
-    keyItems({tr(L"Lower sea level"), 0x247DC4}, {tr(L"Higher sea level"), 0xD46630});
+    keyNote(L"relative-sea", themeDate(10) + L"   ·   ±" + to_wstring(v[0]) + L" m", gold, 13, 600);
+    keyItems({tr(L"Lower sea level"), 0x247DC4, KeyMark::Fill, L"relative-sea"},
+             {tr(L"Higher sea level"), 0xD46630, KeyMark::Fill, L"relative-sea"});
     para(tr(L"Colour strengthens up to the selected limit on either side of the model reference. The sea model "
             L"uses 500-year steps."),
          muted, 13);
     if (v[1] > 0)
-        keyItems({tr(L"Shift to water"), 0x3DD6D1}, {tr(L"Shift to land"), 0xF0A83C});
+        keyItems({tr(L"Shift to water"), 0x3DD6D1, KeyMark::Fill, L"transition-water"},
+                 {tr(L"Shift to land"), 0xF0A83C, KeyMark::Fill, L"transition-land"});
     if ((gfx.area == 1 && keyFootprint(mobileBox)) || (gfx.area == 2 && keyFootprint(ravennaBox)) ||
         (!gfx.iceDelta.empty() && keyFootprint(iceBox)))
-        para(tr(L"Local terrain and ice changes over 0.1 m replace the sea-level tint where available."), muted,
-             13);
+        keyNote(L"terrain-change",
+                tr(L"Local terrain and ice changes over 0.1 m replace the sea-level tint where available."),
+                muted, 13);
 }
 void evidenceKey() {
     if (state.direct)
-        keyItems({tr(L"Sample site"), mint, KeyMark::Solid});
+        keyItems({tr(L"Sample site"), mint, KeyMark::Solid, L"sample-site"});
     else
-        keyItems({tr(L"Sample site"), mint, KeyMark::Solid}, {tr(L"Study area"), gold, KeyMark::Ring});
+        keyItems({tr(L"Sample site"), mint, KeyMark::Solid, L"sample-site"},
+                 {tr(L"Study area"), gold, KeyMark::Ring, L"study-area"});
     keyItems({tr(filter ? L"Undated record" : L"Outside the year or undated"), pale,
-              state.direct ? KeyMark::Solid : KeyMark::Both});
+              state.direct ? KeyMark::Solid : KeyMark::Both, L"dating"});
     if (state.direct)
         para(tr(L"Only sample sites are shown. Generalised study outlines and river corridors are hidden."),
              muted, 13);
@@ -191,7 +212,7 @@ void evidenceKey() {
             muted, 13);
 }
 void localWaterKey(int mode) {
-    bool inferred = false, unknown = false, stage = false;
+    bool inferred = false, unknown = false, stage = false, exposed = false;
     for (int k : gfx.lakeSlots) {
         if (k < 0)
             break;
@@ -199,8 +220,13 @@ void localWaterKey(int mode) {
         bool wet = false, dry = false, margin = false;
         bool reference = lake.mode == L"reference";
         bool inferredStage = lake.possible() || lake.mode == L"highstand" || reference;
-        if (lake.exposed && !lake.unknown())
+        if (lake.exposed && !lake.unknown()) {
+            exposed |= keyFootprint(lake.box, 0, [&](double x, double y) {
+                double bed;
+                return gfx.lakeAt(x, y, bed) == k;
+            });
             continue;
+        }
         if (!inferredStage && !lake.unknown() && mode != 3)
             continue;
         bool match = keyFootprint(lake.box, lake.level, [&](double x, double y) {
@@ -224,13 +250,18 @@ void localWaterKey(int mode) {
     }
     if (gfx.currentEstuary >= 0 && keyFootprint(gfx.estuaries[gfx.currentEstuary].box, 0,
                                                 [&](double x, double y) { return gfx.formerBay(x, y); })) {
-        keyItems({tr(L"Possible tidal water and flats"), mode == 0 ? 0x497067u : 0x4A948Fu});
+        keyItems({tr(L"Possible tidal water and flats"), mode == 0 ? 0x497067u : 0x4A948Fu, KeyMark::Fill,
+                  L"tidal-flats"});
         para(tr(L"Generalized former coastal reach. No surveyed edge or depth."), muted, 13);
     }
     if (inferred)
-        keyItems({tr(L"Grey-green · inferred water"), mode == 0 ? 0x497067u : 0x4A948Fu});
+        keyItems({tr(L"Grey-green · inferred water"), mode == 0 ? 0x497067u : 0x4A948Fu, KeyMark::Fill,
+                  L"inferred-water"});
+    if (exposed)
+        keyNote(L"exposed-bed", tr(L"Exposed bed scenario"), gold);
     if (unknown)
-        keyItems({tr(L"Unresolved extent · no wet or dry inference"), 0x7F7A63});
+        keyItems(
+            {tr(L"Unresolved extent · no wet or dry inference"), 0x7F7A63, KeyMark::Fill, L"unknown-water"});
     if (mode != 2 && mode != 3)
         return;
     bool study = false, damp = false, channel = false;
@@ -252,22 +283,24 @@ void localWaterKey(int mode) {
             });
     }
     if (study) {
-        tag(tr(L"Local study outlines"));
-        keyItems({tr(L"Water"), 0x33B5DE, KeyMark::Hatch}, {tr(L"Land"), 0xF2C77A, KeyMark::Hatch});
-        keyItems({tr(L"Lagoon"), 0x21D999, KeyMark::Hatch}, {tr(L"Wetland"), 0xABC757, KeyMark::Hatch});
-        keyItems({tr(L"Study channel"), 0x1FADE6, KeyMark::River});
+        keyNote(L"study-area", tr(L"Local study outlines"), gold, 13, 600);
+        keyItems({tr(L"Water"), 0x33B5DE, KeyMark::Hatch, L"study-water"},
+                 {tr(L"Land"), 0xF2C77A, KeyMark::Hatch, L"study-land"});
+        keyItems({tr(L"Lagoon"), 0x21D999, KeyMark::Hatch, L"lagoon"},
+                 {tr(L"Wetland"), 0xABC757, KeyMark::Hatch, L"wetland"});
+        keyItems({tr(L"Study channel"), 0x1FADE6, KeyMark::River, L"channel"});
         para(tr(L"Hatching shows a published interpretation at the selected date. It cannot resolve precise "
                 L"banks."),
              muted, 13);
     } else if (channel)
-        keyItems({tr(L"Study channel"), 0x268CAD, KeyMark::River});
+        keyItems({tr(L"Study channel"), 0x268CAD, KeyMark::River, L"channel"});
     if (mode == 3 && damp)
-        keyItems({tr(L"Unresolved wet margin"), 0xB3A65C, KeyMark::Margin});
+        keyItems({tr(L"Unresolved wet margin"), 0xB3A65C, KeyMark::Margin, L"wet-margin"});
     if (mode == 3 && (stage || (gfx.seaAge && keyFootprint(balticBox)) ||
                       (!gfx.bed.empty() && keyFootprint(titicacaBox, gfx.levelNow())) ||
                       (!gfx.survey.empty() && keyFootprint(nubiaBox)) ||
                       (!gfx.plateau.empty() && keyFootprint(longmuBox, gfx.plateauLevel()))))
-        keyItems({tr(L"Interpreted regional water"), 0x47D1C7, KeyMark::Hatch});
+        keyItems({tr(L"Interpreted regional water"), 0x47D1C7, KeyMark::Hatch, L"study-water"});
 }
 bool legendChannels() const {
     return gfx.showDrainage && !state.direct && state.camera.dist < 5200000 &&
@@ -282,13 +315,13 @@ void overlayKey(int mode) {
                      : mode == 9 ? 0x40BBC1
                                  : 0x1D5D8C;
         keyItems({tr(printing || !globeKeys() ? L"Indicative rivers" : L"Indicative rivers  /  R"), c,
-                  mode == 3 ? KeyMark::Dashes : KeyMark::River});
+                  mode == 3 ? KeyMark::Dashes : KeyMark::River, L"rivers"});
         para(tr(L"Widths are indicative. Dated routes replace some reference reaches. Gaps do not establish "
                 L"dry ground."),
              muted, 13);
     }
     if (portNames && !visiblePorts.empty()) {
-        tag(tr(L"Ancient harbours"));
+        keyNote(L"harbour-site", tr(L"Ancient harbours"), gold, 13, 600);
         bool site = false, structure = false, basin = false, area = false;
         for (int i : visiblePorts) {
             auto& p = directory.all[i].source;
@@ -298,13 +331,13 @@ void overlayKey(int mode) {
             area |= p != L"site" && p != L"structure" && p != L"basin";
         }
         if (site)
-            keyItems({tr(L"Harbour site"), 0x83F5E2, KeyMark::Solid});
+            keyItems({tr(L"Harbour site"), 0x83F5E2, KeyMark::Solid, L"harbour-site"});
         if (structure)
-            keyItems({tr(L"Harbour structure"), 0x83F5E2, KeyMark::Square});
+            keyItems({tr(L"Harbour structure"), 0x83F5E2, KeyMark::Square, L"harbour-structure"});
         if (basin)
-            keyItems({tr(L"Modelled harbour basin"), gold, KeyMark::Basin});
+            keyItems({tr(L"Modelled harbour basin"), gold, KeyMark::Basin, L"harbour-basin"});
         if (area)
-            keyItems({tr(L"Approximate harbour area"), 0x83F5E2, KeyMark::Ring});
+            keyItems({tr(L"Approximate harbour area"), 0x83F5E2, KeyMark::Ring, L"harbour-area"});
     }
 }
 Str lineCaption(bool depth) {
@@ -315,9 +348,9 @@ void displayKey(int mode) {
     const auto& v = gfx.layers;
     bool land = v.contours && mode != 4;
     if (land)
-        keyItems({lineCaption(false), 0x63341A, KeyMark::River});
+        keyItems({lineCaption(false), 0x63341A, KeyMark::River, L"contours"});
     if (v.isobaths)
-        keyItems({lineCaption(true), 0x75ECFF, KeyMark::River});
+        keyItems({lineCaption(true), 0x75ECFF, KeyMark::River, L"isobaths"});
     if (land || v.isobaths) {
         if (land)
             para(tr(L"Land contours use surface heights before vertical exaggeration."), muted, 12);
@@ -328,7 +361,7 @@ void displayKey(int mode) {
             para(tr(L"At this scale the lines use locally averaged relief."), muted, 12);
     }
     if (v.highlight) {
-        keyItems({tr(L"Inferred water and channels"), 0xFFB83D, KeyMark::Hatch});
+        keyItems({tr(L"Inferred water and channels"), 0xFFB83D, KeyMark::Hatch, L"highlight"});
         para(tr(L"Gold hatching marks selected interpretations. Unmarked areas may also be uncertain."), muted,
              12);
     }
@@ -336,7 +369,7 @@ void displayKey(int mode) {
 void keyPanel() {
     int mode = state.material;
     auto& theme = themes()[mode];
-    text(tr(theme.title), left(), top, width() - 117, 30, 17, gold, 600);
+    keyText(mapConcept(mode), tr(theme.title), left(), top, width() - 117, 30, 17, gold, 600);
     text(labelYear(state.year), left() + width() - 112, top, 112, 30, 13, mint, 600, true);
     top += 37;
     displayKey(mode);
@@ -353,32 +386,37 @@ void keyPanel() {
         top += themeLegend(left(), top, false) + 10;
         if (mode == 4) {
             int step = state.contourInterval();
-            keyItems({to_wstring(step) + L" m", 0, KeyMark::Minor},
-                     {to_wstring(step * 5) + L" m", 0, KeyMark::Major});
+            keyItems({to_wstring(step) + L" m", 0, KeyMark::Minor, L"contours"},
+                     {to_wstring(step * 5) + L" m", 0, KeyMark::Major, L"contours"});
         }
         if (mode != 8 && mode != 9 && mode != 10)
-            keyItems({tr(L"Water outside the land scale"), 0x183C52});
+            keyItems({tr(L"Water outside the land scale"), 0x183C52, KeyMark::Fill, L"outside-land"});
     }
     if ((mode == 11 || mode == 12 || mode == 13 || mode == 16) && state.camera.y < -46)
-        para(tr(L"Annual and warm-quarter fields extend to the South Pole. The rain model stops at 80° S."),
-             muted, 13);
+        keyNote(L"missing",
+                tr(L"Annual and warm-quarter fields extend to the South Pole. The rain model stops at 80° S."),
+                muted, 13);
     localWaterKey(mode);
     if (mode == 8)
         para(tr(L"Bed shading shows relief from reference elevations. The sea surface stays in place."), muted,
              13);
     if (!hidden && oceanBits)
-        para(L"IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net", muted, 12);
+        keyNote(L"seafloor-names", L"IHO-IOC GEBCO Gazetteer of Undersea Feature Names, www.gebco.net", muted,
+                12);
     if (!hidden && platesOn) {
-        tag(tr(L"Plate boundaries"));
-        for (auto pair : {std::pair{L"subduction zone", L"collision zone"},
-                          std::pair{L"spreading center", L"extension zone"},
-                          std::pair{L"dextral transform", L"sinistral transform"}})
-            keyItems({tr(pair.first), marginInk(pair.first), KeyMark::River},
-                     {tr(pair.second), marginInk(pair.second), KeyMark::River});
-        keyItems({tr(L"Inferred or conflicting"), 0xD4DECE, KeyMark::Dashes});
-        para(tr(L"Diffuse zones have distributed strain. Lines indicate a structural model, not individual "
-                L"ruptures."),
-             muted, 13);
+        keyNote(L"tectonics", tr(L"Plate boundaries"), gold, 13, 600);
+        auto platePair = [&](const wchar_t* a, ConceptId first, const wchar_t* b, ConceptId second) {
+            keyItems({tr(a), marginInk(a), KeyMark::River, first},
+                     {tr(b), marginInk(b), KeyMark::River, second});
+        };
+        platePair(L"subduction zone", L"subduction", L"collision zone", L"collision");
+        platePair(L"spreading center", L"spreading", L"extension zone", L"extension");
+        platePair(L"dextral transform", L"dextral", L"sinistral transform", L"sinistral");
+        keyItems({tr(L"Inferred or conflicting"), 0xD4DECE, KeyMark::Dashes, L"uncertain-plate"});
+        keyNote(L"diffuse",
+                tr(L"Diffuse zones have distributed strain. Lines indicate a structural model, not individual "
+                   L"ruptures."),
+                muted, 13);
         para(L"Hasterok et al. 2022 · 10.5281/zenodo.6586972 · CC BY 4.0", muted, 12);
     }
     overlayKey(mode);
@@ -392,5 +430,5 @@ void keyPanel() {
     if (mode == 10)
         para(tr(L"Enter limits in centimetres. The colour scale shows metres."), muted, 13);
     if (mode == 2 || mode == 10 || (mode >= 11 && mode <= 16))
-        para(tr(L"BP counts years before 1950."), muted, 13);
+        keyNote(L"bp", tr(L"BP counts years before 1950."), muted, 13);
 }

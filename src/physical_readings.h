@@ -31,6 +31,7 @@ void addReading(const Str& key, const Str& text, const Str& title, const Str& ur
 #include "mainland_relief.h"
 #include "area_readings.h"
 #include "regional_guides.h"
+#include "key_readings.h"
 void loadReadings() {
     if (!physical)
         return;

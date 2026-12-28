@@ -209,6 +209,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "catalogue_test.h"
 #include "world_index_test.h"
 #include "reading_test.h"
+#include "key_links_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -321,7 +322,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         ui.loadTrace();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-readings") != Str::npos)
+            if (Str(command).find(L"--verify-key-links") != Str::npos)
+                verifyKeyLinks(base / L"KeyLinks");
+            else if (Str(command).find(L"--verify-readings") != Str::npos)
                 verifyReadings(base / L"Readings");
             else if (Str(command).find(L"--verify-world-index") != Str::npos)
                 verifyWorldIndex(base / L"WorldIndex");

@@ -469,8 +469,9 @@ void tracePanel() {
                 L"automatically."),
              gold, 12);
     if (traceSeed >= 0) {
-        keyItems({tr(L"Upstream"), blueIn, KeyMark::River}, {tr(L"Downstream"), amberOut, KeyMark::River});
-        keyItems({tr(L"Selected reach or lake"), gold, KeyMark::River});
+        keyItems({tr(L"Upstream"), blueIn, KeyMark::River, L"upstream"},
+                 {tr(L"Downstream"), amberOut, KeyMark::River, L"downstream"});
+        keyItems({tr(L"Selected reach or lake"), gold, KeyMark::River, L"trace"});
         top += 6;
     }
     if (traceSeed < 0 && !tidalOutlet)

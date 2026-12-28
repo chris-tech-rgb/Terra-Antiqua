@@ -458,8 +458,14 @@ void keyScale(float x, float y, float w, const vector<unsigned>& colours, const 
         if (discrete)
             box(leftEdge, y, cell + .3f, 13, 0, keyClass(mode, j, colours[j]), 1);
         bool focused = discrete && state.mapValues[mode][0] == j + 1;
-        text(tr(stops[j]), leftEdge - 2, y + 14, cell + 4, 22, 12, focused ? gold : white, focused ? 600 : 400,
-             true);
+        if (mode == 9 && !printing)
+            keyText(classConcept(mode, j), tr(stops[j]), leftEdge, y + 14, cell, 22, 12, focused ? gold : white,
+                    focused ? 600 : 400, true);
+        else
+            text(tr(stops[j]), leftEdge - 2, y + 14, cell + 4, 22, 12, focused ? gold : white,
+                 focused ? 600 : 400, true);
+        if (mode != 1 && discrete)
+            keyZone(classConcept(mode, j), leftEdge, y, cell, 36);
     }
 }
 float themeLegend(float x, float y, bool compact) {
@@ -473,9 +479,12 @@ float themeLegend(float x, float y, bool compact) {
     float h = missingClimate ? 39.f : i == 14 ? 168.f : 81.f;
     float height = h + 34 + (missingKey ? 24 : 0) + (!limit.empty() && !missingClimate ? 23 : 0);
     box(x, y, w, height, 11, base, .96f, true);
-    if (compact)
-        hit(x, y, w, height, Legend, tr(L"Open map key"));
-    text(tr(t.measure), x + 15, y + 6, w - (compact ? 72 : 30), 29, 14, gold, 600);
+    if (compact) {
+        hit(x, y, w, height, KeyBackground, tr(L"Open map key"));
+        hit(x + w - 64, y + 3, 63, 31, Legend, tr(L"Open map key"));
+    }
+    keyText(missingClimate ? L"missing" : scaleConcept(i), tr(t.measure), x + 15, y + 6,
+            w - (compact ? 80 : 30), 29, 14, gold, 600);
     if (compact)
         text(tr(L"Key") + L"  ›", x + w - 61, y + 6, 56, 29, 13, mint, 600, true);
     if (i == 14) {
@@ -483,22 +492,30 @@ float themeLegend(float x, float y, bool compact) {
             float u = x + 16 + (j % 2) * (w - 24) * .5f, v = y + 37 + (j / 2) * 26;
             bool selected = state.mapValues[i][0] == j + 1;
             box(u, v + 5, 12, 12, 3, keyClass(i, j, t.colours[j]), 1);
-            text(tr(t.labels[j]), u + 20, v, w * .5f - 32, 23, 13, selected ? gold : white);
+            keyText(classConcept(i, j), tr(t.labels[j]), u + 20, v, w * .5f - 32, 23, 13,
+                    selected ? gold : white, 400, false, 20);
         }
-    } else if (!missingClimate)
+    } else if (!missingClimate) {
         keyScale(x + 15, y + 40, w - 30, t.colours, t.labels, i);
-    text(themeDate(i), x + 15, y + h, w - 28, 23, 13, mint, 600);
+        if (!State::hasClass(i))
+            keyZone(scaleConcept(i), x + 15, y + 40, w - 30, 37);
+    }
+    keyText(missingClimate ? L"missing" : mapConcept(i), themeDate(i), x + 15, y + h, w - 28, 23, 13, mint,
+            600);
     h += 24;
     if (!limit.empty() && !missingClimate) {
-        text(limit, x + 15, y + h, w - 28, 22, 13, gold, 600);
+        keyText(mapConcept(i), limit, x + 15, y + h, w - 28, 22, 13, gold, 600);
         h += 23;
     }
     if (missingKey) {
         box(x + 16, y + h + 6, 11, 11, 2, 0x717A80, 1);
-        text(tr(i == 7              ? L"Flat or undefined"
-                : i == 8 || i == 10 ? L"Land, inland water or no marine data"
-                                    : L"Grey / outside coverage"),
-             x + 35, y + h, w - 39, 23, 12, muted);
+        keyText(i == 7              ? L"flat"
+                : i == 8 || i == 10 ? L"outside-marine"
+                                    : L"missing",
+                tr(i == 7              ? L"Flat or undefined"
+                   : i == 8 || i == 10 ? L"Land, inland water or no marine data"
+                                       : L"Grey / outside coverage"),
+                x + 35, y + h, w - 39, 23, 12, muted, 400, false, 19);
     }
     return height;
 }

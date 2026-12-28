@@ -12,6 +12,7 @@ enum Branch {
     Offshore,
     Structure,
     Regional,
+    MapConcepts,
     BranchCount
 };
 enum Facet {
@@ -39,15 +40,17 @@ enum Facet {
 };
 static Str branchName(int id) {
     static constexpr const wchar_t* titles[] = {
-        L"Browse by category", L"Physical geography", L"Human geography",   L"Evidence & sources",
-        L"Geographic changes", L"Water systems",      L"Seas and coasts",   L"Landforms",
-        L"Seafloor relief",    L"Tectonic setting",   L"Regional geography"};
+        L"Browse by category", L"Physical geography", L"Human geography",    L"Evidence & sources",
+        L"Geographic changes", L"Water systems",      L"Seas and coasts",    L"Landforms",
+        L"Seafloor relief",    L"Tectonic setting",   L"Regional geography", L"Map key guide"};
     return tr(titles[id]);
 }
 static int branchParent(int id) {
     return id >= Drainage && id <= Structure ? Physical : Root;
 }
 static int parentOfFacet(int k) {
+    if (k >= Gazetteer::KeyRelief && k < Gazetteer::CategoryCount)
+        return MapConcepts;
     switch (k) {
     case WorldRegions:
         return Regional;
@@ -258,7 +261,8 @@ int currentBranch() const {
     return k >= 0 ? parentOfFacet(k) : pageState.branch;
 }
 static bool compactDirectoryList(int category) {
-    return category == 30 || category == WorldRegions || category == PhysicalRegions || category == Oceans;
+    return (category >= Gazetteer::KeyRelief && category < Gazetteer::CategoryCount) || category == 30 ||
+           category == WorldRegions || category == PhysicalRegions || category == Oceans;
 }
 static float listPitch(int category) {
     return compactDirectoryList(category) ? 50.f : 79.f;

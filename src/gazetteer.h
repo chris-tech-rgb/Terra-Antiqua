@@ -2,7 +2,16 @@
 // The directory is independent of State. A witness dates a record, not a cursor.
 struct Gazetteer {
     static constexpr int WorldRegion = 31;
-    static constexpr int CategoryCount = WorldRegion + 1;
+    enum KeySubject {
+        KeyRelief = WorldRegion + 1,
+        KeyWater,
+        KeyIce,
+        KeyClimate,
+        KeyCover,
+        KeyStructure,
+        KeyEvidence,
+        CategoryCount
+    };
     struct Entry {
         Str key, en, zh, region, aliases, source, words;
         int category = 0;
@@ -11,7 +20,7 @@ struct Gazetteer {
         vector<int> testimony, works, related;
         bool referenceName = false, routed = false;
         vector<int> indexNames;
-        bool directoryOnly() const { return category == 30 || category == WorldRegion || key == L"region-725"; }
+        bool directoryOnly() const { return category >= 30 || key == L"region-725"; }
         int shapes = 0;
         int waterKind = 0, lakeHeight = -9999;
         double lakeArea = 0;
@@ -50,7 +59,7 @@ struct Gazetteer {
     Str indexTitle(const Entry& e) const {
         if (e.en.empty() || e.en.starts_with(L"Unnamed "))
             return tr(L"No name in the source inventory.");
-        return !hasHan(e.zh) || e.zh == e.en ? e.en : e.en + L" · " + localized(e.zh);
+        return !hasHan(e.zh) || e.zh == e.en ? e.en : e.en + L" · " + (e.category >= KeyRelief ? e.zh : localized(e.zh));
     }
     // Only deduplicate display variants, never historical evidence or the search index.
     vector<Str> alternativesFor(const Entry& e) const {
@@ -194,6 +203,10 @@ struct Gazetteer {
     }
     static Str title(const Entry& e) {
         auto& name = (chinese || e.en.empty()) && !e.zh.empty() ? e.zh : e.en;
+        // Key titles already come from the reviewed interface vocabulary. Keep
+        // the spelling shown on the mark, while folding variants for search.
+        if (e.category >= KeyRelief)
+            return name;
         if (e.waterKind == 2 && name.starts_with(L"Unnamed "))
             return tr(L"Unnamed water body") + L" · " + e.key;
         if (name.starts_with(L"Unnamed "))
@@ -232,7 +245,14 @@ struct Gazetteer {
                                          L"Tectonic plates",
                                          L"Diffuse deformation",
                                          L"Physical landmasses",
-                                         L"World regions"};
+                                         L"World regions",
+                                         L"Terrain and depth",
+                                         L"Water and shores",
+                                         L"Snow and ice",
+                                         L"Climate measures",
+                                         L"Land cover and biomes",
+                                         L"Plate boundary types",
+                                         L"Evidence and symbols"};
         static_assert(sizeof(group) / sizeof(group[0]) == CategoryCount);
         return tr(group[clamp(k, 0, CategoryCount - 1)]);
     }
@@ -448,6 +468,7 @@ struct Gazetteer {
         });
         loadOcean();
         loadReadings();
+        loadKeyReadings();
         use(L"index-names", 6, [&](auto& a) {
             int i = find(a[0]);
             ensure(i >= 0 && hasHan(a[3]) && !a[4].empty() &&

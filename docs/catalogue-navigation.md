@@ -2,7 +2,7 @@
 
 ## Reading and searching
 
-Open **Directory** in the upper toolbar. **All entries** is a shortcut to the entire alphabetized index. It includes records with no named object on the globe. The five subject folders have different purposes.
+Open **Directory** in the upper toolbar. **All entries** is a shortcut to the entire alphabetized index. It includes records with no named object on the globe. The six subject folders have different purposes.
 
 | Folder | Contents |
 | --- | --- |
@@ -11,6 +11,7 @@ Open **Directory** in the upper toolbar. **All entries** is a shortcut to the en
 | Human geography | Ancient harbours, waterworks and reservoir sites already represented in the local edition |
 | Evidence & sources | Field sites, hydroclimate, lake, ice and sea-level records, and water studies |
 | Geographic changes | Changes in rivers, lakes, coasts, ice or volcanic relief, and changes involving works or harbours |
+| [Map key guide](legend-links.md) | Meanings of symbols, colours, classes, scales, scenarios and data gaps |
 
 For example, choose **Physical geography → Water systems → Rivers** and search for Yellow River. Typing in a leaf list filters that list. **All** retains the query and removes the filter. **Ctrl+F** opens global search and selects the query for replacement. Use **Back** or **Forward** for reading history. The up arrow opens the parent level. From an article it finds the object's position in its category. Following a link or changing folders does not reposition the globe. Only explicit map commands such as **Locate** or a dated comparison request a different view.
 
@@ -31,7 +32,7 @@ In **Seas and coasts → Oceans**, five existing index records follow the [NOAA 
 
 The full local edition adds named marine reference points for the Bering, Hormuz, Dover, Messina, Sunda, Lombok, Kerch, Fram and Luzon passages in its research object table. The source and index names remain in the data edition. These points identify passages without assigning a precise channel, former coastline, historical name or depth. When an object is missing from a smaller edition the reader skips its supplemental note. No synthetic shapes are added.
 
-The full edition used for verification has 40,063 index records across 49 nonempty leaves. Of these, 39,258 belong to physical geography, 23 to human geography, 688 to evidence and sources, 87 to changes and seven to regional geography. This includes mapped parts, studies and anonymous objects. It is not a count of unique named features. The five ocean names, six mainland names and five Great Lakes are bounded sets under the conventions above. The passages, landforms, lagoons and other open classes are selective. No regional reconstruction or date-dependent hydrology is derived from these general descriptions.
+The full edition used for verification has 40,150 index records across 56 nonempty leaves. Of these, 39,258 belong to physical geography, 23 to human geography, 688 to evidence and sources, 87 to changes, seven to regional geography and 87 to the map key guide. This includes mapped parts, studies and anonymous objects. It is not a count of unique named features. The five ocean names, six mainland names and five Great Lakes are bounded sets under the conventions above. The passages, landforms, lagoons and other open classes are selective. No regional reconstruction or date-dependent hydrology is derived from these general descriptions.
 
 ## Reading order and coverage
 
@@ -45,9 +46,9 @@ The Indian subcontinent (region-725) is a physical region of the Eurasian mainla
 
 Naming conventions vary. [National Geographic on continents and islands](https://education.nationalgeographic.org/resource/Continent/?hl=en_US) names Australia in its continental list. This directory uses the broader [Oceania grouping](https://education.nationalgeographic.org/resource/oceania-physical-geography/) for its regional guide and uses the Australian mainland for the landmass. [Tsinghua University Press, p. 2](https://www.tup.tsinghua.edu.cn/upload/books/yz/069538-01.pdf#page=2) documents the corresponding seven names in the local edition.
 
-In this revision all 40,056 previous IDs keep their titles and source classes. The seven new records have stable keys beginning with `world-`. The additional editorial pass revises 28 existing introductions selected from a prior short-text review. These cover 14 island or archipelago records, six rivers and eight seas, bays or straits. Sources in `src/regional_guides.h` describe physical setting, including [NOAA on the Sargasso Sea](https://oceanservice.noaa.gov/facts/sargassosea.html), [NASA on the Orinoco bifurcation](https://science.nasa.gov/earth/earth-observatory/when-rivers-take-a-weird-turn-154394/) and [ESA on the Po](https://www.esa.int/media/po-river-dries-up). A present-day observation can help explain landforms but cannot by itself date a former channel or establish an ancient ice margin. Keep the same key when revising a paragraph. Translate its entire link-bearing text locally and check both versions against the same destinations.
+The earlier regional revision retained all 40,056 previous IDs with their titles and source classes. The seven world-region records have stable keys beginning with `world-`. The additional editorial pass revises 28 existing introductions selected from a prior short-text review. These cover 14 island or archipelago records, six rivers and eight seas, bays or straits. Sources in `src/regional_guides.h` describe physical setting, including [NOAA on the Sargasso Sea](https://oceanservice.noaa.gov/facts/sargassosea.html), [NASA on the Orinoco bifurcation](https://science.nasa.gov/earth/earth-observatory/when-rivers-take-a-weird-turn-154394/) and [ESA on the Po](https://www.esa.int/media/po-river-dries-up). A present-day observation can help explain landforms but cannot by itself date a former channel or establish an ancient ice margin. Keep the same key when revising a paragraph. Translate its entire link-bearing text locally and check both versions against the same destinations.
 
-The checked local edition contains 189 individually sourced introductions, including the six mainlands, the subcontinent, connected landforms, waterways and 20 harbour sites. Shared rules for the rest draw on each record's actual information. The 30,624 standalone HydroLAKES joins include 86 regulated lakes and eight records coded as reservoirs. The 5,501 undersea and structural records use 70 source type labels. A source type can describe a characteristic shape without measuring the individual feature. The counts describe this edition and include neither a completeness claim nor manual verification of every entry.
+The checked local edition contains 276 individually sourced introductions, including 87 map concepts, the six mainlands, the subcontinent, connected landforms, waterways and 20 harbour sites. Shared rules for the rest draw on each record's actual information. The 30,624 standalone HydroLAKES joins include 86 regulated lakes and eight records coded as reservoirs. The 5,501 undersea and structural records use 70 source type labels. A source type can describe a characteristic shape without measuring the individual feature. The counts describe this edition and include neither a completeness claim nor manual verification of every entry.
 
 For a field site the opening identifies the local evidence. For a change it describes the process before showing the dated comparison controls. A harbour has a geographic introduction followed by dated evidence and its original citation. The broad location attached to a work may only locate its river. Keep assessments of former water levels separate from reference measurements. Sparse entries use indexed coordinates, form, span or explicitly recorded connections. A map location cannot document an ancient name, a river's direction or the depth at the bottom of a trench. See the [IHO-IOC B-6 definitions](https://iho.int/uploads/user/pubs/bathy/B-6_e4.2.0_2019-ENG-CHN.pdf) for the modern undersea terminology. Historical testimony and observations remain separate from the geographic introductions.
 
@@ -64,7 +65,7 @@ Build as described in the [README](../README.md). Use a separate test output dir
 
 ```powershell
 $env:TERRA_TEST_OUTPUT = Join-Path $PWD 'review'
-foreach ($name in 'readings', 'world-index', 'catalogue', 'directory', 'names', 'chrome', 'hints', 'export') {
+foreach ($name in 'key-links', 'readings', 'world-index', 'catalogue', 'directory', 'names', 'chrome', 'hints', 'export') {
     $p = Start-Process -FilePath '.\Terra Antiqua.exe' -ArgumentList "--verify-$name" -WindowStyle Hidden -Wait -PassThru
     if ($p.ExitCode -ne 0) { throw "Check failed for $name" }
 }

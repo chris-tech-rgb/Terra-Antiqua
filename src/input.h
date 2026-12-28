@@ -265,6 +265,8 @@ void action(int id) {
         return;
     }
     if (id >= BookToggle) {
+        if (mapOpen && id >= BookEntry)
+            dismissMaps();
         bookAction(id);
         return;
     }
@@ -507,6 +509,7 @@ void action(int id) {
         query.clear();
         toggle(Sources);
         break;
+    case KeyBackground:
     case Legend:
         toggle(Key);
         break;
