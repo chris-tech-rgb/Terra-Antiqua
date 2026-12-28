@@ -9,6 +9,13 @@ struct PersonStop {
     int trip = 0;
     Str passageUrl;
     pair<Str, Str> parallel; // Optional second account of the same stop.
+    // Contact and geographic precision are independent. A known island
+    // seen from the ship need not be a location the traveller visited.
+    enum class Contact { NoneRecorded, Ashore, Departure, Moored, Harbour, Passing, Sighted, Approach };
+    Contact contact = Contact::NoneRecorded;
+    bool offshoreLandmark() const {
+        return contact == Contact::Sighted || contact == Contact::Passing || contact == Contact::Approach;
+    }
 };
 struct Trip {
     Str label, date, summary, citation;
@@ -21,7 +28,7 @@ struct Trip {
 struct PersonRecord {
     int row;
     vector<PersonStop> stops;
-    enum Account { Satire, Acts, Pliny, Geography, Correspondence } account = Satire;
+    enum Account { Satire, Acts, Pliny, Geography, Correspondence, ReturnPoem } account = Satire;
     vector<Trip> trips;
     int primary = 0;
     bool usesRoads() const { return account == Satire || account == Acts || account == Correspondence; }
@@ -337,6 +344,7 @@ void loadPeople() {
     #include "passage_travels.inc"
     #include "strabo_travels.inc"
     #include "cicero_travels.inc"
+    #include "rutilius_travels.inc"
     for (auto& record : people) {
         ensure(!record.trips.empty() && record.primary < int(record.trips.size()), "Missing trip");
         for (auto& t : record.trips)

@@ -11,7 +11,7 @@ struct Footprint {
 vector<Footprint> footprints;
 bool showPeople = false, peopleFolded = false, peopleCrossTime = true;
 int footprintCount = 0;
-static constexpr unsigned personColours[] = {0x64efff, 0xff96cf, 0xb7f579, 0xbfadff, 0xff858a};
+static constexpr unsigned personColours[] = {0x64efff, 0xff96cf, 0xb7f579, 0xbfadff, 0xff858a, 0x69e8fc};
 bool showPersonRoutes = true;
 int personIndex(int row) const {
     for (int i = 0; i < int(directory.people.size()); ++i)
@@ -50,6 +50,19 @@ bool validPersonDate(const Footprint& f) const {
     }
     return false;
 }
+Str contactLabel(const Gazetteer::PersonStop& p) const {
+    using Role = Gazetteer::PersonStop::Contact;
+    switch (p.contact) {
+    case Role::Ashore: return tr(L"On land");
+    case Role::Departure: return tr(L"Setting out");
+    case Role::Moored: return tr(L"Moored here");
+    case Role::Harbour: return tr(L"Harbour area");
+    case Role::Passing: return tr(L"Passed by sea");
+    case Role::Sighted: return tr(L"Seen from the boat");
+    case Role::Approach: return tr(L"Approached by sea");
+    default: return {};
+    }
+}
 Str passageRef(const Gazetteer::PersonRecord& r, int i) const {
     const auto& p = r.stops[i];
     if (r.horace() && p.trip == r.primary)
@@ -75,17 +88,28 @@ void addPerson(int n) {
 }
 void focusPerson(int n, int stop = -1) {
     Box extent{180, 90, -180, -90};
+    auto bound = [&](double x, double y) {
+        extent.w = min(extent.w, x);
+        extent.e = max(extent.e, x);
+        extent.s = min(extent.s, y);
+        extent.n = max(extent.n, y);
+    };
+    if (stop < 0 && showPersonRoutes && personPaths.size() != directory.people.size())
+        loadPersonPaths();
     auto include = [&](int id) {
         const auto& person = directory.people[id];
         for (int i = 0; i < int(person.stops.size()); ++i) {
             const auto& p = person.stops[i];
             if (p.kind >= 3 || (stop >= 0 ? stop != i : !tripOnMap(id, p.trip)))
                 continue;
-            extent.w = min(extent.w, p.x);
-            extent.e = max(extent.e, p.x);
-            extent.s = min(extent.s, p.y);
-            extent.n = max(extent.n, p.y);
+            bound(p.x, p.y);
         }
+        // Offshore routes can extend beyond all the sighted landmarks.
+        // A request to locate a single stop must still frame just that stop.
+        if (stop < 0 && showPersonRoutes)
+            for (const auto& track : personPaths[id])
+                if (!track.fid && tripOnMap(id, track.trip))
+                    for (auto [x, y] : track.points) bound(x, y);
     };
     if (n >= 0)
         include(n);
@@ -300,7 +324,14 @@ void drawPersonMark(const PersonMark& mark, bool large) {
     const auto colour = mark.colour;
     const float x = mark.x, y = mark.y, r = large ? 10.5f : 3.8f;
     constexpr unsigned rim = 0x092238;
-    if (p.kind < 2) {
+    if (p.offshoreLandmark()) {
+        float radius = large ? 13.f : 4.6f;
+        dot(x, y, radius * .79f, rim);
+        for (int pass : {0, 1})
+            for (int i : {-1, 1})
+                for (int j : {-1, 1})
+                    line(x + i * radius, y, x, y + j * radius, pass ? colour : rim, pass ? 1.9f : 4.2f);
+    } else if (p.kind < 2) {
         dot(x, y, r + (large ? 2.2f : 1.65f), rim);
         dot(x, y, r, colour, p.kind == 1);
     } else {
@@ -316,7 +347,7 @@ void drawPersonMark(const PersonMark& mark, bool large) {
         dot(x + 4, y - 4, 1.8f, white);
     }
     if (large)
-        text(mark.visits > 1 ? L"×" + to_wstring(mark.visits) : to_wstring(directory.people[mark.person].number(mark.index)), x - 12, y - 12, 24, 24, 12, p.kind ? white : rim, 600, true);
+        text(mark.visits > 1 ? L"×" + to_wstring(mark.visits) : to_wstring(directory.people[mark.person].number(mark.index)), x - 12, y - 12, 24, 24, 12, (p.kind || p.offshoreLandmark()) ? white : rim, 600, true);
 }
 // Readable even when a voyage spans the whole Mediterranean and the
 // surviving stretches are too short for a chevron. Never promote a nearby
@@ -340,8 +371,8 @@ void labelJourneyEnds(const vector<pair<float, float>>& used) {
         const auto& p = markStop(m);
         if (p.row != first && p.row != last) continue;
         Str tag = tr(first == last ? L"Round trip" : p.row == first
-                     ? (p.kind ? L"First mention" : L"First stop")
-                     : (p.kind ? L"Last mention" : L"Last stop"));
+                     ? (p.kind || p.offshoreLandmark() ? L"First mention" : L"First stop")
+                     : (p.kind || p.offshoreLandmark() ? L"Last mention" : L"Last stop"));
         float titleW = cueWidth(tag), w = titleW + 23 + cueWidth(tr(p.name));
         float right = bookOpen ? bookX() - 112.f : W - 115.f;
         // Put the tags outside clusters. They carry no new hit area.
@@ -487,8 +518,10 @@ void hoverPerson() {
     const auto& record = directory.people[mark.person];
     const auto& stop = markStop(mark);
     drawPersonMark(mark, true);
-    const Str title = entryTitle(record.row) + L"  ·  " + tr(stop.name);
-    const Str kind = tr(stop.kind == 0 ? L"Place in the account" :
+    const Str title = (record.account == Gazetteer::PersonRecord::ReturnPoem
+                       ? tr(L"Rutilius") : entryTitle(record.row)) + L"  ·  " + tr(stop.name);
+    Str kind = contactLabel(stop);
+    if (kind.empty()) kind = tr(stop.kind == 0 ? L"Place in the account" :
                         stop.kind == 1 ? L"Approximate place" : L"Inferred stop");
     // This is text order even where geography or a return leg is uncertain.
     const auto& section = record.trips[stop.trip];
@@ -579,7 +612,9 @@ void personList() {
         box(bx, v + 2, 33, 28, 6, hot == PersonHide + f.person ? raised : base, 1.f, true);
         dot(bx + 16.5f, v + 16, 5, accent, !f.shown);
         hit(bx, v + 2, 33, 28, PersonHide + f.person, tr(f.shown ? L"Hide footprints" : L"Show footprints"));
-        text(entryTitle(record.row), x + 45, v, 111, 31, 13, ink, 600);
+        const auto name = record.account == Gazetteer::PersonRecord::ReturnPoem
+                              ? tr(L"Rutilius") : entryTitle(record.row);
+        text(name, x + 45, v, 111, 31, 13, ink, 600);
         int c = chosenTrip(f.person);
         Str status = !visiblePerson(f) ? tr(L"Hidden") : c < 0 ?
             tr(peopleCrossTime ? L"Lifetime footprints" : L"Period filter") : tr(record.trips[c].label);
@@ -643,6 +678,8 @@ void personKey() {
             }
         if (showPersonRoutes && record.account == Gazetteer::PersonRecord::Acts && tripOnMap(f.person, 1))
             keyNote(key.c_str(), tr(L"The first journey’s inland arrows show the outward leg. The return through the same towns has no separate road trace."), muted, 13);
+        if (record.account == Gazetteer::PersonRecord::ReturnPoem)
+            keyNote(key.c_str(), tr(L"Diamonds mark offshore sightings and approaches. They do not establish a landing."), muted, 13);
         if (record.account == Gazetteer::PersonRecord::Correspondence)
             keyNote(key.c_str(), tr(L"A letter written at one place may recall another. Dashes trace possible corridors."), muted, 13);
         if (record.account == Gazetteer::PersonRecord::Geography)

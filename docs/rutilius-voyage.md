@@ -1,0 +1,26 @@
+# Rutilius Namatianus on the Tyrrhenian coast
+
+The research list asks how to tell where the traveller moored and what he saw from his boat. Four views follow one voyage north from Rome in autumn 417 CE. The first view gives a close comparison. Pyrgi recedes from sight, a sailor points out the district of Caere, and only later does the narrator describe mooring at Centumcellae. Compare [the coast in view, 1.223–236](https://topostext.org/work/723#1.217) with [the harbour, 1.237–246](https://topostext.org/work/723#1.237).
+
+## Read the map
+
+A diamond identifies a place seen, passed or approached from the sea. Its position refers to the landmark. For example, at Corsica the poet describes a mountain outline with clouds above it. Plotting a voyage to the centre of the island would turn a sighting into a visit. The activity line distinguishes a stay on land, a harbour area, a mooring and a departure. Positional precision is a separate judgement.
+
+| View | What to compare | Passage |
+| --- | --- | --- |
+| Rome to the baths | Floods and damage to the roads help explain his choice of transport. He waits at Portus and later makes an inland detour from Centumcellae to read the verses by the springs. | [Roads](https://topostext.org/work/723#1.37) · [Waiting for the wind](https://topostext.org/work/723#1.179) · [Springs](https://topostext.org/work/723#1.249) |
+| Around Argentarius | The crew avoids shoals at the Munio. He reaches Portus Herculis at dusk. He wants to put in at the Umbro but sails on. The party pitches tents farther on when the wind fails. | [Munio and the harbour](https://topostext.org/work/723#1.277) · [Cape, river and camp](https://topostext.org/work/723#1.313) |
+| Elba to the salt pans | He describes Elba from the water, goes ashore near Falesia and seeks shelter at Vada. His account moves from a lookout guiding the crew through shoals to a description of salt production. | [Elba](https://topostext.org/work/723#1.349) · [Falesia](https://topostext.org/work/723#1.371) · [Vada](https://topostext.org/work/723#1.453) · [Salt pans](https://topostext.org/work/723#1.475) |
+| Pisa and Luna | He leaves the boats at the harbour and visits Pisa by road. He sees his father's statue in the forum. Bad weather delays departure after he returns to Triturrita. The surviving continuous account breaks off on the approach to Luna. | [Harbour](https://topostext.org/work/723#1.527) · [Pisa](https://topostext.org/work/723#1.559) · [Storm](https://topostext.org/work/723#1.615) · [Luna](https://topostext.org/work/723#2.61) |
+
+Of 32 entries, 29 share 25 mapped places. Centumcellae, Vada and the harbour of Pisa recur. **Lifetime footprints** groups the passages for each place. The unnamed beach and the two references to the villa at Triturrita remain readable without pins. The proposed villa location near Livorno is uncertain. The representative position in the [Triturrita record](https://pleiades.stoa.org/places/409239) would overlap the separate visit to Pisa.
+
+Eight optional dashed guides indicate direction offshore. The first reuses the Portus to Centumcellae sea journey. The following guides are editorial sketches constrained by the coast and the order of the narrative. Gaps remain where an approach to shore would require inventing a berth or a channel. No line fixes the way to the baths, the carriage road to Pisa or a continuation into Gaul. A guide clearing model land only establishes consistency with the displayed coast.
+
+## Reading and locating the journey
+
+The passage links open the relevant paragraph of [*De reditu suo*, translated by J. W. Duff and A. M. Duff](https://topostext.org/work/723). Verse numbers in the activity cards identify the lines within that paragraph. The older translation predates the discovery of the Turin fragments. The second fragment mentions the second consulship of Constantius, which supports 417 over the earlier 416 dating. See [Gavin Kelly on the date, pp. 66–67](https://www.pure.ed.ac.uk/ws/portalfiles/portal/203909545/KellyG2021RutiliusNamatianus.pdf#page=3). The month selected on the globe is a seasonal display setting.
+
+[Marinella Pasquinucci and Giacomo Landeschi](https://link.springer.com/chapter/10.1007/978-3-031-23133-9_8) compare the coastal account with archaeological and landscape evidence. The reconstruction uses coastal Falesia for the translation's Faleria. It keeps the harbour basin of Portus Pisanus separate from the villa and the inland city. The approximate basin point uses the vicinity of core PP3 in [Kaniewski et al., *Holocene evolution of Portus Pisanus*](https://doi.org/10.1038/s41598-018-29890-w). The core provides a geographical reference, without establishing where the boats lay.
+
+The atlas reuses its existing locations and representative points from [Pleiades contributors](https://pleiades.stoa.org/) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The [Mignone](https://pleiades.stoa.org/places/413202/osm-location-of-mignone) and [Ombrone](https://pleiades.stoa.org/places/403285/location-of-the-mouth-of-umbro-fl) markers use approximate modern outlets to orient the reader. Modern hydrography includes data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Both mouths could have moved since antiquity.

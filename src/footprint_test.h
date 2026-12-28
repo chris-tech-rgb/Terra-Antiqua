@@ -13,7 +13,7 @@ void verifyFootprints(fs::path root) {
     const int paul = directory.find(L"person-paul");
     test(paul >= 0 && directory.people.at(1).row == paul && directory.people[1].trips.size() == 6,
          "Paul has six groups including the journey to Rome");
-    test(row >= 0 && directory.people.size() == 5 && directory.people.front().row == row,
+    test(row >= 0 && directory.people.size() == 6 && directory.people.front().row == row,
          "Each reviewed person is in the directory");
     auto& person = directory.people.front();
     int h = person.trips[person.primary].start;
@@ -240,7 +240,7 @@ void verifyFootprints(fs::path root) {
              "Paul keeps his own colour after removing Horace");
         click(UI::PeopleClear);
         click(UI::VoyageClear);
-        for (int n : {4, 1, 0, 2, 3}) {
+        for (int n : {5, 4, 1, 0, 2, 3}) {
             const auto& rec = directory.people[n];
             ui.bookArticle(rec.row);
             ui.pageState.scroll = 0;
@@ -264,6 +264,15 @@ void verifyFootprints(fs::path root) {
                         if (wet != 1 && !gaps++) log << "First dry " << x << ", " << y << endl;
                     }
                     if (n == 4) test(!gaps, "Cicero guide stays offshore at every sample");
+                    if (n == 5) {
+                        log << "Rutilius " << t << " water samples " << path.points.size() << ", dry " << gaps << endl;
+                        test(!gaps, "Northbound passage stays at sea");
+                        for (auto [lon, lat] : path.points) {
+                            float x, y;
+                            ensure(gfx.camera.project(lon, lat, 0, x, y) && x / ui.scale < ui.bookX() - 110,
+                                   "Course runs behind the right toolbar");
+                        }
+                    }
                     if (gaps) log << "Dry " << gaps << " / " << path.points.size() << " from " << path.points.front().first << endl;
                 }
                 test(ui.footprintCount == int(expected.size()), "All mapped places fit the selected journey");
@@ -277,6 +286,24 @@ void verifyFootprints(fs::path root) {
                 }
                 if (n == 3 || (n == 4 && t == 3))
                     test(ui.visibleBearings.empty(), "Unconnected places have no direction arrows");
+                if (n == 5) {
+                    constexpr int counts[] = {8, 8, 6, 5};
+                    test(t < 4 && int(expected.size()) == counts[t] && state.year == 417,
+                         "Each Rutilius section fits its dated view");
+                    if (t == 0) {
+                        visitMark(n, 3, L"rutilius-pyrgi");
+                        visitMark(n, 6, L"rutilius-mooring");
+                    }
+                    if (t == 1) {
+                        visitMark(n, 15, L"rutilius-umbro");
+                        scrollTo(UI::PersonPin + 15);
+                        shot(L"rutilius-beach");
+                        ui.pageState.scroll = 0;
+                        frame();
+                    }
+                    if (t == 2) visitMark(n, 20, L"rutilius-corsica");
+                    if (t == 3) visitMark(n, 28, L"rutilius-pisa");
+                }
                 if (n == 4) {
                     constexpr int counts[] = {14, 10, 13, 3, 15};
                     test(t < 5 && int(expected.size()) == counts[t] &&
@@ -344,6 +371,41 @@ void verifyFootprints(fs::path root) {
                 } else
                     test(any_of(ui.personMarks.begin(), ui.personMarks.end(), [](auto& m){return m.visits > 1;}),
                          "Repeated visits share their pin");
+                if (n == 5) {
+                    using Role = Gazetteer::PersonStop::Contact;
+                    test(rec.row == directory.find(L"person-rutilius") && rec.stops.size() == 32 &&
+                         rec.trips.size() == 4 && ui.personPaths[n].size() == 8 && ui.footprintCount == 25,
+                         "One northbound voyage with 25 mapped places");
+                    test(count_if(rec.stops.begin(), rec.stops.end(), [](auto& s) { return s.kind == 3; }) == 3 &&
+                         rec.stops[16].kind == 3 && rec.stops[26].kind == 3 && rec.stops[29].row == rec.stops[26].row &&
+                         rec.stops[26].row != rec.stops[28].row, "No pin on the unnamed beach or the villa");
+                    test(rec.stops[3].offshoreLandmark() && rec.stops[6].contact == Role::Moored &&
+                         rec.stops[6].row == directory.find(L"settlement-pleiades-413076") &&
+                         rec.stops[1].row == directory.find(L"port-portus") &&
+                         rec.stops[15].contact == Role::Passing && rec.stops.back().contact == Role::Approach,
+                         "Coastal landmarks are distinct from landings");
+                    test(count_if(ui.personMarks.begin(), ui.personMarks.end(), [&](auto& m){
+                        return ui.markStop(m).offshoreLandmark();
+                    }) == 15, "15 offshore landmarks and 10 other sites");
+                    for (auto& p : rec.stops)
+                        ensure(!p.activity.empty() && p.passageUrl.starts_with(L"https://topostext.org/work/723#"),
+                               "Missing source paragraph");
+                    click(UI::BookEntry + rec.stops[22].row);
+                    test(ui.pageState.id == rec.stops[22].row, "Repeated Vada mentions open together");
+                    ui.move(2, 2);
+                    shot(L"rutilius-vada");
+                    click(UI::PersonFocus + n);
+                    if (ui.peopleCrossTime) click(UI::PeopleTime);
+                    state.changeYear(416);
+                    frame();
+                    test(!ui.footprintCount && ui.visibleBearings.empty(), "Earlier edition year stays out of period");
+                    state.changeYear(417);
+                    frame();
+                    test(ui.footprintCount == 25, "Restore year of voyage");
+                    click(UI::PeopleTime);
+                    exportPng(root / (L"rutilius-export" + suffix));
+                    frame();
+                }
                 if (n == 4) {
                     test(rec.row == directory.find(L"person-cicero") && rec.stops.size() == 59 &&
                          rec.trips.size() == 5 && ui.footprintCount == 46 && ui.personPaths[n].size() == 45,

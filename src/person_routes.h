@@ -81,6 +81,25 @@ void loadPersonPaths() {
                          {14.32,40.752}, {14.4,40.737}, {14.463,40.712}});
             continue;
         }
+        if (record.account == Gazetteer::PersonRecord::ReturnPoem) {
+            // Reuse the existing passage. Later guides stay offshore and
+            // leave gaps at uncertain inlets. Islands in view are not calls.
+            sea(0, L"voyage-centumcellae");
+            offshore(1, {{11.746,42.085}, {11.67,42.139}, {11.626,42.196},
+                         {11.527,42.255}, {11.399,42.32}, {11.279,42.353}, {11.225,42.379}});
+            offshore(1, {{11.218,42.367}, {11.197,42.333}, {11.117,42.32},
+                         {11.059,42.351}, {11.052,42.409}, {11.06,42.472}, {10.974,42.605}});
+            // The unnamed overnight beach is not an endpoint of either line.
+            offshore(2, {{10.981,42.674}, {10.932,42.72}, {10.793,42.733},
+                         {10.683,42.77}, {10.63,42.837}, {10.559,42.904}});
+            offshore(2, {{10.538,42.892}, {10.454,42.912}, {10.424,42.974}, {10.45,43.014}});
+            offshore(2, {{10.459,43.042}, {10.451,43.108}, {10.405,43.207}, {10.38,43.322}});
+            offshore(3, {{10.364,43.365}, {10.319,43.461}, {10.255,43.508}, {10.227,43.557}});
+            // No reconstructed road to Pisa or projected berth at Luna.
+            offshore(3, {{10.23,43.637}, {10.204,43.733}, {10.176,43.818},
+                         {10.116,43.898}, {10.043,43.964}, {9.997,44.003}});
+            continue;
+        }
         if (record.account == Gazetteer::PersonRecord::Correspondence) {
             // The letters constrain the order of the stops, not the surface
             // underfoot. Preserve separate series of Itiner-e lines.

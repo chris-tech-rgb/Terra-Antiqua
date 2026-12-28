@@ -1,6 +1,6 @@
 # Journeys and lifetime footprints
 
-In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace**, **Pliny the Elder**, **Strabo** or **Cicero**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
+In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace**, **Pliny the Elder**, **Strabo**, **Cicero** or **Rutilius Namatianus**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
 
 ## Try the map
 
@@ -65,6 +65,12 @@ The [Egypt and Asia Minor records](nile-journeys.md) link each observation to it
 Start with **Across the Aegean**. At Ephesus, distinguish the arrival on 22 July 51 BCE from the letter dated 26 July. At Tralles, the account of reading a dispatch on 27 July comes from a second letter. Open either citation in the place panel. See the [letters and chronology](cicero-letters.md).
 
 The five groups follow the outward journey, the Aegean crossing, the passage over the Taurus, the court circuit and the return to Italy. They cover selected events in 51 and 50 BCE. In **Lifetime footprints**, 57 of the 59 entries share 46 mapped places. Click Tarsus for four separate passages. Pindenissus and the camp by the Pyramus remain in the text without coordinates. The inland hearings have no connecting track.
+
+## Rutilius Namatianus
+
+Open **Rome to the baths**. Compare the diamond at Pyrgi with the mooring at Centumcellae. Hover over either symbol for the passage, then click for the account of what happened there. In **Around Argentarius**, the mouth of the Umbro and a later night on an unnamed beach have separate entries. Only the river mouth has a map symbol.
+
+The four buttons follow sections of one voyage in autumn 417 CE. **Lifetime footprints** combines the 32 passages at 25 mapped places and keeps three entries without coordinates in the article. Diamonds mark places sighted, passed or approached from the sea. Use **Inferred routes** to hide the offshore guides while retaining the places. See [the poem, chronology and geography](rutilius-voyage.md).
 
 ## Sources and limits
 

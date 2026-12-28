@@ -9,6 +9,8 @@ bool personArticle(int row) {
     articleProse(tr(reading.prose));
     personButtons(row);
     const bool poem = person.horace();
+    if (person.account == Gazetteer::PersonRecord::ReturnPoem)
+        articleParagraph(tr(L"Four sections of one voyage. Diamonds mark places seen or passed at sea. The ship need not have stopped there."), muted, 13);
     const int selected = chosenTrip(entry.sourceRow);
     if (selected < 0)
         articleParagraph(tr(L"Recorded journeys only. A white dot marks repeated mentions. Open a place for all its passages."), muted, 13);
@@ -43,7 +45,9 @@ bool personArticle(int row) {
                                      : stop.kind == 1 ? L"Approximate location"
                                      : stop.kind == 2 ? L"Inferred from context"
                                                       : L"Location unresolved");
-            articleParagraph(lines + L"   ·   " + evidence, stop.kind ? gold : muted, 13);
+            const Str contact = contactLabel(stop);
+            articleParagraph(lines + L"   ·   " + (contact.empty() ? Str() : contact + L"   ·   ") +
+                             evidence, stop.kind ? gold : muted, 13);
             articleProse(tr(stop.activity));
             if (!stop.note.empty() && (!poem || section != person.primary || stop.kind || i == t.start || i == t.start + 2 || i == t.start + 9 || i == t.start + 11))
                 articleProse(tr(stop.note), muted, 13);
@@ -118,9 +122,12 @@ void placePassages(int row) {
             const auto title = internal(record.row, entryTitle(record.row));
             const auto& t = record.trips[p.trip];
             articleProse(title + L"  ·  " + tr(t.label) + L"  ·  " + tr(t.date), tripColour(f.person, p.trip), 14, 600);
+            auto contact = contactLabel(p);
+            if (!contact.empty()) articleParagraph(contact, muted, 13);
             articleProse(tr(p.activity));
             auto citation = to_wstring(record.number(i)) + L"  ·  " + passageRef(record, i);
-            if (record.account == Gazetteer::PersonRecord::Correspondence) {
+            if (record.account == Gazetteer::PersonRecord::Correspondence ||
+                record.account == Gazetteer::PersonRecord::ReturnPoem) {
                 if (!p.note.empty()) articleProse(tr(p.note), muted, 13);
                 bookSource(citation, p.passageUrl);
                 if (!p.parallel.second.empty())
