@@ -13,6 +13,12 @@ All files are in `Data/history` in the desktop distribution. They contain header
 
 For zero-based indices `i` east and `j` south, the byte offset is `2 * (j * columns + i)`. Each cell centre is at `west + (i + 0.5) * spacing`, `north - (j + 0.5) * spacing`. These are regular longitude and latitude grids. Their physical east–west spacing varies with latitude.
 
+The renderer checks that the cell containing a sample has values for both surfaces. At a coverage edge, it weights the two heights by the same mask and normalises the interpolation over the valid neighbours. A missing cell keeps the underlying atlas terrain. For example, at 12.313375° E, 44.40975° N, the valid Ravenna samples are +0.85 m (modern) and −10.19 m (Roman). The missing cell just east of this position must contribute no height.
+
+## Checking study boundaries
+
+Run `--verify-edges` to render each installed regional study in every map mode. The check samples four sides per view at up to 250 locations per side. At each location it measures the largest RGB channel change across four pixels and repeats the measurement on parallel transects twelve pixels to either side. The median and 80th percentile in `Edges/edges.tsv` distinguish local contrast from a possible seam. Natural colour, Water, hillshade, slope and aspect images are saved for each study. Other images are saved if the median exceeds the nearby median by more than seven levels or the 80th percentile exceeds its counterpart by more than fourteen. These are review thresholds. True coasts, steep relief, categorical palettes and data limits can also produce strong transitions.
+
 ## Ravenna hinterland, Italy
 
 | File | Source surface | Model time |

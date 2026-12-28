@@ -175,6 +175,17 @@ void updateWater() {
         vector<unsigned char> water(archipelago.size());
         for (size_t i = 0; i < water.size(); i++)
             water[i] = archipelago[i] == 1 || archipelago[i] == 2;
+        // Keep the original shore and classes for geometry and queries.
+        // Only the distant display integrates water area over each pixel.
+        vector<unsigned char> coverage(1800 * 1800);
+        for (int y = 0; y < 1800; ++y) {
+            for (int x = 0; x < 1800; ++x) {
+                int k = 2 * (y * 3600 + x);
+                int count = water[k] + water[k + 1] + water[k + 3600] + water[k + 3601];
+                coverage[y * 1800 + x] = static_cast<unsigned char>((count * 255 + 2) / 4);
+            }
+        }
+        texture(7, DXGI_FORMAT_R8_UNORM, 1800, 1800, 1, coverage.data(), true);
         islands = contour(move(water), 3600, 3600);
         vector<signed char> grid(archipelago.size() * 2);
         for (size_t i = 0; i < archipelago.size(); i++) {

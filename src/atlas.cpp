@@ -319,6 +319,8 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "sea_test.h"
 #include "footprint_test.h"
 #include "map_time_test.h"
+#include "baltic_test.h"
+#include "edge_test.h"
 #include "key_links_test.h"
 #include "group_test.h"
 #include "article_layout_test.h"
@@ -451,6 +453,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
                 verifyRouteIndex(base / L"Routes");
             else if (Str(command).find(L"--verify-sea-records") != Str::npos)
                 verifySeaRecords(base / L"Voyages");
+            else if (Str(command).find(L"--verify-edges") != Str::npos)
+                verifyStudyEdges(base / L"Edges");
+            else if (Str(command).find(L"--verify-baltic") != Str::npos)
+                verifyBaltic(base / L"Baltic");
             else if (Str(command).find(L"--verify-map-time") != Str::npos)
                 verifyMapTime(base / L"MapTime");
             else if (Str(command).find(L"--verify-groups") != Str::npos)

@@ -305,8 +305,18 @@ struct Renderer {
                 Str* names = a == 1 ? mobile : plains;
                 datum = binary<short>(stem + names[0] + L".i16", w * h);
                 old = v ? binary<short>(stem + names[v] + L".i16", w * h) : datum;
-                texture(9, DXGI_FORMAT_R16_SNORM, w, h, 2, old.data());
-                texture(10, DXGI_FORMAT_R16_SNORM, w, h, 2, datum.data());
+                // A missing neighbour must never contribute its sentinel
+                // as a height. Both epochs use the same interpolation weights.
+                vector<short> surfaces(old.size() * 2);
+                vector<unsigned char> support(old.size());
+                for (size_t i = 0; i < old.size(); ++i) {
+                    if (old[i] == -32768 || datum[i] == -32768) continue;
+                    surfaces[2 * i] = old[i];
+                    surfaces[2 * i + 1] = datum[i];
+                    support[i] = 255;
+                }
+                texture(9, DXGI_FORMAT_R16G16_SNORM, w, h, 4, surfaces.data());
+                texture(10, DXGI_FORMAT_R8_UNORM, w, h, 1, support.data());
             }
         }
         int next = hasIce && (visible(iceBox) || t.dist > 2000000)

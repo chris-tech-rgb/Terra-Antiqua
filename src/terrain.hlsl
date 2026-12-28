@@ -28,11 +28,12 @@ Texture2D<float4> sea : register(t3);
 Texture2D<float> coast : register(t4);
 Texture2D<float> rivers : register(t5);
 Texture2D<float> localZ : register(t6);
+Texture2D<float> balticFraction : register(t7);
 Texture2D<float> patchZ[10] : register(t38);
 Texture2D<uint4> patchFlags[10] : register(t48);
 Texture2D<float> patchEdge[10] : register(t58);
-Texture2D<float> surface : register(t9);
-Texture2D<float> control : register(t10);
+Texture2D<float2> historyHeights : register(t9);
+Texture2D<float> historySupport : register(t10);
 Texture2D<float> iceDiff : register(t11);
 Texture2D<float4> meanTemp : register(t12);
 Texture2D<float4> precip : register(t13);
@@ -122,6 +123,8 @@ Sample sampleWorld(float2 ll){
     }
     // Preserve the continuous weight across real marine margins.
     float level=rsl;
+    // Regional water models can replace the shoreline and its datum.
+    // Their rectangular coverage must not reset the atlas tint on land.
     o.rsl=rsl;
     // The shelf grid gates a local elevation test. Never draw its raster cells.
     float2 cs=st*float2(10800./10797.,1);
@@ -189,16 +192,21 @@ Sample sampleWorld(float2 ll){
         float4 area=History.x==1?float4(-88.2205,30.1595,-87.7795,30.4105):float4(11.54,44.11,12.54,44.65);
         float2 hist=here(ll,area);
         if(inside(hist)){
-            float now=control.SampleLevel(bounded,hist,0)*327.67;
-            float old=surface.SampleLevel(bounded,hist,0)*327.67;
-            if(now> -100&&old> -100){
-                float modeled=History.z>0?old:now;
-                o.delta=old-now;
-                z=lerp(z,modeled,boundary(hist));
+            // Respect the same missing cells as a point query. Normalise
+            // over valid neighbours without extending the mapped footprint.
+            uint w,h;historySupport.GetDimensions(w,h);
+            if(historySupport.Load(int3(coord(hist,w,h),0))>.5){
+                float support=historySupport.SampleLevel(bounded,hist,0);
+                float2 pair=historyHeights.SampleLevel(bounded,hist,0)*(327.67/max(.001,support));
+                float modeled=History.z>0?pair.x:pair.y;
+                float f=boundary(hist);
+                o.delta=(pair.x-pair.y)*f;
+                z=lerp(z,modeled,f);
                 o.kind=6;
                 if(History.x==1){
-                    shore=lerp(shore,modeled,boundary(hist));
-                    o.bed=modeled;level=0;
+                    shore=lerp(shore,modeled,f);
+                    o.change*=1-f;
+                    o.bed=lerp(o.bed,modeled,f);level=0;
                 }else shore=2;
             }
         }
@@ -234,7 +242,12 @@ Sample sampleWorld(float2 ll){
             shore=lerp(shore,v.x*10.58,f);
             level=v.y>.5?max(0,z):0;marine=v.y>.5?0:1;
             z=lerp(z,max(0,z),f);
-            o.kind=8;o.rsl=0;o.change=0;
+            // SGU replaces the shoreline, not the relative sea-level field
+            // used for the Water tint. Its display datum stays at zero.
+            // Withdraw the coarse crossing highlight with the same weight
+            // that replaces its coast, including the outer support pixels.
+            o.kind=8;
+            o.change*=1-f;
         }
     }
     if(Hydro.y>0){
@@ -249,7 +262,7 @@ Sample sampleWorld(float2 ll){
                 z=floorZ;level=Hydro.y;
                 o.bed=floorZ-level;
                 shore=clamp((floorZ-level)*1.7,-4,4);
-                marine=0;o.kind=9;o.rsl=0;o.change=0;
+                marine=0;o.kind=9;o.change*=1-a.y;
             }
         }
     }
@@ -262,7 +275,7 @@ Sample sampleWorld(float2 ll){
                 marine=0;level=a.y*3276.7;
                 shore=a.z*327.67;
                 o.flow=1-smoothstep(0,20,shore);
-                o.kind=10;o.rsl=0;o.change=0;
+                o.kind=10;o.change*=1-a.w;
             }
         }
     }
@@ -284,7 +297,7 @@ Sample sampleWorld(float2 ll){
             z=lerp(z,groundZ,f);
             shore=lerp(shore,a.y*10.58,f);
             marine=0;level=Hydro.w;
-            o.kind=11;o.rsl=0;o.change=0;
+            o.kind=11;o.change*=1-f;
         }
     }
     [unroll] for(int j=0;j<8;++j){
@@ -307,8 +320,9 @@ Sample sampleWorld(float2 ll){
                     float f=dyn==3?smoothstep(.12,.5,weighted.y):rim;
                     shore=lerp(shore,bank,f);
                     z=lerp(z,bed,f);level=lerp(level,datum,f);
+                    o.change*=1-f;
                     if(f>.5){
-                        marine=0;o.kind=12;o.rsl=0;o.change=0;
+                        marine=0;o.kind=12;
                         o.bed=StageInfo[j].z>.5?0:bed-datum;
                     }
                     if(dyn==1)o.estimate=rim*(1-smoothstep(-.55,.52,bank));
@@ -416,7 +430,7 @@ float timeSample(float4 v){
     return lerp(v[k],v[k+1],Environment.x-k);
 }
 #include "nile.hlsl"
-float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
+float3 cover(float2 ll,float2 st,Sample s,float slope,float variation,float localDetail){
     // The coarse fields set colour and cover. Relief and shallow material
     // variation provide shading only and never move a shoreline.
     float4 older=biome30.SampleLevel(repeatX,st,0);
@@ -457,7 +471,7 @@ float3 cover(float2 ll,float2 st,Sample s,float slope,float variation){
     // snow is an appearance estimate, never a dated glacier outline.
     float stone=saturate(slope*2.2+smoothstep(1300,4200,s.z)*.72+variation*.18);
     float3 lithology=lerp(float3(.43,.398,.336),float3(.67,.511,.361),dryness);
-    if(Local.y>6400&&inside(here(ll,Region)))lithology=float3(.256,.235,.221);
+    if(Local.y>6400)lithology=lerp(lithology,float3(.256,.235,.221),localDetail);
     col=lerp(col,lithology,stone);
     col=lerp(col,float3(.079,.237,.12),saturate((s.flow-.64)*lerp(.32,.72,smoothstep(24000,170000,Grid.w)))*(1-stone));
     // Coarse relief guides valley vegetation. Fine engineered elevations
@@ -524,7 +538,7 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     float d=Relief.z>Relief.x?(Relief.z-Relief.x)/max(1,Options.x):.025;
     float dx=max(.025,min(.24,Grid.w/100000000.));
     float2 g=tileUV(ll,Relief);
-    if(Options.x>0&&inside(g))dx=max(d,.0009);
+    if(Options.x>0&&inside(g))dx=lerp(dx,max(d,.0009),boundary(g));
     float h=dx*.74;
     float2 unit=float2(h,0);
     float ex=metricHeight(ll+unit,uv(ll+unit))-metricHeight(ll-unit,uv(ll-unit));
@@ -540,18 +554,30 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
             ny=lerp(ny,(z.z-z.w)*h/.00085,w);
         }
     }
+    // Match gradient units before blending. A single source-cell slope
+    // is no longer representative when one pixel spans many survey cells.
+    float2 pixel=max(abs(ddx(ll)),abs(ddy(ll)));
+    float localDetail=0;
     if(Local.y>0&&inside(here(ll,Region))){
         uint w,H;localZ.GetDimensions(w,H);
-        h=(Region.z-Region.x)/w;float2 b=here(ll,Region),o=float2(.9/w,0);
-        ex=(localZ.SampleLevel(bounded,b+o,0)-localZ.SampleLevel(bounded,b-o,0))*Local.y;
+        float2 pitch=(Region.zw-Region.xy)/float2(w,H);
+        float2 b=here(ll,Region),o=float2(.9/w,0);
+        float east=localZ.SampleLevel(bounded,b+o,0)-localZ.SampleLevel(bounded,b-o,0);
         o.y=.9/H;o.x=0;
-        ny=(localZ.SampleLevel(bounded,b-o,0)-localZ.SampleLevel(bounded,b+o,0))*Local.y;
+        float north=localZ.SampleLevel(bounded,b-o,0)-localZ.SampleLevel(bounded,b+o,0);
+        float2 span=pixel/pitch;
+        float margin=min(min(b.x,1-b.x),min(b.y,1-b.y));
+        localDetail=Local.x*smoothstep(0.,.09,margin)*(1-smoothstep(1.5,9.,max(span.x,span.y)));
+        ex=lerp(ex,east*Local.y*h/pitch.x,localDetail);
+        ny=lerp(ny,north*Local.y*h/pitch.y,localDetail);
     }
     if(Ice.w>0&&inside(here(ll,float4(80,34,81,35)))){
-        h=1./3600;
-        float2 b=here(ll,float4(80,34,81,35)),o=float2(h,0);
-        ex=(plateauTerrain.SampleLevel(bounded,b+o,0).x-plateauTerrain.SampleLevel(bounded,b-o,0).x)*3276.7;
-        ny=(plateauTerrain.SampleLevel(bounded,b-o.yx,0).x-plateauTerrain.SampleLevel(bounded,b+o.yx,0).x)*3276.7;
+        float2 b=here(ll,float4(80,34,81,35)),o=float2(1./3600,0);
+        float east=plateauTerrain.SampleLevel(bounded,b+o,0).x-plateauTerrain.SampleLevel(bounded,b-o,0).x;
+        float north=plateauTerrain.SampleLevel(bounded,b-o.yx,0).x-plateauTerrain.SampleLevel(bounded,b+o.yx,0).x;
+        float weight=boundary(b)*(1-smoothstep(1.5,10.,max(pixel.x,pixel.y)*3600.));
+        ex=lerp(ex,east*3276.7*h*3600.,weight);
+        ny=lerp(ny,north*3276.7*h*3600.,weight);
     }
     if(s.kind==10){
         h=2./3600;float2 b=here(ll,float4(31.14,21.71,31.54,22.26)),o=float2(2./1440,0);
@@ -579,7 +605,7 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     }
     float reflections=Dates.w==0?ThemeSettings.y*.01:1;
     if(Dates.w==0)textureDetail*=ThemeSettings.x*.01;
-    float3 col=cover(ll,st,s,slope,textureDetail);
+    float3 col=cover(ll,st,s,slope,textureDetail,localDetail);
     if(s.kind==9)col=lerp(col,float3(.61,.53,.36)*(1+.16*textureDetail),.33*smoothstep(0,4,3810-s.z));
     if(s.kind==10 && (Dates.w!=0 || Overlays.z>0))col=lerp(col,float3(.25,.335,.148)*(1+.18*textureDetail),s.flow*.74);
     float depth=max(0,-s.bed);
@@ -677,8 +703,14 @@ float4 EarthPS(SurfaceVertex v):SV_TARGET{
     float width=clamp(fwidth(s.shore)*.66,.002,s.kind==12?.17:1.2);
     if(s.estimate>0)width=max(width,.19);
     float land=smoothstep(-width,width,s.shore);
+    float cells=max(pixel.x*720.,pixel.y*1440.);
+    [branch] if(s.kind==8 && cells>1.25){
+        float2 b=here(ll,float4(14.5,58,19.5,60.5));
+        float wet=balticFraction.SampleLevel(bounded,b,clamp(log2(cells*.5),0.,5.));
+        land=lerp(land,1-smoothstep(.04,.96,wet),smoothstep(1.25,3.,cells)*boundary(b));
+    }
     float3 lit=lerp(water*macroLight,col*light,land);
-    if(Dates.w>=4)lit=mapTheme(ll,st,s,dir,water,col,sun,nearView,land,normal);
+    if(Dates.w>=4)lit=mapTheme(ll,st,s,dir,water,col,sun,nearView,land,normal,localDetail);
     if((Dates.w==3 || Dates.w==2) && s.zone>.5){
         // Study polygons support environments, not sharp bank or bed geometry.
         float hatch=1-smoothstep(1.,2.,abs(frac((v.pos.x+v.pos.y)/10)-.5)*10);

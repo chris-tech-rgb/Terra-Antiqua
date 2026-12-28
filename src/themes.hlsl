@@ -166,11 +166,11 @@ float3 atlasForest(float2 ll, float3 missing) {
 
 // Gradients use symmetric samples in the source grid without mesh gain.
 // Resolve the pair of opposing samples in the same source at tile margins.
-float2 atlasGradient(float2 ll) {
+float2 atlasGradient(float2 ll,float localDetail) {
     float2 stepDeg = float2(.025,.025);
     float2 tile = tileUV(ll,Relief);
     if (Options.x>0 && inside(tile))
-        stepDeg = (Relief.zw-Relief.xy)/Options.x;
+        stepDeg = lerp(stepDeg,(Relief.zw-Relief.xy)/Options.x,boundary(tile));
     float2 u = float2(stepDeg.x,0), v = float2(0,stepDeg.y);
     float2 delta = float2(
         metricHeight(ll+u,uv(ll+u))-metricHeight(ll-u,uv(ll-u)),
@@ -191,7 +191,8 @@ float2 atlasGradient(float2 ll) {
             }
         }
     }
-    if (Local.x>.5 && Local.y>0) {
+    // Use the same footprint and study margin as the lit terrain.
+    if (localDetail>0) {
         float2 p = here(ll,Region);
         uint width,height;
         localZ.GetDimensions(width,height);
@@ -201,7 +202,7 @@ float2 atlasGradient(float2 ll) {
             float2 diff = float2(
                 localZ.SampleLevel(bounded,p+du,0)-localZ.SampleLevel(bounded,p-du,0),
                 localZ.SampleLevel(bounded,p-dv,0)-localZ.SampleLevel(bounded,p+dv,0));
-            grad = lerp(grad,diff*Local.y/(d*(Region.zw-Region.xy)),boundary(p));
+            grad = lerp(grad,diff*Local.y/(d*(Region.zw-Region.xy)),localDetail);
         }
     }
     return grad/(2.*R/deg*float2(max(.0001,cos(ll.y/deg)),1.));
@@ -269,7 +270,7 @@ float atlasLocalRange(float2 ll) {
 }
 
 float3 mapTheme(float2 ll,float2 st,Sample s,float3 dir,float3 water,float3 naturalLand,
-                float3 sun,float nearView,float land,float3 normal) {
+                float3 sun,float nearView,float land,float3 normal,float localDetail) {
     int mode = (int)Dates.w;
     float3 missing = atlasRGB(0x717A80);
     float3 dry = missing;
@@ -286,7 +287,7 @@ float3 mapTheme(float2 ll,float2 st,Sample s,float3 dir,float3 water,float3 natu
         dry = lerp(dry,atlasRGB(0x302D28),strokes);
     } else if (mode>=5 && mode<=7) {
         if (abs(ll.y)<89.975) {
-            float2 gradient = atlasGradient(ll);
+            float2 gradient = atlasGradient(ll,localDetail);
             float angle = atan(length(gradient))*deg;
             if (mode==5) {
                 float az = ThemeSettings.x/deg, alt = ThemeSettings.y/deg;

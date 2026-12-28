@@ -4,6 +4,14 @@ The Geological Survey of Sweden (SGU) [shoreline displacement model](https://www
 
 The 50 m elevation input applies to Swedish land. Other regions use coarser elevation data. Dating uncertainty, lake outlet elevations and flat topography can all affect the result. The 100-year output interval does not give century-level dating accuracy for individual shorelines. The lake estimates are especially approximate. No palaeobathymetry or ground height is supplied here. **Do not apply another relative sea-level correction to these masks.**
 
+## Water view
+
+The colour scale and the shoreline have separate inputs. Water uses the global relative sea-level field for the warm or cool tint over the whole view, including the Swedish coast. The SGU mask determines local water coverage, with its own display zero. Its coverage edge gradually replaces the global shore and fades the global crossing highlight at the same rate. A 2600 BP mask and the 2500 BP colour scale can both apply to 648 BCE because the two sources have different time steps.
+
+At overview scale, a display pixel can cover dozens of SGU cells. The renderer averages the water fraction over the pixel footprint to limit aliasing from small lakes. The close view, historical classification, point queries and height model use the original grids. No coverage is extrapolated beyond the study.
+
+Run `--verify-baltic` with the optional pack to capture the 648 BCE overview, compare the tint with the global field at inland and offshore locations, and check the bay at 2500 and 2400 BP. The comparison excludes the inlets where the local shoreline legitimately differs from the coarse model.
+
 ## Rebuild
 
 Run the following commands in the repository root. The output directory contains the source classes for a later rendering step.
