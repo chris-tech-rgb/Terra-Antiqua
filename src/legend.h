@@ -396,6 +396,7 @@ void overlayKey(int mode) {
                                               : directory.seaRecords.at(row).cite, muted, 12);
         }
     }
+    personKey();
     if (humanVisible() && settlementDisplay && (!shownSites.empty() || drawnBlocks)) {
         keyNote(L"settlement", tr(L"Settlement evidence"), gold, 13, 600);
         bool measured = false, unknown = false;

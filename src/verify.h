@@ -570,11 +570,11 @@ void verify(fs::path root) {
             click(id);
             frame();
         };
-        chooseNameControl(UI::NaturalAll);
-        pass(ui.nameBits == 1023 && ui.oceanBits == seabed && !ui.evidenceNames && !ui.portNames &&
+        chooseNameControl(UI::NamesAll);
+        pass(ui.nameBits == 1023 && ui.oceanBits == seabed && !ui.evidenceNames() && !ui.portNames &&
                  !ui.waterworkNames && gfx.showDrainage == riversBefore && ui.platesOn == platesBefore,
              "Natural names select only physical geography");
-        chooseNameControl(UI::NaturalNone);
+        chooseNameControl(UI::NamesNone);
         chooseNameControl(UI::NaturalGroup);
         chooseNameControl(UI::NaturalGroup + 1);
         pass(ui.nameBits == 0x3cc && !ui.oceanBits, "Landforms and inland waters combine independently");
@@ -589,27 +589,23 @@ void verify(fs::path root) {
                                           [](auto& b) { return b.action == UI::GroupName + 2; }),
              "Opening coasts closes the inland list and preserves rivers alongside islands");
         chooseNameControl(UI::NaturalMenu + 2);
-        chooseNameControl(UI::NaturalNone);
-        chooseNameControl(UI::StudyNames);
+        chooseNameControl(UI::NamesNone);
         chooseNameControl(UI::OverlayTab);
         if (hasPorts)
             chooseNameControl(UI::HarbourNames);
         if (hasWorks)
             chooseNameControl(UI::WaterworkNames);
         chooseNameControl(UI::LabelTab);
-        chooseNameControl(UI::NaturalAll);
-        chooseNameControl(UI::NaturalNone);
-        pass(!ui.nameBits && !ui.oceanBits && ui.evidenceNames && ui.portNames == hasPorts &&
-                 ui.waterworkNames == hasWorks,
-             "Natural controls preserve human overlays and evidence annotations");
+        chooseNameControl(UI::NamesAll);
         chooseNameControl(UI::NamesNone);
-        pass(!ui.evidenceNames && ui.portNames == hasPorts && ui.waterworkNames == hasWorks &&
+        pass(!ui.nameBits && !ui.oceanBits && !ui.evidenceNames() && ui.portNames == hasPorts &&
+                 ui.waterworkNames == hasWorks &&
                  gfx.showDrainage == riversBefore && ui.platesOn == platesBefore,
              "Hide all labels leaves thematic overlays untouched");
         chooseNameControl(UI::NamesAll);
         frame(root / L"name-controls.png");
         pass(ui.panel == UI::Names && ui.nameBits == 1023 && ui.labelsDrawn > 0 && ui.oceanBits == seabed &&
-                 ui.evidenceNames && ui.portNames == hasPorts && ui.waterworkNames == hasWorks &&
+                 !ui.evidenceNames() && ui.portNames == hasPorts && ui.waterworkNames == hasWorks &&
                  gfx.showDrainage == riversBefore && ui.platesOn == platesBefore,
              "All labels enable visible names while preserving overlays");
         ui.open(UI::Closed);
@@ -629,12 +625,12 @@ void verify(fs::path root) {
         frame(root / L"names.png");
         pass(depth() == unlabelled, "Labels preserve physical terrain");
         ui.key('L');
-        pass(!ui.nameBits && !ui.oceanBits && !ui.evidenceNames && ui.portNames == hasPorts &&
+        pass(!ui.nameBits && !ui.oceanBits && !ui.evidenceNames() && ui.portNames == hasPorts &&
                  ui.waterworkNames == hasWorks,
-             "L hides natural and evidence names without touching human overlays");
+             "L hides natural and seafloor names without touching human overlays");
         ui.key('L');
         pass(ui.nameBits == 1022 && ui.oceanBits == seabed && ui.portNames == hasPorts &&
-                 ui.waterworkNames == hasWorks && ui.evidenceNames,
+                 ui.waterworkNames == hasWorks && !ui.evidenceNames(),
              "The shortcut restores the complete selection");
         if (!localeText.empty()) {
             ui.changeLanguage(true, false);

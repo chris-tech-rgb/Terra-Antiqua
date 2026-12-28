@@ -12,6 +12,7 @@ bool portNames = false;
 #include "harbours.h"
 #include "settlement_layer.h"
 #include "transport_layer.h"
+#include "footprints.h"
 void loadNames() {
     auto path = reconstruction / L"names.tsv";
     if (!fs::exists(path))
@@ -43,7 +44,7 @@ void loadNames() {
 #include "ocean_layers.h"
 // Expansion and visibility are independent. Exactly one natural section can
 // occupy the reading pane, while any combination of classes can be selected.
-static constexpr int NaturalAll = 140, NaturalNone = 141, NaturalMenu = 142, NaturalGroup = 145,
+static constexpr int NaturalMenu = 142, NaturalGroup = 145,
                      WaterworkNames = 148, PlateText = 149;
 static constexpr unsigned naturalMasks[] = {0x3c0u, 0x00cu, 0x033u};
 bool waterworkNames = false;
@@ -68,10 +69,7 @@ bool naturalAction(int id) {
         oceanMenu = naturalSection == 3;
         return true;
     }
-    if (id == NaturalAll || id == NaturalNone) {
-        nameBits = id == NaturalAll && !labels.empty() ? 1023u : 0;
-        oceanBits = id == NaturalAll && directory.marineCount ? allOcean : 0;
-    } else if (id >= NaturalGroup && id < NaturalGroup + 3) {
+    if (id >= NaturalGroup && id < NaturalGroup + 3) {
         const unsigned mask = naturalMasks[id - NaturalGroup];
         if ((nameBits & mask) == mask)
             nameBits &= ~mask;
@@ -171,6 +169,15 @@ void overlayControls() {
                        false, 12, 600, tr(L"Remove all voyages"), true);
             top += 33;
         }
+        if (!directory.people.empty()) {
+            const float tail = footprints.empty() ? 0.f : 105.f;
+            button(PeoplePicker, left(), top, width() - tail, 29, tr(L"Choose a person") + L"  ›",
+                   false, 13, 600, {}, true);
+            if (tail)
+                button(PeopleLayer, left() + width() - tail + 5, top, tail - 5, 29, tr(L"Footprints"),
+                       showPeople, 12, 600, tr(showPeople ? L"Hide footprints" : L"Show footprints"), true);
+            top += 33;
+        }
         if (!directory.settlements.empty()) {
             const bool hasPlans = !directory.blocks.empty();
             row(SettlementSwitch, tr(L"Settlements"), settlementDisplay);
@@ -237,20 +244,14 @@ void overlayControls() {
 }
 
 void labelControls() {
-    bool allNatural = (labels.empty() || nameBits == 1023) && (!directory.marineCount || oceanBits == allOcean);
     if (overlaysTab) {
         overlayControls();
         return;
     }
-    bool noNatural = !nameBits && !oceanBits;
-    float w = width() * .5f;
     if (labels.empty() && !directory.marineCount)
         para(tr(L"No local name index installed."), gold);
     else {
-        text(tr(L"Natural names"), left(), top, width() - 174, 28, 14, gold, 600);
-        button(NaturalAll, left() + width() - 170, top, 82, 28, tr(L"Select all"), allNatural, 13, 600, {},
-               true);
-        button(NaturalNone, left() + width() - 82, top, 82, 28, tr(L"Clear all"), noNatural, 13, 600, {}, true);
+        text(tr(L"Natural names"), left(), top, width(), 28, 14, gold, 600);
         top += 30;
         static constexpr const wchar_t* sections[] = {L"Landforms", L"Rivers and lakes", L"Seas and coasts",
                                                       L"Seafloor relief"};
@@ -272,8 +273,7 @@ void labelControls() {
         }
     }
 
-    text(tr(L"Research annotations"), left(), top, w - 3, 29, 13, gold, 600);
-    nameOption(StudyNames, tr(L"Evidence site names"), evidenceNames, w + 3, w - 3);
+    top += 5;
     para(tr(L"Conventional names for orientation. They do not establish ancient usage or the presence of water "
             L"in a selected year."),
          muted, 13);

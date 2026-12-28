@@ -132,6 +132,21 @@ void verifySeaRecords(fs::path root) {
         frame(root / (L"together" + Str(suffix)));
         exportPng(root / (L"paired-export" + Str(suffix)));
         frame();
+        state.camera = {113., 33., 140000., 0, 0};
+        frame();
+        click(UI::VoyageFocus + other);
+        frame(root / (L"row-focus" + Str(suffix)));
+        check(ui.bookOpen && ui.pageState.id == utica && ui.voyages.size() == 2 && ui.voyageCrossTime &&
+              state.year == year && state.march == zh && state.camera.x < 20 && state.camera.x > 0,
+              "Row opens and frames another period without changing the year");
+        int stops = 0;
+        for (auto& b : ui.buttons)
+            if (b.action == UI::BookEntry + utica && b.w == 22 && b.x > 350 && b.x + b.w < ui.bookX() - 107)
+                ++stops;
+        check(stops == 2, "Both Utica voyage markers fit beside the article");
+        ui.bookOpen = false;
+        state.camera = saved;
+        frame();
         click(UI::VoyageRemove + ui.voyages[0].colour);
         check(ui.voyages.size() == 1 && ui.voyages.front().row == utica && ui.voyages.front().colour == other &&
               ui.shownCalls == 2 && stable(), "Remove one without moving or recolouring the other");

@@ -20,7 +20,7 @@ void verifyExport(fs::path root) {
                           make_tuple(state.year, state.playing, state.fractions, state.speed, state.bookmark,
                                      state.march, state.ridgeChoice, state.variant, state.selected),
                           make_tuple(state.material, state.direct, state.contourMetres, state.mapValues,
-                                     gfx.showDrainage, ui.nameBits, ui.evidenceNames, ui.portNames, chinese),
+                                     gfx.showDrainage, ui.nameBits, ui.evidenceNames(), ui.portNames, chinese),
                           make_tuple(ui.panel, ui.scroll, ui.mapOpen, ui.hidden, ui.filter, ui.reading,
                                      ui.printing, ui.exportRequested, ui.bookOpen),
                           make_tuple(p.id, p.category, p.scroll, p.query, p.candidates, ui.previousPages.size(),

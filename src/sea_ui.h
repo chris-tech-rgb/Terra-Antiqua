@@ -9,7 +9,7 @@ bool voyageCrossTime = false, voyagesFolded = false;
 int voyagePage = 0;
 static constexpr int VoyageMember = 39000, VoyageClear = 39001, VoyageTime = 39002,
                      VoyageFold = 39003, VoyagePrev = 39004, VoyageNext = 39005, VoyagePicker = 39006,
-                     VoyageRemove = 39010;
+                     VoyageRemove = 39010, VoyageFocus = 39510;
 static constexpr unsigned voyageColours[] = {
     0x72e3d5, 0xffc375, 0xb5a1ff, 0xff90ac, 0x9cdc7d, 0x7ecaff,
     0xff9663, 0xf7df82, 0xe09dd6, 0xb7f4fc, 0xecd4ae, 0xd0ea67};
@@ -28,7 +28,12 @@ bool sailingPeriod(int row) const {
 bool showsVoyage(int row) const {
     return humanVisible() && seaTravel && (voyageCrossTime || sailingPeriod(row));
 }
-int voyagePageSize() const { return H >= 820 ? 4 : 3; }
+int voyagePageSize() const {
+    return showPeople && !footprints.empty() && H < 800 ? 2 : H >= 820 ? 4 : 3;
+}
+int voyageVisibleRows() const {
+    return voyagesFolded ? 0 : min(voyagePageSize(), int(voyages.size()) - voyagePage * voyagePageSize());
+}
 int voyagePages() const {
     return max(1, (int(voyages.size()) + voyagePageSize() - 1) / voyagePageSize());
 }
@@ -88,7 +93,15 @@ bool voyageAction(int id) {
         voyagesFolded = !voyagesFolded;
     else if (id == VoyageNext || id == VoyagePrev)
         voyagePage = (voyagePage + voyagePages() + (id == VoyageNext ? 1 : -1)) % voyagePages();
-    else if (id >= VoyageRemove && id < VoyageRemove + 500) {
+    else if (id >= VoyageFocus && id < TraceRow) {
+        for (const auto& v : voyages) {
+            if (v.colour != id - VoyageFocus)
+                continue;
+            bookArticle(v.row);
+            frameVoyage(v.row);
+            break;
+        }
+    } else if (id >= VoyageRemove && id < VoyageRemove + 500) {
         for (int i = 0; i < int(voyages.size()); ++i)
             if (voyages[i].colour == id - VoyageRemove) {
                 removeVoyage(i);
@@ -139,6 +152,11 @@ void viewSea(int row) {
     const auto* trip = row == directory.voyage ? nullptr : &directory.seaRecords.at(row);
     selectVoyage(row, false);
     state.changeYear(trip ? trip->year : 57);
+    frameVoyage(row);
+    state.playing = false;
+}
+void frameVoyage(int row) {
+    const auto* trip = row == directory.voyage ? nullptr : &directory.seaRecords.at(row);
     Box extent{180, 90, -180, -90};
     auto includePoint = [&](double x, double y) {
         extent.w = min(extent.w, x);
@@ -158,5 +176,4 @@ void viewSea(int row) {
             includePoint(x, y);
     state.camera = fitJourney(extent, 16000.);
     state.camera.bound();
-    state.playing = false;
 }

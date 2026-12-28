@@ -11,7 +11,7 @@ Keyboard cues appear beside their controls or along the lower edge. The lower st
 | Ctrl+F | Search all directory entries, including from a filtered list. |
 | M | Open the maps menu. Press M again outside its search box, or Esc, to close. |
 | 1, 2, 3 | Natural, Relief and Water. Choose Evidence from Maps. |
-| L | Hide or restore natural names and evidence annotations. |
+| L | Hide or restore the current selection of natural names. |
 | R | Toggle river lines. Gold indicates active channels at the current viewing scale. |
 | Ctrl+E | Save a map PNG with its active key and sources. |
 | H | Switch between normal controls and the compact key strip. |
@@ -26,7 +26,7 @@ Keyboard cues appear beside their controls or along the lower edge. The lower st
 
 Esc first leaves an active map menu or editor, or restores hidden controls. A tracing or section panel takes precedence over the directory. Otherwise the directory closes before the left panel. The badge indicates the next action.
 
-In full screen the two controls at the top right switch to a window and close the app. The normal Windows title bar in windowed mode includes minimize. The lower command row shows the three direct map shortcuts. Open **Maps** with **M** to choose from all 19 maps. The Evidence map and evidence annotations have separate controls.
+In full screen the two controls at the top right switch to a window and close the app. The normal Windows title bar in windowed mode includes minimize. The lower command row shows the three direct map shortcuts. Open **Maps** with **M** to choose from all 19 maps. Selecting **Evidence** automatically shows eligible sites and names. Changing maps removes them.
 
 ## When a field has focus
 
@@ -46,18 +46,17 @@ Choose **Labels** or **Map overlays**. The tabs and selection controls stay in v
 | Rivers and lakes | Natural lakes, rivers and falls |
 | Seas and coasts | Oceans, seas, bays, straits, fjords, islands, archipelagos, peninsulas, coasts and capes |
 | Seafloor relief | Eleven marine families, including a separate switch for trenches, with the marine data pack |
-| Research annotations | Evidence site names |
 
-**Natural names** covers the first four groups. Its selection leaves research annotations as they are. To see natural names alone, choose **Hide all labels**, then **Select all** beside **Natural names**. To isolate a class, clear all labels, expand the relevant group and choose the class. Names still follow the available data, date, visible geometry, zoom and label spacing. Continents and continental landmasses remain unlabelled.
+**Show all labels** selects all four groups of natural names. To isolate a class, choose **Hide all labels**, expand the relevant group and select the class. Names still follow the available data, date, visible geometry, zoom and label spacing. Continents and continental landmasses remain unlabelled.
 
-**Show all labels** includes evidence annotations. Labels start off. The session remembers the last nonempty selection for **L**. Harbour symbols, waterworks and tectonic labels remain independent.
+Natural names start off. **L** restores the last nonempty selection in this session. **Evidence** owns its markers and site names. Both respect the same date and direct-evidence filters. Label spacing may limit the names visible at a given zoom. Harbour symbols, waterworks and tectonic labels remain independent.
 
 ## Map overlays
 
 Choose **Hide all overlays** to compare the globe with optional layers removed. **Restore previous selection** brings back just the groups that were visible. **Pause group** and **Restore group** apply to one group at a time. Hiding preserves spacing, filters and individual choices.
 
 * **Physical geography** includes indicative rivers, land snow, sea ice, vegetation tint, plate boundaries and names, land and depth contours, and emphasis on inferred extents. **R** from a paused group restores that group and turns rivers on. Zoom in to see local lines. The direct-evidence filter still applies.
-* **Human geography** includes ancient ports, waterworks, settlements and block plans, roads and sea voyages. With no selections, **Enable group** turns on the available feature families. Block plans and road comparison filters keep their independent settings. Clearing the last settlement type pauses settlements. Resume with the previous type or use **Show all settlement types**.
+* **Human geography** includes ancient ports, waterworks, settlements and block plans, roads, sea voyages and [personal footprints](people.md). Use **Choose a person** to open the directory. With no selections, **Enable group** turns on the available feature families. Block plans and road comparison filters keep their independent settings. Clearing the last settlement type pauses settlements. Resume with the previous type or use **Show all settlement types**.
 * **Roads** retains its own network. The optional road switch controls other maps. **Contours** keeps its own land interval. A reconstructed harbour basin remains part of the terrain even when its symbol is hidden.
 
 Dated article actions such as **Show plan** can restore the necessary group. Locating a settlement keeps the date and switch settings. A locator can identify the reference position without suggesting occupation. The display preferences in `overlay-groups.txt` complement the independent layer files in the same per-user folder. Without a group file, individual saved settings still apply.

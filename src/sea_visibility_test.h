@@ -42,7 +42,7 @@ void verifySeaVisibility(fs::path root) {
                           make_tuple(state.year, state.fractions, state.playing, state.march, state.material,
                                      state.direct, state.mapValues, state.contourMetres, state.selected),
                           make_tuple(gfx.showDrainage, ui.nameBits, ui.oceanBits, ui.platesOn, ui.plateText,
-                                     ui.evidenceNames, ui.portNames, ui.waterworkNames, chinese));
+                                     ui.evidenceNames(), ui.portNames, ui.waterworkNames, chinese));
     };
     auto toggle = [&](bool expected, bool inspect) {
         auto before = snapshot();

@@ -92,6 +92,7 @@ static int parentOfFacet(int k) {
     case Gazetteer::Road:
     case Gazetteer::Voyage:
     case Gazetteer::Settlement:
+    case Gazetteer::Person:
     case ReferenceLocalities:
     case Reservoirs:
         return Human;

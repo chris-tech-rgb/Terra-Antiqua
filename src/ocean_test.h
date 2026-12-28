@@ -105,7 +105,7 @@ void verifyOcean(fs::path root) {
     frame();
     test(!ui.oceanMenu && ui.oceanBits == (1u << 10) && ui.scroll == 0,
          "Closing the seabed section keeps its selection and top position");
-    click(UI::NaturalNone);
+    click(UI::NamesNone);
     ui.open(UI::Closed);
     snap(L"mariana-depth");
     test(!ui.oceanBits && ui.labelled.empty() && atAnchor(mariana),

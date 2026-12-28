@@ -49,7 +49,7 @@ void verifyHints(fs::path root) {
         test(ui.edit && !ui.hintShown('T') && !ui.hintShown('F') && !ui.hintShown('M'),
              "Text input suppresses globe shortcuts");
     };
-    auto labels = [&]() { return make_tuple(ui.nameBits, ui.oceanBits, ui.portNames, ui.evidenceNames); };
+    auto labels = [&]() { return make_tuple(ui.nameBits, ui.oceanBits, ui.portNames, ui.evidenceNames()); };
     const auto pose = state.camera;
     const int initialYear = state.year, initialLayer = state.material;
     const bool initialRivers = gfx.showDrainage;

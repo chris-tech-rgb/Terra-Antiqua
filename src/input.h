@@ -202,7 +202,7 @@ void accept() {
     invalid = false;
 }
 void action(int id) {
-    if (voyageAction(id))
+    if (voyageAction(id) || personAction(id))
         return;
     if (id == TraceTool || id == CutTool) {
         if (id == TraceTool && panel != Trace && bookOpen && traceable(pageState.id)) {
@@ -330,7 +330,7 @@ void action(int id) {
     }
     if (scopeAction(id))
         return;
-    if (id == StudyNames || id == NaturalNone || id == OceanAll ||
+    if (id == OceanAll ||
         (id >= NaturalGroup && id < NaturalGroup + 3) || (id >= OceanGroup && id < OceanGroup + 11) ||
         (id >= GroupName && id < GroupName + 10))
         rememberLabels();
@@ -529,17 +529,13 @@ void action(int id) {
     case NameMenu:
         toggle(Names);
         return;
-    case StudyNames:
-        evidenceNames = !evidenceNames;
-        break;
     case HarbourNames:
         portNames = !portNames;
         saveGroupChoices();
         break;
     case NamesAll:
         previousOcean = oceanBits = directory.marineCount ? allOcean : 0;
-        evidenceNames = true;
-        previousNames = nameBits = 1023;
+        previousNames = nameBits = labels.empty() ? 0 : 1023;
         break;
     case NamesNone:
         hideLabels();
@@ -832,18 +828,16 @@ void wheel(int x, int y, double d) {
     hint.clear();
 }
 bool rememberLabels() {
-    if (!(nameBits || evidenceNames || oceanBits))
+    if (!(nameBits || oceanBits))
         return false;
     previousOcean = oceanBits;
     previousNames = nameBits;
-    previousEvidence = evidenceNames;
     return true;
 }
 bool hideLabels() {
     if (!rememberLabels())
         return false;
     oceanBits = nameBits = 0;
-    evidenceNames = false;
     hot = 0;
     hint.clear();
     return true;
@@ -945,7 +939,6 @@ void key(int k, bool ctrl = false) {
     if (k == 'L' && !hideLabels()) {
         nameBits = previousNames;
         oceanBits = previousOcean;
-        evidenceNames = previousEvidence;
     }
     if (k == 'H')
         hidden = !hidden;

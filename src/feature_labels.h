@@ -4,7 +4,13 @@ vector<int> labelled;
 vector<int> eligible;
 vector<int> priorities;
 #include "label_index.h"
-bool evidenceNames = false, previousEvidence = false;
+// The Evidence map owns its site names and symbols. The natural-name
+// selection and its L shortcut never enable or suppress evidence.
+bool evidenceNames() const { return state.material == 3; }
+bool includeSite(int i) const {
+    const auto& record = records[i];
+    return (!state.direct || record.direct) && (!filter || record.covers(state.year));
+}
 struct LabelAnchor {
     float x, y;
     double distance;
@@ -25,7 +31,8 @@ void paintNames() {
     drawMargins();
     placePorts();
     const bool showWorks = humanVisible() && waterworkNames;
-    if (!nameBits && !showWorks && !evidenceNames && !oceanBits && !showingPlateText())
+    const bool evidence = evidenceNames();
+    if (!nameBits && !showWorks && !evidence && !oceanBits && !showingPlateText())
         return;
     auto& items = directory.all;
     auto& t = state.camera;
@@ -47,14 +54,16 @@ void paintNames() {
         return c >= 17   ? oceanEnabled(c) && (c < 28 || plateText)
                : c < 10  ? bool(nameBits & (1u << c))
                : c == 12 ? showWorks
-                         : (c <= 11 || c == 16) && evidenceNames;
+                         : evidence && (c == 10 || (!state.direct && (c == 11 || c == 16)));
     };
     auto distanceToCentre = [&](float u, float v) { return hypot(u - (l + r) * .5, v - H * .5); };
     auto locate = [&](int i, double x, double y, int rank, bool activeWater, bool channel, float& u, float& v) {
         if (i < 0)
             return false;
         auto& e = items[i];
-        if (e.directoryOnly() || e.referenceName || !enabled(e.category))
+        const bool gauge = e.category == 3 && e.source == L"GAUGE";
+        if (e.directoryOnly() || e.referenceName ||
+            (gauge ? !evidence || state.direct : !enabled(e.category)))
             return false;
         if (rank > maxRank && i != chosen)
             return false;
@@ -172,21 +181,19 @@ void paintNames() {
     bool allLakes = (nameBits & 4) && (t.dist <= 42500 || selectedLake);
     double latitudeBand = t.dist / 26000.;
     for (auto [latitude, i, category] : (allLakes ? fixedRows : namedRows)) {
-        if (!enabled(category))
+        const bool gauge = category == 3 && items[i].source == L"GAUGE";
+        if (gauge ? !evidence || state.direct : !enabled(category))
             continue;
         int rank = labelRanks[i];
         if (i != chosen &&
             (abs(latitude - t.y) > latitudeBand + .3 || rank > maxRank || (t.dist > 42500 && unnamedLake[i])))
             continue;
         auto& e = items[i];
-        if (e.category == 3 && e.source == L"GAUGE" && !evidenceNames)
-            continue;
         if (e.key == L"volcano-kameni" && state.year <= 47)
             continue;
         if (e.category == 10) {
             auto it = byId.find(e.source);
-            if (it == byId.end() || !records[it->second].covers(state.year) ||
-                (state.direct && !records[it->second].direct))
+            if (it == byId.end() || !includeSite(it->second))
                 continue;
         }
         if (e.category == 11) {
@@ -399,6 +406,8 @@ void paintNames() {
         stable_sort(obj.anchors.begin(), obj.anchors.end(),
                     [](auto a, auto b) { return a.distance < b.distance; });
         for (int offset : {0, -28, 28, -54, 54}) {
+            if (!offset && e.category == 10)
+                continue; // Keep the sample symbol and its hit area clear.
             if (t.dist > 5000000 && offset && i != chosen)
                 continue;
             if (placed)

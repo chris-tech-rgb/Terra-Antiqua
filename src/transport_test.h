@@ -93,8 +93,6 @@ void verifyTransport(fs::path root) {
         roadDisplay = seaTravel = networkReference = singleDateRoads = settlementDisplay = false;
         ui.action(UI::NamesAll);
         ui.action(UI::NaturalMenu);
-        ui.action(UI::NaturalAll);
-        ui.action(UI::NaturalNone);
         shot();
         test(!roadDisplay && !seaTravel && !networkReference && ui.visibleRoads.empty() && !ui.shownCalls,
              "Independent of names");
@@ -259,7 +257,8 @@ void verifyTransport(fs::path root) {
         test(ui.courseEdges > 0, "Offshore course drawn");
         auto pick = [&](bool caption) {
             for (auto b : ui.buttons) {
-                if (b.action != UI::BookEntry + directory.voyage || (caption ? b.w < 52 : b.w != 10))
+                if (caption ? b.action != UI::VoyageFocus + ui.voyages.front().colour
+                            : b.action != UI::BookEntry + directory.voyage || b.w != 10)
                     continue;
                 int x = int((b.x + b.w * .5) * ui.scale), y = int((b.y + b.h * .5) * ui.scale);
                 ui.mx = x / ui.scale;

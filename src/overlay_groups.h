@@ -36,7 +36,7 @@ void revealGroup(unsigned bit) {
     saveGroupChoices();
 }
 bool anyHumanChoice() const {
-    return portNames || waterworkNames || settlementDisplay || roadDisplay || seaTravel;
+    return portNames || waterworkNames || settlementDisplay || roadDisplay || seaTravel || showPeople;
 }
 bool anyPhysicalChoice() const {
     auto& l = gfx.layers;
@@ -119,11 +119,10 @@ void scopeBar() {
     }
     top += 42;
     if (!overlaysTab) {
-        bool all = (labels.empty() || nameBits == 1023) && (!directory.marineCount || oceanBits == allOcean) &&
-                   evidenceNames;
+        bool all = (labels.empty() || nameBits == 1023) && (!directory.marineCount || oceanBits == allOcean);
         button(NamesAll, x, top, half, 30, tr(L"Show all labels"), all, 13, 600, {}, true);
         button(NamesNone, x + half + 6, top, half, 30, tr(L"Hide all labels"),
-               !nameBits && !oceanBits && !evidenceNames, 13, 600, {}, true);
+               !nameBits && !oceanBits, 13, 600, {}, true);
     } else {
         const bool hiddenGroups = !visibility.shown;
         Str title = tr(hiddenGroups ? L"Restore previous selection" : L"Hide all overlays");

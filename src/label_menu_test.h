@@ -15,11 +15,10 @@ void verifyLabelMenu(fs::path root) {
     const int year = state.year, layer = state.material;
     const auto camera = state.camera;
     const float dpi = ui.testDpi;
-    auto selection = [&]() { return make_tuple(ui.nameBits, ui.oceanBits, ui.evidenceNames); };
+    auto selection = [&]() { return make_pair(ui.nameBits, ui.oceanBits); };
     auto human = [&]() { return make_pair(ui.portNames, ui.waterworkNames); };
-    const auto none = make_tuple(0u, 0u, false);
-    const auto natural = make_tuple(1023u, UI::allOcean, false);
-    const auto all = make_tuple(1023u, UI::allOcean, true);
+    const auto none = make_pair(0u, 0u);
+    const auto all = make_pair(1023u, UI::allOcean);
     const auto off = make_pair(false, false);
     const auto portsAndWorks = make_pair(true, true);
     auto draw = [&](const Str& label = L"") {
@@ -73,11 +72,10 @@ void verifyLabelMenu(fs::path root) {
     auto collapsed = [&]() {
         test(ui.panel == UI::Names && ui.naturalSection == -1 && !ui.oceanMenu,
              "Aa opens with independent headings collapsed");
-        const int actions[] = {UI::NamesAll,         UI::NamesNone,        UI::NaturalAll,
-                               UI::NaturalNone,      UI::NaturalMenu,      UI::NaturalMenu + 1,
-                               UI::NaturalMenu + 2,  UI::OceanMenu,        UI::NaturalGroup,
-                               UI::NaturalGroup + 1, UI::NaturalGroup + 2, UI::OceanAll,
-                               UI::LabelTab,         UI::OverlayTab,        UI::StudyNames};
+        const int actions[] = {UI::NamesAll,        UI::NamesNone,        UI::NaturalMenu,
+                               UI::NaturalMenu + 1, UI::NaturalMenu + 2,  UI::OceanMenu,
+                               UI::NaturalGroup,    UI::NaturalGroup + 1, UI::NaturalGroup + 2,
+                               UI::OceanAll,        UI::LabelTab,         UI::OverlayTab};
         ensure(!visible(UI::HarbourNames) && !visible(UI::WaterworkNames) && !visible(UI::PlateSwitch) &&
                    !visible(UI::RiverVisibility),
                "Label tab has no human or physical overlay switches");
@@ -102,28 +100,26 @@ void verifyLabelMenu(fs::path root) {
         click(UI::NameMenu, L"1366x768-overview");
         collapsed();
         click(UI::NamesAll, L"all");
-        test(selection() == all && human() == off && gfx.showDrainage == rivers && ui.platesOn == plates,
-             "All labels include natural and evidence names only");
-        click(UI::NaturalNone);
-        test(selection() == make_tuple(0u, 0u, true), "Evidence names alone");
+        test(selection() == all && !ui.evidenceNames() && human() == off && gfx.showDrainage == rivers &&
+                 ui.platesOn == plates,
+             "All names include land and seabed labels without activating evidence");
         click(UI::OverlayTab);
-        test(!visible(UI::NamesAll) && !visible(UI::StudyNames), "Overlay tab excludes label switches");
+        test(!visible(UI::NamesAll) && !visible(UI::NamesNone), "Overlay tab excludes label switches");
         click(UI::HarbourNames);
         test(human() == make_pair(true, false), "Harbours alone");
         click(UI::WaterworkNames, L"human");
         test(human() == portsAndWorks, "Human overlays combine independently");
         ui.key('L');
         draw();
-        test(selection() == none && human() == portsAndWorks, "L hides evidence but preserves both overlays");
+        test(selection() == none && human() == portsAndWorks, "L hides place names and preserves both overlays");
         ui.key('L');
         draw();
-        test(selection() == make_tuple(0u, 0u, true) && human() == portsAndWorks, "L restores only evidence");
+        test(selection() == all && human() == portsAndWorks, "L restores natural names alone");
         click(UI::HarbourNames);
         test(human() == make_pair(false, true), "Waterworks alone");
         click(UI::LabelTab);
-        click(UI::StudyNames);
-        click(UI::NaturalAll, L"natural");
-        test(selection() == natural && human() == make_pair(false, true),
+        click(UI::NamesAll, L"natural");
+        test(selection() == all && human() == make_pair(false, true),
              "Natural names include the seabed and preserve waterworks");
         click(UI::OverlayTab);
         click(UI::RiverVisibility);
@@ -139,9 +135,9 @@ void verifyLabelMenu(fs::path root) {
              "Hide all labels preserves plate names, waterworks and physical overlays");
         ui.key('L');
         draw();
-        test(selection() == natural && ui.showingPlateText() && gfx.showDrainage != rivers,
+        test(selection() == all && ui.showingPlateText() && gfx.showDrainage != rivers,
              "L restores the label selection preceding Hide all");
-        click(UI::NaturalNone);
+        click(UI::NamesNone);
         const unsigned masks[] = {0x3c0u, 0x00cu, 0x033u};
         for (int i = 0; i < 3; ++i) {
             click(UI::NaturalGroup + i);
@@ -165,12 +161,12 @@ void verifyLabelMenu(fs::path root) {
         click(UI::OceanMenu);
         test(ui.oceanMenu && ui.naturalSection == 3 && ui.nameBits == combined,
              "Expand seabed without changing names");
-        click(UI::NaturalNone);
+        click(UI::NamesNone);
         click(UI::OceanAll);
         test(ui.oceanBits == UI::allOcean && !ui.nameBits, "Seabed group alone");
         click(UI::OceanAll);
         click(UI::OceanGroup, L"trenches");
-        test(selection() == make_tuple(0u, 1u, false) && ui.oceanEnabled(17), "Trenches alone");
+        test(selection() == make_pair(0u, 1u) && ui.oceanEnabled(17), "Trenches alone");
         for (int n = 0; !visible(UI::OceanGroup + 10) && n < 10; ++n)
             wheel(-1);
         click(UI::OceanGroup + 10, L"seabed-scroll");
@@ -178,10 +174,9 @@ void verifyLabelMenu(fs::path root) {
         test(ui.oceanBits == trenchAndOther, "Last seabed class reachable by scrolling");
         wheel(16);
         click(UI::OceanMenu);
-        click(UI::NaturalGroup + 1);
-        click(UI::StudyNames, L"mixed");
+        click(UI::NaturalGroup + 1, L"mixed");
         const auto mixed = selection();
-        test(mixed == make_tuple(masks[1], trenchAndOther, true) && human() == make_pair(false, true),
+        test(mixed == make_pair(masks[1], trenchAndOther) && human() == make_pair(false, true),
              "Independent mixed selection");
         click(UI::NamesNone);
         click(UI::NamesNone);
@@ -214,7 +209,7 @@ void verifyLabelMenu(fs::path root) {
         click(UI::OceanGroup);
         ui.key('L');
         draw();
-        test(selection() == make_tuple(0u, 1u, false),
+        test(selection() == make_pair(0u, 1u),
              "Restore only last manually cleared family");
         click(UI::OceanMenu);
         click(UI::NamesNone);
@@ -264,6 +259,65 @@ void verifyLabelMenu(fs::path root) {
     click(UI::OverlayTab);
     click(UI::WaterworkNames);
     click(UI::Close);
+
+    // Markers and their directory captions are different hit regions. Verify both
+    // on the rendered map, including the year and sample-site filters.
+    resize(1366, 768, 1.f);
+    for (bool zh : {false, true}) {
+        ui.changeLanguage(zh, false);
+        auto evidence = [&](const Str& key, bool expected, const Str& capture = L"") {
+            draw(capture);
+            int row = directory.find(L"site-" + key);
+            ensure(row >= 0 && directory.all[row].category == 10, "Missing evidence site");
+            int marker = UI::Marker + byId.at(key);
+            bool drawn = find(ui.labelled.begin(), ui.labelled.end(), row) != ui.labelled.end();
+            test(ui.evidenceNames() == (state.material == 3) && drawn == expected &&
+                     bool(visible(UI::BookEntry + row)) == expected && bool(visible(marker)) == expected,
+                 expected ? "Evidence caption and pin visible" : "No stale evidence caption or pin");
+        };
+        const Str directSite = L"vacchi-poz-58971";
+        const auto& site = records.at(byId.at(directSite));
+        state.camera = {site.x, site.y, 52000., 0, 0};
+        state.changeYear(-300);
+        test(site.direct && site.covers(state.year) && !state.direct && !ui.filter, "Dated sample in view");
+        ui.action(UI::NamesAll);
+        evidence(directSite, false);
+        ui.action(UI::NamesNone);
+        ui.action(UI::Layer + 3);
+        evidence(directSite, true, L"evidence-auto");
+        test(selection() == none, "Evidence annotations require no place names");
+        ui.key('L');
+        evidence(directSite, true);
+        test(selection() == all, "Evidence leaves the saved place names intact");
+        ui.key('L');
+        evidence(directSite, true);
+        test(selection() == none, "L leaves annotations visible on the evidence map");
+        ui.action(UI::NamesAll);
+        evidence(directSite, true);
+        ui.action(UI::NamesNone);
+        evidence(directSite, true);
+        ui.action(UI::Layer + 2);
+        evidence(directSite, false, L"evidence-exit");
+        ui.action(UI::Layer + 3);
+        evidence(directSite, true);
+        ui.action(UI::Only);
+        ui.action(UI::DateFilter);
+        state.changeYear(site.b);
+        evidence(directSite, true);
+        state.changeYear(site.b + 1);
+        evidence(directSite, false);
+        ui.action(UI::DateFilter);
+        const auto& study = records.at(byId.at(L"miletus"));
+        state.camera = {study.x, study.y, 12000., 0, 0};
+        state.changeYear(-300);
+        evidence(L"miletus", false);
+        ui.action(UI::Only);
+        evidence(L"miletus", true);
+        ui.action(UI::Layer + layer);
+        evidence(L"miletus", false);
+        state.camera = camera;
+        state.changeYear(year);
+    }
     ui.changeLanguage(language, false);
     ui.testDpi = dpi;
     log << "Grouped label checks complete" << endl;

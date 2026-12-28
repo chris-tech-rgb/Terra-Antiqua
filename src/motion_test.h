@@ -56,7 +56,7 @@ void verifyMotion(fs::path root) {
         ui.nameBits = path.names ? 1023 : 0;
         ui.oceanBits = path.names ? UI::allOcean : 0;
         ui.platesOn = path.style == 8;
-        ui.portNames = ui.evidenceNames = path.names;
+        ui.portNames = path.names;
         ui.hot = -1;
         ui.hint.clear();
         int cx = gfx.width / 2, cy = gfx.height / 2;

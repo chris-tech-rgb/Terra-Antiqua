@@ -228,12 +228,15 @@ void planDetail(float x, float y, float w) {
     text(tr(L"North up") + L"   ·   " + labelYear(79), x + w - 168, y + 190, 155, 23, 12, white, 400, true);
 }
 #include "road_study_ui.h"
+#include "person_article.h"
 void renderArticle(int row) {
     auto& e = directory.all[row];
     if (e.category == 10 || e.category == 11 || e.category == 14 || e.category == 16)
         articleProse(entryTitle(row), white, 22, 600);
     else
         articleParagraph(entryTitle(row), white, 22, 600);
+    if (personArticle(row))
+        return;
     // Preserve the first paragraph ahead of metadata and tools. A source
     // caption, marker location or date picker is never the article opening.
     const auto authored = directory.readings.find(row);
@@ -302,6 +305,7 @@ void renderArticle(int row) {
         }
     };
     if (e.directoryOnly()) {
+        personLocality(row, false);
         auto roadDates = [&](int first, int last) {
             articleParagraph(tr(L"Source date limits") + L"   " +
                                  (first ? labelYear(first) : tr(L"Unknown")) + L" – " +

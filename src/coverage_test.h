@@ -25,7 +25,7 @@ void verifyCoverage(fs::path root) {
         ui.oceanBits = flags & 2 ? UI::allOcean : 0;
         ui.platesOn = bool(flags & 64);
         ui.nameBits = flags & 2 ? 1023 : flags & 4 ? 4 : 0;
-        ui.portNames = ui.evidenceNames = (flags & 2) != 0;
+        ui.portNames = (flags & 2) != 0;
         frame(root / (id + ".png"));
         int wet = 0;
         auto z = gfx.heightAt(p.x, p.y, -1, &wet);

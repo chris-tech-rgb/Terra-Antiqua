@@ -14,6 +14,7 @@ struct Gazetteer {
         Settlement,
         Road,
         Voyage,
+        Person,
         CategoryCount
     };
     enum class ReferenceType {
@@ -265,7 +266,8 @@ struct Gazetteer {
                                          L"Geographic references",
                                          L"Settlements",
                                          L"Roads",
-                                         L"Sea voyages"};
+                                         L"Sea voyages",
+                                         L"People"};
         static_assert(sizeof(group) / sizeof(group[0]) == CategoryCount);
         return tr(group[clamp(k, 0, CategoryCount - 1)]);
     }
@@ -307,6 +309,7 @@ struct Gazetteer {
     }
 #include "ocean_index.h"
 #include "physical_readings.h"
+#include "people.h"
     void lakeContext() {
         auto path = readingRoot / L"reading-lakes.tsv";
         if (!fs::exists(path))
@@ -506,6 +509,7 @@ struct Gazetteer {
         if (physical) {
             loadRoadStudies();
             loadSeaRecords();
+            loadPeople();
         }
         use(L"index-names", 6, [&](auto& a) {
             int i = find(a[0]);

@@ -363,6 +363,8 @@ void bookPin() {
     if (!bookOpen || pageState.id < 0)
         return;
     auto& e = directory.all[pageState.id];
+    if (e.category == 10 || ((e.category == 11 || e.category == 16) && (!evidenceNames() || state.direct)))
+        return; // Site pins own the date and sample filters on the Evidence map.
     if (e.category >= 17 || e.category == 15 || e.category == 3 || e.category == 2 ||
         (e.category == 12 && (!humanVisible() || !waterworkNames)))
         return;

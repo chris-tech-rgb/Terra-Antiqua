@@ -31,7 +31,7 @@ void verifyKeyLinks(fs::path root) {
                           make_tuple(state.year, state.march, state.fractions, state.playing, state.material,
                                      state.selected, state.direct, state.contourMetres, state.mapValues),
                           make_tuple(gfx.showDrainage, gfx.showSeaIce, ui.nameBits, ui.oceanBits, ui.platesOn,
-                                     ui.plateText, ui.portNames, ui.waterworkNames, ui.evidenceNames, chinese));
+                                     ui.plateText, ui.portNames, ui.waterworkNames, ui.evidenceNames(), chinese));
     };
     auto findButton = [&](int action, bool inBook) {
         return find_if(ui.buttons.begin(), ui.buttons.end(), [&](auto& b) {

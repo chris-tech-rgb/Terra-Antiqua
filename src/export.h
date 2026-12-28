@@ -95,6 +95,7 @@ void exportPng(const fs::path& file) {
             sheet.paintPorts();
             sheet.paintSettlements();
             sheet.paintVoyage();
+            sheet.paintFootprints();
         }
     } catch (...) {
         gfx.canvas->EndDraw();

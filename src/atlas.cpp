@@ -303,6 +303,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "transport_test.h"
 #include "route_index_test.h"
 #include "sea_test.h"
+#include "footprint_test.h"
 #include "map_time_test.h"
 #include "key_links_test.h"
 #include "group_test.h"
@@ -430,7 +431,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         ui.loadTrace();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-route-index") != Str::npos)
+            if (Str(command).find(L"--verify-footprints") != Str::npos)
+                verifyFootprints(base / L"Footprints");
+            else if (Str(command).find(L"--verify-route-index") != Str::npos)
                 verifyRouteIndex(base / L"Routes");
             else if (Str(command).find(L"--verify-sea-records") != Str::npos)
                 verifySeaRecords(base / L"Voyages");

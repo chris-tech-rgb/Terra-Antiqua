@@ -299,7 +299,7 @@ void voyageList() {
         return;
     voyagePage = min(voyagePage, voyagePages() - 1);
     const int first = voyagePage * voyagePageSize();
-    int rows = voyagesFolded ? 0 : min(voyagePageSize(), int(voyages.size()) - first);
+    int rows = voyageVisibleRows();
     const float x = 20, w = 335, h = 38 + 32.f * rows, y = H - 115 - h;
     box(x, y, w, h, 9, base, .96f, true);
     hit(x, y, w, h, None);
@@ -337,7 +337,7 @@ void voyageList() {
         text(shown, x + 45, topY, room, 31, size, ink, 600);
         if (tag)
             text(status, x + w - 36 - tag, topY, tag, 31, 11, voyageCrossTime ? gold : muted, 500, true);
-        hit(x + 6, topY, w - 43, 31, BookEntry + v.row, title + L" · " + tr(courseTitle));
+        hit(x + 6, topY, w - 43, 31, VoyageFocus + v.colour, title + L" · " + tr(L"Open and locate"));
         button(VoyageRemove + v.colour, x + w - 35, topY + 2, 30, 27, L"×", false, 18, 400,
                tr(L"Remove this voyage only"));
     }
@@ -354,5 +354,4 @@ void paintVoyage() {
     for (const auto& v : voyages)
         if (showsVoyage(v.row))
             paintJourneyStops(v, used);
-    voyageList();
 }

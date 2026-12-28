@@ -126,7 +126,6 @@ struct UI {
         DialUp2,
         DialApply,
         HarbourNames = 75,
-        StudyNames,
         PlateSwitch = 77,
         OceanMenu,
         OceanAll,
@@ -383,7 +382,7 @@ struct UI {
         }
         x = (bookOpen ? bookX() - 10 : W - 16) - 96;
         float y = (H - 300) * .5f;
-        bool names = panel == Names || nameBits || evidenceNames || oceanBits ||
+        bool names = panel == Names || nameBits || oceanBits ||
                      (humanVisible() && anyHumanChoice()) || (physicalVisible() && platesOn);
         box(x, y - 56, 96, 48, 10, hot == NameMenu ? raised : names ? active : base, .96f, true);
         text(L"Aa", x, y - 54, 96, 22, 16, names ? gold : white, 600, true);
@@ -483,13 +482,13 @@ struct UI {
         }
     }
     void pins() {
-        if (state.material != 3)
+        if (!evidenceNames())
             return;
         vector<pair<float, float>> used;
         auto pin = [&](int i) {
             auto& r = records[i];
             bool here = r.covers(state.year);
-            if ((state.direct && !r.direct) || (filter && !here))
+            if (!includeSite(i))
                 return;
             float u, v;
             if (!gfx.camera.project(r.x, r.y, gfx.heightAt(r.x, r.y) * state.gain, u, v))
@@ -708,8 +707,11 @@ struct UI {
         paintPorts();
         paintSettlements();
         paintVoyage();
+        paintFootprints();
         bookPin();
         info();
+        voyageList();
+        personList();
         toolbar();
         timeline();
         if (panel != Closed)

@@ -76,7 +76,6 @@ void verifyGroups(const fs::path& root) {
         gfx.showSeaIce = true;
         ui.bookOpen = false;
         ui.nameBits = ui.oceanBits = 0;
-        ui.evidenceNames = false;
         state.material = 0;
         state.direct = false;
         state.changeYear(200);
@@ -101,7 +100,7 @@ void verifyGroups(const fs::path& root) {
         draw();
         ui.key('L');
         draw();
-        test(!ui.nameBits && !ui.oceanBits && !ui.evidenceNames && ui.showingPlateText() && ui.waterworkNames,
+        test(!ui.nameBits && !ui.oceanBits && !ui.evidenceNames() && ui.showingPlateText() && ui.waterworkNames,
              "L excludes both overlay groups");
         portCheck(true);
         click(UI::OverlaySpacing);
