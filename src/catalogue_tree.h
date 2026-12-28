@@ -83,6 +83,8 @@ static int parentOfFacet(int k) {
         return Marine;
     case 12:
     case 15:
+    case Gazetteer::Road:
+    case Gazetteer::Voyage:
     case Gazetteer::Settlement:
     case ReferenceLocalities:
     case Reservoirs:

@@ -151,9 +151,9 @@ void verifyChrome(fs::path root) {
             layout();
 
             click(UI::MapPicker, L"maps");
-            test(ui.mapOpen && ui.matchedMaps.size() == 18 && ui.hintShown('M'),
+            test(ui.mapOpen && ui.matchedMaps.size() == State::MapCount && ui.hintShown('M'),
                  "All maps immediately accessible");
-            for (int i = 0; i < 18; ++i)
+            for (int i = 0; i < State::MapCount; ++i)
                 inspect(UI::Layer + i);
             click(UI::MapSearch);
             typeText(L"precip");

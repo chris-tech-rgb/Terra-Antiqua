@@ -129,8 +129,8 @@ void verifyExport(fs::path root) {
     state.mapValues[1] = {180, 70};
     state.mapValues[6] = {5, 40};
     state.mapValues[14] = {4, 0};
-    test(ui.themes().size() == 18, "All map modes accounted for");
-    for (int mode = 0; mode < 18; ++mode) {
+    test(ui.themes().size() == State::MapCount, "All map modes accounted for");
+    for (int mode = 0; mode < State::MapCount; ++mode) {
         bool zh = mode % 2 != 0 && !localeText.empty();
         if (chinese != zh)
             ui.changeLanguage(zh, false);
@@ -190,5 +190,5 @@ void verifyExport(fs::path root) {
             ensure(entry.is_regular_file() && entry.path().extension() == L".png", "Unexpected output file");
             ++files;
         }
-    test(files == 21, "18 map modes, two matched natural exports and a wide path");
+    test(files == 22, "19 map modes, two matched natural exports and a wide path");
 }

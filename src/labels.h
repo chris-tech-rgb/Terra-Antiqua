@@ -11,6 +11,7 @@ int labelsDrawn = 0;
 bool portNames = false;
 #include "harbours.h"
 #include "settlement_layer.h"
+#include "transport_layer.h"
 void loadNames() {
     auto path = reconstruction / L"names.tsv";
     if (!fs::exists(path))
@@ -129,6 +130,21 @@ void overlayControls() {
     row(ContourSwitch, tr(L"Land contours"), layer.contours, DepthSwitch, tr(L"Depth contours"),
         layer.isobaths);
     row(HighlightSwitch, tr(L"Highlight inferred extents"), layer.highlight);
+    if (!directory.roadParts.empty()) {
+        row(RoadSwitch, tr(state.material == State::Roads ? L"Roads on other maps" : L"Ancient roads"),
+            roadDisplay);
+        if (showRoads()) {
+            row(UndatedSwitch, tr(L"Include undated alignments"), roadReference);
+            para(tr(L"Road samples only. Open a road article to view a dated example."), muted, 13);
+        }
+    }
+    if (directory.voyage >= 0) {
+        row(SeaTravelSwitch, tr(L"Sea voyages"), seaTravel);
+        if (seaTravel)
+            para(tr(L"Numbered calls only · mid-1st century CE. No ship track is known."), muted, 13);
+    }
+    if (!transportSaved)
+        para(tr(L"Overlay settings could not be saved. They apply to this session."), gold, 13);
     if (!directory.settlements.empty()) {
         row(SettlementSwitch, tr(L"Settlements"), settlementDisplay);
         if (settlementDisplay) {

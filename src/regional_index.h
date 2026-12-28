@@ -106,6 +106,7 @@ void loadRegionalIndex(bool registerOnly) {
     static constexpr Page pages[] = {
 #include "regional_pages.inc"
 #include "reading_supplement.inc"
+#include "routes.inc"
     };
     // Register every new subject first. Keep the original map IDs, layers,
     // and source positions on existing subjects. Never fabricate an anchor.
@@ -161,6 +162,20 @@ void loadRegionalIndex(bool registerOnly) {
     addReading(L"lake-474", L"", L"NASA / Lake Baikal and its outlet",
                L"https://science.nasa.gov/earth/earth-observatory/melting-ice-on-lake-baikal-83646/");
     addReading(L"hydro-1457", L"", L"Ahlborn et al. · UIC3518", L"https://doi.pangaea.de/10.1594/PANGAEA.869941");
+    addReading(L"road-appia", L"", L"Bordeaux itinerary · 611–612", L"https://topostext.org/work/231#611");
+    addReading(L"road-appia", L"", L"Procopius · Wars V.14 · later description",
+               L"https://www.gutenberg.org/files/20298/20298-h/20298-h.htm");
+    addReading(L"road-appia", L"", L"UNESCO · Via Appia", L"https://whc.unesco.org/en/list/1708/");
+    addReading(L"road-coptos", L"", L"Desert Networks · DN_ITI012",
+               L"https://desertnetworks.huma-num.fr/itineraries/DN_ITI012");
+    addReading(L"road-coptos", L"", L"Desert Networks · DN_ITI013",
+               L"https://desertnetworks.huma-num.fr/itineraries/DN_ITI013");
+    addReading(L"road-coptos", L"", L"Desert Networks · DN_ITI014",
+               L"https://desertnetworks.huma-num.fr/itineraries/DN_ITI014");
+    addReading(L"voyage-miletus", L"", L"Acts 20:15–17, 38", L"https://bible.usccb.org/bible/acts/20");
+    addReading(
+        L"voyage-miletus", L"", L"Cambridge · Chronology, p. xx",
+        L"https://assets.cambridge.org/97805217/81558/frontmatter/9780521781558_frontmatter.pdf#page=19");
     struct Mention {
         const wchar_t *article, *target, *name;
     };

@@ -687,6 +687,8 @@ struct UI {
         shownKeys.fill(false);
         cueOverflow = false;
         if (hidden) {
+            paintRoads();
+            paintVoyage();
             keyStrip();
             return;
         }
@@ -697,10 +699,12 @@ struct UI {
         if (panel == Trace)
             paintTrace();
         bookActions.clear();
+        paintRoads();
         paintNames();
         pins();
         paintPorts();
         paintSettlements();
+        paintVoyage();
         bookPin();
         info();
         toolbar();

@@ -29,6 +29,7 @@ A range keeps the original colour scale. Values outside the inclusive limits are
 | 15 | Forest cover | 0–100% |
 | 16 | Warm-season contrast | 0–100 °C |
 | 17 | Local relief | Sampling radius 1–100 km, default 5 km |
+| 18 | [Roads](roads-and-voyages.md) | All position classes or well located only, on relief |
 
 ## Terrain and water
 
@@ -82,4 +83,4 @@ The [CHELSA-TraCE21k fields](climate.md) represent modelled century averages at 
 
 ## Verification
 
-The native [map settings checks](../src/contour_test.h) exercise all 18 controls through the desktop interface. They compare unlabelled colour buffers and depth for fine contours and vegetation display modes, check invalid and signed input, and capture the compact settings in both languages when translations are available. The report records changed pixels and per-view reset results. A passing check tests the display and controls. It cannot certify historical geography or the accuracy of the underlying grids.
+The native [map settings checks](../src/contour_test.h) exercise all 19 maps through the desktop interface. They compare unlabelled colour buffers and depth for fine contours and vegetation display modes, check invalid and signed input, and capture the compact settings in both languages when translations are available. The report records changed pixels and per-view reset results. A passing check tests the display and controls. It cannot certify historical geography or the accuracy of the underlying grids.

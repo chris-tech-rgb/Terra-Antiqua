@@ -126,6 +126,10 @@ void adjustDial(int j, int direction) {
     int mode = state.material;
     auto& values = state.mapValues[mode];
     auto d = State::dial(mode, j);
+    if (mode == State::Roads) {
+        values[0] = direction > 0;
+        return;
+    }
     if (State::hasClass(mode)) {
         int count = d.high + 1;
         values[0] = (values[0] + (direction < 0 ? -1 : 1) + count) % count;
@@ -328,6 +332,12 @@ void action(int id) {
         rememberLabels();
     if (naturalAction(id))
         return;
+    if (id == RoadSwitch || id == SeaTravelSwitch || id == UndatedSwitch) {
+        auto& option = id == RoadSwitch ? roadDisplay : id == SeaTravelSwitch ? seaTravel : roadReference;
+        option = !option;
+        transportSaved = saveTransport();
+        return;
+    }
     if (id == SettlementSwitch || id == SettlementPlanSwitch || (id >= SettlementFilter && id < SettlementFilter + 4)) {
         if (id == SettlementSwitch)
             settlementDisplay = !settlementDisplay;
@@ -808,7 +818,7 @@ void key(int k, bool ctrl = false) {
             dismissMaps();
             return;
         }
-        vector<int> groups[3];
+        MapGroups groups{};
         collectMaps(groups);
         if (k == VK_RETURN && !matchedMaps.empty()) {
             action(Layer + matchedMaps.front());

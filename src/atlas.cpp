@@ -61,6 +61,24 @@ bool saveSeaIce() {
 }
 
 // Separate opt-in. Legacy all-labels settings must never enable this layer.
+// Optional transport is independent of settlement and label preferences.
+fs::path transportPreference;
+bool roadDisplay = false, seaTravel = false, roadReference = false;
+void readTransport(const fs::path& file) {
+    ifstream in(file);
+    string tag, extra;
+    bool land, sea, ref;
+    roadDisplay = seaTravel = roadReference = false;
+    if ((in >> tag >> land >> sea >> ref) && tag == "v1" && !(in >> extra)) {
+        roadDisplay = land;
+        seaTravel = sea;
+        roadReference = ref;
+    }
+}
+bool saveTransport() {
+    return saveDisplaySetting(transportPreference, "v1 " + to_string(roadDisplay) + " " + to_string(seaTravel) +
+                                                       " " + to_string(roadReference));
+}
 fs::path settlementPreference;
 unsigned settlementMask = 15;
 bool settlementDisplay = false, settlementPlans = false;
@@ -233,6 +251,7 @@ LRESULT CALLBACK windowProc(HWND h, UINT msg, WPARAM w, LPARAM l) {
 #include "world_index_test.h"
 #include "reading_test.h"
 #include "settlement_test.h"
+#include "transport_test.h"
 #include "key_links_test.h"
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -290,6 +309,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
             loadSeaIce();
             settlementPreference = preferences.parent_path() / L"settlements.txt";
             readSettlements(settlementPreference);
+            transportPreference = preferences.parent_path() / L"transport.txt";
+            readTransport(transportPreference);
             overlayPreference = preferences.parent_path() / L"overlays.txt";
             loadOverlays();
         }
@@ -351,7 +372,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         ui.loadTrace();
         ready = true;
         if (test) {
-            if (Str(command).find(L"--verify-settlements") != Str::npos)
+            if (Str(command).find(L"--verify-transport") != Str::npos)
+                verifyTransport(base / L"Transport");
+            else if (Str(command).find(L"--verify-settlements") != Str::npos)
                 verifySettlements(base / L"Settlements");
             else if (Str(command).find(L"--verify-key-links") != Str::npos)
                 verifyKeyLinks(base / L"KeyLinks");

@@ -296,7 +296,7 @@ void verifyOverlays(fs::path root) {
         draw();
         const auto depth = gfx.readback(true);
         const auto sample = station();
-        for (int mode = 0; mode < 18; ++mode) {
+        for (int mode = 0; mode < State::MapCount; ++mode) {
             ui.action(UI::Layer + mode);
             draw(Str(L"mode-") + (mode < 10 ? L"0" : L"") + to_wstring(mode));
             test(state.material == mode && chinese == zh && gfx.layers == all && state.contourMetres == 250 &&

@@ -6,7 +6,7 @@ static ConceptId mapConcept(int mode) {
                                         L"contours",     L"hillshade",       L"slope",        L"aspect",
                                         L"marine-depth", L"surface-classes", L"relative-sea", L"mean-temp",
                                         L"warm-quarter", L"precipitation",   L"biome",        L"forest-cover",
-                                        L"contrast",     L"local-relief"};
+                                        L"contrast",     L"local-relief",    L"roads"};
     return mode >= 0 && mode < int(std::size(ids)) ? ids[mode] : nullptr;
 }
 static ConceptId scaleConcept(int mode) {

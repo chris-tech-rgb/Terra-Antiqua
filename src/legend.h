@@ -307,6 +307,40 @@ bool legendChannels() const {
            gfx.args.channels.z > gfx.args.channels.x;
 }
 void overlayKey(int mode) {
+    if (showRoads() && (!hidden || printing)) {
+        if (mode != State::Roads) {
+            keyNote(L"roads", tr(L"Road evidence"), gold, 13, 600);
+            for (int k = 0; k < 2; ++k) {
+                roadSample(left() + 1, top + 11, 43, k);
+                keyText(L"roads", tr(themes()[State::Roads].labels[k]), left() + 56, top, width() - 60, 23, 13,
+                        white, 400, false, 54);
+                top += 26;
+            }
+        }
+        if (directory.roadParts.empty())
+            keyNote(L"roads", tr(L"Local road geometry unavailable"), gold, 13);
+        else {
+            keyNote(L"@road-appia", tr(L"Via Appia · from 312 BCE · 334 CE itinerary"), mint, 13);
+            keyNote(L"@road-coptos", tr(L"Desert road · 200 BCE to 250 CE, with gaps"), mint, 13);
+            keyNote(
+                L"roads",
+                tr(roadReference ? L"Pale lines include undated alignments." : L"Undated alignments hidden."),
+                muted, 13);
+            if (!printing && visibleRoads.empty())
+                para(tr(L"No matching segments in this view. Open a road above for examples."), muted, 13);
+            if (printing)
+                para(L"Itiner-e 2024 · de Soto et al. / Redon & Manière · selected and reprojected · CC BY 4.0 "
+                     L"· doi:10.5281/zenodo.17122148",
+                     muted, 12);
+        }
+    }
+    if (seaTravel && directory.voyage >= 0 && (!hidden || printing)) {
+        keyNote(L"@voyage-miletus", tr(L"Sea voyage · calls 1–5 · c. 57 CE"), mint, 13, 600);
+        keyNote(L"@voyage-miletus", tr(L"Numbered calls only · mid-1st century CE. No ship track is known."),
+                muted, 13);
+        if (printing)
+            para(tr(L"Acts 20–21 · order of calls"), muted, 12);
+    }
     if (settlementDisplay && (!shownSites.empty() || drawnBlocks)) {
         keyNote(L"settlement",tr(L"Settlement evidence"),gold,13,600);
         bool measured=false,unknown=false;
@@ -401,7 +435,7 @@ void keyPanel() {
             keyItems({to_wstring(step) + L" m", 0, KeyMark::Minor, L"contours"},
                      {to_wstring(step * 5) + L" m", 0, KeyMark::Major, L"contours"});
         }
-        if (mode != 8 && mode != 9 && mode != 10)
+        if (mode != 8 && mode != 9 && mode != 10 && mode != State::Roads)
             keyItems({tr(L"Water outside the land scale"), 0x183C52, KeyMark::Fill, L"outside-land"});
     }
     if ((mode == 11 || mode == 12 || mode == 13 || mode == 16) && state.camera.y < -46)

@@ -17,6 +17,8 @@ enum {
     BookHarbour,
     BookParent,
     BookPlan,
+    BookTravel,
+    BookTravelLater,
     BookPhase = 50030,
     BookCategory = 50100,
     BookGroup = 50200,
@@ -426,6 +428,28 @@ void bookAction(int id) {
                         : item.source == L"area" ? 54000.
                                                  : 18500.,
                         0, 0};
+        state.camera.bound();
+        return;
+    }
+    if ((id == BookTravel || id == BookTravelLater) && pageState.id >= 0) {
+        int n = pageState.id;
+        if (n == directory.voyage) {
+            state.changeYear(57);
+            seaTravel = true;
+            state.camera = {33.35, 36.35, 1550000., 0, 0};
+        } else if (n == directory.appia || n == directory.desertRoad) {
+            const bool appia = n == directory.appia;
+            state.changeYear(id == BookTravelLater ? (appia ? 334 : 150) : -100);
+            if (state.material != State::Roads)
+                roadDisplay = true;
+            if (appia)
+                roadReference = true;
+            state.mapValues[State::Roads][0] = 0;
+            state.camera = appia ? Pose{13.84, 41.82, 385000., 0, 0} : Pose{33.88, 26.28, 325000., 0, 0};
+        } else
+            return;
+        transportSaved = saveTransport();
+        state.playing = false;
         state.camera.bound();
         return;
     }

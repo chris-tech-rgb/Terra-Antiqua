@@ -116,6 +116,12 @@ const vector<Theme>& themes() const {
          L"Compare the centre with eight samples at the selected radius. The highest minus the lowest gives "
          L"local relief and can include submerged ground near a coast.",
          1},
+        {L"Roads",
+         L"Road evidence",
+         {0x331E17, 0xFFCA69},
+         {L"Well located", L"Conjectured alignment", L"Hypothetical"},
+         L"Line styles describe the evidence for a route. Gaps may reflect missing evidence.",
+         3},
     };
     return catalog;
 }
@@ -133,7 +139,26 @@ void dismissMaps() {
     hot = 0;
     hint.clear();
 }
+// Each style has the same dark casing, including the spaces between marks.
+void roadSample(float x, float y, float w, int kind) {
+    const auto& colours = themes()[State::Roads].colours;
+    line(x, y, x + w, y, colours[0], 5);
+    if (!kind) {
+        line(x, y, x + w, y, colours[1], 2.2f);
+    } else if (kind == 1) {
+        for (float left = x; left < x + w; left += 11)
+            line(left, y, min(left + 7, x + w), y, colours[1], 2.2f);
+    } else {
+        for (float center = x + 2; center < x + w - 1; center += 5)
+            dot(center, y, 1.35f, colours[1]);
+    }
+}
 void mapStrip(const Theme& t, float x, float y, float w, float h) {
+    if (&t == &themes()[State::Roads] && h >= 24) {
+        for (int i = 0; i < 2; ++i)
+            roadSample(x, y + (i + .5f) * h / 2, w, i);
+        return;
+    }
     int count = (int)t.colours.size();
     for (int k = 0; k < count; ++k)
         box(x + w * k / count, y, w / count + .3f, h, 0, t.colours[k], 1);
@@ -157,68 +182,98 @@ void mapToggle(float left, float right) {
     text(mapOpen ? L"\uE70E" : L"\uE70D", x + width - 36, 16, 30, 48, 13, mint, 1, true);
     hit(x, 16, width, 48, MapPicker, tr(L"Maps"));
 }
-static constexpr const wchar_t* mapFamilies[] = {L"Views and water", L"Landforms", L"Climate and vegetation"};
-int collectMaps(vector<int> (&groups)[3]) {
+static constexpr const wchar_t* mapFamilies[] = {L"Views and water", L"Landforms", L"Climate and vegetation",
+                                                 L"Human geography"};
+using MapGroups = array<vector<int>, std::size(mapFamilies)>;
+// A single human geography map gets a horizontal row below the existing
+// three families, keeping every map reachable on the smallest viewport.
+static constexpr float pickerY = 72, pickerBase = 128, familyRow = 62, mapStep = 58;
+int mapRows = 6;
+int collectMaps(MapGroups& groups) {
     const auto& catalog = themes();
+    const Str needle = lower(mapQuery);
     int longest = 0;
     for (int i = 0; i < int(catalog.size()); ++i) {
         const auto& t = catalog[i];
-        Str match = tr(t.title) + L" " + tr(t.measure) + L" " + t.title + L" " + tr(mapFamilies[t.group]);
-        if (!mapQuery.empty() && lower(match).find(lower(mapQuery)) == Str::npos)
-            continue;
+        if (!needle.empty()) {
+            const auto family = mapFamilies[t.group];
+            Str match = tr(t.title) + L" " + tr(t.measure) + L" " + tr(family);
+            if (chinese)
+                match += L" " + t.title + L" " + t.measure + L" " + family;
+            if (lower(match).find(needle) == Str::npos)
+                continue;
+        }
         groups[t.group].push_back(i);
         longest = max(longest, (int)groups[t.group].size());
     }
-    mapPages = max(1, (longest + 5) / 6);
+    mapRows = clamp(int((H - pickerY - pickerBase - familyRow - 112) / mapStep), 1, 6);
+    mapPages = max(1, (longest + mapRows - 1) / mapRows);
     mapPage = clamp(mapPage, 0, mapPages - 1);
     matchedMaps.clear();
     for (auto& g : groups)
-        for (int j = mapPage * 6; j < (int)g.size() && j < mapPage * 6 + 6; ++j)
+        for (int j = mapPage * mapRows; j < (int)g.size() && j < (mapPage + 1) * mapRows; ++j)
             matchedMaps.push_back(g[j]);
     return longest;
 }
 void drawMaps() {
-    constexpr float w = 848, step = 60, cell = 268;
-    float x = (W - w) * .5f, y = 72;
-    vector<int> groups[3];
+    MapGroups groups{};
     const auto& catalog = themes();
     int longest = collectMaps(groups);
-    int rows = max(1, min(6, longest - mapPage * 6));
-    float height = 128 + step * rows;
+    int first = mapPage * mapRows;
+    vector<int> visible;
+    for (int g = 0; g < int(groups.size()); ++g)
+        if (int(groups[g].size()) > first)
+            visible.push_back(g);
+    bool row = visible.size() == 4 && groups.back().size() == 1;
+    int columns = max(1, int(visible.size()) - int(row));
+    int rows = clamp(longest - first, 1, mapRows);
+    float w = min(W - 40, max(574.f, 26.f + columns * 274.f));
+    float cell = (w - 26) / columns - 6;
+    float x = (W - w) * .5f, y = pickerY;
+    float height = pickerBase + mapStep * rows + (row ? familyRow : 0);
     box(x - 5, y + 5, w + 10, height + 7, 19, 0x02080d, .36f);
     box(x, y, w, height, 16, 0x101e2a, .995f, true);
     hit(x, y, w, height, None);
     text(tr(L"Choose map"), x + 22, y + 8, 185, 44, 18, white, 600);
-    box(x + 203, y + 14, 364, 34, 7, edit == 3 ? active : raised, 1, true);
+    float searchWidth = min(364.f, w - 203 - (mapPages > 1 ? 226 : 66));
+    box(x + 203, y + 14, searchWidth, 34, 7, edit == 3 ? active : raised, 1, true);
     text(L"\uE721", x + 212, y + 14, 26, 34, 15, mint, 1, true);
     text(mapQuery.empty() && edit != 3 ? tr(L"Search maps") : mapQuery + (edit == 3 ? L"|" : L""), x + 245,
-         y + 14, 278, 34, 14, mapQuery.empty() ? muted : white);
-    hit(x + 203, y + 14, 364, 34, MapSearch);
+         y + 14, searchWidth - 80, 34, 14, mapQuery.empty() ? muted : white);
+    hit(x + 203, y + 14, searchWidth, 34, MapSearch);
     if (!mapQuery.empty())
-        glyph(MapClear, x + 531, y + 14, 35, 34, L"\uE894", tr(L"Clear search"));
+        glyph(MapClear, x + 203 + searchWidth - 36, y + 14, 35, 34, L"\uE894", tr(L"Clear search"));
     glyph(MapPicker, x + w - 51, y + 13, 35, 34, L"\uE711", tr(L"Close"));
     if (mapPages > 1) {
-        glyph(MapEarlier, x + 624, y + 13, 34, 34, L"\uE76B", tr(L"Previous maps"));
-        text(to_wstring(mapPage + 1) + L" / " + to_wstring(mapPages), x + 660, y + 13, 61, 34, 13, muted, 600,
-             true);
-        glyph(MapLater, x + 723, y + 13, 34, 34, L"\uE76C", tr(L"Next maps"));
+        if (mapPage > 0)
+            glyph(MapEarlier, x + w - 207, y + 13, 34, 34, L"\uE76B", tr(L"Previous maps"));
+        text(to_wstring(mapPage + 1) + L" / " + to_wstring(mapPages), x + w - 171, y + 13, 61, 34, 13, muted,
+             600, true);
+        if (mapPage + 1 < mapPages)
+            glyph(MapLater, x + w - 108, y + 13, 34, 34, L"\uE76C", tr(L"Next maps"));
     }
-    for (int g = 0; g < 3; ++g) {
-        float u = x + 16 + (cell + 6) * g;
-        text(tr(mapFamilies[g]), u + 8, y + 58, cell - 42, 26, 13, mint, 600);
-        text(to_wstring(groups[g].size()), u + cell - 36, y + 58, 34, 26, 13, pale, 600, true);
-        for (int j = 0; j < 6 && j + mapPage * 6 < (int)groups[g].size(); ++j) {
-            int i = groups[g][j + mapPage * 6], id = Layer + i;
-            float v = y + 91 + j * step;
+    for (int c = 0; c < int(visible.size()); ++c) {
+        int g = visible[c];
+        bool lastRow = row && c == columns;
+        float u = x + 16 + (lastRow ? 0 : (cell + 6) * c);
+        float v = y + 91 + (lastRow ? mapStep * rows + 6 : 0);
+        float header = lastRow ? v + 14 : y + 58;
+        text(tr(mapFamilies[g]), u + 8, header, cell - 42, 26, 13, mint, 600);
+        text(to_wstring(groups[g].size()), u + cell - 36, header, 34, 26, 13, pale, 600, true);
+        float tile = lastRow ? cell * 2 + 6 : cell;
+        if (lastRow)
+            u += cell + 6;
+        for (int j = first; j < first + mapRows && j < int(groups[g].size()); ++j, v += mapStep) {
+            int i = groups[g][j], id = Layer + i;
             auto& t = catalog[i];
             bool on = state.material == i;
-            box(u, v, cell, 55, 8, on ? active : hot == id ? 0x253d4d : 0x192b38, 1, on);
+            box(u, v, tile, 54, 8, on ? active : hot == id ? 0x253d4d : 0x192b38, 1, on);
             mapStrip(t, u + 11, v + 14, 39, 27);
-            text(tr(t.title), u + 61, v + 5, cell - 80, 23, 14, on ? gold : white, 600);
-            text(tr(t.measure), u + 61, v + 26, cell - 68, 23, 12, on ? white : muted);
+            text(tr(t.title), u + 61, v + 5, tile - 94, 23, 14, on ? gold : white, 600);
+            text(tr(t.measure), u + 61, v + 26, tile - 68, 23, 12, on ? white : muted);
             if (on)
-                text(L"\uE73E", u + cell - 29, v + 6, 26, 20, 13, gold, 1, true);
-            hit(u, v, cell, 55, id);
+                text(L"\uE73E", u + tile - 29, v + 6, 26, 20, 13, gold, 1, true);
+            hit(u, v, tile, 54, id);
         }
     }
     if (!longest)
@@ -227,9 +282,9 @@ void drawMaps() {
 }
 // Keep display choices with their individual views. The numeric draft is
 // separate from the timeline and never reaches the shader before acceptance.
-array<bool, 18> expandedMaps = [] {
-    array<bool, 18> result{};
-    result[4] = result[14] = true;
+array<bool, State::MapCount> expandedMaps = [] {
+    array<bool, State::MapCount> result{};
+    result[4] = result[14] = result[State::Roads] = true;
     return result;
 }();
 Str dialDraft;
@@ -270,6 +325,10 @@ float mapControls(float x, float y, float w, bool compact) {
     if (mode == 3) {
         choices(y + 38, Only, DateFilter, tr(L"Sample sites only"), tr(L"Selected date"), state.direct, filter);
         caption = tr(L"Filters also apply to Records");
+    } else if (mode == State::Roads) {
+        bool direct = state.documentedRoadsOnly();
+        choices(y + 38, DialDown, DialUp, tr(L"All evidence"), tr(L"Well located only"), !direct, direct);
+        caption = tr(direct ? L"Only better located segments are shown" : L"Includes conjectured routes");
     } else if (category) {
         int k = v[0];
         Str label = k ? tr(themes()[mode].labels[k - 1]) : tr(L"All classes");
@@ -334,6 +393,8 @@ float mapControls(float x, float y, float w, bool compact) {
     return h;
 }
 Str themeDate(int i) const {
+    if (i == State::Roads)
+        return tr(L"Selected year") + L"   " + labelYear(state.year);
     if (i == 4)
         return tr(L"Interval") + L"   " + to_wstring(state.contourInterval()) + L" m   ·   " +
                tr(state.contourMetres ? L"Manual" : L"Auto");
@@ -477,6 +538,9 @@ float themeLegend(float x, float y, bool compact) {
     bool missingKey = (i >= 5 && i <= 8) || (i >= 10 && i <= 16);
     Str limit = keyRange(i);
     float h = missingClimate ? 39.f : i == 14 ? 168.f : 81.f;
+    int roadRows = state.documentedRoadsOnly() ? 1 : 2;
+    if (i == State::Roads)
+        h = 38.f + 24 * roadRows + (compact ? (roadReference ? 48 : 25) : 0);
     float height = h + 34 + (missingKey ? 24 : 0) + (!limit.empty() && !missingClimate ? 23 : 0);
     box(x, y, w, height, 11, base, .96f, true);
     if (compact) {
@@ -487,7 +551,21 @@ float themeLegend(float x, float y, bool compact) {
             w - (compact ? 80 : 30), 29, 14, gold, 600);
     if (compact)
         text(tr(L"Key") + L"  ›", x + w - 61, y + 6, 56, 29, 13, mint, 600, true);
-    if (i == 14) {
+    if (i == State::Roads) {
+        for (int j = 0; j < roadRows; ++j) {
+            float v = y + 36 + 24.f * j;
+            roadSample(x + 16, v + 12, 47, j);
+            keyText(L"roads", tr(t.labels[j]), x + 75, v, w - 90, 24, 13, white, 400, false, 60);
+        }
+        if (compact) {
+            if (roadReference)
+                keyText(L"roads", tr(L"Pale lines include undated alignments."), x + 15, y + h - 48, w - 30, 23,
+                        13, white, 400);
+            keyText(L"@road-appia", tr(L"Via Appia"), x + 15, y + h - 25, 102, 23, 13, mint, 600);
+            keyText(L"@road-coptos", tr(L"Coptos to Myos Hormos"), x + 120, y + h - 25, w - 135, 23, 13, mint,
+                    600);
+        }
+    } else if (i == 14) {
         for (int j = 0; j < int(t.labels.size()); ++j) {
             float u = x + 16 + (j % 2) * (w - 24) * .5f, v = y + 37 + (j / 2) * 26;
             bool selected = state.mapValues[i][0] == j + 1;

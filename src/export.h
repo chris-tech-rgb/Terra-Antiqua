@@ -81,15 +81,20 @@ void exportPng(const fs::path& file) {
     sheet.setup();
     gfx.draw(ui.shift());
     try {
-        if (!ui.hidden) {
+        if (ui.hidden) {
+            sheet.paintRoads();
+            sheet.paintVoyage();
+        } else {
             if (sheet.panel == UI::Transect)
                 sheet.paintCut();
             if (sheet.panel == UI::Trace)
                 sheet.paintTrace();
+            sheet.paintRoads();
             sheet.paintNames();
             sheet.pins();
             sheet.paintPorts();
             sheet.paintSettlements();
+            sheet.paintVoyage();
         }
     } catch (...) {
         gfx.canvas->EndDraw();

@@ -59,6 +59,7 @@ void loadSettlements() {
             addReading(entry.key, L"", caption, url);
     };
 #include "occupation.inc"
+#include "road_towns.inc"
     // Optional, local CC BY extract. Retain each source identifier. Reject
     // incomplete or conflicting rings instead of connecting gaps.
     ifstream f(dataRoot / L"pompeii-blocks.tsv");

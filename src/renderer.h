@@ -496,7 +496,8 @@ struct Renderer {
         args.look = {camera.look, offset};
         args.center = {t.x, t.y, sin(t.y * Rad), cos(t.y * Rad)};
         args.grid = {k, scale, state.gain, t.dist};
-        args.dates = {double(state.year), double(state.frame()), double(state.direct), double(state.material)};
+        args.dates = {double(state.year), double(state.frame()), double(state.direct),
+                      double(state.material == State::Roads ? 1 : state.material)};
         args.region = {-180, -90, 180, 90};
         for (int i = 0; i < int(patches.size()); ++i) {
             auto& p = patches[i];

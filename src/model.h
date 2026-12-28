@@ -309,6 +309,8 @@ struct DisplayLayers {
     static constexpr int choices[] = {0, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000};
 };
 struct State {
+    static constexpr int Roads = 18;
+    static constexpr int MapCount = Roads + 1;
     Pose camera;
     int year = -300, material = 0, selected = -1, speed = 2, variant = 0;
     bool playing = false, direct = false, march = false;
@@ -341,6 +343,8 @@ struct State {
             return {L"Biome group", 0, 9};
         case 17:
             return {L"Radius (km)", 1, 100, 1, 5};
+        case Roads:
+            return second ? Dial{} : Dial{L"Road evidence", 0, 1};
         }
         auto range = [&](const wchar_t* a, const wchar_t* b, int lo, int hi, int step) {
             return Dial{second ? b : a, lo, hi, step, second ? hi : lo};
@@ -371,12 +375,13 @@ struct State {
     static array<int, 2> defaults(int mode) {
         return {dial(mode, 0).initial, mode == 14 ? 1 : dial(mode, 1).initial};
     }
-    array<array<int, 2>, 18> mapValues = [] {
-        array<array<int, 2>, 18> values{};
+    array<array<int, 2>, MapCount> mapValues = [] {
+        array<array<int, 2>, MapCount> values{};
         for (int i = 0; i < int(values.size()); ++i)
             values[i] = defaults(i);
         return values;
     }();
+    bool documentedRoadsOnly() const { return mapValues[Roads][0] == 1; }
     int contourInterval(int spacing = -1) const {
         if (spacing < 0)
             spacing = contourMetres;
@@ -386,8 +391,9 @@ struct State {
         return d < 60000 ? 50 : d < 250000 ? 100 : d < 1000000 ? 250 : d < 4000000 ? 500 : 1000;
     }
     array<double, 4> themeSettings() const {
-        auto v = mapValues[material];
-        auto d = defaults(material);
+        // The evidence filter controls the road strokes, never the relief scale.
+        auto d = defaults(material == Roads ? 1 : material);
+        auto v = material == Roads ? d : mapValues[material];
         return {double(v[0]), double(v[1]), double(v[0] != d[0]), double(v[1] != d[1])};
     }
     int bp() const { return 1950 - year - (year < 0); }

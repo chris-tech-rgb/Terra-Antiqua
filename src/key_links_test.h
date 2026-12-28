@@ -173,7 +173,7 @@ void verifyKeyLinks(fs::path root) {
             }
             ensure(count < 15, "Unbounded key scroll");
         };
-        for (int i = 0; i < 18; ++i) {
+        for (int i = 0; i < State::MapCount; ++i) {
             ui.open(UI::Closed);
             ui.bookOpen = false;
             ui.action(UI::Layer + i);
@@ -222,7 +222,7 @@ void verifyKeyLinks(fs::path root) {
                 audit(L"filtered");
             }
         }
-        checkCase(true, "All 18 map keys, compact and full, discrete labels, scales, filters and history");
+        checkCase(true, "All 19 map keys, compact and full, discrete labels, scales, filters and history");
         state.camera = {90.55, 40.25, 235000, 0, 0};
         ui.platesOn = false;
         ui.oceanBits = 0;

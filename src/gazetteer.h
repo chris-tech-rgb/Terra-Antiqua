@@ -12,6 +12,8 @@ struct Gazetteer {
         KeyEvidence,
         GeographicReference,
         Settlement,
+        Road,
+        Voyage,
         CategoryCount
     };
     enum class ReferenceType {
@@ -260,7 +262,10 @@ struct Gazetteer {
                                          L"Land cover and biomes",
                                          L"Plate boundary types",
                                          L"Evidence and symbols",
-                                         L"Geographic references", L"Settlements"};
+                                         L"Geographic references",
+                                         L"Settlements",
+                                         L"Roads",
+                                         L"Sea voyages"};
         static_assert(sizeof(group) / sizeof(group[0]) == CategoryCount);
         return tr(group[clamp(k, 0, CategoryCount - 1)]);
     }
@@ -488,6 +493,7 @@ struct Gazetteer {
         loadOcean();
         loadRegionalIndex(true);
         loadReadings();
+        loadTransport();
         loadSettlements();
         loadKeyReadings();
         loadRegionalIndex(false);
