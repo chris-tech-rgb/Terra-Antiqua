@@ -1,6 +1,6 @@
 # Roads across the Iranian plateau and into Bactria
 
-This edition contains 36 groups and 43 separate pieces of road or possible travel corridor. The series connects to neighbouring studies at Behistun and Susa. Turn on cross-period comparisons to see the different bodies of evidence together. Two pieces meeting at a valley or settlement can belong to different centuries.
+This edition contains 55 groups and 68 separate pieces of road or possible travel corridor. The series connects to neighbouring studies at Behistun and Susa. Turn on cross-period comparisons to see the different bodies of evidence together. Two pieces meeting at a valley or settlement can belong to different centuries.
 
 ## Reading the reconstruction
 
@@ -34,8 +34,26 @@ East of Behistun, Kangavar is a junction. The northern branch across the Asadaba
 
 The [Shushtar bridge-barrage](https://www.iranicaonline.org/articles/band-dam/) carries the traditional late third-century context following 260 CE. The line generalises the access roads on both sides. Near Gor, [the western barrier](https://www.iranicaonline.org/articles/fortifications/) overlooks a road between Sasanian settlements. Its broad cultural window ends at the atlas limit of 500 CE. The [inscription on Mihr-Narseh’s northern bridge](https://www.iranicaonline.org/articles/bridges/) gives a distinct first-half fifth-century context. The city and its plain form a local study with no invented trunk line to Persepolis.
 
-## Geometry checks
+## Geometry checks for the original 36 groups
 
-An editor supplied each ordered set of controls using the geographical evidence above. Within a sketched section the atlas elevation grid was used to compare nearby candidates in a strip up to roughly 6 km on either side. Height changes, lateral deviations and water cells carried penalties. The retained 430 vertices describe approximate paths. This process cannot date a road or establish that a traveller used it. It was applied only inside individual pieces. The open intervals were never joined.
+For that first group an editor supplied each ordered set of controls using the geographical evidence above. Within a sketched section the atlas elevation grid was used to compare nearby candidates in a strip up to roughly 6 km on either side. Height changes, lateral deviations and water cells carried penalties. The retained 430 vertices describe approximate paths. This process cannot date a road or establish that a traveller used it. It was applied only inside individual pieces. The open intervals were never joined.
 
 At a nominal interval of at most 200 m, using each segment's latitude for a local distance approximation and excluding its final point, 31,310 samples were checked against the [global water classes](waterways.md). Of these, 30,950 fell on ordinary land, 332 on mapped river axes on land and 28 on river axes crossing excluded footprints. None fell on open sea, retained lake or class 3 cells. These are consistency checks against modern atlas data. They cannot confirm an ancient bridge or a dry ancient crossing.
+
+## Additional roads and limits of their dates
+
+### Western Zagros
+
+The valley alternatives follow [Ghobadizadeh and Sallaberger, fig. 3 and §§1.2.1–2](https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4). They are interpreted from the published schematic, relief, crossings and named places. The [bridge inventory](https://whc.unesco.org/en/tentativelists/5273/) supports comparison of the later crossings. The Gashomar branch remains broken before Hamadan. Bridge attribution in a Sasanian context cannot determine the road used by a traveller centuries earlier. The [Ganjnameh inscriptions](https://www.iranicaonline.org/articles/ganj-nama-/) anchor a mountain approach to Hamadan. The display window follows the reigns used in the reference. It applies to the texts.
+
+### Fars
+
+[Ghasemi’s survey and maps](https://www.antiquity.ac.uk/projgall/ghasemi321/) describe two approaches between Bishapur and Borazjan. The eastern approach passes Joreh, Sar Mashhad and [Bozpar](https://www.iranicaonline.org/articles/bozpar/). The estimated four kilometres of paving have no published pair of endpoint coordinates in this survey. The western alternative passes Kamaraj and Khesht. Both paths retain inferred styling. The time windows beginning in 224 CE use a broad Sasanian context, and those beginning in 266 CE use the [Bishapur inscription](https://www.iranicaonline.org/articles/bisapur-town/) as a reference for the city. The 500 CE cutoff is the end of the atlas.
+
+### Gorgan and central Iran
+
+Four grid controls on the [Fort 4 plan](https://www.pure.ed.ac.uk/ws/files/11872987/Sasanian_walls_hinterland_fortresses_and_abandoned_ancient_irrigated_landscapes.pdf#page=16) constrain the main street. The excavation of a side street does not date this axis. The [three tracks to the north](https://www.pure.ed.ac.uk/ws/portalfiles/portal/11873087/An_Imperial_Frontier_of_the_Sasanian_Empire.pdf#page=11) are drawn separately, with no invented passage through the ditch or gate. Some occupation evidence may fall after 500 CE. The four strokes are undated and visible only for cross-period comparison.
+
+The [account of the march into Gabiene](https://www.iranicaonline.org/articles/isfahan-iv-pre-islamic-period/) supports movement towards winter quarters in 317 BCE. [Faridan](https://www.iranicaonline.org/articles/faridan/) provides one possible geographical reading of the highlands. The map stops short of identifying the exact quarters or a specific valley crossing.
+
+The additional sketches use the studies above, modern name checks from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and place checks from [Pleiades](https://pleiades.stoa.org/) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They are editorial generalizations appropriate to a regional atlas. See the individual records for source maps and geographic references.

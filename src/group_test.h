@@ -200,6 +200,9 @@ void verifyGroups(const fs::path& root) {
         state.camera = {feature.x, feature.y, 54000., 0, 0};
         draw(L"waterwork");
         workCheck(true);
+        state.changeYear(-213);
+        draw(L"lingqu-next");
+        workCheck(true);
         state.changeYear(150);
         draw(L"lingqu-later");
         workCheck(true);
@@ -228,27 +231,38 @@ void verifyGroups(const fs::path& root) {
         for (int n = 0; n < int(directory.all.size()); ++n)
             if (ui.facets[n] == 12)
                 test(directory.waterworkSites.contains(n), "Each waterworks article has a single dated locator");
-        for (auto [i, dates] : directory.waterworkSites) {
+        for (const auto& [i, dates] : directory.waterworkSites) {
+            auto marked = [&] {
+                return any_of(ui.portMarks.begin(), ui.portMarks.end(), [&](auto& m) { return m.article == i; });
+            };
             ui.bookArticle(i);
-            ui.bookAction(UI::BookWaterwork);
             draw();
-            if (i == directory.find(L"work-jerwan")) draw(L"jerwan");
-            test(dates.covers(dates.first) && dates.covers(dates.last), "Inclusive evidence dates");
-            test(state.year == dates.first &&
-                     any_of(ui.portMarks.begin(), ui.portMarks.end(), [&](auto& m) { return m.article == i; }),
-                 "The source action reveals the matching work");
-            if (dates.resume) {
-                int between = dates.breakAfter + 1;
-                if (between == 0) ++between;
-                state.changeYear(between);
-                draw();
-                test(!dates.covers(between) && dates.covers(dates.breakAfter) && dates.covers(dates.resume) &&
-                         any_of(ui.portMarks.begin(), ui.portMarks.end(), [&](auto& m) { return m.article == i; }),
-                     "Between phases only a site remains");
-                if (i == directory.find(L"work-tumilat")) draw(L"tumilat-gap");
-                ui.bookAction(UI::BookWorkResume);
-                draw();
-                test(state.year == dates.resume && !state.playing && dates.covers(state.year), "Second source window");
+            for (int k = 0; k < int(dates.phases.size()); ++k) {
+                const auto& phase = dates.phases[k];
+                test(dates.active(phase.first) == &phase && dates.active(phase.last) == &phase, "Inclusive evidence dates");
+                if (k) {
+                    int between = dates.phases[k-1].last + 1;
+                    if (!between) ++between;
+                    if (between < phase.first) {
+                        state.changeYear(between);
+                        draw();
+                        test(!dates.covers(between) && marked(), "Between phases only a site remains");
+                        if (i == directory.find(L"work-tumilat")) draw(L"tumilat-gap");
+                        if (i == directory.find(L"work-petra-jarra")) draw(L"jarra-gap");
+                    }
+                }
+                int action = UI::BookWaterwork + k;
+                for (int j = 0; j < 20 && !visible(action) && ui.pageState.scroll < ui.bookMax; ++j) {
+                    ui.pageState.scroll = min(ui.pageState.scroll + 80.f, ui.bookMax);
+                    draw();
+                }
+                click(action);
+                test(state.year == phase.first && !state.playing && marked(), "The source action reveals the matching work");
+                if (i == work) draw(L"lingqu-record");
+                if (i == directory.find(L"work-jerwan")) draw(L"jerwan");
+                if (i == directory.find(L"work-petra-jarra")) draw(k ? L"jarra-damage" : L"jarra-early");
+                if (i == directory.find(L"work-aqua-claudia") && k == 1) draw(L"aqua-claudia");
+                if (i == directory.find(L"work-sudarshana-dam") && k == 1) draw(L"sudarshana-repair");
             }
         }
         ui.bookOpen = false;

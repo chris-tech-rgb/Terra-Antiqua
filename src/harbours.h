@@ -20,8 +20,8 @@ void placePorts() {
     vector<int> ids;
     if (portNames) ids = directory.portIds;
     if (waterworkNames)
-        for (auto [i, window] : directory.waterworkSites)
-            if (state.year >= window.first) ids.push_back(i);
+        for (const auto& [i, window] : directory.waterworkSites)
+            if (window.visible(state.year)) ids.push_back(i);
     if (bookOpen) {
         auto active = find(ids.begin(), ids.end(), pageState.id);
         if (active != ids.end())
@@ -91,10 +91,10 @@ void paintPorts() {
         if (current || hot == id)
             dot(x, y, 11, white, true, .9f);
         if (e.category == 12) {
-            const bool reference = !directory.waterworkSites.at(i).covers(state.year);
-            colour = reference ? 0xa1b7ca : 0x79dcff;
-            tooltip = s + L"  ·  " + tr(reference ? L"Site only · use in this year is uncertain" : L"Waterworks");
-            drawWaterwork(x, y, reference);
+            const auto* phase = directory.waterworkSites.at(i).active(state.year);
+            colour = phase ? 0x79dcff : 0xa1b7ca;
+            tooltip = s + L"  ·  " + tr(phase ? phase->label : L"Site only · use in this year is uncertain");
+            drawWaterwork(x, y, !phase);
         } else if (e.source == L"structure") {
             box(x - 6, y - 6, 12, 12, 2, 0x071523, 1);
             box(x - 4, y - 4, 8, 8, 1, colour, 1);

@@ -136,12 +136,14 @@ group(L"mes-singara", L"The southern branch to Singara and Mosul", 224, 500, L"R
     {
         {{38.424,36.976}, {38.531,36.934}, {38.657,36.915}, {38.789,36.896}, {38.891,36.864}, {39.031,36.864}, {39.161,36.837}, {39.324,36.824}, {39.496,36.818}, {39.667,36.815}, {39.83,36.83}, {40.002,36.846}, {40.138,36.821}, {40.294,36.755}, {40.453,36.657}, {40.596,36.571}, {40.744,36.49}, {40.897,36.403}, {41.051,36.34}, {41.204,36.28}, {41.36,36.232}, {41.509,36.228}, {41.672,36.261}, {41.778,36.279}, {41.862,36.322}, {42.028,36.328}, {42.179,36.335}, {42.329,36.358}, {42.483,36.381}, {42.636,36.391}, {42.805,36.395}, {42.976,36.362}, {43.104,36.345}},
     });
+addReading(L"road-east-mes-singara", L"", L"Foietta (2020), pp. 156–157, possible stages south of the Sinjar ridge", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=6");
 group(L"mes-khorsabad", L"Nineveh to Dur-Sharrukin", -706, -705, L"Reconstructed corridor",
     L"The new capital depended on its connection to Nineveh. The short guide approaches along the Khosr valley. The palace occupation window does not date the road surface.",
     L"ORACC, Dur-Šarruken, the Fortress of Sargon", L"https://oracc2.museum.upenn.edu/saao/aebp/essentials/cities/durarruken/index.html",
     {
         {{43.16,36.36}, {43.173,36.378}, {43.183,36.4}, {43.193,36.423}, {43.202,36.446}, {43.212,36.469}, {43.224,36.486}, {43.232,36.496}},
     });
+addReading(L"road-east-mes-khorsabad", L"", L"Scardozzi (2011), figs. 12–16, Khorsabad and Nineveh", L"https://doi.org/10.1155/2011/917306");
 group(L"mes-opis", L"The Diyala approach to Opis", -539, -539, L"Recorded journey",
     L"The reconstruction of the Persian advance follows the lower Diyala towards Opis. The ancient city location and the position of the engagement on the Tigris remain approximate.",
     L"Encyclopaedia Iranica, Babylonia i. Median and Achaemenid periods, events of 539 BCE", L"https://www.iranicaonline.org/articles/babylonia/babylonia-i/",
@@ -214,6 +216,174 @@ group(L"mes-susa-opis", L"The overland column from Susa towards Opis", -324, -32
     {
         {{48.26,32.19}, {48.121,32.178}, {47.97,32.131}, {47.836,32.137}, {47.698,32.153}, {47.554,32.174}, {47.389,32.231}, {47.265,32.279}, {47.123,32.33}, {46.998,32.38}, {46.86,32.463}, {46.708,32.566}, {46.568,32.667}, {46.42,32.735}, {46.29,32.843}, {46.163,32.943}, {46.029,33.023}, {45.937,33.119}, {45.809,33.149}, {45.681,33.162}, {45.536,33.178}, {45.416,33.191}, {45.264,33.19}, {45.121,33.2}, {44.967,33.224}, {44.829,33.223}, {44.702,33.184}},
     });
+group(L"mes-hatra-ashur", L"Hatra to Ashur across the steppe", 50, 240, L"Reconstructed corridor",
+    L"A hollow way leads southeast from Hatra towards Ashur. Springs offered water along this approach to the Tigris. The dates approximate the period of intense traffic proposed from Hatra’s growth and fall. Breaks in the tracing follow gaps in the published imagery.",
+    L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4",
+    {
+        {{42.71834,35.58788}, {42.769,35.566}, {42.823,35.551}, {42.873,35.529}, {42.934,35.518}, {42.978,35.512}},
+        {{43.018,35.509}, {43.061,35.496}, {43.113,35.484}},
+        {{43.167,35.471}, {43.194,35.463}, {43.225,35.465}, {43.26,35.456}},
+    });
+addReading(L"road-east-mes-hatra-ashur", L"", L"Altaweel and Hauser (2004), dating the hollow ways, pp. 69–71", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=8");
+addReading(L"road-east-mes-hatra-ashur", L"", L"Scardozzi (2011), Ashur, figs. 2–4", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=5");
+addReading(L"road-east-mes-hatra-ashur", L"", L"Foietta (2020), northern Hatra, figs. 1–3", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=4");
+group(L"mes-hatra-makhul", L"Hatra to Tell Jedaydah beside Jebel Makhul", 50, 240, L"Reconstructed corridor",
+    L"A southeast track passes Tell Jedaydah west of the ridge. A photograph from 1969 shows the hollow northwest of the site. The southern extension points towards the Tigris, but the tracks from Ashur only approach it. Their junction is unresolved. The dates refer to traffic around Hatra.",
+    L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4",
+    {
+        {{42.71834,35.58788}, {42.778,35.554}, {42.836,35.516}, {42.882,35.48}, {42.941,35.441}, {43.005,35.414}, {43.067,35.378}, {43.112,35.327}, {43.15,35.296}},
+        {{43.19,35.233}, {43.232,35.178}, {43.262,35.114}, {43.286,35.076}},
+    });
+addReading(L"road-east-mes-hatra-makhul", L"", L"Altaweel and Hauser (2004), dating the hollow ways, pp. 69–71", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=8");
+addReading(L"road-east-mes-hatra-makhul", L"", L"Grout (2016), routes from Hatra, pp. 74–75", L"https://pure.royalholloway.ac.uk/ws/files/27228645/JBG_Palmyrene_Temples_16_11_16_Final.pdf#page=76");
+group(L"mes-hatra-tharthar", L"Two tracks west of Wadi Tharthar", 50, 240, L"Reconstructed corridor",
+    L"Two roughly parallel traces leave Hatra along the west side of Wadi Tharthar. One points towards Tell Ajri. It fades before reaching the mound, so the map stops short. A continuation to Tikrit remains a hypothesis. The dates describe Hatra’s main period of traffic.",
+    L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4",
+    {
+        {{42.71834,35.58788}, {42.736,35.55}, {42.779,35.463}, {42.802,35.401}, {42.838,35.344}, {42.85,35.282}},
+        {{42.71834,35.58788}, {42.784,35.503}, {42.84,35.442}, {42.874,35.384}, {42.891,35.332}, {42.923,35.276}},
+    });
+addReading(L"road-east-mes-hatra-tharthar", L"", L"Altaweel and Hauser (2004), dating the hollow ways, pp. 69–71", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=8");
+addReading(L"road-east-mes-hatra-tharthar", L"", L"Pleiades · Tell Ajri", L"https://pleiades.stoa.org/places/894113");
+group(L"mes-hatra-salt", L"Hatra towards the Ashqar salt flats", 50, 240, L"Reconstructed corridor",
+    L"The western track leaves Hatra beside Tell Dibshiya and heads towards saline ground. Modern tracks go on towards the Euphrates. The ancient trace alone does not identify a terminus on that river. The period follows the archaeological interpretation of the routes around Hatra.",
+    L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4",
+    {
+        {{42.71834,35.58788}, {42.644,35.602}, {42.552,35.597}, {42.507,35.584}, {42.458,35.55}, {42.418,35.51}, {42.377,35.486}, {42.316,35.454}},
+    });
+addReading(L"road-east-mes-hatra-salt", L"", L"Altaweel and Hauser (2004), dating the hollow ways, pp. 69–71", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=8");
+addReading(L"road-east-mes-hatra-salt", L"", L"Grout (2016), routes from Hatra, pp. 74–75", L"https://pure.royalholloway.ac.uk/ws/files/27228645/JBG_Palmyrene_Temples_16_11_16_Final.pdf#page=76");
+group(L"mes-hatra-dera", L"Northern approaches from Hatra towards Tell Dera", 50, 240, L"Reconstructed corridor",
+    L"Separate sections of hollow way extend north past Tell Turkmaniah towards Tell Dera. The map preserves the break between the northern traces and those beside Hatra. The second and third centuries saw much activity here. The road surface has no independent date.",
+    L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4",
+    {
+        {{42.71834,35.58788}, {42.705,35.681}, {42.656,35.76}, {42.626,35.816}},
+        {{42.61,35.896}, {42.614,35.988}, {42.625,36.062}},
+    });
+addReading(L"road-east-mes-hatra-dera", L"", L"Altaweel and Hauser (2004), dating the hollow ways, pp. 69–71", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=8");
+addReading(L"road-east-mes-hatra-dera", L"", L"Foietta (2020), northern Hatra, figs. 1–3", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=4");
+group(L"mes-hatra-nw", L"Northwest from Hatra towards Tell al-Hadhail", 50, 240, L"Reconstructed corridor",
+    L"Satellite images show a chain of hollows in the direction of Singara. Tell al-Shukkariah and Tell al-Sin lie beside the track. The northern end is approximate. Its position follows the published site map rather than a gazetteer point that coincides with Singara. Dates are regional estimates.",
+    L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4",
+    {
+        {{42.71834,35.58788}, {42.657,35.639}, {42.588,35.695}, {42.509,35.742}, {42.438,35.793}, {42.377,35.858}, {42.322,35.915}, {42.265,35.989}, {42.217,36.039}, {42.159,36.078}, {42.08,36.129}, {42.014,36.154}},
+    });
+addReading(L"road-east-mes-hatra-nw", L"", L"Altaweel and Hauser (2004), Sinjar approaches, pp. 66–69, figs. 4–6", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=6");
+addReading(L"road-east-mes-hatra-nw", L"", L"Altaweel and Hauser (2004), dating the hollow ways, pp. 69–71", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=8");
+group(L"mes-hanu-sinjar", L"Tell Hanu and the approaches to Singara", 50, 240, L"Reconstructed corridor",
+    L"The tracks diverge near Tell al-Hadhail. One runs past Tell Hanu and another heads towards the vicinity of Narinjuk. Near the Sinjar foothills the hollows disappear from view. Neither these traces nor the proposed station names fix the final approach into Singara.",
+    L"Altaweel and Hauser (2004), Sinjar approaches, pp. 66–69, figs. 4–6", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=6",
+    {
+        {{42.014,36.154}, {41.977,36.16}, {41.93,36.17}, {41.893,36.176}, {41.866,36.184}, {41.854,36.213}, {41.849,36.247}},
+        {{42.014,36.154}, {41.962,36.182}, {41.937,36.208}, {41.902,36.24}, {41.881,36.263}, {41.869,36.28}},
+    });
+addReading(L"road-east-mes-hanu-sinjar", L"", L"Foietta (2020), milestones and road stations, pp. 156–157", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=6");
+addReading(L"road-east-mes-hanu-sinjar", L"", L"Altaweel and Hauser (2004), dating the hollow ways, pp. 69–71", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=8");
+group(L"mes-karsi", L"Nisibis towards Singara by Karsi", 116, 300, L"Reconstructed corridor",
+    L"A milestone dated to 116 CE was found near Karsi northwest of Singara. The regional study associates the road with traffic in the second and third centuries. The pass across the Sinjar ridge remains open on this map. The stone anchors a place and date, not a measured line.",
+    L"Foietta (2020), milestones and road stations, pp. 156–157", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=6",
+    {
+        {{41.22,37.07}, {41.3,36.952}, {41.408,36.827}, {41.469,36.711}, {41.546,36.594}, {41.624,36.473}, {41.68,36.389}},
+        {{41.746,36.333}, {41.81,36.322}, {41.862,36.322}},
+    });
+addReading(L"road-east-mes-karsi", L"", L"Altaweel and Hauser (2004), Sinjar approaches, pp. 66–69, figs. 4–6", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=6");
+group(L"mes-babylon-bridge", L"Babylon · the Euphrates bridge and eastward street", -625, -562, L"Road evidence",
+    L"At Babylon the bridge over the former Euphrates channel led east along the ziggurat precinct. The bridge and street date broadly to the reigns of Nabopolassar and Nebuchadnezzar II. The river later shifted west. The street cannot establish a land route to Borsippa.",
+    L"Pedersén (2021), Babylon, §§5.2–3, Euphrates bridge and eastward street", L"https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=206",
+    {
+        {{44.418662,32.534397}, {44.419301,32.534481}, {44.41996,32.534574}, {44.422173,32.534873}, {44.423907,32.535197}, {44.425258,32.535447}},
+    });
+addReading(L"road-east-mes-babylon-bridge", L"", L"Pedersén (2021), Babylon, fig. 5.2, main streets and 200 m grid", L"https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=205");
+addReading(L"road-east-mes-babylon-bridge", L"", L"Pedersén (2021), Babylon, §2.1.3, gate names and fields in the archives", L"https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=49");
+group(L"mes-babylon-procession", L"Babylon · Processional Way through the Ishtar Gate", -604, -562, L"Road evidence",
+    L"Marduk’s Processional Way turned north by the precinct and ran through the Ishtar Gate. Excavators found several levels of street. The map compares the phase of Nebuchadnezzar II and leaves about 150 m open south of the palace where the original pavement is missing. The gap says nothing about traffic at that time.",
+    L"Pedersén (2021), Babylon, fig. 5.2, main streets and 200 m grid", L"https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=205",
+    {
+        {{44.425258,32.535447}, {44.424608,32.537167}, {44.423871,32.539103}, {44.423243,32.540823}, {44.422983,32.541489}},
+        {{44.422666,32.542814}, {44.422383,32.543751}, {44.422218,32.544508}, {44.422107,32.545148}, {44.422053,32.545364}, {44.421617,32.54694}},
+    });
+addReading(L"road-east-mes-babylon-procession", L"", L"Pedersén (2021), Babylon, §§5.4–5, southern stretch and missing section", L"https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=211");
+addReading(L"road-east-mes-babylon-procession", L"", L"Pedersén (2021), Babylon, §§5.6–8, Ištar Gate and northern stretch", L"https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=222");
+group(L"mes-nineveh-billa", L"Nineveh · Shibaniba Gate towards Tell Billa", -690, -612, L"Reconstructed corridor",
+    L"Traces beyond the east wall of Nineveh fan toward the settlements of the plain. The gate and Tell Billa give this branch its direction. The dates bracket the enlarged walled capital. The traces do not establish an unbroken paved route.",
+    L"Scardozzi (2011), Nineveh, figs. 13–16", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=14",
+    {
+        {{43.16681,36.37186}, {43.188,36.381}, {43.217,36.394}, {43.26,36.405}, {43.308,36.417}, {43.34787,36.43328}},
+    });
+addReading(L"road-east-mes-nineveh-billa", L"", L"Frahm, Sennacherib at Nineveh, city wall and gates", L"https://oracc.museum.upenn.edu/saao/knpp/downloads/frahm_jcsms3.pdf#page=6");
+addReading(L"road-east-mes-nineveh-billa", L"", L"Pleiades · Šibaniba Gate", L"https://pleiades.stoa.org/places/719936356");
+addReading(L"road-east-mes-nineveh-billa", L"", L"Pleiades · Šibaniba", L"https://pleiades.stoa.org/places/237391811");
+group(L"mes-nineveh-karmallis", L"Nineveh · Mullissu Gate towards Karmallis", -690, -612, L"Reconstructed corridor",
+    L"Hollow ways run east and southeast from the gates of Nineveh. The route shown towards Kar-Mullissi follows their general bearing. The date range concerns the walled city. The exact choice of gate and the course through the fields remain uncertain.",
+    L"Scardozzi (2011), Nineveh, figs. 13–16", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=14",
+    {
+        {{43.17541,36.35068}, {43.209,36.348}, {43.245,36.342}, {43.29,36.334}, {43.331,36.318}, {43.366,36.311}, {43.4096,36.30569}},
+    });
+addReading(L"road-east-mes-nineveh-karmallis", L"", L"Frahm, Sennacherib at Nineveh, city wall and gates", L"https://oracc.museum.upenn.edu/saao/knpp/downloads/frahm_jcsms3.pdf#page=6");
+addReading(L"road-east-mes-nineveh-karmallis", L"", L"Pleiades · Mullissu Gate", L"https://pleiades.stoa.org/places/960751428");
+addReading(L"road-east-mes-nineveh-karmallis", L"", L"Pleiades · Kar-Mullissu", L"https://pleiades.stoa.org/places/682032457");
+group(L"mes-nineveh-south", L"Nineveh · southern approach towards Kalhu", -690, -612, L"Reconstructed corridor",
+    L"A southern approach to Nineveh points towards Kalhu. The gate sector and the lower terraces constrain the sketch. It belongs to the capital’s seventh-century context. The [[road-east-mes-larissa:march described by Xenophon]] gives a later comparison along the same side of the Tigris.",
+    L"Scardozzi (2011), Nineveh, figs. 13–16", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=14",
+    {
+        {{43.17443,36.33658}, {43.186,36.318}, {43.207,36.29}, {43.234,36.257}, {43.262,36.223}, {43.292,36.195}, {43.312,36.166}, {43.331,36.14}, {43.339,36.114}},
+    });
+addReading(L"road-east-mes-nineveh-south", L"", L"Frahm, Sennacherib at Nineveh, city wall and gates", L"https://oracc.museum.upenn.edu/saao/knpp/downloads/frahm_jcsms3.pdf#page=6");
+addReading(L"road-east-mes-nineveh-south", L"", L"Pleiades · Aššur Gate", L"https://pleiades.stoa.org/places/960751425");
+addReading(L"road-east-mes-nineveh-south", L"", L"Scardozzi (2011), Kalhu, figs. 8–9", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=9");
+group(L"mes-nineveh-west", L"West of the Tigris · the Eski Mosul approach", 0, 0, L"Reconstructed corridor",
+    L"Several traces on the west bank run northwest towards the route from Eski Mosul. The study reports use in both Assyrian and Roman settings. The sketch stops on the west bank. The ancient crossing by Nineveh cannot be identified with a modern bridge.",
+    L"Scardozzi (2011), Nineveh, figs. 13–16", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=14",
+    {
+        {{43.104,36.345}, {43.077,36.366}, {43.038,36.39}, {43.0,36.405}, {42.957,36.421}, {42.914,36.447}, {42.87,36.471}, {42.809,36.489}, {42.756,36.509}},
+    });
+addReading(L"road-east-mes-nineveh-west", L"", L"Scardozzi (2011), satellite imagery of ancient Assyrian capitals", L"https://doi.org/10.1155/2011/917306");
+group(L"mes-kalhu-gates", L"Kalhu · tracks beyond the north and east gates", 0, 0, L"Reconstructed corridor",
+    L"Three approach directions are visible around Kalhu in 1969 imagery. The short traces on the terraces lead towards the northern and eastern wall sectors. The nearby channels south of Fort Shalmaneser are left out of the road layer. The date of the walls does not date the tracks.",
+    L"Scardozzi (2011), Kalhu, figs. 8–9", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=9",
+    {
+        {{43.339,36.114}, {43.345,36.12}, {43.356,36.131}, {43.367,36.14}},
+        {{43.35,36.105}, {43.36,36.103}, {43.369,36.102}, {43.38,36.104}},
+        {{43.349,36.098}, {43.355,36.093}, {43.363,36.089}, {43.375,36.086}},
+    });
+addReading(L"road-east-mes-kalhu-gates", L"", L"Pleiades · Fort Shalmaneser", L"https://pleiades.stoa.org/places/586635000");
+addReading(L"road-east-mes-kalhu-gates", L"", L"ORACC · Kalhu and its archaeological remains", L"https://oracc.museum.upenn.edu/nimrud/ancientkalhu/thecity/index.html");
+group(L"mes-ashur-tabira", L"Ashur · the Tabira and western approaches", 0, 0, L"Reconstructed corridor",
+    L"West of Ashur the 1967 image preserves hollow ways pointing northwest, west and southwest. Some approach the Tabira gates. The regional directions include Tell Alibat and Tulul al-Bag, but the local traces need not all be of one date.",
+    L"Scardozzi (2011), Ashur, figs. 2–4", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=5",
+    {
+        {{43.26,35.456}, {43.244,35.462}, {43.234,35.47}, {43.227,35.478}, {43.216,35.483}, {43.205,35.487}},
+        {{43.26,35.456}, {43.244,35.457}, {43.221,35.457}, {43.207,35.455}},
+        {{43.26,35.456}, {43.244,35.446}, {43.229,35.441}, {43.208,35.438}},
+    });
+addReading(L"road-east-mes-ashur-tabira", L"", L"Scardozzi (2011), satellite imagery of ancient Assyrian capitals", L"https://doi.org/10.1155/2011/917306");
+group(L"mes-ashur-isdere", L"East of Ashur · converging tracks by a former meander", 0, 0, L"Reconstructed corridor",
+    L"On the opposite side of the Tigris the tracks converge by a former meander near Isdere. Northeastern and eastern branches point towards Tell Ibrahim Bayis and Tell Akrah. A third heads southeast. A ferry or bridge is possible, so the passage across the river is left open.",
+    L"Scardozzi (2011), Ashur, figs. 2–4", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=5",
+    {
+        {{43.285,35.449}, {43.291,35.453}, {43.298,35.457}, {43.306,35.462}},
+        {{43.285,35.449}, {43.292,35.448}, {43.3,35.446}, {43.308,35.442}},
+        {{43.285,35.449}, {43.293,35.439}, {43.303,35.431}, {43.309,35.428}},
+    });
+addReading(L"road-east-mes-ashur-isdere", L"", L"Pleiades · Tall Ibrāhīm Bayis", L"https://pleiades.stoa.org/places/779089937");
+addReading(L"road-east-mes-ashur-isdere", L"", L"Scardozzi (2011), satellite imagery of ancient Assyrian capitals", L"https://doi.org/10.1155/2011/917306");
+group(L"mes-huwaish", L"Tell Huwaish · track from the northern gate", 0, 0, L"Road evidence",
+    L"A hollow begins at the northern gate west of the Tigris. The local section follows the published grid, with the northwest continuation generalized from a second map. A first-millennium royal road is possible. Neither the royal name nor a date is secure for this trace.",
+    L"Ziegler and Otto (2023), Tell Huwaish, pp. 237–239, fig. 4", L"https://www.vorderas-archaeologie.uni-muenchen.de/personen/professoren/otto/publikationen/bbvo-30_ziegler-otto.pdf#page=25",
+    {
+        {{43.224,35.6}, {43.221,35.606}, {43.218,35.612}, {43.216,35.618}, {43.213,35.623}, {43.209,35.634}, {43.205,35.646}, {43.197,35.681}, {43.183,35.7}, {43.164,35.72}, {43.145,35.744}, {43.13,35.771}, {43.118,35.801}, {43.104,35.822}},
+    });
+addReading(L"road-east-mes-huwaish", L"", L"Ziegler, Otto and Fink (2023), Fig. 11 and §5.E.3", L"https://www.vorderas-archaeologie.uni-muenchen.de/personen/professoren/otto/publikationen/bbvo-30_ziegler-otto-fink.pdf#page=39");
+addReading(L"road-east-mes-huwaish", L"", L"Scardozzi (2011), fig. 5, road and canals near Ashur", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=8");
+group(L"mes-huwaish-high", L"Tell Huwaish · western fork north of the Tigris bend", 0, 0, L"Road evidence",
+    L"A second band of hollow ways diverges west of the northbound track and splits again near the hills. The sketch stops at the mapped traces. A proposed link with a station in an older itinerary is too uncertain to supply a road name or a date within the atlas.",
+    L"Ziegler, Otto and Fink (2023), Fig. 11 and §5.E.3", L"https://www.vorderas-archaeologie.uni-muenchen.de/personen/professoren/otto/publikationen/bbvo-30_ziegler-otto-fink.pdf#page=39",
+    {
+        {{43.224,35.6}, {43.207,35.619}, {43.184,35.631}, {43.181,35.648}},
+        {{43.197,35.664}, {43.179,35.676}, {43.156,35.7}, {43.139,35.72}, {43.12,35.743}, {43.102,35.77}, {43.09,35.782}, {43.064,35.805}},
+        {{43.12,35.743}, {43.091,35.752}, {43.078,35.761}},
+    });
+addReading(L"road-east-mes-huwaish-high", L"", L"Ziegler and Otto (2023), Tell Huwaish, pp. 237–239, fig. 4", L"https://www.vorderas-archaeologie.uni-muenchen.de/personen/professoren/otto/publikationen/bbvo-30_ziegler-otto.pdf#page=25");
 }();
 
 [&]() {
@@ -227,6 +397,7 @@ group(L"ir-zagros", L"Susa and the Luristan shortcut", -317, -317, L"Recorded jo
         {{48.26,32.19}, {48.22,32.35}, {48.17,32.49}, {48.13,32.64}, {48.08,32.78}, {48.03,32.89}},
         {{47.76,33.14}, {47.81,33.21}, {47.91,33.29}, {48.04,33.38}, {48.2,33.44}, {48.35,33.49}, {48.48,33.59}, {48.63,33.72}, {48.75,33.84}, {48.83,33.94}, {48.74,34.11}, {48.68,34.24}, {48.69,34.39}, {48.69,34.7}, {48.52,34.8}},
     });
+addReading(L"road-east-ir-zagros", L"", L"Ghobadizadeh and Sallaberger (2023), fig. 3, later crossings for comparison", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4");
 group(L"ir-bisotun", L"Behistun to Kangavar", 1, 100, L"Recorded journey",
     L"The station list moves from Bagistana into Upper Media and names Concobar. The route follows the river valley towards the Kangavar basin. The exact stations are uncertain.",
     L"Isidore of Charax, Parthian Stations 5–6", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=10",
@@ -443,6 +614,144 @@ group(L"ir-gur-north", L"Northern approach to Gor", 401, 450, L"Road evidence",
     {
         {{52.539,28.97}, {52.535,28.946}, {52.532,28.92}, {52.528,28.905}, {52.532,28.887}, {52.538,28.87}, {52.534,28.852}},
     });
+group(L"ir-zal-bridges", L"Zal and Pol-e Tang to the Dokhtar gorge", 224, 500, L"Reconstructed corridor",
+    L"From the Zal crossing the route turns northwest past Pol-e Tang and the Mazhin area to Pol-e Dokhtar. The bridge record supports a Sasanian context, clipped at 500 CE. The gaps on the [[road-east-ir-zagros:earlier march into Media]] remain open.",
+    L"Ghobadizadeh and Sallaberger (2023), Western Luristan, fig. 3 and §§1.2.1–2", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4",
+    {
+        {{48.078,32.805}, {48.069,32.843}, {48.03,32.89}, {47.994,32.903}, {47.95,32.91}, {47.86,32.946}, {47.799,32.957}, {47.754,32.99}, {47.704,33.037}, {47.681,33.073}, {47.704,33.099}, {47.71,33.152}},
+    });
+addReading(L"road-east-ir-zal-bridges", L"", L"UNESCO Tentative List · Historic bridges of Lorestan", L"https://whc.unesco.org/en/tentativelists/5273/");
+group(L"ir-rumeshkan", L"Kashkan valley to the Zaqeh fork", 0, 0, L"Reconstructed corridor",
+    L"North of Pol-e Dokhtar the valley narrows. Near Paran Parviz a passage turns northwest into Rumeshkan and divides near Zaqeh. Finds there span several periods, so neither branch has a secure start year.",
+    L"Ghobadizadeh and Sallaberger (2023), Western Luristan, fig. 3 and §§1.2.1–2", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4",
+    {
+        {{47.71,33.152}, {47.73,33.192}, {47.739,33.221}, {47.714,33.239}, {47.656,33.254}, {47.615,33.273}, {47.567,33.285}, {47.537,33.315}},
+    });
+addReading(L"road-east-ir-rumeshkan", L"", L"UNESCO Tentative List · Historic bridges of Lorestan", L"https://whc.unesco.org/en/tentativelists/5273/");
+group(L"ir-tarhan", L"Zaqeh to Siah Pele through Tarhan", 0, 0, L"Reconstructed corridor",
+    L"The northwestern branch follows the fold of the mountains past Sartarhan to the Seymareh gorge. At Siah Pele it meets the route from the Diyala valley. The road diagram places a paved section by Paiasen but does not date the whole valley route.",
+    L"Ghobadizadeh and Sallaberger (2023), Western Luristan, fig. 3 and §§1.2.1–2", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4",
+    {
+        {{47.537,33.315}, {47.486,33.328}, {47.437,33.373}, {47.374,33.389}, {47.306,33.439}, {47.249,33.468}, {47.137,33.525}, {47.075,33.562}, {47.016,33.583}, {47.007,33.606}},
+    });
+addReading(L"road-east-ir-tarhan", L"", L"UNESCO Tentative List · Historic bridges of Lorestan", L"https://whc.unesco.org/en/tentativelists/5273/");
+group(L"ir-paipol", L"Baweh Heoui and the Madian Rud crossing", 0, 0, L"Reconstructed corridor",
+    L"The other branch bends northeast through Baweh Heoui and Sarkan. From Qela Joq it reaches the Paipol crossing of the Madian Rud and approaches Kuhdasht from the south. Occupation beside the river cannot date the crossing itself.",
+    L"Ghobadizadeh and Sallaberger (2023), Western Luristan, fig. 3 and §§1.2.1–2", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4",
+    {
+        {{47.537,33.315}, {47.596,33.316}, {47.623,33.339}, {47.674,33.354}, {47.658,33.38}, {47.649,33.391}, {47.624,33.431}, {47.6,33.455}, {47.575,33.479}, {47.596,33.506}, {47.61,33.533}},
+    });
+group(L"ir-shirin-ivan", L"Qasr-e Shirin to the Eyvan uplands", 0, 0, L"Reconstructed corridor",
+    L"A southeastern branch leaves the Khorasan road near Qasr-e Shirin and runs through Gilan-e Gharb toward Eyvan. The settlement evidence in this part of the Zagros belongs to several periods. The line gives the order of the valleys.",
+    L"Ghobadizadeh and Sallaberger (2023), Western Luristan, fig. 3 and §§1.2.1–2", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4",
+    {
+        {{45.576,34.514}, {45.629,34.428}, {45.727,34.333}, {45.789,34.246}, {45.848,34.171}, {45.9203,34.1421}, {45.98,34.08}, {46.057,34.038}, {46.123,33.975}, {46.211,33.931}, {46.264,33.867}, {46.3097,33.8272}},
+    });
+group(L"ir-seymareh", L"Eyvan to the Seymareh gorge", 0, 0, L"Reconstructed corridor",
+    L"The proposed western approach descends towards the Seymareh near Siah Pele. The map leaves the intervening mountain crossing open. The bridge fixes the gorge more closely than it fixes the route across the uplands.",
+    L"Ghobadizadeh and Sallaberger (2023), Western Luristan, fig. 3 and §§1.2.1–2", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4",
+    {
+        {{46.3097,33.8272}, {46.37,33.794}, {46.44,33.75}, {46.481,33.724}},
+        {{46.809,33.69}, {46.873,33.681}, {46.934,33.647}, {46.981,33.637}, {47.007,33.606}},
+    });
+addReading(L"road-east-ir-seymareh", L"", L"UNESCO Tentative List · Historic bridges of Lorestan", L"https://whc.unesco.org/en/tentativelists/5273/");
+group(L"ir-boluran", L"Siah Pele to Kuhdasht by the Boluran valley", 0, 0, L"Reconstructed corridor",
+    L"Upstream of the Siah Pele crossing the route leaves the Seymareh and turns southeast along the Boluran valley. In the Kuhdasht plain it meets the approach from the Madian Rud. The eastern continuation is shared by both routes.",
+    L"Ghobadizadeh and Sallaberger (2023), Western Luristan, fig. 3 and §§1.2.1–2", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4",
+    {
+        {{47.007,33.606}, {47.02,33.647}, {47.082,33.635}, {47.166,33.61}, {47.226,33.582}, {47.3,33.557}, {47.4,33.519}, {47.454,33.497}, {47.521,33.494}, {47.578,33.524}, {47.61,33.533}},
+    });
+addReading(L"road-east-ir-boluran", L"", L"UNESCO Tentative List · Historic bridges of Lorestan", L"https://whc.unesco.org/en/tentativelists/5273/");
+group(L"ir-somaq", L"Kuhdasht to the Kashkan crossing via Somaq", 224, 500, L"Reconstructed corridor",
+    L"The approaches from the south and west share the passage through Somaq. Earlier bridge remains lie south of the standing Kashkan bridge. The Sasanian window refers to crossing evidence in this region, with later structures on the same river.",
+    L"Ghobadizadeh and Sallaberger (2023), Western Luristan, fig. 3 and §§1.2.1–2", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4",
+    {
+        {{47.61,33.533}, {47.659,33.517}, {47.686,33.493}, {47.711,33.521}, {47.736,33.555}, {47.77,33.561}, {47.82,33.562}, {47.845,33.586}, {47.882,33.5874}},
+    });
+addReading(L"road-east-ir-somaq", L"", L"UNESCO Tentative List · Historic bridges of Lorestan", L"https://whc.unesco.org/en/tentativelists/5273/");
+group(L"ir-gashomar", L"Kashkan to the Gashomar gorge", 0, 0, L"Reconstructed corridor",
+    L"The upland branch turns north beside the crossing, then follows a valley northwest toward the gorge through Kuh-e Sefid. The line stops at the mountain passage. A continuous track to Hamadan has not been located.",
+    L"Ghobadizadeh and Sallaberger (2023), Western Luristan, fig. 3 and §§1.2.1–2", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4",
+    {
+        {{47.882,33.5874}, {47.852,33.631}, {47.818,33.658}, {47.807,33.711}, {47.784,33.754}, {47.803,33.788}, {47.832,33.813}, {47.88,33.851}},
+    });
+group(L"ir-shapuri", L"Kashkan bridge to the Khorramabad valley", 224, 500, L"Reconstructed corridor",
+    L"The eastward passage skirts the hills from the Kashkan crossing to the Shapuri bridge area. Both crossings have Sasanian associations. The approach into the valley is a generalized connection between the two.",
+    L"Ghobadizadeh and Sallaberger (2023), Western Luristan, fig. 3 and §§1.2.1–2", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4",
+    {
+        {{47.882,33.5874}, {47.955,33.561}, {48.028,33.548}, {48.076,33.527}, {48.128,33.511}, {48.198,33.472}, {48.288,33.451}, {48.34,33.47}, {48.35,33.49}},
+    });
+addReading(L"road-east-ir-shapuri", L"", L"UNESCO Tentative List · Historic bridges of Lorestan", L"https://whc.unesco.org/en/tentativelists/5273/");
+group(L"ir-ganjnameh", L"Tuyserkan to Hamadan by the Ganjnameh pass", -521, -465, L"Reconstructed corridor",
+    L"The pass crosses Alvand on the approach to Hamadan. Its inscriptions name Darius I and Xerxes I. The date range brackets their reigns as dated in the cited entry. The line follows the pass direction. It gives no date for the whole route from Susa.",
+    L"Encyclopaedia Iranica · Ganj-Nāma, inscribed route across Alvand", L"https://www.iranicaonline.org/articles/ganj-nama-/",
+    {
+        {{48.44,34.55}, {48.41,34.608}, {48.393,34.66}, {48.402,34.703}, {48.421,34.739}, {48.44,34.76}, {48.469,34.772}, {48.493,34.796}, {48.52,34.8}},
+    });
+addReading(L"road-east-ir-ganjnameh", L"", L"Ghobadizadeh and Sallaberger (2023), Western Luristan, fig. 3 and §§1.2.1–2", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4");
+group(L"ir-fars-joreh", L"Bishapur to Joreh by the Kazerun plain", 266, 500, L"Reconstructed corridor",
+    L"The longer eastern approach crosses the Kazerun plain towards Bid Zard and Joreh. The survey proposes older use along this corridor. The map starts with the attested city at Bishapur around 266 CE, well after the earliest possible track.",
+    L"Ghasemi (2009), Sassanid road between Bishapur and Borazjan, survey and figs. 2–7", L"https://www.antiquity.ac.uk/projgall/ghasemi321/",
+    {
+        {{51.57094,29.77763}, {51.602,29.723}, {51.644,29.654}, {51.678,29.599}, {51.733,29.556}, {51.777,29.508}, {51.805,29.436}, {51.87705,29.352}, {51.949,29.292}, {51.97839,29.24615}},
+    });
+addReading(L"road-east-ir-fars-joreh", L"", L"Encyclopaedia Iranica · Bishapur, commemorative inscription", L"https://www.iranicaonline.org/articles/bisapur-town/");
+group(L"ir-fars-mashhad", L"Joreh to Sar Mashhad and the Bozpar valley", 224, 500, L"Reconstructed corridor",
+    L"West of Joreh the route approaches Sar Mashhad. The 2007 survey found roughly four kilometres of stone paving near that site, with cisterns nearby. Its endpoints are not given as coordinates. The dashed line continues across the mountains to Bozpar, a valley occupied in Sasanian times.",
+    L"Ghasemi (2009), Sassanid road between Bishapur and Borazjan, survey and figs. 2–7", L"https://www.antiquity.ac.uk/projgall/ghasemi321/",
+    {
+        {{51.97839,29.24615}, {51.914,29.234}, {51.865,29.249}, {51.816,29.248}, {51.766,29.274}, {51.70306,29.29089}, {51.673,29.284}, {51.659,29.249}, {51.651,29.217}},
+    });
+addReading(L"road-east-ir-fars-mashhad", L"", L"Encyclopaedia Iranica · Bozpar valley and its mountain approach", L"https://www.iranicaonline.org/articles/bozpar/");
+group(L"ir-fars-dalaki", L"Bozpar to Borazjan by Tang-e Eram and Dalaki", 224, 500, L"Reconstructed corridor",
+    L"Beyond Bozpar the published sequence runs through Tang-e Eram and Dalaki before reaching the Borazjan plain. The line follows the order of these places, with a break where the route through the ridges is least constrained. The period reflects the survey’s Sasanian attribution.",
+    L"Ghasemi (2009), Sassanid road between Bishapur and Borazjan, survey and figs. 2–7", L"https://www.antiquity.ac.uk/projgall/ghasemi321/",
+    {
+        {{51.651,29.217}, {51.598,29.183}, {51.5258,29.1522}, {51.489,29.181}, {51.45,29.23}},
+        {{51.359,29.38}, {51.317,29.405}, {51.2931,29.4294}, {51.263,29.393}, {51.241,29.337}, {51.2188,29.2699}},
+    });
+addReading(L"road-east-ir-fars-dalaki", L"", L"Encyclopaedia Iranica · Bozpar valley and its mountain approach", L"https://www.iranicaonline.org/articles/bozpar/");
+group(L"ir-fars-komaraj", L"Bishapur to the Khesht valley by Kamaraj", 266, 500, L"Reconstructed corridor",
+    L"The shorter alternative skirts the west edge of the Kazerun plain. The survey places Tang-e Torkan near Kamaraj on the way to Konar Takhteh and Khesht. The line uses those localities to suggest the pass. The date begins with evidence for the city at Bishapur.",
+    L"Ghasemi (2009), Sassanid road between Bishapur and Borazjan, survey and figs. 2–7", L"https://www.antiquity.ac.uk/projgall/ghasemi321/",
+    {
+        {{51.57094,29.77763}, {51.548,29.727}, {51.52,29.657}, {51.477,29.6101}, {51.458,29.578}, {51.39652,29.53277}, {51.362,29.537}, {51.3369,29.5635}},
+    });
+addReading(L"road-east-ir-fars-komaraj", L"", L"Encyclopaedia Iranica · Bishapur, commemorative inscription", L"https://www.iranicaonline.org/articles/bisapur-town/");
+group(L"ir-fars-moshir", L"Khesht and the Moshir bridge approach to Borazjan", 224, 500, L"Reconstructed corridor",
+    L"The western route leaves Khesht towards the Moshir crossing. The survey attributes foundations to the Sasanian period. The surviving bridge includes later work. A break separates the crossing from the approach to the Borazjan plain.",
+    L"Ghasemi (2009), Sassanid road between Bishapur and Borazjan, survey and figs. 2–7", L"https://www.antiquity.ac.uk/projgall/ghasemi321/",
+    {
+        {{51.3369,29.5635}, {51.32,29.533}, {51.331,29.502}, {51.3391,29.471}},
+        {{51.226,29.357}, {51.215,29.313}, {51.2188,29.2699}},
+    });
+group(L"ir-gorgan-axis", L"Gorgan Wall · the main street inside Fort 4", 0, 0, L"Road evidence",
+    L"At Fort 4 a central street runs northwest to southeast between long buildings. Magnetic survey and the excavation plan constrain its axis. Finds date occupation broadly to the later Sasanian period, possibly beyond 500 CE. The separate excavated side street cannot date the main street.",
+    L"Omrani Rekavandi et al., Fort 4 plan and trench J, figs. 12–13", L"https://www.pure.ed.ac.uk/ws/files/11872987/Sasanian_walls_hinterland_fortresses_and_abandoned_ancient_irrigated_landscapes.pdf#page=16",
+    {
+        {{55.419184,37.452946}, {55.419509,37.452634}, {55.42015,37.452027}, {55.420555,37.451636}, {55.421119,37.451114}},
+    });
+addReading(L"road-east-ir-gorgan-axis", L"", L"2006 geophysical plan, figs. 21–22", L"https://www.pure.ed.ac.uk/ws/portalfiles/portal/11873087/An_Imperial_Frontier_of_the_Sasanian_Empire.pdf#page=23");
+addReading(L"road-east-ir-gorgan-axis", L"", L"Fort 4 samples and chronology, table of dates", L"https://www.pure.ed.ac.uk/ws/portalfiles/portal/11873087/An_Imperial_Frontier_of_the_Sasanian_Empire.pdf#page=33");
+addReading(L"road-east-ir-gorgan-axis", L"", L"Magnetometer survey and grid · Archaeology Data Service", L"https://doi.org/10.5284/1000163");
+group(L"ir-gorgan-hollows", L"Gorgan plain · three tracks north of Fort 4", 0, 0, L"Road evidence",
+    L"Three linear hollows approach the line of the wall. The northwest one could have served the fort. Eastern hollows may be earlier. None points squarely at a gate and the ditch complicates any crossing. These short traces stop before the wall and remain undated.",
+    L"Rekavandi et al., 2006 survey, figs. 11–12 and discussion", L"https://www.pure.ed.ac.uk/ws/portalfiles/portal/11873087/An_Imperial_Frontier_of_the_Sasanian_Empire.pdf#page=11",
+    {
+        {{55.41933,37.45339}, {55.41962,37.45536}, {55.41975,37.45785}, {55.42014,37.45958}, {55.42064,37.46106}},
+        {{55.42358,37.45524}, {55.42408,37.45718}, {55.42438,37.45926}, {55.42488,37.46096}, {55.42521,37.46293}},
+        {{55.42833,37.45734}, {55.42923,37.45874}, {55.42973,37.45992}, {55.43053,37.46115}},
+    });
+addReading(L"road-east-ir-gorgan-hollows", L"", L"Omrani Rekavandi et al., Fort 4 plan and trench J, figs. 12–13", L"https://www.pure.ed.ac.uk/ws/files/11872987/Sasanian_walls_hinterland_fortresses_and_abandoned_ancient_irrigated_landscapes.pdf#page=16");
+addReading(L"road-east-ir-gorgan-hollows", L"", L"Magnetometer survey and grid · Archaeology Data Service", L"https://doi.org/10.5284/1000163");
+group(L"ir-gabiene", L"From the Paraetacene uplands to winter quarters in Gabiene", -317, -317, L"Recorded journey",
+    L"Diodorus describes Eumenes moving from the uplands into Gabiene for provisions. The sketch takes Faridan as a possible western approach to the Isfahan basin. The mountain crossing remains open. Neither the centre of the city nor a particular winter camp is a recorded stop.",
+    L"Encyclopaedia Iranica · Isfahan iv, Paraetacene and Gabiene", L"https://www.iranicaonline.org/articles/isfahan-iv-pre-islamic-period/",
+    {
+        {{50.418,32.993}, {50.499,32.952}, {50.58,32.923}, {50.679,32.892}},
+        {{51.122,32.722}, {51.22,32.684}, {51.35,32.651}, {51.467,32.654}, {51.582,32.661}},
+    });
+addReading(L"road-east-ir-gabiene", L"", L"Encyclopaedia Iranica · Faridan, landscape and historical name", L"https://www.iranicaonline.org/articles/faridan/");
 }();
 
 [&]() {
@@ -1922,6 +2231,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ca-ad-tigrim",L"road-east-ca-sardebar"},
         {L"road-east-ca-ad-tigrim",L"road-east-lv-nisibis"},
         {L"road-east-ca-ad-tigrim",L"road-east-mes-edessa"},
+        {L"road-east-ca-ad-tigrim",L"road-east-mes-karsi"},
         {L"road-east-ca-apsaros",L"road-east-ca-goderdzi"},
         {L"road-east-ca-apsaros",L"road-east-ca-trapezus"},
         {L"road-east-ca-apsaros",L"road-east-ca-zigana"},
@@ -1962,6 +2272,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ca-media",L"road-east-cas-urmia"},
         {L"road-east-ca-media",L"road-east-ir-alvand"},
         {L"road-east-ca-media",L"road-east-ir-asadabad"},
+        {L"road-east-ca-media",L"road-east-ir-ganjnameh"},
         {L"road-east-ca-media",L"road-east-ir-media"},
         {L"road-east-ca-media",L"road-east-ir-zagros"},
         {L"road-east-ca-mespila",L"road-east-lv-navkur"},
@@ -1972,6 +2283,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ca-sardebar",L"road-east-ca-upper-tigris"},
         {L"road-east-ca-sardebar",L"road-east-lv-nisibis"},
         {L"road-east-ca-sardebar",L"road-east-mes-edessa"},
+        {L"road-east-ca-sardebar",L"road-east-mes-karsi"},
         {L"road-east-ca-tabriz",L"road-east-cas-urmia"},
         {L"road-east-ca-trapezus",L"road-east-ca-zigana"},
         {L"road-east-ca-van-east",L"road-east-ca-van-south"},
@@ -2093,6 +2405,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-abivard",L"road-east-ir-nisa"},
         {L"road-east-ir-alvand",L"road-east-ir-asadabad"},
         {L"road-east-ir-alvand",L"road-east-ir-bisotun"},
+        {L"road-east-ir-alvand",L"road-east-ir-ganjnameh"},
         {L"road-east-ir-alvand",L"road-east-ir-media"},
         {L"road-east-ir-alvand",L"road-east-ir-median-uplands"},
         {L"road-east-ir-alvand",L"road-east-ir-zagros"},
@@ -2104,6 +2417,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-ariana",L"road-east-ir-zarang"},
         {L"road-east-ir-ariana",L"road-east-up-jam"},
         {L"road-east-ir-asadabad",L"road-east-ir-bisotun"},
+        {L"road-east-ir-asadabad",L"road-east-ir-ganjnameh"},
         {L"road-east-ir-asadabad",L"road-east-ir-media"},
         {L"road-east-ir-asadabad",L"road-east-ir-zagros"},
         {L"road-east-ir-astauene",L"road-east-ir-comisena"},
@@ -2117,6 +2431,10 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-badghis",L"road-east-ir-hari"},
         {L"road-east-ir-badghis",L"road-east-up-jam"},
         {L"road-east-ir-bisotun",L"road-east-mes-zagros"},
+        {L"road-east-ir-boluran",L"road-east-ir-paipol"},
+        {L"road-east-ir-boluran",L"road-east-ir-seymareh"},
+        {L"road-east-ir-boluran",L"road-east-ir-somaq"},
+        {L"road-east-ir-boluran",L"road-east-ir-tarhan"},
         {L"road-east-ir-borida",L"road-east-ir-cyrus"},
         {L"road-east-ir-borida",L"road-east-ir-kur"},
         {L"road-east-ir-borida",L"road-east-ir-paraetacene"},
@@ -2125,6 +2443,15 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-cyrus",L"road-east-ir-paraetacene"},
         {L"road-east-ir-drapsaca",L"road-east-ir-oxus"},
         {L"road-east-ir-drapsaca",L"road-east-up-kunduz"},
+        {L"road-east-ir-fars-dalaki",L"road-east-ir-fars-mashhad"},
+        {L"road-east-ir-fars-dalaki",L"road-east-ir-fars-moshir"},
+        {L"road-east-ir-fars-joreh",L"road-east-ir-fars-komaraj"},
+        {L"road-east-ir-fars-joreh",L"road-east-ir-fars-mashhad"},
+        {L"road-east-ir-fars-komaraj",L"road-east-ir-fars-moshir"},
+        {L"road-east-ir-ganjnameh",L"road-east-ir-media"},
+        {L"road-east-ir-ganjnameh",L"road-east-ir-zagros"},
+        {L"road-east-ir-gashomar",L"road-east-ir-shapuri"},
+        {L"road-east-ir-gashomar",L"road-east-ir-somaq"},
         {L"road-east-ir-ghazni",L"road-east-ir-kapisa"},
         {L"road-east-ir-gur-north",L"road-east-ir-gur-west"},
         {L"road-east-ir-hari",L"road-east-ir-margiana"},
@@ -2141,11 +2468,23 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-median-uplands",L"road-east-ir-paraetacene"},
         {L"road-east-ir-median-uplands",L"road-east-ir-zagros"},
         {L"road-east-ir-nisa",L"road-east-up-kashaf"},
+        {L"road-east-ir-paipol",L"road-east-ir-rumeshkan"},
+        {L"road-east-ir-paipol",L"road-east-ir-somaq"},
+        {L"road-east-ir-paipol",L"road-east-ir-tarhan"},
+        {L"road-east-ir-rumeshkan",L"road-east-ir-tarhan"},
+        {L"road-east-ir-rumeshkan",L"road-east-ir-zal-bridges"},
+        {L"road-east-ir-seymareh",L"road-east-ir-shirin-ivan"},
+        {L"road-east-ir-seymareh",L"road-east-ir-tarhan"},
+        {L"road-east-ir-shapuri",L"road-east-ir-somaq"},
+        {L"road-east-ir-shapuri",L"road-east-ir-zagros"},
+        {L"road-east-ir-shirin-ivan",L"road-east-mes-diyala"},
+        {L"road-east-ir-shirin-ivan",L"road-east-mes-zagros"},
         {L"road-east-ir-susiana",L"road-east-ir-uxian"},
         {L"road-east-ir-susiana",L"road-east-ir-zagros"},
         {L"road-east-ir-susiana",L"road-east-mes-babylon-susa"},
         {L"road-east-ir-susiana",L"road-east-mes-susa-opis"},
         {L"road-east-ir-susiana",L"road-east-mes-susa-royal"},
+        {L"road-east-ir-zagros",L"road-east-ir-zal-bridges"},
         {L"road-east-ir-zagros",L"road-east-mes-babylon-susa"},
         {L"road-east-ir-zagros",L"road-east-mes-susa-opis"},
         {L"road-east-ir-zagros",L"road-east-mes-susa-royal"},
@@ -2180,6 +2519,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-lv-nisibis",L"road-east-mes-balikh"},
         {L"road-east-lv-nisibis",L"road-east-mes-edessa"},
         {L"road-east-lv-nisibis",L"road-east-mes-hierapolis"},
+        {L"road-east-lv-nisibis",L"road-east-mes-karsi"},
         {L"road-east-lv-nisibis",L"road-east-mes-singara"},
         {L"road-east-lv-pelusium",L"road-east-lv-return"},
         {L"road-east-lv-phaselis",L"road-east-lv-side"},
@@ -2214,6 +2554,8 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-mes-arbela-babylon",L"road-east-mes-tigris-royal"},
         {L"road-east-mes-arbela-plain",L"road-east-mes-royal-arbela"},
         {L"road-east-mes-arbela-plain",L"road-east-mes-royal-zab"},
+        {L"road-east-mes-ashur-tabira",L"road-east-mes-hatra-ashur"},
+        {L"road-east-mes-babylon-bridge",L"road-east-mes-babylon-procession"},
         {L"road-east-mes-babylon-susa",L"road-east-mes-sippar"},
         {L"road-east-mes-babylon-susa",L"road-east-mes-susa-opis"},
         {L"road-east-mes-babylon-susa",L"road-east-mes-susa-royal"},
@@ -2239,17 +2581,38 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-mes-dumeir",L"road-east-mes-seriane"},
         {L"road-east-mes-dumeir",L"road-east-mes-sura"},
         {L"road-east-mes-edessa",L"road-east-mes-hierapolis"},
+        {L"road-east-mes-edessa",L"road-east-mes-karsi"},
         {L"road-east-mes-edessa",L"road-east-mes-singara"},
         {L"road-east-mes-emesa",L"road-east-mes-qaara"},
         {L"road-east-mes-emesa",L"road-east-mes-seriane"},
         {L"road-east-mes-emesa",L"road-east-mes-sura"},
+        {L"road-east-mes-hanu-sinjar",L"road-east-mes-hatra-nw"},
+        {L"road-east-mes-hatra-ashur",L"road-east-mes-hatra-dera"},
+        {L"road-east-mes-hatra-ashur",L"road-east-mes-hatra-makhul"},
+        {L"road-east-mes-hatra-ashur",L"road-east-mes-hatra-nw"},
+        {L"road-east-mes-hatra-ashur",L"road-east-mes-hatra-salt"},
+        {L"road-east-mes-hatra-ashur",L"road-east-mes-hatra-tharthar"},
+        {L"road-east-mes-hatra-dera",L"road-east-mes-hatra-makhul"},
+        {L"road-east-mes-hatra-dera",L"road-east-mes-hatra-nw"},
+        {L"road-east-mes-hatra-dera",L"road-east-mes-hatra-salt"},
+        {L"road-east-mes-hatra-dera",L"road-east-mes-hatra-tharthar"},
+        {L"road-east-mes-hatra-makhul",L"road-east-mes-hatra-nw"},
+        {L"road-east-mes-hatra-makhul",L"road-east-mes-hatra-salt"},
+        {L"road-east-mes-hatra-makhul",L"road-east-mes-hatra-tharthar"},
+        {L"road-east-mes-hatra-nw",L"road-east-mes-hatra-salt"},
+        {L"road-east-mes-hatra-nw",L"road-east-mes-hatra-tharthar"},
+        {L"road-east-mes-hatra-salt",L"road-east-mes-hatra-tharthar"},
         {L"road-east-mes-hierapolis",L"road-east-mes-seriane"},
         {L"road-east-mes-hierapolis",L"road-east-mes-singara"},
         {L"road-east-mes-hit",L"road-east-mes-narmalcha"},
         {L"road-east-mes-hit",L"road-east-mes-qaara"},
+        {L"road-east-mes-huwaish",L"road-east-mes-huwaish-high"},
+        {L"road-east-mes-kalhu-gates",L"road-east-mes-nineveh-south"},
+        {L"road-east-mes-karsi",L"road-east-mes-singara"},
         {L"road-east-mes-khorsabad",L"road-east-mes-larissa"},
         {L"road-east-mes-larissa",L"road-east-mes-tigris-royal"},
         {L"road-east-mes-narmalcha",L"road-east-mes-qaara"},
+        {L"road-east-mes-nineveh-west",L"road-east-mes-singara"},
         {L"road-east-mes-opis",L"road-east-mes-royal-arbela"},
         {L"road-east-mes-opis",L"road-east-mes-sippar"},
         {L"road-east-mes-opis",L"road-east-mes-susa-opis"},
@@ -2368,11 +2731,22 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-bactra",L"Bactra"},
         {L"road-east-ir-badghis",L"Herat"},
         {L"road-east-ir-bisotun",L"Behistun|Kangavar"},
+        {L"road-east-ir-boluran",L"Diyala|Madian Rud|Seymareh|Siah Peleh|Susa"},
         {L"road-east-ir-borida",L"Persepolis"},
         {L"road-east-ir-charax",L"Rhagae"},
         {L"road-east-ir-cyrus",L"Pasargadae|Persepolis"},
         {L"road-east-ir-drapsaca",L"Bactra"},
+        {L"road-east-ir-fars-dalaki",L"Bishapur|Bozpar|Daleki|Dashtestan|Eram|Fars|Sar Mashhad"},
+        {L"road-east-ir-fars-joreh",L"Bid Zard|Bishapur|Borazjan|Fars|Jereh|Kazerun"},
+        {L"road-east-ir-fars-komaraj",L"Bishapur|Borazjan|Fars|Kazerun|Komaraj|Konar-Takhteh|Tang-e Torkan"},
+        {L"road-east-ir-fars-mashhad",L"Bishapur|Borazjan|Buzpar|Fars|Jereh|Sar Mashad|Sarmashhad"},
+        {L"road-east-ir-fars-moshir",L"Bishapur|Borazjan|Fars|Khesht|Moshir Bridge"},
+        {L"road-east-ir-gabiene",L"Eumenes|Faridan|Gabae|Gabene|Gabiene|Isfahan|Paraetacene|Paraitakene"},
+        {L"road-east-ir-ganjnameh",L"Alvand|Ecbatana|Ganj Nameh|Ganj-Nama|Hamedan|Tuyserkan"},
+        {L"road-east-ir-gashomar",L"Kuh-e Sefid|Luristan|Tang-e Gashomar"},
         {L"road-east-ir-ghazni",L"Old Kandahar"},
+        {L"road-east-ir-gorgan-axis",L"Fort 4|Gorgan|Gurgan|Red Snake|Sasanian"},
+        {L"road-east-ir-gorgan-hollows",L"Fort 4|Gorgan|Gorgan Plain|Gurgan|Hollow ways"},
         {L"road-east-ir-gur-north",L"Gor"},
         {L"road-east-ir-gur-west",L"Gor"},
         {L"road-east-ir-hari",L"Herat|Merv"},
@@ -2381,10 +2755,18 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-media",L"Ecbatana|Rhagae"},
         {L"road-east-ir-nisa",L"Nisa"},
         {L"road-east-ir-oxus",L"Bactra"},
+        {L"road-east-ir-paipol",L"Kani Joni|Kuhdasht|Luristan|Madian Rud|Qela Joq|Sarkan|Zaruni"},
         {L"road-east-ir-paraetacene",L"Persepolis"},
+        {L"road-east-ir-rumeshkan",L"Kashgan|Paran Parviz|Pol-e Dokhtar|Rumeshkan|Zagros"},
+        {L"road-east-ir-seymareh",L"Ivan|Seymareh|Siah Peleh|Tarhan"},
+        {L"road-east-ir-shapuri",L"Kashgan|Khorram Abad|Luristan|Shahpourkhast"},
+        {L"road-east-ir-shirin-ivan",L"Gilan-e Gharb|Ivan|Khorasan Road|Luristan"},
+        {L"road-east-ir-somaq",L"Kashgan|Kashkan bridge|Kuhdasht|Luristan"},
         {L"road-east-ir-susiana",L"Shushtar|Susa"},
+        {L"road-east-ir-tarhan",L"Diyala|Paiasen|Sartarhan|Seymareh|Siah Peleh"},
         {L"road-east-ir-uxian",L"Shushtar"},
         {L"road-east-ir-zagros",L"Ecbatana|Susa"},
+        {L"road-east-ir-zal-bridges",L"Jaider|Kashkan|Mazhin|Pol Dokhtar|Pol-e Tang|Susa"},
         {L"road-east-ir-zarang",L"Farah"},
         {L"road-east-lv-ancyra",L"Ancyra|Gordion"},
         {L"road-east-lv-ascania",L"Celaenae|Sagalassus"},
@@ -2416,6 +2798,25 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-lv-termessus",L"Perge"},
         {L"road-east-lv-thapsacus",L"Aleppo area|Damascus|Hama area|Homs area"},
         {L"road-east-lv-troad",L"Arisbe|Ilium|Percote"},
+        {L"road-east-mes-ashur-isdere",L"Ashur|Assur|Isdere|Makhmur|Qalat Sherqat|Tall Ibrahim Bayis|Tell Akrah"},
+        {L"road-east-mes-ashur-tabira",L"Assur|Aššur|Qalat Sherqat|Tabira Gate|Tell Alibat|Tulul al Baj|Tulul al-Bag"},
+        {L"road-east-mes-babylon-bridge",L"Babylon|Esagila|Etemenanki|Nabopolassar|Old Euphrates|Processional Way"},
+        {L"road-east-mes-babylon-procession",L"Babylon|Ishtar gate|Ištar|Marduk|Nebuchadnezzar|Processional Way"},
+        {L"road-east-mes-hanu-sinjar",L"Narinjuk|Singara|Sinjar|Tell Hadhail|Tell Hanu|Tell Hatimiya"},
+        {L"road-east-mes-hatra-ashur",L"Ashur|Assur|Hatra|Hatra–Assur|Parthian"},
+        {L"road-east-mes-hatra-dera",L"Hatra|Tell Aziz|Tell Dara|Tell Faris|Turkmaniah"},
+        {L"road-east-mes-hatra-makhul",L"Ctesiphon|Jedaydah|Makhul|Makhul Ridge|Tekrit|Tigris|Tikrit"},
+        {L"road-east-mes-hatra-nw",L"Balad Sinjar|Hadhail|Hadhayl|Singara|Tell al-Sin|al-Shukkariah"},
+        {L"road-east-mes-hatra-salt",L"Al-Milh al-Ashqar|Ashkar|Dibshiya|Euphrates|Hatra"},
+        {L"road-east-mes-hatra-tharthar",L"Ajri|Ariji|Hatra|Tekrit|Tharthar|Tikrit"},
+        {L"road-east-mes-huwaish",L"Ashur|Ekallatum|Khuweish|Tall Huwaish|Tell Khuwaish|Tell Ḥuwaish|Tigris"},
+        {L"road-east-mes-huwaish-high",L"Aššur|Ekallatum|Tall Huwaish|Tell Khuwaish|Tell Ḥuwaish|Tigris"},
+        {L"road-east-mes-kalhu-gates",L"Calah|Fort Shalmaneser|Kalhu|Nimrud|Nimrūd"},
+        {L"road-east-mes-karsi",L"Jebel Sinjar|Karsi|Nisibis|Nusaybin|Singara|Sinjar"},
+        {L"road-east-mes-nineveh-billa",L"Mosul|Nineveh|Shibaniba|Tell Billa|Šibaniba"},
+        {L"road-east-mes-nineveh-karmallis",L"Kar-Mullissi|Kar-Mullissu|Karamlays|Karmales|Karmallis|Kār-Mullissi|Nineveh"},
+        {L"road-east-mes-nineveh-south",L"Ashur Gate|Aššur Gate|Calah|Kalhu|Larissa|Mespila|Nimrud|Nineveh"},
+        {L"road-east-mes-nineveh-west",L"Eski Mosul|Khirbet Khan|Mosul|Nineveh|Tigris"},
         {L"road-east-sinai-ajrud",L"Kuntillet ʿAjrud"},
         {L"road-east-sinai-horeb",L"Jebel Musa"},
         {L"road-east-sinai-horus",L"Hebua area|Tell Qedua"},

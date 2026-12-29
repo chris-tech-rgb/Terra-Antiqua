@@ -319,24 +319,41 @@ struct Gazetteer {
 #include "people.h"
     // Source coverage belongs to a location, not to the individual dated
     // events in hydraulic.tsv. Later views can retain a site as a reference.
-    struct WorkWindow {
-        int first, last, breakAfter = 0, resume = 0;
-        bool covers(int y) const {
-            return y >= first && y <= last && (!resume || y <= breakAfter || y >= resume);
-        }
+    struct WorkPhase {
+        int first, last;
+        const wchar_t* label;
     };
+    struct WorkWindow {
+        vector<WorkPhase> phases;
+        bool visible(int y) const { return y >= phases.front().first; }
+        const WorkPhase* active(int y) const {
+            for (const auto& phase : phases) {
+                if (y < phase.first) break;
+                if (y <= phase.last) return &phase;
+            }
+            return nullptr;
+        }
+        bool covers(int y) const { return active(y) != nullptr; }
+    };
+    static constexpr int MaxWorkPhases = 32;
     map<int, WorkWindow> waterworkSites;
     map<int, Str> workNotes;
     bool showWork(int i, int y) const {
         auto it = waterworkSites.find(i);
-        return it != waterworkSites.end() && y >= it->second.first;
+        return it != waterworkSites.end() && it->second.visible(y);
     }
     void loadWaterworkSites() {
         auto site = [&](const Str& key, const Str& title, double x, double y,
-                        int first, int last, const Str& body, const Str& credit, const Str& url,
-                        initializer_list<const wchar_t*> links, int breakAfter = 0, int resume = 0) {
-            ensure(first && last && first <= last && first >= -1000 && last <= 500 &&
-                   abs(x) < 180 && abs(y) < 90, "Waterwork site window");
+                        initializer_list<WorkPhase> phases, const Str& body, const Str& credit, const Str& url,
+                        initializer_list<const wchar_t*> links) {
+            ensure(phases.size() && phases.size() <= MaxWorkPhases && abs(x) < 180 && abs(y) < 90,
+                   "Waterwork site window");
+            int previous = -1001;
+            for (const auto& phase : phases) {
+                ensure(phase.first && phase.last && phase.first > previous && phase.first <= phase.last &&
+                       phase.last <= 500 && phase.label && phase.label[0], "Waterwork phase order or label");
+                previous = phase.last;
+            }
             int i = find(key);
             if (i < 0) {
                 Entry e;
@@ -347,8 +364,6 @@ struct Gazetteer {
                 e.x = x; e.y = y;
                 i = add(move(e));
             }
-            ensure((!breakAfter && !resume) || (breakAfter >= first && resume > breakAfter && resume <= last),
-                   "Waterwork phase gap");
             // Convert existing reference articles in place. This preserves
             // their citations, aliases, core records and inbound links.
             auto& entry = all[i];
@@ -359,7 +374,7 @@ struct Gazetteer {
                 entry.words += fold(title) + L"|" + fold(translatedKey(title)) + L"|";
                 workNotes[i] = body;
             }
-            ensure(all[i].category == 12 && waterworkSites.emplace(i, WorkWindow{first,last,breakAfter,resume}).second,
+            ensure(all[i].category == 12 && waterworkSites.emplace(i, WorkWindow{vector<WorkPhase>(phases)}).second,
                    "Duplicate waterwork site");
             addReading(key, workNotes.contains(i) ? Str{} : body, credit, url);
             for (auto other : links)

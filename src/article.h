@@ -519,25 +519,27 @@ void renderArticle(int row) {
     articleTop += 43;
     if (auto it = directory.waterworkSites.find(row); it != directory.waterworkSites.end()) {
         const auto& window = it->second;
-        int first = window.first;
-        Str period = labelYear(first);
-        if (window.resume) {
-            if (window.breakAfter != first) period += L" – " + labelYear(window.breakAfter);
-            period += L"  /  " + labelYear(window.resume);
+        const auto* currentPhase = window.active(state.year);
+        articleParagraph(tr(L"Evidence dates · select to view"), mint, 13, 600);
+        for (int k = 0; k < int(window.phases.size()); ++k) {
+            const auto& phase = window.phases[k];
+            Str period = labelYear(phase.first);
+            if (phase.first != phase.last) period += L" – " + labelYear(phase.last);
+            Str meaning = tr(phase.label), caption = period + L" · " + meaning;
+            if (cueWidth(caption, 12) > panelW - 64) {
+                articleParagraph(meaning, currentPhase == &phase ? gold : muted, 13);
+                caption = tr(L"View") + L" · " + period;
+            }
+            if (articleTop + 31 > clipTop && articleTop < clipBottom)
+                button(BookWaterwork + k, x, articleTop, panelW - 40, 31, caption,
+                       currentPhase == &phase, 12, 600, meaning);
+            articleTop += 36;
         }
-        if (window.last != (window.resume ? window.resume : first)) period += L" – " + labelYear(window.last);
-        articleParagraph(tr(L"Source period") + L" · " + period, mint, 13);
-        articleParagraph(tr(state.year < first ? L"Before the display period. Use the date button to see the site." :
-                            !window.covers(state.year) ? L"Site only · use in this year is uncertain" :
+        articleParagraph(tr(!window.visible(state.year) ? L"Before the display period. Use the date button to see the site." :
+                            !currentPhase ? L"Site only · use in this year is uncertain" :
                             L"The symbol locates the site. It does not establish yearly operation."), muted, 13);
-        if (articleTop + 34 > clipTop && articleTop < clipBottom) {
-            const float width = window.resume ? (panelW - 46) * .5f : panelW - 40;
-            button(BookWaterwork, x, articleTop, width, 31, tr(L"View") + L" · " + labelYear(first), false, 12, 600);
-            if (window.resume)
-                button(BookWorkResume, x + width + 6, articleTop, width, 31,
-                       tr(L"View") + L" · " + labelYear(window.resume), false, 12, 600);
-        }
-        articleTop += 39;
+        if (window.phases.back().last == 500)
+            articleParagraph(tr(L"500 CE marks the map limit. The date gives no evidence of closure."), muted, 13);
         if (auto note = directory.workNotes.find(row); note != directory.workNotes.end()) {
             articleProse(tr(note->second), muted, 13);
             deltaArticle(e, row);

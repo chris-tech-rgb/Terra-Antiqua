@@ -422,7 +422,20 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
         }
         if (!localeText.empty() && fs::exists(interfaceLanguage))
             rows(interfaceLanguage.wstring(), 2, [](auto& a) { localeText[a[0]] = a[1]; });
-        loadReadingEdits(interfaceLanguage.parent_path());
+        // An interface-only test translation must not silently lose the catalogue's
+        // name corrections or lake readings. Treat an incomplete override as an error.
+        auto readingFolder = interfaceLanguage.parent_path();
+        if (test && readingFolder != dataRoot) {
+            bool edits = fs::exists(readingFolder / L"reading-edits.tsv");
+            bool lakes = fs::exists(readingFolder / L"reading-lakes.tsv");
+            if (!edits && !lakes)
+                readingFolder = dataRoot;
+            else
+                ensure((edits || !fs::exists(dataRoot / L"reading-edits.tsv")) &&
+                       (lakes || !fs::exists(dataRoot / L"reading-lakes.tsv")),
+                       "Incomplete test reading override");
+        }
+        loadReadingEdits(readingFolder);
         loadCatalog();
         ui.load();
         if (!test) {

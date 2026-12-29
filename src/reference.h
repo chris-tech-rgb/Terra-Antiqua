@@ -26,12 +26,11 @@ enum {
     BookSoilMap,
     BookSoilDepth,
     BookSoilHeight,
-    BookWaterwork,
-    BookWorkList,
-    BookWorkResume,
+    BookWorkList = 50026,
     BookPhase = 50030,
     BookCategory = 50100,
     BookGroup = 50200,
+    BookWaterwork = 50300,
     BookExternal = 51000,
     BookEntry = 100000
 };
@@ -511,13 +510,15 @@ void bookAction(int id) {
         }
         return;
     }
-    if ((id == BookWaterwork || id == BookWorkResume || id == BookLocate) && directory.waterworkSites.contains(pageState.id)) {
+    if ((id == BookLocate || (id >= BookWaterwork && id < BookWaterwork + Gazetteer::MaxWorkPhases)) &&
+        directory.waterworkSites.contains(pageState.id)) {
         auto& item = directory.all[pageState.id];
-        auto period = directory.waterworkSites.at(pageState.id);
         if (id != BookLocate) {
-            if (id == BookWorkResume && !period.resume) return;
+            const auto& phases = directory.waterworkSites.at(pageState.id).phases;
+            const int index = id - BookWaterwork;
+            if (index >= int(phases.size())) return;
             state.playing = false;
-            state.changeYear(id == BookWorkResume ? period.resume : period.first);
+            state.changeYear(phases[index].first);
         }
         waterworkNames = true;
         revealGroup(HumanGroup);
@@ -560,7 +561,7 @@ void bookAction(int id) {
                 networkReference = true;
             else
                 state.changeYear(study.first);
-            state.camera = fitJourney(study.bounds, 22000.);
+            state.camera = fitJourney(study.bounds, study.eastern && !study.kind.empty() ? NearDistance : 22000.);
         } else if (directory.roadStudies.contains(n)) {
             showItiner = true;
             const auto& study = directory.roadStudies.at(n);

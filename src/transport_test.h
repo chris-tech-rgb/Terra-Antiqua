@@ -567,12 +567,44 @@ void verifyTransport(fs::path root) {
             if (key == L"road-east-cas-lowland") shot(L"darband");
             if (key == L"road-east-eg-sikait") shot(L"sikait");
             if (key == L"road-east-sinai-horus") shot(L"sinai");
+            if (key == L"road-east-mes-hatra-ashur") shot(L"hatra");
+            if (key == L"road-east-mes-nineveh-billa") shot(L"nineveh");
+            if (key == L"road-east-mes-kalhu-gates") shot(L"kalhu");
+            if (key == L"road-east-mes-ashur-isdere") shot(L"ashur");
+            if (key == L"road-east-mes-babylon-procession") shot(L"babylon-way");
+            if (key == L"road-east-mes-babylon-bridge") shot(L"babylon-bridge");
+            if (key == L"road-east-mes-huwaish") shot(L"huwaish");
+            if (key == L"road-east-ir-rumeshkan") shot(L"zaqeh");
+            if (key == L"road-east-ir-fars-mashhad") shot(L"fars");
+            if (key == L"road-east-ir-ganjnameh") shot(L"ganjnameh");
+            if (key == L"road-east-ir-gorgan-axis") shot(L"gorgan");
+            if (key == L"road-east-ir-gorgan-hollows") shot(L"gorgan-tracks");
+            if (key == L"road-east-ir-gabiene") shot(L"gabiene");
             set<int> hits;
             for (const auto& e : ui.networkPicks)
                 if (directory.roadPage(e.id) == article) hits.insert(e.id);
             log << "Eastern " << article << " " << state.year << " " << hits.size() << "/" << group.count << endl;
             test(state.year == (group.first ? group.first : -331) && int(hits.size()) == group.count,
                  "All authored legs in view");
+            // Check actual screen coordinates, not just presence in the pick list.
+            set<int> accessible;
+            for (const auto& edge : ui.networkPicks) {
+                if (!hits.count(edge.id) || accessible.count(edge.id)) continue;
+                for (float t : {.5f, .25f, .75f}) {
+                    const int x = int(round((edge.x + (edge.u - edge.x) * t) * ui.scale));
+                    const int y = int(round((edge.y + (edge.v - edge.y) * t) * ui.scale));
+                    int id = ui.networkAt(x / ui.scale, y / ui.scale);
+                    if (!hits.count(id)) continue;
+                    ui.move(x,y);
+                    if (ui.under() <= 0) {
+                        accessible.insert(id);
+                        break;
+                    }
+                }
+            }
+            log << "Reachable " << article << " " << accessible.size() << "/" << hits.size() << endl;
+            ui.move(0,0);
+            test(!accessible.empty(), "At least one point on the framed route selects this article");
             if (!group.first) {
                 test(networkReference, "Undated corridor preserves year and enables references");
                 networkReference = false;

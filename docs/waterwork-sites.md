@@ -1,10 +1,10 @@
-# Waterworks at 17 sites
+# Waterworks at 17 sites and the Tiber mouth
 
 These records locate a headworks, an outlet, an engineering structure or a wider study area. The map uses a single point whenever the alignment changed or only a locality can be defended. A position carried to several decimal places may come from a modern inventory. It gives no measure of archaeological precision.
 
 ## Reading the dates
 
-Each date range describes the subject of its entry. Construction, repairs, dated deposits, literary reports and long-lived engineering traditions answer different questions. The outer years of a broad century or phase are display conventions. The beginning of construction can precede usable water flow. A long window leaves service interruptions unresolved. The map clips the records to 1000 BCE through 500 CE and skips year zero. A reference marker outside its window carries no claim of activity in the selected year.
+Each date range describes the subject of its entry. Construction, repairs, dated deposits, literary reports and long-lived engineering traditions answer different questions. The outer years of a broad century or phase are display conventions. The beginning of construction can precede usable water flow. A long window leaves service interruptions unresolved. The map clips the records to 1000 BCE through 500 CE and skips year zero. All 44 sites in this inventory and the [eastern group](eastern-hydraulics.md) have labelled evidence windows. Each button selects the first year of that record. Ordinary location leaves the year unchanged. A marker first appears at the earliest supported window. It stays visible in grey during gaps and after the final window. The tooltip for a blue marker identifies what is dated. A damage or repair record cannot demonstrate that water flowed in that year. Where an interval extends to 500 CE, the label reflects the end of this map's timeline.
 
 The western group draws on the atlas hydraulic readings and on additional sources listed below. A chronicle of flood damage can share a location with a reservoir entry while retaining its own date. Related rivers and water bodies keep their own identities and geometries.
 
@@ -12,7 +12,7 @@ The western group draws on the atlas hydraulic readings and on additional source
 
 ### Lingqu Canal · 214 BCE to 500 CE
 
-The [UNESCO tentative-list submission](https://whc.unesco.org/en/tentativelists/5814/) describes the two arms and the diversion from the Xiang across the watershed. The existing Xing’an marker stays in place. ICID supplies the longer engineering chronology. The initial transport work dates to 214 BCE. Later repairs and evidence of irrigation centuries after the map period cannot document every year's navigability or establish an original field layout.
+The [UNESCO tentative-list submission](https://whc.unesco.org/en/tentativelists/5814/) describes the two arms and the diversion from the Xiang across the watershed. The existing Xing’an marker stays in place. ICID supplies the longer engineering chronology. The canal was completed in 214 BCE. The nomination and the history of its navigation support keeping the marker for subsequent centuries. Later repairs and evidence of irrigation centuries after the map period cannot document every year's navigability or establish an original field layout.
 
 [International Commission on Irrigation and Drainage, Lingqu Canal](https://icid-ciid.org/award/his_details/101)
 
@@ -54,9 +54,9 @@ The [French Ministry of Culture's port inventory](https://archeologie.culture.go
 
 [Strabo, Geography 4.1.8, trans. Hamilton and Falconer](https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0099.tlg001.perseus-eng4/section%3A4.1.8/)
 
-### Aqua Claudia at Porta Maggiore · 38 CE to 300 CE
+### Aqua Claudia at Porta Maggiore · 38–52, 71, 81 and 101–300 CE
 
-The point locates the crossing at [Porta Maggiore](https://pleiades.stoa.org/places/697163696). The inscriptions distinguish work begun in 38 CE and dedication in 52 from restoration in 71 after an interruption. Repairs in the second and third centuries extend the evidence window. Year 300 closes the century for display purposes.
+The point locates the crossing at [Porta Maggiore](https://pleiades.stoa.org/places/697163696). The inscriptions distinguish work begun in 38 CE and dedication in 52 from restoration in 71 after an interruption. [Angius, p. 250](https://romatrepress.uniroma3.it/wp-content/uploads/2026/03/Ppret-inscriptions-RPL-6-1.pdf#page=268) distinguishes the restoration in 71 after a reported nine-year interruption from a further intervention in 81. The dated masonry spans the second and third centuries. Its display interval (101–300 CE) gives the bounds of those centuries. No service dates have been inferred between records.
 
 [Platner and Ashby, Aqua Claudia, inscriptions and masonry](https://penelope.uchicago.edu/Thayer/E/Gazetteer/Places/Europe/Italy/Lazio/Roma/Rome/_Texts/PLATOP%2A/Aqua_Claudia.html)
 
@@ -74,9 +74,9 @@ The [mining district](https://pleiades.stoa.org/places/236536) represents the de
 
 ## South Asia
 
-### Sudarshana dam repairs · 150 CE to 151 CE
+### Sudarshana dam repairs · 150–151 CE and 455–457 CE
 
-The Junagadh inscription describes a breach caused by storm runoff and celebrates work to restore the embankment. The two calendar years express the dating of one inscription. References to earlier builders remain retrospective. The atlas keeps its approximate Junagadh position.
+The Junagadh inscription describes a breach caused by storm runoff and celebrates work to restore the embankment. The two calendar years express the dating of one inscription. References to earlier builders remain retrospective. The later [Junagadh inscription, verses 27 and 35](https://zenodo.org/records/1210438/files/Bhandarkar%20et%20al%20CII%201981.pdf#page=341) describes flood damage in Gupta year 136 (455–456 CE) and work in the following year. The 455–457 CE envelope accommodates calendar conversion. Both episodes use the same approximate reservoir locality. Neither fixes a complete embankment alignment or its condition in the intervening centuries.
 
 [Junagadh rock inscription, year 72, ed. D. C. Sircar](https://indike.org/pramana/inp.epigraphy.west.western-ksatrapa.junagadh-rock-inscription-of-rudradaman-the-year-72%2Asircar1965)
 

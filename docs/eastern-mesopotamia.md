@@ -1,6 +1,6 @@
 # Land corridors of Syria, Mesopotamia and the western Zagros
 
-The first selection spans the Assyrian heartland, the Syrian interior, the Euphrates and Tigris basins, the approaches to Susa and the ascent towards Behistun. It includes 32 study groups in 46 independently drawn strokes. A repeated stretch belongs to more than one journey or documentary context. The groups cannot be added together as distinct roads or summed to yield total road mileage.
+The first selection spans the Assyrian heartland, the Syrian interior, the Euphrates and Tigris basins, the approaches to Susa and the ascent towards Behistun. It includes 51 study groups in 81 independently drawn strokes. A repeated stretch belongs to more than one journey or documentary context. The groups cannot be added together as distinct roads or summed to yield total road mileage.
 
 ## Evidence windows
 
@@ -16,6 +16,26 @@ A single year selects a reported event. Other windows are editorial aids for com
 
 ## Control points
 
-Place checks used [Pleiades](https://pleiades.stoa.org/), GIS data by the Pleiades contributors under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), with selected coordinates rounded or reconciled to shared atlas anchors. Other points are editorial bends, not a list of confirmed stops. The 624 controls were sampled along each stroke at approximately 200 m or closer on the desktop terrain grid. All samples were above sea level. This cannot locate old river channels or rule out seasonal wetlands, inland reservoirs and local steep ground. The western Zagros in particular needs finer pass-level evidence before any travel-time modelling.
+Place checks used [Pleiades](https://pleiades.stoa.org/), GIS data by the Pleiades contributors under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), with selected coordinates rounded or reconciled to shared atlas anchors. Other points are editorial bends, not a list of confirmed stops. The original 624 controls were sampled along each stroke at approximately 200 m or closer on the desktop terrain grid. All samples were above sea level. This cannot locate old river channels or rule out seasonal wetlands, inland reservoirs and local steep ground. The western Zagros in particular needs finer pass-level evidence before any travel-time modelling.
 
 The desktop land-water mask flags one overlap on the Hit to Seleucia approach near Lake Habbaniyah, approximately 43.376° E, 33.404° N to 43.424° E, 33.393° N. This is about 4.6 km of the schematic guide. The modern water footprint cannot identify the ancient bank. The original corridor is retained pending independent period evidence.
+
+## Reading the branch surveys
+
+### Gate approaches on the Tigris
+
+[Scardozzi, figs. 2–4, 8–9 and 13–16](https://doi.org/10.1155/2011/917306) identifies linear depressions in imagery near Nineveh, Kalhu and Ashur. The approaches are drawn independently of the route to Dur-Sharrukin. The Shibaniba and Mullissu gates give identifiable directions. Fort Shalmaneser, the Kalhu gates and the Ashur meander locate more fragments. The 690–612 BCE window at Nineveh describes the urban context of the gates. There is no measurement of the lifetime of the paths. The undated lines on the opposite bank do not demonstrate a crossing point.
+
+The [Tell Huwaish gate plan](https://www.vorderas-archaeologie.uni-muenchen.de/personen/professoren/otto/publikationen/bbvo-30_ziegler-otto.pdf#page=25) locates the near end of a hollow way on the west bank. The [survey map of the fork](https://www.vorderas-archaeologie.uni-muenchen.de/personen/professoren/otto/publikationen/bbvo-30_ziegler-otto-fink.pdf#page=39) supplies a second line of evidence. Associations with a royal road and proposed place identifications remain hypotheses. These traces appear with cross-period reference only.
+
+### Hatra, the steppe and the southern Sinjar approaches
+
+The [satellite study by Altaweel and Hauser](https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4) distinguishes the southeastern route towards Ashur, southern routes and the fan of paths towards the Sinjar foothills. The editor used the published maps and local landmarks to sketch separate stretches, including stretches either side of a gap. The [proposed period of traffic](https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=8) of approximately 50 to 240 CE is a regional estimate for seven studies. The Karsi approach from Nisibis has a [distinct milestone record](https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=6). A milestone dates a local intervention. It does not identify the pass across the ridge. No track is projected all the way to Nineveh or Tikrit solely on the basis of a bearing.
+
+### Babylon
+
+The bridge, adjoining street and the Processional Way follow [Pedersén, fig. 5.2](https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=205) and the [street descriptions](https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=206). Positions were generalized using the published 200 m grid. The crossing belongs to a former channel. The river trace in the global layer can differ from the surveyed ancient bank. [Missing pavement](https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=211) south of the palace is an observation gap. [Descriptions of fields](https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=49) facing Kish and Borsippa cannot locate an uninterrupted road from the city gates.
+
+### Reuse and scope
+
+The hand-placed controls use the papers above, place identifications from [Pleiades contributors](https://pleiades.stoa.org/) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), and modern location checks from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Coordinates are rounded and reconciled to common anchors. The detailed study pages include individual place and figure links.

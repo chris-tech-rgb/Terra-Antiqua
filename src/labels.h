@@ -156,9 +156,10 @@ void overlayControls() {
             row(WaterworkNames, tr(L"Waterworks"), waterworkNames);
         if (works && waterworkNames) {
             int inPeriod = 0, later = 0;
-            for (auto [i, span] : directory.waterworkSites) {
-                if (state.year >= span.first && !span.covers(state.year)) ++later;
-                else if (state.year >= span.first) ++inPeriod;
+            for (const auto& [i, span] : directory.waterworkSites) {
+                if (!span.visible(state.year)) continue;
+                if (span.covers(state.year)) ++inPeriod;
+                else ++later;
             }
             button(BookWorkList, left()+14, top, width()-14, 29,
                    tr(L"Global list") + L"  ·  " + tr(L"In period") + L" " +
