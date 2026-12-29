@@ -29,6 +29,10 @@ RoadVaryings RoadVS(uint vertex : SV_VertexID, float4 ends : POSITION,
 float4 RoadPS(RoadVaryings p) : SV_Target {
     float across = abs(p.uv.y);
     float cap = saturate(min(p.uv.x, p.stroke.x - p.uv.x) + .67);
+    // A negative duty marks pre-cut, flat-ended journey dashes. Split
+    // subpixel sections share coverage rather than piling up round caps.
+    if (p.dash.y < 0)
+        cap = saturate(min(p.uv.x + .5, p.stroke.x) - max(p.uv.x - .5, 0));
     // Clip the casing as well as the fill. A dashed path must show bare
     // terrain between the dashes, even over a contrasting rock or desert.
     float coverage = cap * p.ink.a;

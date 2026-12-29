@@ -1,6 +1,6 @@
 // Replay actual input handlers on the hidden Direct3D window. Queries
 // are collected after each run, never by waiting inside the frame loop.
-void verifyMotion(fs::path root, bool transport = false) {
+void verifyMotion(fs::path root, bool transport = false, int comparison = 0) {
     fs::create_directories(root);
     gfx.resize();
     ofstream log(root / "samples.tsv");
@@ -59,15 +59,31 @@ void verifyMotion(fs::path root, bool transport = false) {
                  {"people-wheel", {23.7, 38., 7200000, 0, 0}, 0, true, 72, 0, 0, 1},
                  {"reader", {24.7, 37.1, 2400000, 0, 0}, 0, true, 60, 365, 100, 0}};
     }
+    // Hold the camera, labels and settlement set fixed while changing only
+    // the roads and people. Replay the original fifteen for release comparisons.
+    if (comparison) {
+        paths.clear();
+        for (auto id : {"roads", "people", "together"}) {
+            paths.push_back({id, {24.7, 37.1, 2400000, 0, 0}, 0, true, 60, 365, 100, 0});
+            paths.push_back({id, {23.7, 38., 7200000, 0, 0}, 0, true, 72, 0, 0, 1});
+        }
+    }
     for (const auto& path : paths) {
+        string label = path.id;
+        if (comparison)
+            label += path.wheel ? "-wheel" : "-drag";
         state = State{};
         state.camera = path.pose;
         state.material = path.style;
         if (transport) {
             state.changeYear(60);
             settlementDisplay = path.names;
-            if (string(path.id) == "people-drag") {
-                for (int i = 0; i < int(directory.people.size()); ++i) {
+            if (comparison)
+                roadDisplay = string(path.id) != "people";
+            if (string(path.id) == "people-drag" ||
+                (comparison && string(path.id) == "people" && !path.wheel)) {
+                const int count = int(directory.people.size());
+                for (int i = 0; i < (comparison ? min(count, comparison) : count); ++i) {
                     ui.addPerson(i);
                     ui.tripChoice[i] = -1;
                 }
@@ -147,7 +163,7 @@ void verifyMotion(fs::path root, bool transport = false) {
             readQuery(s.start, a);
             readQuery(s.stop, b);
             double gpu = ticks.Disjoint ? -1. : 1000. * double(b - a) / ticks.Frequency;
-            log << path.id << '\t' << i++ << '\t'
+            log << label << '\t' << i++ << '\t'
                 << 1000 * (s.input + s.region + s.rivers + s.submit + s.ui + s.present) << '\t'
                 << 1000 * s.input << '\t' << 1000 * s.region << '\t' << 1000 * s.rivers << '\t'
                 << 1000 * s.submit << '\t' << 1000 * s.ui << '\t' << 1000 * s.present << '\t' << gpu << '\t'
@@ -159,7 +175,7 @@ void verifyMotion(fs::path root, bool transport = false) {
             ensure(ui.advance(timeNow() + .2, .2), "No redraw after wheel input");
         ensure(!ui.inMotion(), "Gesture did not settle");
         auto p = state.camera;
-        frame(root / (string(path.id) + ".png"));
+        frame(root / (label + ".png"));
         auto first = gfx.readback(true);
         frame();
         double x, y;
@@ -169,8 +185,40 @@ void verifyMotion(fs::path root, bool transport = false) {
         ensure(state.camera.x == p.x && state.camera.y == p.y && state.camera.dist == p.dist &&
                    first == gfx.readback(true),
                "Unstable final view");
-        info << path.id << " settled " << setprecision(13) << p.x << ' ' << p.y << ' ' << p.dist << " picked "
+        info << label << " people " << ui.footprints.size() << " roads " << ui.showRoads()
+             << " settled " << setprecision(13) << p.x << ' ' << p.y << ' ' << p.dist << " picked "
              << x << ' ' << y << endl;
+    }
+    if (comparison) {
+        // Outside the timed replay, exercise overlapping pages, a return pan,
+        // an epoch change and the zoom that drops the relief mosaic entirely.
+        int pass = 0;
+        for (double lon : {24.7, 21., 24.7, 24.7, 24.7}) {
+            if (pass == 3) state.changeYear(-401);
+            state.camera = {lon, 37.1, pass == 4 ? 3850000. : 2400000., 0, 0};
+            frame();
+            ui.noteMotion();
+            gfx.draw(ui.shift());
+            ui.paint();
+            check(gfx.canvas->EndDraw());
+            if (!pass) gfx.capture(root / "moving.png");
+            ensure(ui.trailDashes && ui.footprintCount && !ui.visibleBearings.empty() &&
+                   !gfx.strokes.empty() && !ui.networkPicks.empty(), "Missing moving layer");
+            size_t checked = 0;
+            for (const auto& [key, samples] : ui.routeWater)
+                for (const auto& sample : samples) {
+                    if (sample.wet < 0) continue;
+                    int wet = 0;
+                    auto z = gfx.heightAt(sample.lon, sample.lat, 0, &wet);
+                    ensure(z == sample.level && wet == sample.wet, "Stale route surface after moving");
+                    ++checked;
+                }
+            ensure(checked != 0, "No moving samples checked");
+            info << "PASS moving " << pass++ << " samples " << checked << " pins " << ui.footprintCount
+                 << " dashes " << ui.trailDashes << " bearings " << ui.visibleBearings.size() << endl;
+            check(gfx.chain->Present(1, 0));
+            ui.endMotion();
+        }
     }
 }
 

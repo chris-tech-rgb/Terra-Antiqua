@@ -6,7 +6,7 @@ bool showRoads() const {
     return state.material == State::Roads || (humanVisible() && roadDisplay);
 }
 #include "network_layer.h"
-void paintRoads() {
+void paintRoads(bool deferStrokes = false) {
     networkPicks.clear();
     roadFocus.clear();
     roadTally = {};
@@ -90,7 +90,8 @@ void paintRoads() {
     }
     // Draw the active record above intersections without registering it twice.
     gfx.strokes.insert(gfx.strokes.end(), roadFocus.begin(), roadFocus.end());
-    gfx.drawStrokes();
+    if (!deferStrokes)
+        gfx.drawStrokes();
 }
 // Four independent, illustrative offshore legs. Intermediate bends are
 // drafting controls for open water, not historical observations or extra calls.
@@ -161,31 +162,49 @@ static vector<SeaPoint> courseSamples(const vector<SeaPoint>& leg, double step) 
 // current river page for dry samples. A change of terrain page, epoch or
 // study blend invalidates the levels before any route reuses them.
 struct RouteWaterState {
-    array<int, 10> scene{}, versions{};
+    array<int, 9> scene{};
+    array<int, 10> versions{};
     array<double, 10> weights{};
     array<int, 8> lakes{};
     array<int, 3> relief{}, basin{};
+    int reliefSide = 0;
     bool operator==(const RouteWaterState&) const = default;
 } routeWaterState;
 struct RouteWaterSample {
     double lon = 999, lat = 999, level = 0;
-    int wet = -1;
+    int wet = -1, reliefHeight = 32768;
     V3 normal;
 };
 map<pair<int, size_t>, vector<RouteWaterSample>> routeWater;
+// Preserve the difference between no mosaic and a covered cell with no
+// survey height (-32768). High-latitude coast tests depend on coverage.
+int routeReliefAt(double lon, double lat) const {
+    const auto& m = gfx.relief;
+    return m.includes(lon, lat) ? int(m.z[m.cell(lon, lat)]) : 32768;
+}
 RouteWaterSample* routeWaterPage(int owner, size_t leg, size_t count) {
     RouteWaterState next;
     next.scene = {state.year, state.variant, int(state.direct), gfx.area, gfx.scenario,
-                  gfx.seaAge, gfx.iceIdx, gfx.ridge, gfx.relief.side, gfx.basin.side};
+                  gfx.seaAge, gfx.iceIdx, gfx.ridge, gfx.basin.side};
     next.lakes = gfx.lakeSlots;
     next.relief = gfx.keyOf(gfx.relief);
+    next.reliefSide = gfx.relief.side;
     next.basin = gfx.keyOf(gfx.basin);
     for (size_t i = 0; i < gfx.studies.size(); ++i) {
         next.versions[i] = gfx.studies[i].version;
         next.weights[i] = gfx.studies[i].weight;
     }
     if (next != routeWaterState) {
-        routeWater.clear();
+        // Relief tiles overlap. Retain the geographic normals and only
+        // discard a sample when its input surface actually changes.
+        auto sameScene = routeWaterState;
+        sameScene.relief = next.relief;
+        sameScene.reliefSide = next.reliefSide;
+        const bool changed = next != sameScene;
+        for (auto& [key, samples] : routeWater)
+            for (auto& p : samples)
+                if (changed || (p.wet >= 0 && p.reliefHeight != routeReliefAt(p.lon, p.lat)))
+                    p.wet = -1;
         routeWaterState = next;
     }
     auto& page = routeWater[{owner, leg}];
@@ -198,6 +217,7 @@ double routeHeight(double lon, double lat, RouteWaterSample* sample, int& wet) {
     if (sample->wet < 0 || sample->lon != lon || sample->lat != lat) {
         sample->lon = lon;
         sample->lat = lat;
+        sample->reliefHeight = routeReliefAt(lon, lat);
         sample->level = gfx.heightAt(lon, lat, 0, &sample->wet);
     }
     wet = sample->wet;

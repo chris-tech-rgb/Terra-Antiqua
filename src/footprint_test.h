@@ -13,7 +13,7 @@ void verifyFootprints(fs::path root) {
     const int paul = directory.find(L"person-paul");
     test(paul >= 0 && directory.people.at(1).row == paul && directory.people[1].trips.size() == 6,
          "Paul has six groups including the journey to Rome");
-    test(row >= 0 && directory.people.size() == 15 && directory.people.front().row == row,
+    test(row >= 0 && directory.people.size() == 21 && directory.people.front().row == row,
          "Each reviewed person is in the directory");
     auto& person = directory.people.front();
     int h = person.trips[person.primary].start;
@@ -241,7 +241,7 @@ void verifyFootprints(fs::path root) {
              "Paul keeps his own colour after removing Horace");
         click(UI::PeopleClear);
         click(UI::VoyageClear);
-        for (int n : {10, 11, 12, 13, 14, 6, 7, 8, 9, 5, 4, 1, 0, 2, 3}) {
+        for (int n : {19, 20, 15, 16, 17, 18, 10, 11, 12, 13, 14, 6, 7, 8, 9, 5, 4, 1, 0, 2, 3}) {
             const auto& rec = directory.people[n];
             ui.bookArticle(rec.row);
             ui.pageState.scroll = 0;
@@ -289,7 +289,7 @@ void verifyFootprints(fs::path root) {
                 // the data but be too short to survive clipping or marker exclusion.
                 const bool pointOnly = (n == 3 && t == 1) || (n == 9 && t < 2) ||
                     (n == 11 && t == 0) || (n == 12 && t == 2) ||
-                    (n == 13 && t != 1) || (n == 14 && t > 0);
+                    (n == 13 && t != 1) || (n == 14 && t > 0) || (n == 20 && t > 0);
                 log << "Coverage " << n << " " << t << " " << ui.trailDashes << " " << ui.visibleBearings.size() << endl;
                 test(ui.routesInComparison() != pointOnly && (ui.trailDashes > 0) != pointOnly,
                      "Visible passages follow the coverage register");
@@ -310,6 +310,27 @@ void verifyFootprints(fs::path root) {
                          "Hide the sea and land guides, keep Augustine's places");
                     click(UI::PeopleRoutes);
                     test(ui.trailDashes && !ui.visibleBearings.empty(), "Restore the guides");
+                }
+                if (n >= 15) {
+                    constexpr int mapped[][3] = {{3, 6, 8}, {4, 3, 5}, {5, 4, 6}, {3}, {5, 6, 4}, {4, 3, 2}};
+                    test(t < 3 && ui.footprintCount == mapped[n-15][t], "Greek travel locations by section");
+                    test(!directory.all[rec.row].zh.empty() && all_of(rec.stops.begin(), rec.stops.end(), [](const auto& p) {
+                        return p.row >= 0 && !p.activity.empty() && p.passageUrl.starts_with(L"https://") &&
+                               ((p.kind == 3) == (p.x == 0 && p.y == 0));
+                    }), "Greek traveller, place activities and primary passages");
+                    if (n == 17)
+                        test(!ui.endpointLabels && !rec.trips[t].dated(), "Described roads have no personal departure date");
+                    if (n == 20)
+                        test(!ui.endpointLabels && !rec.trips[t].dated() && all_of(ui.personPaths[n].begin(),
+                             ui.personPaths[n].end(), [](const auto& a) { return !a.trip &&
+                                 a.points.front().second >= a.points.back().second; }),
+                             "Herodotus has only an upstream guide, no link between the separate enquiries");
+                    if (n == 18) {
+                        test(state.year == -490 && rec.stops.size() == 3 && ui.personPaths[n].size() == 11,
+                             "Herald has only two partial road approaches and a mountain reference");
+                        exportPng(root / (L"new-export-" + to_wstring(n) + suffix));
+                        frame();
+                    }
                 }
                 if (n >= 10) {
                     if (expected.size() == 1)
@@ -408,10 +429,16 @@ void verifyFootprints(fs::path root) {
                     test(ui.locatorDrawn && state.year == year, "Separate modern reference, no time change");
                 } else if (n == 10)
                     test(ui.footprintCount == 17, "Separate locations on the eastern tour and Nile");
-                else
+                else if (n >= 15) {
+                    constexpr int records[] = {18, 14, 16, 3, 16, 9};
+                    test(rec.trips.size() == 3 && int(rec.stops.size()) == records[n - 15] &&
+                         (n != 17 || expected.size() == 14), "Greek accounts retain repeated and unplaced records");
+                    exportPng(root / (L"new-export-" + to_wstring(n) + suffix));
+                    frame();
+                } else
                     test(any_of(ui.personMarks.begin(), ui.personMarks.end(), [](auto& m){return m.visits > 1;}),
                          "Repeated visits share their pin");
-                if (n >= 6) {
+                if (n >= 6 && n < 15) {
                     constexpr int groups[] = {2, 3, 4, 3, 3, 3, 3, 3, 3};
                     constexpr int counts[] = {13, 22, 12, 7, 18, 9, 11, 10, 7};
                     constexpr int missing[] = {1, 0, 1, 2, 1, 2, 1, 1, 1};
@@ -605,11 +632,12 @@ void verifyFootprints(fs::path root) {
         for (int n = 0; n < int(directory.people.size()); ++n) ui.addPerson(n);
         frame();
         shot(L"comparison-list");
-        test(ui.peoplePage == 1, "New member visible on the second page");
+        test(ui.peoplePage > 0 && ui.peoplePage == (int(ui.footprints.size()) - 1) / ui.peoplePageSize(),
+             "New member visible on the final page");
         click(UI::PeoplePrev);
         click(UI::PeopleNext);
-        click(UI::PersonRemove + 14);
-        test(ui.footprints.size() == 14 && ui.voyages.size() == 1, "Remove from a later page");
+        click(UI::PersonRemove + int(directory.people.size()) - 1);
+        test(ui.footprints.size() + 1 == directory.people.size() && ui.voyages.size() == 1, "Remove from a later page");
         click(UI::PeopleClear);
         click(UI::VoyageClear);
     }

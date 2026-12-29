@@ -76,6 +76,17 @@ void loadPersonPaths() {
         auto offshore = [&](int trip, const vector<SeaPoint>& points) {
             traces.push_back({0, courseSamples(points, 225.), trip});
         };
+        #include "xenophon_paths.inc"
+        #include "themistocles_paths.inc"
+        #include "pausanias_paths.inc"
+        #include "alexander_paths.inc"
+        if (record.account == Gazetteer::PersonRecord::Herald) {
+            // Compare approaches only. No evidence fixes his path through
+            // the pass or assigns the mountain story to the outward run.
+            for (int id : {2612, 2613, 2614, 2615, 2762, -2231, -2229, -2226, -2225, -2224, -2223})
+                road(id, 0);
+            continue;
+        }
         if (record.account == Gazetteer::PersonRecord::Pliny) {
             offshore(0, {{14.102,40.762}, {14.15,40.746}, {14.24,40.744},
                          {14.32,40.752}, {14.4,40.737}, {14.463,40.712}});
@@ -219,7 +230,7 @@ void loadPersonPaths() {
             road(-14472, south);
             continue;
         }
-        // Both texts describe going upstream. Read the same main-stem reaches
+        // These accounts describe going upstream. Read the same main-stem reaches
         // as the river renderer, not a polyline through the listed monuments.
         // Keep river gaps. Cut off the delta and first cataract. The guide
         // identifies the valley, not a dated channel, landing or bank survey.
@@ -247,6 +258,7 @@ void loadPersonPaths() {
                 traces.push_back({-3000000 - int(k), std::move(points), trip});
             }
         };
+        #include "herodotus_paths.inc"
         if (record.account == Gazetteer::PersonRecord::Geography) {
             nile(0);
             continue; // The Asia Minor observations are not an itinerary.
@@ -442,7 +454,7 @@ void paintBearings(const vector<pair<float, float>>& occupied) {
     }
     for (const auto& c : bearings) tryCue(c);
 }
-void paintPersonRoutes() {
+void paintPersonRoutes(bool batch = false) {
     bearings.clear();
     visibleBearings.clear();
     trailDashes = seaGaps = 0;
@@ -559,7 +571,10 @@ void paintPersonRoutes() {
                 x /= scale;
                 y /= scale;
                 if (connected) {
-                    const float d = hypotf(x - px, y - py);
+                    // Projected deltas are in screen pixels. Most subpixel
+                    // samples also advance within a single dash interval.
+                    const float sx = x - px, sy = y - py;
+                    const float d = moving ? sqrtf(sx * sx + sy * sy) : hypotf(sx, sy);
                     if (d > .0001f) {
                         const float dx = (x - px) / d, dy = (y - py) / d;
                         const float a = px - dy * shift, b = py + dx * shift;
@@ -601,7 +616,9 @@ void paintPersonRoutes() {
                                 }
                                 joinDash = moving && !shift && end == d && t + 6.5f > d;
                             }
-                        phase = fmodf(phase + d, 11.f);
+                        phase += d;
+                        if (phase >= 11.f)
+                            phase = phase < 22.f ? phase - 11.f : fmodf(phase, 11.f);
                         if (phase >= 6.5f || phase <= 0)
                             joinDash = false;
                     } else
@@ -632,8 +649,24 @@ void paintPersonRoutes() {
                 }
                 sample(x, y, levels ? levels + j : nullptr);
             }
-            routeStroke(marks, 0x071d30, 3.8f, .8f);
-            routeStroke(marks, colour, 1.95f, .97f);
+            if (batch) {
+                // Geometry already has gaps for missing evidence, clipping and
+                // dash phase. Keep each trace's casing below its own fill.
+                auto append = [&](unsigned ink, float width, float opacity) {
+                    const float red = ((ink >> 16) & 255) / 255.f;
+                    const float green = ((ink >> 8) & 255) / 255.f;
+                    const float blue = (ink & 255) / 255.f;
+                    for (auto [x, y, u, v] : marks)
+                        gfx.strokes.push_back({x * scale, y * scale, u * scale, v * scale,
+                                               width * scale, 0, 0, 0, 2.f / gfx.width, -2.f / gfx.height,
+                                               -1, 0, red, green, blue, opacity});
+                };
+                append(0x071d30, 3.8f, .8f);
+                append(colour, 1.95f, .97f);
+            } else {
+                routeStroke(marks, 0x071d30, 3.8f, .8f);
+                routeStroke(marks, colour, 1.95f, .97f);
+            }
             trailDashes += int(marks.size());
         }
     }

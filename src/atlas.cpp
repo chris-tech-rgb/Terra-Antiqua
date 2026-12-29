@@ -497,6 +497,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, LPWSTR command, int) {
                 verifyExport(base / L"Exports");
             else if (Str(command).find(L"--verify-gestures") != Str::npos)
                 verifyGestures(base / L"Gestures");
+            else if (Str(command).find(L"--verify-motion-comparison") != Str::npos)
+                verifyMotion(base / L"Motion", true, Str(command).find(L"-fifteen") != Str::npos ? 15 : INT_MAX);
             else if (Str(command).find(L"--verify-motion-transport") != Str::npos)
                 verifyMotion(base / L"Motion", true);
             else if (Str(command).find(L"--verify-motion-layers") != Str::npos) {

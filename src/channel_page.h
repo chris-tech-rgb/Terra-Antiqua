@@ -8,18 +8,34 @@ vector<ReachBlock> reachBlocks;
 vector<unsigned> wideIndices, localIndices;
 vector<unsigned char> maskedReach;
 vector<int> indexedPhases;
-// The farthest river page is reused on a return zoom. Its width threshold
-// excludes even the widest dated channel bed. All phases and anchors form
-// part of the key, so a dated change never reuses a stale hydrological page.
+// Keep the last few wide fields for a return pan or zoom. Never cache a
+// field carrying dated bed elevations. All positions are exact page keys.
 struct BroadView {
-    double x = 0, y = 0;
+    double x = 0, y = 0, span = 0;
+    unsigned long long used = 0;
     vector<int> phases;
     vector<unsigned> reaches;
     ComPtr<ID3D11ShaderResourceView> source, tentative;
     bool marked = false;
-} broad;
-
-void rememberBroad(double x, double y) {
+};
+array<BroadView, 3> wideFields;
+unsigned long long fieldClock = 0;
+bool recallBroad(double x, double y, double span) {
+    for (auto& page : wideFields) {
+        if (!page.source || page.x != x || page.y != y || page.span != span ||
+            (layers.highlight && !page.marked) || page.phases != currentPhases)
+            continue;
+        page.used = ++fieldClock;
+        pageReaches = page.reaches;
+        tex[34] = page.source;
+        if (layers.highlight) tex[89] = page.tentative;
+        return true;
+    }
+    return false;
+}
+void rememberBroad(double x, double y, double span) {
+    auto& broad = *min_element(wideFields.begin(), wideFields.end(),
+                              [](const auto& a, const auto& b) { return a.used < b.used; });
     ComPtr<ID3D11Resource> field;
     tex[34]->GetResource(&field);
     if (!broad.source) {
@@ -39,6 +55,8 @@ void rememberBroad(double x, double y) {
     ComPtr<ID3D11Resource> copy;
     broad.source->GetResource(&copy);
     ctx->CopyResource(copy.Get(), field.Get());
+    broad.used = ++fieldClock;
+    broad.span = span;
     broad.x = x;
     broad.y = y;
     broad.phases = currentPhases;

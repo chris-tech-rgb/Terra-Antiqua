@@ -32,13 +32,15 @@ struct PersonRecord {
     vector<PersonStop> stops;
     enum Account { Satire, Acts, Pliny, Geography, Correspondence, ReturnPoem,
                    Inspection, Pilgrimage, Confessions, Companion,
-                   NileVisit, Procession, Tristia, YoungerLetters, MoralLetters } account = Satire;
+                   NileVisit, Procession, Tristia, YoungerLetters, MoralLetters,
+                   Anabasis, Themistocles, Pausanias, Herald, Alexander, Herodotus } account = Satire;
     vector<Trip> trips;
     int primary = 0;
     bool usesRoads() const {
         return account == Satire || account == Acts || account == Correspondence ||
                account == Pilgrimage || account == Confessions || account == Companion || account == Procession ||
-               account == YoungerLetters || account == MoralLetters;
+               account == YoungerLetters || account == MoralLetters || account == Anabasis ||
+               account == Pausanias || account == Herald || account == Alexander;
     }
     bool horace() const { return account == Satire; }
     int number(int k) const { return k - trips[stops[k].trip].start + 1; }

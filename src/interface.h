@@ -702,8 +702,13 @@ struct UI {
         if (panel == Trace)
             paintTrace();
         bookActions.clear();
-        paintRoads();
-        paintPersonRoutes();
+        // During navigation both layers share one instanced pass, in map order.
+        // At rest and for export keep the original full-precision D2D strokes.
+        const bool batch = inMotion() && showPersonRoutes && showPeople && humanVisible() && !footprints.empty();
+        paintRoads(batch);
+        paintPersonRoutes(batch);
+        if (batch)
+            gfx.drawStrokes();
         paintNames();
         pins();
         paintPorts();

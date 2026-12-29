@@ -1,12 +1,14 @@
 # Journeys and lifetime footprints
 
+The [Greek journeys](greek-journeys.md) include Pheidippides, Themistocles, Herodotus, Xenophon, Alexander and Pausanias. The date of a text, a recorded visit and the date of a reference road can differ. A line in the guidebook of Pausanias follows his description of a road.
+
 In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace**, **Pliny the Elder**, **Strabo**, **Cicero**, **Rutilius Namatianus**, **Arrian**, **Paula of Rome**, **Augustine of Hippo**, **Monica**, **Germanicus**, **Agrippina the Elder**, **Ovid**, **Pliny the Younger** or **Seneca the Younger**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
 
 ## Try the map
 
 With a single journey selected, the first and last places are labelled where there is room. An unlocated endpoint stays in the text. A place mentioned offshore may identify a stretch of coast, even when the author never landed.
 
-Arrows on a dashed line show travel direction along the proposed corridor. The [route register](journey-guides.md) explains why nine groups have places only. Shared corridors separate slightly on screen to preserve the direction of each pass. Turn off **Inferred routes** to hide both. The arrowheads follow each visible section and leave uncertain gaps open. Hover over a single stop for the preceding and following entries in the text. At a repeated place, click to read all visits. For the first journey of Paul, the inland arrows in Asia Minor follow the outward itinerary. Several towns recur on the way back, but the alignment of the return road is unknown.
+Arrows on a dashed line show travel direction along the proposed corridor. The [route register](journey-guides.md) explains why eleven groups have places only. Shared corridors separate slightly on screen to preserve the direction of each pass. Turn off **Inferred routes** to hide both. The arrowheads follow each visible section and leave uncertain gaps open. Hover over a single stop for the preceding and following entries in the text. At a repeated place, click to read all visits. For the first journey of Paul, the inland arrows in Asia Minor follow the outward itinerary. Several towns recur on the way back, but the alignment of the return road is unknown.
 
 1. Choose Paul's **First journey**. The globe frames the relevant places and sets a working year. The two cities named Antioch have separate records. Hover over a small mark to see the activity, location quality and source.
 2. Select **Lifetime footprints**. The camera frames all six groups, the timeline keeps its year and **Cross-period** turns on. The colours match the journey buttons. Every journey starts a new sequence. No line connects the end of one journey to the next.

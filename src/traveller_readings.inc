@@ -349,4 +349,17 @@
     addReading(L"feature-journey-cassiciacum", L"", L"Confessions IX · Cassiciacum commentary",
                L"https://faculty.georgetown.edu/jod/conf/comm9.html");
     #include "imperial_travels.inc"
+    // Keep the data-loading functions small as the catalogue grows.
+    auto greekJourneys = [&] {
+        #include "xenophon_travels.inc"
+        #include "themistocles_travels.inc"
+        #include "pausanias_travels.inc"
+    };
+    auto missionsAndEnquiries = [&] {
+        #include "pheidippides_travels.inc"
+        #include "alexander_travels.inc"
+        #include "herodotus_travels.inc"
+    };
+    greekJourneys();
+    missionsAndEnquiries();
 }

@@ -1,4 +1,4 @@
-# Journey guides in the Roman world
+# Journeys in Greece and the Roman world
 
 Open **Directory → Human geography → People**, pick a journey and use **Inferred routes** below the list. The toggle leaves the recorded places intact. **Lifetime footprints** shows the groups together. Zoom in to see short approaches. When two passes use the same road, their dashes separate slightly in screen space. The source coordinates stay fixed.
 
@@ -6,7 +6,7 @@ Open **Directory → Human geography → People**, pick a journey and use **Infe
 
 A dashed line and its arrows illustrate a geographically plausible direction. The atlas keeps the locations and activities in the texts separate from these reconstructions. No route vertices become extra places visited. A dated journey does not date construction of a road. Intervening waypoints, harbours, intermediate years and returns are left open unless the text supports them.
 
-Of 48 groups, 39 have at least one section with a direction arrow at the initial framing in both languages. The other nine retain their places. The register counts groups, including some with only a short illustrated section. It does not measure the fraction of travel distance known.
+Of 64 groups, 53 have at least one section with a direction arrow at the initial framing in both languages. The other eleven retain their places. The register counts groups, including some with only a short illustrated section. It does not measure the fraction of travel distance known.
 
 | Account | Groups with lines / all | Interpretation and omissions |
 | --- | ---: | --- |
@@ -25,6 +25,12 @@ Of 48 groups, 39 have at least one section with a direction arrow at the initial
 | [Ovid](five-travellers.md) | 2 / 3 | A possible course towards the Cyclades, then a separate stretch off Thrace. Three passages at Tomis describe one stay. |
 | [Pliny the Younger](five-travellers.md) | 1 / 3 | Sea and land approaches to Bithynia. The evacuation route from Misenum is unplaced. Two later letters do not establish a journey between towns. |
 | [Seneca](five-travellers.md) | 1 / 3 | A muddy road and the tunnel approach. Nesis gives a heading without a known landing. The estate visit has a single locality. |
+| [Xenophon](xenophon.md) | 3 / 3 | Selected approaches in Asia Minor, the westward sea stages on the Black Sea and a partial return crossing. The inland retreat is outside this selection. |
+| [Themistocles](themistocles.md) | 3 / 3 | Separate sea passages for Tempe, Andros and the escape. The stop near Naxos stays offshore. |
+| [Pausanias](pausanias.md) | 3 / 3 | These arrows read sections of the roads in the guidebook. No dates or consecutive visits are assigned to the author. |
+| [Pheidippides](greek-journeys.md#the-messenger-sent-to-sparta) | 1 / 1 | Approaches near the two cities leave the mountain passage open. |
+| [Alexander](alexander.md) | 3 / 3 | Selected approaches to the Hellespont and in Egypt. A crossing by another contingent and two disputed returns from Siwa are excluded. |
+| [Herodotus](herodotus.md) | 1 / 3 | The river is a reference for the upstream direction. The other two groups collect separate observations without a continuous itinerary. |
 
 ## Augustine and Monica
 

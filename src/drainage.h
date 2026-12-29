@@ -418,14 +418,8 @@ void pageDrainage() {
     // how densely the reach was digitised. Restrict fairing to contacts.
     bool closeView = span <= 2 && !fastChannels;
     bool gpu = !closeView && setupChannels();
-    if (gpu && (!layers.highlight || broad.marked) && span == 128 && broad.source && broad.x == x &&
-        broad.y == y && broad.phases == currentPhases) {
-        pageReaches = broad.reaches;
-        tex[34] = broad.source;
-        if (layers.highlight)
-            tex[89] = broad.tentative;
+    if (gpu && span >= 32 && recallBroad(x, y, span))
         return;
-    }
     if (closeView) {
         owner.resize(n * n);
         other.assign(n * n, 0);
@@ -595,6 +589,6 @@ void pageDrainage() {
         texture(34, DXGI_FORMAT_R8_UNORM, n, n, 1, layer.data(), !gpu);
     if (gpu)
         widePage(x, y, span, !layer.empty());
-    if (gpu && span == 128 && datedWater.empty())
-        rememberBroad(x, y);
+    if (gpu && span >= 32 && datedWater.empty())
+        rememberBroad(x, y, span);
 }

@@ -624,6 +624,10 @@ struct Renderer {
         ctx->OMSetRenderTargets(0, nullptr, nullptr);
         if (endGPU)
             ctx->End(endGPU);
+        // Start shading while the CPU clips and projects overlay geometry.
+        // Flush submits queued work without waiting for the GPU to finish.
+        if (cameraInMotion)
+            ctx->Flush();
         canvas->BeginDraw();
     }
     vector<unsigned> readback(bool isDepth) {

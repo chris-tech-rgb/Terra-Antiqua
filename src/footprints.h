@@ -16,7 +16,9 @@ bool showPeople = false, peopleFolded = false, peopleCrossTime = true;
 int footprintCount = 0;
 static constexpr unsigned personColours[] = {0x64efff, 0xff96cf, 0xb7f579, 0xbfadff, 0xff858a,
                                                0x58baff, 0x55e8b5, 0xf5adef, 0x8edaff, 0xffd37c,
-                                               0x8bff83, 0xff778f, 0xce93ff, 0xffad76, 0x7dfae6};
+                                               0x8bff83, 0xff778f, 0xce93ff, 0xffad76, 0x7dfae6,
+                                               0x94b7ff, 0xffe066, 0xe59ad3, 0x49f5a1,
+                                               0xff9a70, 0xb4ceff};
 bool showPersonRoutes = true;
 int personIndex(int row) const {
     for (int i = 0; i < int(directory.people.size()); ++i)
@@ -396,7 +398,9 @@ void labelJourneyEnds(const vector<pair<float, float>>& used) {
     int n = personMarks.front().person, t = chosenTrip(n);
     const auto& rec = directory.people[n];
     using Account = Gazetteer::PersonRecord;
-    if (t < 0 || rec.account == Account::Geography || (rec.horace() && t != rec.primary) ||
+    if (t < 0 || rec.account == Account::Geography || rec.account == Account::Pausanias ||
+        rec.account == Account::Herodotus ||
+        (rec.horace() && t != rec.primary) ||
         (rec.account == Account::Acts && t == 0) ||
         (rec.account == Account::YoungerLetters && t == 2) ||
         count_if(footprints.begin(), footprints.end(), [&](auto& f) { return visiblePerson(f); }) != 1)
@@ -664,9 +668,19 @@ void personList() {
         int c = chosenTrip(f.person);
         Str status = !visiblePerson(f) ? tr(L"Hidden") : c < 0 ?
             tr(peopleCrossTime ? L"Lifetime footprints" : L"Period filter") : tr(record.trips[c].label);
-        if (visiblePerson(f) && c >= 0 && !validPersonDate(f))
-            status += L" · " + tr(record.trips[c].dated() ? L"Other date" : L"Undated");
-        text(status, x + 154, v, 145, 31, 11, muted, 500, true);
+        Str secondLine;
+        if (visiblePerson(f) && c >= 0 && !validPersonDate(f)) {
+            auto note = tr(record.trips[c].dated() ? L"Other date" : L"Undated");
+            auto combined = status + L" · " + note;
+            if (cueWidth(combined, 11) <= 145)
+                status = std::move(combined);
+            else
+                secondLine = note;
+        }
+        const int size = cueWidth(status, 11) > 145 ? 10 : 11;
+        text(status, x + 154, v, 145, secondLine.empty() ? 31.f : 15.f, size, muted, 500, true);
+        if (!secondLine.empty())
+            text(secondLine, x + 154, v + 15, 145, 16, 11, muted, 500, true);
         hit(x + 39, v, w - 76, 31, PersonFocus + f.person, tr(L"Open and locate"));
         button(PersonRemove + f.person, x + w - 35, v + 2, 30, 27, L"×", false, 18, 400,
                tr(L"Remove this person only"));
@@ -750,7 +764,8 @@ void personKey() {
                 const auto& t = record.trips[i];
                 keyNote(key.c_str(), tr(t.label) + L" · " + tr(t.date), tripColour(f.person, i), 12, 600);
             }
-        if (showPersonRoutes && ((record.account == Gazetteer::PersonRecord::Geography && tripOnMap(f.person, 0)) ||
+        if (showPersonRoutes && (((record.account == Gazetteer::PersonRecord::Geography ||
+                                  record.account == Gazetteer::PersonRecord::Herodotus) && tripOnMap(f.person, 0)) ||
                                  (record.account == Gazetteer::PersonRecord::NileVisit && tripOnMap(f.person, 2))))
             keyNote(key.c_str(), tr(L"The upstream guide follows the reference Nile. Ancient channels and landings remain uncertain."), muted, 13);
         if (showPersonRoutes && record.account == Gazetteer::PersonRecord::Acts && tripOnMap(f.person, 1))
@@ -759,6 +774,10 @@ void personKey() {
                 return tripOnMap(f.person, p.trip) && p.offshoreLandmark();
             }))
             keyNote(key.c_str(), tr(L"Diamonds mark offshore sightings and approaches. They do not establish a landing."), muted, 13);
+        if (showPersonRoutes && record.account == Gazetteer::PersonRecord::Pausanias)
+            keyNote(key.c_str(), tr(L"The arrows follow the order of the description. They do not establish the writer’s own route."), muted, 13);
+        if (showPersonRoutes && record.account == Gazetteer::PersonRecord::Herald)
+            keyNote(key.c_str(), tr(L"The dashes compare later roads with the mission. The runner’s own path is unknown."), muted, 13);
         if (record.account == Gazetteer::PersonRecord::Correspondence)
             keyNote(key.c_str(), tr(L"A letter written at one place may recall another. Dashes trace possible corridors."), muted, 13);
         if (record.account == Gazetteer::PersonRecord::Geography)
