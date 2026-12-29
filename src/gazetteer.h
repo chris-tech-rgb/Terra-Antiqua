@@ -29,11 +29,14 @@ struct Gazetteer {
         int sourceRow = -1;
         vector<int> testimony, works, related;
         bool referenceName = false, routed = false;
+        bool hasStudyAnchor = false;
         vector<int> indexNames;
         // Manual review anchors have no permanent label or occupation phase.
         bool hasLocator() const {
-            return category == GeographicReference && subject == ReferenceType::Localities &&
-                   (x != 0 || y != 0) && (key.starts_with(L"feature-desert-") || key == L"feature-agilkia");
+            if (category != GeographicReference || (x == 0 && y == 0)) return false;
+            if (hasStudyAnchor) return true;
+            return subject == ReferenceType::Localities &&
+                   (key.starts_with(L"feature-desert-") || key == L"feature-agilkia");
         }
         bool directoryOnly() const { return (category >= 30 && category != Settlement) || key == L"region-725"; }
         int shapes = 0;
@@ -438,6 +441,27 @@ struct Gazetteer {
             if (e.key == L"region-689" && e.en == L"Indo-Gangetic Plain" && e.aliases == L"GANGES PLAIN")
                 e.aliases.clear();
             e.source = a[8];
+            // Retain HydroLAKES geometry, identifiers and previous names for lookup.
+            // The small water body by Hawr al Malih is described only by proximity.
+            if (e.source == L"HL") {
+                struct BasinName { const wchar_t *id, *input, *title, *terms; };
+                static constexpr BasinName names[]{
+                    {L"hydro-15360",L"Unnamed lake",L"Lake Parishan",L"Fāmur|Famur|Parišān|Parishan Lake|Daryacheh-ye Parishan"},
+                    {L"hydro-175140",L"Unnamed lake",L"Water near Hawr al Malih",L"Hawr al Malih|Hawr al Māliḩ|Hawr al Māliḥ"},
+                    {L"hydro-14682",L"Hazar",L"Lake Hazar",L"Hazar|Hazar Gölü"},
+                    {L"hydro-14677",L"Unnamed lake",L"Lake Marmara",L"Gygaia|Koloe|Coloe|Talaimenis|Marmara Gölü|Gygaean Lake"},
+                    {L"hydro-1342",L"Burdur",L"Lake Burdur",L"Burdur|Burdur Gölü|Lake Ascania|Ascanius in Pisidia|Ascania"}
+                };
+                for (auto& n : names)
+                    if (e.key == n.id && e.en == n.input) {
+                        e.en = n.title;
+                        e.zh = translatedKey(e.en);
+                        if (e.zh.empty()) e.zh = e.en;
+                        if (!e.aliases.empty()) e.aliases += L"|";
+                        e.aliases += n.terms;
+                        break;
+                    }
+            }
             // Homonymous streams. The indexed Yi lies in the eastern drainage,
             // not in the Luo catchment. Do not keep a wrong title as an alias.
             if (e.key == L"river-1071" && e.en == L"Yi" && e.x > 118 && e.x < 119 &&

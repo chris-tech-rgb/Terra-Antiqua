@@ -1,6 +1,6 @@
 # Eastern roads and the chronology of hydraulic works
 
-The eastern collection adds 313 comparative studies with 436 individually drawn lines. **20** concern road evidence, **65** are organized around a recorded journey and **228** reconstruct possible corridors. Even where a road survives, these sketches generalize the terrain between local anchors. Counts include competing reconstructions, episodes on shared paths and adapted archive sections. The three categories describe what underpins a study. They cannot be converted into confidence scores or a total length of newly discovered roads.
+The eastern collection adds 315 comparative studies with 440 individually drawn lines. **20** concern road evidence, **65** are organized around a recorded journey and **230** reconstruct possible corridors. Even where a road survives, these sketches generalize the terrain between local anchors. Counts include competing reconstructions, episodes on shared paths and adapted archive sections. The three categories describe what underpins a study. They cannot be converted into confidence scores or a total length of newly discovered roads.
 
 ## Browse and compare
 
@@ -11,10 +11,10 @@ The independent source switches are Itiner-e, Hellenistic routes and Eastern roa
 | Field notes | Studies | Strokes | Road evidence | Itineraries | Reconstructions |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | [Mesopotamia and the Zagros](eastern-mesopotamia.md) | 51 | 89 | 7 | 11 | 33 |
-| [Iranian plateau and the eastern valleys](eastern-iran.md) | 57 | 70 | 5 | 8 | 44 |
+| [Iranian plateau and the eastern valleys](eastern-iran.md) | 57 | 72 | 5 | 8 | 44 |
 | [Arabian caravan routes and the Hauran](eastern-arabia.md) | 34 | 43 | 5 | 0 | 29 |
 | [Egypt, Sinai and the oases](eastern-egypt.md) | 63 | 72 | 2 | 17 | 44 |
-| [Caucasus and Armenian highlands](eastern-caucasus.md) | 32 | 45 | 1 | 7 | 24 |
+| [Caucasus and Armenian highlands](eastern-caucasus.md) | 34 | 47 | 1 | 7 | 26 |
 | [Anatolia to Egypt and Mesopotamia](eastern-levant.md) | 30 | 54 | 0 | 16 | 14 |
 | [From Media to the Indus](eastern-highlands.md) | 24 | 33 | 0 | 4 | 20 |
 | [Caspian coast and highland approaches](eastern-caspian.md) | 14 | 20 | 0 | 1 | 13 |
@@ -29,9 +29,9 @@ For **331 BCE**, open the [Arbela comparison](eastern-mesopotamia.md#comparing-t
 ## How to test continuity
 
 * At **331 BCE**, compare the approach to Arbela, the march to Babylon and the route to Susa. At **330 BCE**, compare the approaches to the Persian Gates and the alternatives towards Khorasan. At **326 BCE**, examine the Indus approaches. Crossing gaps are intentional where the text gives no certain line. At **450 CE**, compare the western Caspian lowland and Kura approaches.
-* Two coastal strokes recur in reverse between the 332 BCE southward journey towards Gaza and the 331 BCE return towards Tyre. There are 436 stroke records and 434 distinct whole shapes if direction is ignored. Partial overlaps elsewhere also remain possible.
-* A separate inventory of exact coordinate coincidences gives 479 unordered pairs of related route pages. A shared vertex can be a reused point within a corridor. It does not certify a junction or contemporary use. For an independent geometric check, treat each uninterrupted stroke as a node and join nodes that share a stored vertex rounded to five decimal places. Never join separate strokes just because they belong to the same article. Projected line intersections without a shared vertex, speculative river crossings and nearby end points do not count.
-* Pooling all periods, this rule gives 115 components among 436 strokes. The largest contains 116 strokes and 53 stand alone. The counts are conditional on this matching rule. Isolated strokes flag possible gaps for further investigation. In particular, gaps near the Oxus, the Indus, Gedrosia, the western Arabian interior and the Caspian uplands should remain open pending independent evidence.
+* Two coastal strokes recur in reverse between the 332 BCE southward journey towards Gaza and the 331 BCE return towards Tyre. There are 440 stroke records and 438 distinct whole shapes if direction is ignored. Partial overlaps elsewhere also remain possible.
+* A separate inventory of exact coordinate coincidences gives 485 unordered pairs of related route pages. A shared vertex can be a reused point within a corridor. It does not certify a junction or contemporary use. For an independent geometric check, treat each uninterrupted stroke as a node and join nodes that share a stored vertex rounded to five decimal places. Never join separate strokes just because they belong to the same article. Projected line intersections without a shared vertex, speculative river crossings and nearby end points do not count.
+* Pooling all periods, this rule gives 114 components among 440 strokes. The largest contains 118 strokes and 53 stand alone. The counts are conditional on this matching rule. Isolated strokes flag possible gaps for further investigation. In particular, gaps near the Oxus, the Indus, Gedrosia, the western Arabian interior and the Caspian uplands should remain open pending independent evidence.
 * The Egyptian archive reductions and the first 16 Arabian studies adapt [Itiner-e, de Soto et al.](https://doi.org/10.5281/zenodo.17122148) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the regional notes for section order and modifications. Source geometries and derived sketches can coincide. Use the independent source switches to compare them. The other notes attribute texts, archaeological sites, place records and the editorial placement of controls.
 
 | Year | Studies in window | Strokes in window |
@@ -61,7 +61,7 @@ Each sample clips strokes to an approximate 250 km radius around the centre list
 | Sample | Centre (E, N) | Itiner-e | Of these, undated | Eastern strokes | Articles | Strokes, 331 BCE | Articles, 331 BCE |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Central Anatolia | 33°, 39° | 418 | 415 | 8 | 4 | 0 | 0 |
-| Upper Mesopotamia | 41.5°, 36° | 8 | 8 | 74 | 43 | 14 | 4 |
+| Upper Mesopotamia | 41.5°, 36° | 8 | 8 | 75 | 43 | 14 | 4 |
 | Middle Mesopotamia | 44.5°, 33° | 0 | 0 | 26 | 19 | 4 | 2 |
 | Western Iran | 48.5°, 34° | 0 | 0 | 31 | 28 | 5 | 5 |
 | Plateau around Isfahan | 52°, 33° | 0 | 0 | 6 | 4 | 0 | 0 |
@@ -70,7 +70,18 @@ A large number of short archive sections can make the Anatolian background look 
 
 ## Water checks
 
-The sample pass used the local 14,400 by 7,200 reference mask. Sampling each straight control interval at up to about 200 m gave 232,464 samples, including endpoints and repetitions. Of these samples, 314 fell in marine water and 312 in inland water. Multiple samples can belong to one cell. The counts do not measure the length of a road. 13 studies intersected reference water. The overlap list is Habbaniyah, Paraetonium, Aila, Clysma, Sollum, Nubia, Pselchis, Hero, Side, Aspendus, Mallus, Issus and Sidon. Modern impoundments, coastal grid size and ancient delta movement are different possible causes. A coarse static mask neither verifies land passage in antiquity nor supersedes the dated model used for the interactive map. Endpoints have not been moved just to pass this check.
+Two checks use different water definitions. Their counts include repeated points at adjoining sections.
+
+* The unfiltered 14,400 by 7,200 atlas mask has 236,639 sample positions. The marine class covers 314 positions and inland water 887. These represent 16 studies.
+* In the desktop replay each straight interval is sampled at a spacing of at most about 200 m. The camera and year are those of the article's first evidence year or 331 BCE for undated studies. Out of 246,014 positions there are 156 marine and 60 lake hits in 9 studies. A reservoir removed by the globe filter may appear on a satellite comparison. Local shore corrections can add overlaps the base mask missed.
+
+| Test | Studies | Where to look |
+| --- | ---: | --- |
+| Both | 5 | Aila to the Feiran oasis, Feiran to Clysma by the Gulf of Suez, Paraetonium to the escarpment at Sollum, The gulf road from Mallus to Myriandrus, Perge to the coast at Side |
+| Source grid alone | 11 | The river approach from Samosata to Melitene, Samosata to Melitene by the Taurus approaches, Across the Euphrates east of Melitene, Heliopolis through the Wadi Tumilat corridor, From the first cataract towards Talmis, Alexandria to Paraetonium, West bank south of Talmis, Sillyon, Aspendus and the return to Perge, Tarsus via Magarsus to Mallus, Marathus by way of Byblus and Sidon to Tyre, Hit to Seleucia by the Royal Canal |
+| Rendered surface alone | 4 | From the Darband corridor towards Barmak, The night expedition to Myndus, From Arbela south to Babylon, Opis via Sippar to Babylon |
+
+Open the detail view in the article for a modern comparison at Habbaniyah, the approach to Babylon, Parishan, Hazar, Marmara or Burdur. The inset bins the mean frequency of modern water observations per display cell into zero, above zero to below 25%, 25 to below 50%, 50 to below 75%, and 75% or more. The study line is drawn separately in geographic coordinates. A modern overlap is a prompt to check an interpretation. The measurement cannot establish an ancient shore or the length of an ancient crossing.
 
 ## Waterworks
 
@@ -110,3 +121,14 @@ python tools/audit_eastern_routes.py --water earth.u8 occurrence_40E_40Nv1_4_202
 ```
 
 The first command re-creates the two [Upper Media and Caspian Gates comparisons](eastern-iran.md#two-inferred-passages). The second compares the overlap near [Lake Habbaniyah](eastern-mesopotamia.md#the-north-inlet-of-lake-habbaniyah) against two modern observations. No output is written to the atlas.
+
+## Verifying the local comparisons
+
+These optional checks reproduce the inset bins, route controls and section matches against the supplied archive. The four [JRC occurrence inputs](https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater) must be the original 1.4 geographic rasters, ordered by northwest corner. Use `--lake-insets` instead of `--check-insets` only to rebuild the derived display file. The surface log is the output of the desktop transport replay.
+
+```sh
+python tools/audit_eastern_routes.py --archive road-network.tsv --surface-log checks.txt
+python tools/audit_eastern_routes.py --terrain ETOPO_2022_v1_15s_N45E045_surface.tif --southern-tile ETOPO_2022_v1_15s_N30E045_surface.tif --anatolia ETOPO_2022_v1_15s_N45E030_surface.tif ETOPO_2022_v1_15s_N45E015_surface.tif --check-insets occurrence_40E_40Nv1_4_2021.tif occurrence_50E_30Nv1_4_2021.tif occurrence_30E_40Nv1_4_2021.tif occurrence_20E_40Nv1_4_2021.tif
+```
+
+The 1984–2021 comparisons credit the EC Joint Research Centre and Google. See [Pekel et al., Nature 540, 418–422](https://doi.org/10.1038/nature20584). Where specified, the model excludes ETOPO cells whose highest modern occurrence reaches 5 percent. At Lake Hazar it restricts that test to the connected lake. It leaves modern impoundments outside the barrier. It minimises horizontal travel distance weighted by 1 + 48 times squared slope on the smoothed 15 arc-second surface. Eight neighbours are available. The coordinates recorded in the regional articles are control assumptions. No traveller is claimed to have followed a calculated optimum.

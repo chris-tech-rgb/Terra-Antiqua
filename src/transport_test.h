@@ -76,7 +76,7 @@ void verifyTransport(fs::path root) {
                      int(ui.H * .45f * ui.scale), side < 0 && !j ? 16 : -1);
             shot();
         }
-        log << "No action " << id << " on article " << ui.pageState.id << " scroll " << ui.scroll << endl;
+        log << "No action " << id << " on article " << ui.pageState.id << " scroll " << (side > 0 ? ui.pageState.scroll : ui.scroll) << endl;
         ensure(false, "Missing transport action");
     };
     for (bool zh : {false, true}) {
@@ -562,6 +562,53 @@ void verifyTransport(fs::path root) {
              connected(L"feature-greater-zab",L"place-xenophon-zapatas") &&
              connected(L"road-east-mes-larissa",L"place-xenophon-zapatas"),
              "Road, river and named stop links work in both directions");
+        for (const auto& [from,to] : vector<pair<Str,Str>>{
+            {L"road-east-mes-sippar",L"feature-sippar"}, {L"road-east-mes-sippar",L"hydro-175140"},
+            {L"road-east-mes-arbela-babylon",L"hydro-175140"}, {L"road-east-ir-fars-joreh",L"hydro-15360"},
+            {L"road-east-ir-fars-joreh",L"feature-joreh"}, {L"road-east-ir-fars-joreh",L"feature-bid-zard"},
+            {L"road-east-ir-fars-joreh",L"feature-kazerun"}, {L"road-east-ir-hidali",L"feature-hidali"},
+            {L"road-east-ir-hidali",L"feature-behbahan"}, {L"road-east-ir-hidali",L"feature-ramhormoz"},
+            {L"road-east-ir-mamasani",L"feature-jenjan"}, {L"road-east-ir-mamasani",L"feature-fahlian"},
+            {L"road-east-ir-kur",L"feature-mamasani"}, {L"road-east-ir-kur",L"feature-tal-malyan"},
+            {L"road-east-ir-kur",L"feature-fars-kor"}, {L"feature-besechana",L"feature-ramadi"},
+            {L"road-east-ca-upper-tigris",L"feature-tp-arsinia"},
+            {L"road-east-ca-upper-tigris",L"feature-tp-coissa"},
+            {L"road-east-ca-upper-tigris",L"feature-tp-corvilu"},
+            {L"road-east-ca-upper-tigris",L"feature-tp-colchis"},
+            {L"road-east-ca-tomisa",L"feature-tp-tomisa"},
+            {L"road-east-ca-tomisa",L"feature-tp-habib"},
+            {L"road-east-ca-upper-tigris",L"hydro-14682"},
+            {L"road-east-lv-hermus",L"hydro-14677"}, {L"road-east-lv-ascania",L"hydro-1342"},
+            {L"road-east-lv-hermus",L"feature-tp-granicus"}, {L"road-east-lv-hermus",L"feature-lydian-hermus"},
+            {L"road-east-ca-edessa",L"feature-tp-edessa"}, {L"road-east-ca-dascusa",L"feature-tp-dascusa"},
+            {L"road-east-ca-melitene",L"feature-tp-samosata"},
+            {L"feature-besechana",L"feature-misiche"}}) {
+            const int target = directory.find(to);
+            ui.bookArticle(directory.find(from));
+            shot();
+            test(target >= 0 && connected(from,to), "Locality and source article are linked both ways");
+            const int date = state.year;
+            click(UI::BookEntry+target,1);
+            test(ui.pageState.id == target && state.year == date, "Route stops open without changing map year");
+            if (to == L"feature-hidali" || to == L"feature-tp-arsinia" || to == L"feature-tp-colchis" ||
+                to == L"feature-tp-coissa" || to == L"feature-tp-corvilu" || to == L"feature-tp-tomisa") {
+                shot(to == L"feature-hidali" ? L"hidali" : to);
+                test(!directory.all[target].hasLocator() && hit(UI::BookLocate,1).first < 0,
+                     "Disputed location has no unverified point");
+            } else {
+                click(UI::BookLocate,1);
+                test(state.year == date, "Locate does not set a journey date");
+                if (to.starts_with(L"feature-"))
+                    test(ui.locatorDrawn && ui.locatedSite == target, "Independent locality can be located");
+                if (int index=ui.waterInset(to); index>=0) {
+                    shot(to);
+                    test(gfx.lakeOccurrence && gfx.lakeRaster == index && ui.lakeHeight>100 &&
+                         ui.lakeOffset+ui.lakeHeight <= ui.pageState.scroll+ui.bookView+1,
+                         "Basin has the correct modern comparison");
+                } else if (to == L"feature-jenjan" || to == L"feature-tal-malyan")
+                    shot(to);
+            }
+        }
         int sections = 0, groups = 0, legs = 0;
         for (const auto& [article, group] : directory.hellenicGroups) {
             if (!group.eastern) continue;
@@ -618,6 +665,53 @@ void verifyTransport(fs::path root) {
             }
             ++groups;
             const auto& key = directory.all[article].key;
+            // Sample the active surface, including dated patches, at the study
+            // entry year and camera. This is distinct from the unfiltered earth.u8.
+            if (!zh) {
+                for (int leg=0; leg<group.count; ++leg) {
+                    const auto& path = directory.hellenicNetwork.at(group.firstId+leg);
+                    int count=0,sea=0,lake=0,screened=0,run=0,longest=0,stretches=0;
+                    double firstX=0,firstY=0,lastX=0,lastY=0;
+                    auto sample = [&](double x, double y) {
+                        int wet = 0;
+                        gfx.heightAt(x,y,-1,&wet);
+                        const auto flag = gfx.wet[globalBox.index(x,y,14400,7200)];
+                        if (!wet && (flag == 3 || flag == 5)) ++screened;
+                        if (wet) {
+                            if (!run) ++stretches;
+                            if (!sea && !lake) { firstX=x; firstY=y; }
+                            lastX=x; lastY=y;
+                            ++run;
+                            longest=max(longest,run);
+                        } else run=0;
+                        ++count;
+                        if (wet == 1) ++sea;
+                        if (wet == 2) ++lake;
+                    };
+                    for (size_t j=1;j<path.points.size();++j) {
+                        auto [x,y]=path.points[j-1];
+                        auto [u,v]=path.points[j];
+                        const int n=max(1,int(ceil(hypot(u-x,v-y)*560)));
+                        for (int k=0;k<n;++k) sample(lerp(x,u,double(k)/n),lerp(y,v,double(k)/n));
+                    }
+                    sample(path.points.back().first,path.points.back().second);
+                    string id;
+                    for (wchar_t c : key) {
+                        ensure(c <= 127, "ASCII study key");
+                        id += static_cast<char>(c);
+                    }
+                    log << "Surface " << id << ' ' << leg << ' ' << state.year << ' ' << count << ' '
+                        << sea << ' ' << lake << ' ' << screened << ' ' << longest << ' ' << stretches
+                        << ' ' << firstX << ' ' << firstY << ' ' << lastX << ' ' << lastY << endl;
+                    if (key == L"road-east-mes-narmalcha" && !leg)
+                        test(screened > 0 && !lake && !sea, "Reservoir excluded on globe, still present on modern inset");
+                }
+            }
+            if (key == L"road-east-ca-melitene" || key == L"road-east-ca-dascusa" ||
+                key == L"road-east-ca-tomisa" || key == L"road-east-ca-euphrates-bank") {
+                test(connected(key,L"settlement-pleiades-629040"), "Roman junction and road link both ways");
+                shot(key);
+            }
             if (key == L"road-east-mes-arbela-babylon") shot(L"alexander-babylon");
             if (key == L"road-east-gt-meyran") shot(L"persian-gates-north");
             if (key == L"road-east-gt-layleh") shot(L"persian-gates-south");
@@ -634,6 +728,8 @@ void verifyTransport(fs::path root) {
             if (key == L"road-east-ir-rumeshkan") shot(L"zaqeh");
             if (key == L"road-east-ir-fars-mashhad") shot(L"fars");
             if (key == L"road-east-ir-ganjnameh") shot(L"ganjnameh");
+            if (key == L"road-east-ir-hidali") shot(L"hidali-way");
+            if (key == L"road-east-ir-mamasani") shot(L"mamasani");
             if (key == L"road-east-ir-gorgan-axis") shot(L"gorgan");
             if (key == L"road-east-ir-gorgan-hollows") shot(L"gorgan-tracks");
             if (key == L"road-east-ir-gabiene") shot(L"gabiene");
@@ -664,6 +760,68 @@ void verifyTransport(fs::path root) {
             log << "Reachable " << article << " " << accessible.size() << "/" << hits.size() << endl;
             ui.move(0,0);
             test(!accessible.empty(), "At least one point on the framed route selects this article");
+            if (!group.detailLabel.empty()) {
+                const double whole = state.camera.dist;
+                const int selectedYear = group.last < 500 ? (group.last == -1 ? 1 : group.last + 1) : -331;
+                state.changeYear(selectedYear);
+                shot();
+                click(UI::BookRouteDetail,1);
+                const Str frame = key == L"road-east-mes-narmalcha" ? L"inlet" :
+                                  key == L"road-east-mes-sippar" ? L"marsh-539" :
+                                  key == L"road-east-mes-arbela-babylon" ? L"marsh-331" :
+                                  key == L"road-east-ir-fars-joreh" ? L"parishan" :
+                                  key == L"road-east-ca-upper-tigris" ? L"hazar" :
+                                  key == L"road-east-lv-hermus" ? L"marmara" :
+                                  key == L"road-east-lv-ascania" ? L"burdur" :
+                                  key == L"road-east-ir-stations-gates" ? L"gates-pass" : L"media-pass";
+                shot(frame);
+                test(state.year == selectedYear && ui.pageState.id == article &&
+                         state.camera.dist < whole && networkReference,
+                     "Detail frame retains selected year and source article");
+                test(any_of(ui.networkPicks.begin(),ui.networkPicks.end(),[&](auto e){return hits.count(e.id);}),
+                     "Detail view includes accessible route geometry");
+                state.changeYear(group.first);
+                shot(frame + L"-period");
+                state.changeYear(selectedYear);
+                shot();
+                if (auto inset = ui.waterInset(key); inset >= 0) {
+                    test(gfx.lakeOccurrence && gfx.lakeRaster == inset && ui.lakeOffset+ui.lakeHeight <= ui.pageState.scroll+ui.bookView+1,
+                         "Inset shows dated comparison and scale in view");
+                    click(UI::BookTravelLater,1);
+                    test(state.year == selectedYear && abs(state.camera.dist-whole)<1. && ui.pageState.id == article,
+                         "Full view from the water comparison keeps the chosen year");
+                }
+                ui.bookKey(VK_HOME,true);
+                shot();
+                if (key == L"road-east-mes-narmalcha") {
+                    for (auto place : {L"feature-habbaniyah",L"feature-besechana",L"feature-neapolis-euphrates",L"feature-royal-canal"}) {
+                        const int ref = directory.find(place);
+                        test(ref >= 0 && connected(key,place), "Uncertain stage notes cross-link with itinerary");
+                        ui.bookArticle(article);
+                        shot();
+                        click(UI::BookEntry+ref,1);
+                        test(ui.pageState.id == ref && state.year == selectedYear, "Named stage has a reading");
+                        if (directory.all[ref].key == L"feature-habbaniyah") {
+                            click(UI::BookLocate,1);
+                            shot(L"habbaniyah");
+                            test(gfx.lakeOccurrence && gfx.lakeRaster == 0 && ui.lakeHeight > 100 &&
+                                 ui.lakeOffset+ui.lakeHeight <= ui.pageState.scroll+ui.bookView+1,
+                                 "Lake article shows the modern surface without itinerary markup");
+                            test(ui.locatorDrawn && ui.locatedSite == ref && state.year == selectedYear,
+                                 "Lake can be located independently of the route date");
+                        } else {
+                            test(!directory.all[ref].hasLocator() && !ui.locatorDrawn,
+                                 "Unresolved station or canal has no position");
+                            if (directory.all[ref].key == L"feature-besechana") shot(L"besechana");
+                        }
+                    }
+                }
+                ui.bookArticle(article);
+                shot();
+                click(UI::BookTravel,1);
+                test(state.year == group.first && abs(state.camera.dist-whole)<1.,
+                     "Source-period view restores the full route");
+            }
             if (!group.alternatives.empty()) {
                 const auto frameBefore = state.camera;
                 const int before = state.year;
@@ -698,6 +856,17 @@ void verifyTransport(fs::path root) {
                          "Changing hypothesis preserves the year, view and selectable lines");
                     if (choice == 1 || choice == 3 || choice == int(group.alternatives.size()))
                         shot(base + L"-choice-" + to_wstring(choice));
+                    if (key == L"road-east-ca-upper-tigris") {
+                        click(UI::BookRouteDetail,1);
+                        shot(L"hazar-model-" + to_wstring(choice));
+                        test(state.year == before && group.choiceFor(ui.pageState.roadId) == choice &&
+                             gfx.lakeRaster == ui.waterInset(key), "Lake detail retains the preferred approach");
+                        click(UI::BookTravelLater,1);
+                        ui.bookKey(VK_HOME,true);
+                        shot();
+                        test(state.year == before && group.choiceFor(ui.pageState.roadId) == choice &&
+                             abs(state.camera.dist-frameBefore.dist)<1., "Full view keeps the selected alternative");
+                    }
                 }
                 click(UI::BookRouteChoice, 1);
                 test(ui.pageState.roadId < 0 && ui.alternativeArticle == article, "Return to all hypotheses");

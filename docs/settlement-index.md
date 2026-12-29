@@ -1,6 +1,6 @@
 # Settlement index
 
-The optional local index adds 4,438 settlement locations from the [Pleiades gazetteer](https://pleiades.stoa.org/). It is strongest in Europe, North Africa and western Asia, with additional locations in central and southern Asia. A point means that Pleiades associates this site with a period covering the selected year. It cannot establish continuous occupation, the name in a given year, the size of a town or its population. A gap leaves the question open.
+The optional local index supplies 4,438 source records from the [Pleiades gazetteer](https://pleiades.stoa.org/). It is strongest in Europe, North Africa and western Asia, with additional locations in central and southern Asia. A point means that Pleiades associates this site with a period covering the selected year. It cannot establish continuous occupation, the name in a given year, the size of a town or its population. A gap leaves the question open.
 
 The separate curated settlements keep their own evidence, names and phases. A Pleiades ID identifies one source place even where multiple places have the same title. Titles and alternate forms serve search and identification in the library. They can include modern survey localities. Keep stable identifiers internal. Only attested names belong on the globe. Show a symbol and use a generic site description on selection where an ancient name is not established.
 
@@ -62,3 +62,9 @@ The resulting 4,438 IDs have distinct coordinates and 5,542 additional lookup fo
 The local release has 26 pairs with overlapping periods and reported anchors less than 100 m apart. Related-article links expose both source records. A short distance is not an identity decision. The selected marker gets priority and its source coordinates remain unchanged. At broad scales, competing markers are thinned in screen space. Use the directory or zoom for a particular site. The **Undetermined** filter includes this set, which supplies no comparable area measurements. Source precision is the position precision, not a settlement radius.
 
 Survey serials remain in the source archive and internal lookup fields. Seven serial-only headings receive a generic site title, and survey suffixes are suppressed on ten others. Reference names are for the directory. The map shows a symbol and a generic description on focus unless a separate dated reading supports an ancient name. The curated set remains distinct. Report counts as records, not as a count of unique historical towns.
+
+## The curated Malatya exception
+
+The counts above describe the unmodified extract. During loading, the entry for Melitene moves to the curated set after source validation. Its key remains available. [Melid and the later town](oasis-settlements.md#the-malatya-plain) have distinct coordinates and phases. The remaining 4,437 imported entries have 4,524 map windows, 86 discontinuous sequences and 3,599 eligible points in 57 CE. The time limits in the source file remain available for auditing.
+
+**Locate** preserves the date. On a dated site the primary view button keeps the chosen year within a supported window. Outside those windows it offers a labelled example from the nearest phase. A tie goes to the earlier one. An individual phase can be selected below. These actions have no effect on the occupation dates or gaps.

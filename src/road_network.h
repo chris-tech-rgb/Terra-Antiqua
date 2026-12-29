@@ -72,6 +72,10 @@ struct HellenicGroup {
     int firstId = -1;
     vector<RouteAlternative> alternatives;
     Str comparisonNote;
+    // A reading may explain a particular gap or coast within the full itinerary.
+    // Its review extent carries no assertion about an ancient site.
+    Str detailLabel;
+    Box detailBounds{};
     // Source order is independent of location in the regional catalogue.
     int sourceItinerary = -1;
     Str sourceSection;

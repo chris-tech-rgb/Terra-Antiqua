@@ -1,6 +1,6 @@
 """Recheck the source of the eastern route layer, independent of the renderer.
 
-No files are modified. The base audit needs only Python 3.10+. Optional terrain
+The base audit is read-only and needs only Python 3.10+. Optional terrain
 and surface-water checks take local rasters documented in docs/eastern-roads.md.
 """
 
@@ -113,7 +113,87 @@ def read_routes(source):
     return rows
 
 
-def terrain_checks(routes, path):
+def surface_log(routes, path):
+    """Read one complete --verify-transport pass, without conflating eras."""
+    checked = {}
+    expected = {(k, n) for k, r in routes.items() for n in range(len(r.legs))}
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        if not line.startswith("Surface "):
+            continue
+        cols = line.split()
+        check(
+            len(cols) == 14 and cols[1].startswith("road-east-"),
+            "Malformed surface row",
+        )
+        key, leg = cols[1].removeprefix("road-east-"), int(cols[2])
+        pair = key, leg
+        check(
+            pair in expected and pair not in checked, f"Unexpected or repeated {pair}"
+        )
+        year, n, sea, lake, omitted, longest, runs = map(int, cols[3:10])
+        ends = tuple(map(float, cols[10:]))
+        wet = sea + lake
+        check(
+            min(sea, lake, omitted, runs, longest) >= 0
+            and 0 <= wet + omitted <= n
+            and runs <= wet
+            and longest <= wet <= longest * runs
+            and bool(wet) == bool(runs) == bool(longest) == any(ends),
+            f"Impossible sample totals on {pair}",
+        )
+        study = routes[key]
+        check(year == (study.start or -331), f"Unexpected year for {pair}")
+        points = study.legs[leg]
+        # Each control interval is first split at about 1 km in the atlas,
+        # then at 0.2 km for the verification run. Allow round-off at ties.
+        lo = hi = 1
+        for p, q in itertools.pairwise(points):
+            length = math.dist(p, q)
+            pieces = max(1, math.ceil(length * 112))
+            lo += pieces * max(1, math.ceil(length * 560 / pieces - 1e-8))
+            hi += pieces * max(1, math.ceil(length * 560 / pieces + 1e-8))
+        check(
+            lo <= n <= hi,
+            f"Stale or incomplete path for {pair}, got {n}, expected {lo}–{hi}",
+        )
+        if wet:
+            for k in range(2):
+                axis = [p[k] for p in points]
+                check(
+                    all(
+                        min(axis) - 0.0001 <= a <= max(axis) + 0.0001
+                        for a in ends[k::2]
+                    ),
+                    f"Contact off trace {pair}",
+                )
+        checked[pair] = {
+            "year": year,
+            "samples": n,
+            "sea": sea,
+            "lake": lake,
+            "other": omitted,
+            "longest": longest,
+            "runs": runs,
+            "ends": ends,
+        }
+    check(
+        checked.keys() == expected,
+        f"Missing samples on {len(expected - checked.keys())} lines",
+    )
+    contacts = {k for k, s in checked.items() if s["sea"] or s["lake"]}
+    print(
+        f"Surface at opening dates: {sum(s['samples'] for s in checked.values())} samples, "
+        f"{len(contacts)} of {len(expected)} lines touch water across {len({k[0] for k in contacts})} studies."
+    )
+    for k, i in sorted(contacts):
+        v = checked[k, i]
+        print(
+            f"{k}/{i} at {v['year']}: {v['sea']} marine, {v['lake']} inland, {v['runs']} separate intervals"
+        )
+    return checked
+
+
+def terrain_checks(routes, path, south=None, water=None, heights=None, occ=None):
     import numpy as np
     import rasterio
     import scipy.ndimage as ndi
@@ -122,7 +202,7 @@ def terrain_checks(routes, path):
     from shapely.affinity import scale
     from shapely.geometry import LineString
 
-    def relief_corridor(d, anchors, weight=48, blur=0.70):
+    def relief_corridor(d, anchors, weight=48, blur=0.70, barrier=None):
         xs, ys = zip(*anchors)
         y0, x0 = d.index(min(xs) - 0.135, max(ys) + 0.135)
         y1, x1 = d.index(max(xs) + 0.135, min(ys) - 0.135)
@@ -141,6 +221,9 @@ def terrain_checks(routes, path):
             B = A + dx + dy * wdt
             length = (dx * mx) ** 2 + (dy * my) ** 2
             slope2 = ((z.ravel()[A] - z.ravel()[B]) ** 2) / length
+            if barrier is not None:
+                allowed = ~(barrier.ravel()[A] | barrier.ravel()[B])
+                A, B, slope2 = A[allowed], B[allowed], slope2[allowed]
             I.append(A)
             J.append(B)
             V.append(length**0.5 * (1 + weight * slope2))
@@ -168,6 +251,8 @@ def terrain_checks(routes, path):
         coords[0], coords[-1] = anchors[0], anchors[-1]
         return LineString(coords)
 
+    if heights:
+        anatolian_checks(routes, relief_corridor, heights, occ)
     anchors = {
         "ir-stations-media": [
             (47.96, 34.50),
@@ -198,6 +283,344 @@ def terrain_checks(routes, path):
             print(
                 f"{key}: {len(pts)} points verified, removing interior controls shifts the model by up to ~{separation:.2f} km"
             )
+
+    if not south:
+        return
+    from rasterio.io import MemoryFile
+    from rasterio.merge import merge
+    from rasterio.warp import reproject
+
+    def via(terrain, a, b):
+        line = relief_corridor(terrain, [a, b])
+        pts = [(round(x, 3), round(y, 3)) for x, y in line.simplify(0.008).coords]
+        pts[0], pts[-1] = a, b
+        return pts
+
+    legs = routes["ir-kur"].legs
+    check(
+        len(legs) == 4 and all(legs[i][-1] != legs[i + 1][0] for i in (0, 2)),
+        "The northern pass and the southern crossing both have open gaps",
+    )
+    with rasterio.open(path) as d, rasterio.open(south) as twin, MemoryFile() as mem:
+        check(
+            twin.crs == d.crs
+            and twin.res == d.res
+            and twin.bounds.top == d.bounds.bottom,
+            "For the southern route use N30E045 together with N45E045",
+        )
+        array, transform = merge(
+            [d, twin], bounds=(49.7, 29.435, 53.4, 31.05), target_aligned_pixels=True
+        )
+        with mem.open(
+            driver="GTiff",
+            width=array.shape[2],
+            height=array.shape[1],
+            count=1,
+            transform=transform,
+            dtype=array.dtype,
+            crs=d.crs,
+        ) as f:
+            f.write(array)
+            a, m, b = (51.508, 30.17), (52.41036, 30.00322), (52.695, 29.96)
+            west = via(f, a, m) + via(f, m, b)[1:]
+            east = via(f, (52.795, 29.955), (52.88841, 29.935945))
+            check(
+                [tuple(west), tuple(east)] == legs[2:],
+                "Recheck the southern Kor hypothesis",
+            )
+            print("Southern approach via Malyan verified. No line spans the Kor gap.")
+        if not water:
+            return
+        ends = [(51.678, 29.599), (51.805, 29.436)]
+        xs, ys = zip(*ends)
+        y0, x0 = twin.index(min(xs) - 0.135, max(ys) + 0.135)
+        y1, x1 = twin.index(max(xs) + 0.135, min(ys) - 0.135)
+        box = ((y0, y1), (x0, x1))
+        peak = np.zeros((y1 - y0, x1 - x0), np.uint8)
+        with rasterio.open(water) as lake:
+            check(
+                lake.bounds.left == 50 and lake.bounds.top == 30,
+                "Use 50E_30N occurrence",
+            )
+            reproject(
+                rasterio.band(lake, 1),
+                peak,
+                dst_transform=twin.window_transform(box),
+                dst_crs=twin.crs,
+                resampling=rasterio.enums.Resampling.max,
+            )
+        near = relief_corridor(twin, ends, barrier=peak >= 5)
+        pts = tuple((round(x, 4), round(y, 4)) for x, y in near.simplify(0.004).coords)
+        check(
+            pts == routes["ir-fars-joreh"].legs[0][3:7],
+            "Recheck the Parishan lake approach",
+        )
+        for threshold in (10, 25, 50):
+            alt = relief_corridor(twin, ends, barrier=peak >= threshold)
+
+            def metric_lake(line):
+                return scale(
+                    line, 111.32 * math.cos(math.radians(29.52)), 110.574, origin=(0, 0)
+                )
+
+            shift = metric_lake(near).hausdorff_distance(metric_lake(alt))
+            print(
+                f"Parishan: JRC threshold 5 vs {threshold}%, maximum separation ~{shift:.2f} km"
+            )
+
+
+# Each small modern inset has its own georeference and is kept out of the
+# historical renderer. Column and row counts refer to the 0.00025 degree grid.
+# Trace the two sides of a submerged valley only up to the last dry anchors.
+# These are sensitivity tests on modern relief. They cannot date a highway.
+def anatolian_checks(routes, relief_corridor, heights, occurrence):
+    import numpy as np
+    import rasterio
+    import scipy.ndimage as ndi
+    from rasterio.warp import reproject
+    from shapely.affinity import scale
+    from shapely.geometry import LineString
+
+    def pair(d, lake, a, b, threshold):
+        xs, ys = zip(a, b)
+        y0, x0 = d.index(min(xs) - 0.135, max(ys) + 0.135)
+        y1, x1 = d.index(max(xs) + 0.135, min(ys) - 0.135)
+        check(
+            x0 >= 0 and y0 >= 0 and x1 <= d.width and y1 <= d.height,
+            "Anatolian relief tile",
+        )
+        mask = None
+        # Only the connected natural lake is relevant in the east.
+        # Do not force the path around the modern Karakaya reservoir.
+        hazar = min(xs) >= 39.16 and max(xs) <= 39.85 and min(ys) > 38.26
+        if hazar or a[0] < 38:
+            occ = np.zeros((y1 - y0, x1 - x0), np.uint8)
+            reproject(
+                rasterio.band(lake, 1),
+                occ,
+                dst_transform=d.window_transform(((y0, y1), (x0, x1))),
+                dst_crs=d.crs,
+                resampling=rasterio.enums.Resampling.max,
+            )
+            mask = occ >= threshold
+            if hazar:
+                cc, _ = ndi.label(mask)
+                v, u = d.index(39.40580, 38.48762)
+                comp = (
+                    cc[v - y0, u - x0]
+                    if 0 <= v - y0 < occ.shape[0] and 0 <= u - x0 < occ.shape[1]
+                    else 0
+                )
+                mask = (cc == comp) if comp else None
+        return relief_corridor(d, (a, b), barrier=mask)
+
+    def rebuild(controls, threshold):
+        points = []
+        west = int(controls[0][0] < 30)
+        with rasterio.open(heights[west]) as d, rasterio.open(occurrence[west]) as lake:
+            check(
+                d.crs.is_geographic and abs(d.res[0] - 1 / 240) < 1e-7,
+                "ETOPO 15s required",
+            )
+            for a, b in itertools.pairwise(controls):
+                route = pair(d, lake, a, b, threshold)
+                pts = [
+                    (round(x, 4), round(y, 4)) for x, y in route.simplify(0.005).coords
+                ]
+                pts[0], pts[-1] = a, b
+                points.extend(pts[1:] if points else pts)
+        return tuple(points)
+
+    tests = [
+        (
+            "Ergani",
+            [(39.767, 38.267), (39.229, 38.526)],
+            routes["ca-upper-tigris"].legs[0][6:],
+        ),
+        (
+            "Gezin",
+            [
+                (40.233, 37.912),
+                (39.79767, 38.22984),
+                (39.66408, 38.38669),
+                (39.55071, 38.5129),
+                (39.23827, 38.42525),
+                (39.03744, 38.45725),
+            ],
+            routes["ca-upper-tigris"].legs[1],
+        ),
+        ("Marmara", [(27.847, 39.122), (28.04, 38.488)], routes["lv-hermus"].legs[1]),
+        ("Burdur", [(30.38, 37.65), (30.172, 38.07)], routes["lv-ascania"].legs[0][3:]),
+    ]
+    for label, controls, drawn in tests:
+
+        def km(seq, lat=controls[0][1]):
+            return scale(
+                LineString(seq),
+                111.32 * math.cos(math.radians(lat)),
+                110.574,
+                origin=(0, 0),
+            )
+
+        checked = rebuild(controls, 5)
+        check(checked == drawn, f"Recheck the {label} sketch")
+        for th in (10, 25, 50):
+            shift = km(checked).hausdorff_distance(km(rebuild(controls, th)))
+            print(
+                f"{label}: JRC threshold 5 vs {th}%, drawn line separation ~{shift:.2f} km"
+            )
+    west, east = routes["ca-tomisa"].legs
+    check(
+        west == rebuild([(38.3645942, 38.422023), (38.46659, 38.44395)], 5)
+        and east == rebuild([(39.03744, 38.45725), (38.79358, 38.43332)], 5)[:-1],
+        "Two independent approaches to the unlocated Euphrates crossing",
+    )
+    check(
+        east[0] == routes["ca-upper-tigris"].legs[1][-1]
+        and west[0] == routes["ca-melitene"].legs[0][-1]
+        and west[-1][0] < east[-1][0] - 0.35,
+        "Open gap and junctions at the ends of the study",
+    )
+    print(
+        "Both approaches stop short of a crossing. Küllük joins only the Gezin interpretation."
+    )
+
+
+def road_archive(routes, path):
+    """Reconstruct three study lines from their original vertices, leaving uncertain dates open."""
+    import csv
+
+    from shapely.geometry import LineString
+
+    groups = [
+        (
+            "ca-melitene",
+            [
+                6318,
+                6319,
+                6320,
+                6322,
+                6321,
+                6329,
+                6330,
+                6331,
+                6364,
+                6365,
+                6332,
+                6333,
+                6400,
+            ],
+        ),
+        ("ca-euphrates-bank", [6349, 6350, 6351]),
+        ("ca-dascusa", [6248, 6399, 6362]),
+    ]
+    ids = {n for _, ff in groups for n in ff}
+    old = csv.field_size_limit(64 * 1024**2)
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            rows = {
+                int(r["fid"]): r
+                for r in csv.DictReader(f, delimiter="\t")
+                if int(r["fid"]) in ids
+            }
+    finally:
+        csv.field_size_limit(old)
+    check(rows.keys() == ids, "Missing Itiner-e sections")
+    dated = {
+        n: (int(r["start"]), int(r["end"]))
+        for n, r in rows.items()
+        if int(r["start"]) or int(r["end"])
+    }
+    check(dated == {6329: (79, 0), 6330: (79, 0)}, "Review the road chronology")
+    for name, ff in groups:
+        coords = []
+        for n in ff:
+            p = [tuple(map(float, s.split(","))) for s in rows[n]["points"].split()]
+            q = list(LineString(p).simplify(0.0008).coords)
+            check(not coords or coords[-1] == q[0], "Original Itiner-e junction")
+            coords.extend(q[1:] if coords else q)
+        check(tuple(coords) == routes[name].legs[0], f"Archive mismatch {name}")
+    one = routes["ca-melitene"].legs[0]
+    two = routes["ca-euphrates-bank"].legs[0]
+    check(
+        two[0] in one and two[-1] in one and one[-1] == routes["ca-dascusa"].legs[0][0],
+        "Junctions below Perre and near the later city",
+    )
+    print(
+        f"{len(ids)} archive sections checked. Two have only a start date. The others are undated."
+    )
+
+
+CROPS = [
+    ("Habbaniyah", (43.185, 33.180, 43.710, 33.495), 5, 4, 0),
+    ("Hawr al Malih", (44.265, 32.772, 44.405, 32.856), 2, 1, 0),
+    ("Parishan", (51.635, 29.410, 51.935, 29.596), 3, 2, 1),
+    ("Hazar", (39.140, 38.300, 39.640, 38.580), 5, 4, 2),
+    ("Marmara", (27.790, 38.490, 28.150, 38.700), 4, 3, 3),
+    ("Burdur", (30.060, 37.626, 30.440, 37.860), 4, 3, 2),
+]
+INSETS = SOURCE.parent / "road_water.inc"
+
+
+def lake_capture(spec, occurrence):
+    """Bin observed area means, without resampling the road or dating a shore."""
+    import numpy as np
+    import rasterio
+    from rasterio.windows import from_bounds
+
+    name, bounds, dx, dy, _ = spec
+    with rasterio.open(occurrence) as src:
+        check(
+            src.crs.to_epsg() == 4326 and src.res == (0.00025,) * 2,
+            "JRC 1.4 geographic grid expected",
+        )
+        region = from_bounds(*bounds, src.transform).round_lengths().round_offsets()
+        check(
+            np.allclose(src.window_bounds(region), bounds, rtol=0, atol=1e-8),
+            "JRC tile alignment",
+        )
+        cells = src.read(1, window=region)
+    grid_w, grid_h = (
+        round((bounds[2] - bounds[0]) * 4000),
+        round((bounds[3] - bounds[1]) * 4000),
+    )
+    check(
+        cells.shape == (grid_h, grid_w)
+        and grid_h % dy == grid_w % dx == 0
+        and cells.max() <= 100,
+        f"Missing or invalid input for {name}",
+    )
+    cols, rows = grid_w // dx, grid_h // dy
+    values = cells.reshape(rows, dy, cols, dx).mean(axis=(1, 3))
+    bands = np.digitize(values, [0.0, 25.0, 50.0, 75.0])
+    bands[values == 0] = 0
+    encoded = [f"// {name} - {dx} by {dy} source cells per display sample."]
+    for line in bands:
+        packed = ""
+        for value, same in itertools.groupby(line):
+            length = len(list(same))
+            while length:
+                take = min(length, 255)
+                packed += f"{value}{take:02X}"
+                length -= take
+        encoded.append(f'    "{packed}",')
+    fields = ", ".join(str(num) for num in (cols, rows, *bounds))
+    return fields, encoded
+
+
+def lake_excerpts(tiles):
+    lines = [
+        "// Source: EC JRC/Google. Global Surface Water 1.4, 1984-2021.",
+        "// Derived from occurrence tiles. Pekel et al. (2016), doi:10.1038/nature20584.",
+        "// Rebuild with tools/audit_eastern_routes.py --lake-insets. Runs: palette, length in hex.",
+    ]
+    meta = []
+    for i, spec in enumerate(CROPS):
+        fields, encoded = lake_capture(spec, tiles[spec[-1]])
+        lines.extend([f"static constexpr const char* raster{i}[] = {{", *encoded, "};"])
+        meta.append("    {" + fields + f", raster{i}" + "},")
+    lines.extend(["static constexpr ObservedWater rasters[] = {", *meta, "};"])
+    return "\n".join(lines) + "\n"
 
 
 def water_checks(routes, atlas, occurrence, worldcover):
@@ -230,7 +653,7 @@ def water_checks(routes, atlas, occurrence, worldcover):
     mask = grid[y, x] == 2
     n_cells = len(np.unique(np.column_stack((x[mask], y[mask])), axis=0))
     print(
-        f"Hit toward Seleucia: {n_cells} inland-water atlas cells, {mask.sum()} sampled positions."
+        f"Hit toward Seleucia: {n_cells} inland-water cells before reservoir screening, {mask.sum()} sampled positions."
     )
     if not mask.any():
         return
@@ -240,6 +663,11 @@ def water_checks(routes, atlas, occurrence, worldcover):
         f"JRC occurrence above zero {((jrc > 0) & (jrc <= 100)).sum()}, 50–100% {((jrc >= 50) & (jrc <= 100)).sum()}, no data {(jrc == 255).sum()}"
     )
     print(f"WorldCover open water {(esa == 80).sum()} of {len(esa)}")
+    path = atlas.parent / "waterways" / "waterways.u8"
+    if path.exists():
+        screened = np.memmap(path, np.uint8, "r", shape=grid.shape)
+        classes = Counter(map(int, screened[y[mask], x[mask]]))
+        print(f"Reservoir-screened classes for the same samples: {dict(classes)}")
 
 
 def main():
@@ -253,10 +681,64 @@ def main():
         metavar=("EARTH", "JRC", "ESA"),
         help="Atlas earth.u8, JRC 40E 40N occurrence and WorldCover N33E042",
     )
+    p.add_argument(
+        "--surface-log", type=Path, help="Desktop --verify-transport checks.txt"
+    )
+    p.add_argument(
+        "--southern-tile",
+        type=Path,
+        help="ETOPO 2022 15s N30E045, adds the southern approaches to --terrain",
+    )
+    for mode, verb in [("--lake-insets", "Regenerate"), ("--check-insets", "Check")]:
+        p.add_argument(
+            mode,
+            nargs=4,
+            type=Path,
+            metavar=("40E_40N", "50E_30N", "30E_40N", "20E_40N"),
+            help=f"{verb} src/road_water.inc using four JRC occurrence 1.4 tiles",
+        )
+    p.add_argument(
+        "--anatolia",
+        nargs=2,
+        type=Path,
+        metavar=("N45E030", "N45E015"),
+        help="Add Anatolian ETOPO 15s relief and JRC sensitivity tests",
+    )
+    p.add_argument(
+        "--archive",
+        type=Path,
+        help="Check the approaches to Melitene against road-network.tsv",
+    )
     args = p.parse_args()
+    if args.lake_insets:
+        INSETS.write_text(
+            lake_excerpts(args.lake_insets), encoding="ascii", newline="\n"
+        )
+    if args.check_insets:
+        check(
+            lake_excerpts(args.check_insets) == INSETS.read_text(encoding="ascii"),
+            "Display excerpts disagree with JRC",
+        )
+        print(f"{len(CROPS)} modern insets verified")
     rows = read_routes(args.source)
+    if args.archive:
+        road_archive(rows, args.archive)
+    water = args.check_insets or args.lake_insets
+    if args.anatolia and not (args.terrain and water):
+        p.error("--anatolia requires --terrain and --check-insets or --lake-insets")
     if args.terrain:
-        terrain_checks(rows, args.terrain)
+        terrain_checks(
+            rows,
+            args.terrain,
+            args.southern_tile,
+            water[1] if water else None,
+            args.anatolia,
+            water[2:] if water else None,
+        )
+    elif args.southern_tile:
+        p.error("--southern-tile requires --terrain")
+    if args.surface_log:
+        surface_log(rows, args.surface_log)
     if args.water:
         water_checks(rows, *args.water)
 

@@ -39,7 +39,8 @@ struct Renderer {
     ComPtr<IWICImagingFactory> imaging;
     ComPtr<ID2D1Factory> d2;
     ComPtr<ID2D1RenderTarget> canvas;
-    ComPtr<ID2D1Bitmap> brandMark;
+    ComPtr<ID2D1Bitmap> brandMark, lakeOccurrence;
+    int lakeRaster = -1;
     ComPtr<ID2D1SolidColorBrush> brush;
     ComPtr<IDWriteFactory> write;
     map<pair<int, int>, ComPtr<IDWriteTextFormat>> fonts;
@@ -167,6 +168,8 @@ struct Renderer {
         ctx->OMSetRenderTargets(0, nullptr, nullptr);
         brush.Reset();
         brandMark.Reset();
+        lakeOccurrence.Reset();
+        lakeRaster = -1;
         canvas.Reset();
         back.Reset();
         target.Reset();

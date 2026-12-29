@@ -1,6 +1,6 @@
 # Caucasus and Armenian highland connections
 
-This selection comprises 32 groups and 45 separately drawn strokes. The 529 points describe geographical approaches. Only the junctions separately named in the data are intended as navigation aids. Even a named junction can denote a basin, a pass or a proposed site. Close agreement between two strokes indicates a shared interpretation of the terrain. It cannot establish use of the same road surface by different travellers.
+This selection comprises 34 groups and 47 separately drawn strokes. The 1,285 points describe geographical approaches. Only the junctions separately named in the data are intended as navigation aids. Even a named junction can denote a basin, a pass or a proposed site. Close agreement between two strokes indicates a shared interpretation of the terrain. It cannot establish use of the same road surface by different travellers.
 
 ## What the evidence supports
 
@@ -17,3 +17,30 @@ This selection comprises 32 groups and 45 separately drawn strokes. The 529 poin
 ## Terrain and place checks
 
 The [Pleiades gazetteer](https://pleiades.stoa.org/), GIS data by the Pleiades contributors under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), supplied comparison positions. Selected points have been rounded or reconciled with existing map junctions. Bends are editorial. A local terrain check tested small shifts of selected unnamed bends in particularly steep terrain while preserving shared anchors. Every final stroke was sampled at about 200 m or closer against the desktop elevation and land-water grids. No water cell was hit in that check. The modern reservoir over Samosata and uncertain ancient crossings are reasons for breaks. This screen cannot resolve local cliffs or a path through a gorge. Coarse elevation steps remain near Eriza, Zigana and Marand. These lines cannot determine gradients, travel times or seasonal passability.
+
+## Two approaches to Melitene
+
+Two place records represent different concentrations of occupation. The [settlement comparison](oasis-settlements.md#the-malatya-plain) explains the change of anchor. The recorded road from [Edessa in Mesopotamia](https://www.iranicaonline.org/articles/edessa/) approaches [Samosata](https://pleiades.stoa.org/places/658587) from the southeast. We stop the guide short of the crossing. On the other bank the study reuses the [Itiner-e archive](https://doi.org/10.5281/zenodo.17122148) compiled here by Adam Pažout, CC BY 4.0. Source names, dating and accuracy are retained in the full archive. These are three ways of reading existing geometry. They add no survey mileage.
+
+| Sequence in the study | Source identifiers in order | Limits |
+| --- | --- | --- |
+| Via Perre | 6318, 6319, 6320, 6322, 6321, 6329, 6330, 6331, 6364, 6365, 6332, 6333, 6400 | 6329 and 6330 have a start of 79 CE only. The study uses 79–138 as a comparison within the [military context](https://www.cambridge.org/core/journals/journal-of-roman-studies/article/abs/some-inscriptions-from-the-cappadocian-limes/7C5A6D7FEABCAAA55E1391B2598F0B23). The remaining eleven sections lack both endpoints. |
+| River branch | 6349, 6350, 6351 | The two junctions coincide with the Perre chain. The long middle section is conjectural. All three sections are undated. |
+| Northern exit towards Dascusa | 6248, 6399, 6362 | Only the approach to the right bank uses this chain. The study's separate northern fragment remains approximate. |
+
+For comparison the model simplifies each archived section independently at 0.0008° and keeps every junction. It retains the bends of the valley, including land inundated by modern reservoirs. The [published survey](https://api.pageplace.de/preview/DT0400.9781904597766_A24185414/preview-9781904597766_A24185414.pdf#page=49) discusses more than one passage. Footprints near either end do not settle the alignment between.
+
+### From the Euphrates to Amida
+
+The [Barrington Atlas directory](https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=4) abstracts the route. Compare the entry for [Corvilu](https://www1.ku.de/ggf/ag/tabula_peutingeriana/trefferanzeige_en.php?id=1663) with the fuller [proposals for the Peutinger stations](https://zoraweb.com/files/zw/content/Roads_of_Armenia.pdf#page=91). To follow the table from Amida towards Melitene, read the order in reverse. The two controls in the atlas select alternative identifications. The local Colchis is a station. It is distinct from the Black Sea region.
+
+| Station | First interpretation | Alternative in Hakobyan 2024 |
+| --- | --- | --- |
+| Coissa | Şerbetin | Maden |
+| Arsinia | Near Ergani | Gezin |
+| Corvilu | Southeast end of Lake Hazar | Kürkköy, west of the lake |
+| Colchis | Yukarı Huh | Küllük |
+
+Only the latter scenario shares the Küllük anchor with the fragment approaching [Habıbuşağı](https://pleiades.stoa.org/places/887556001). A fortress at a submerged site does not identify the later station Masara. Nor does it settle the [crossing near Tomisa](https://api.pageplace.de/preview/DT0400.9781904597766_A24185414/preview-9781904597766_A24185414.pdf#page=46). The two approaches stop on opposite sides, without a line through a conjectural ford.
+
+GeoNames, CC BY 4.0, supplies modern reference positions for [Kömürtaş](https://www.geonames.org/306657/), [Maden](https://www.geonames.org/305041/), [Gezin](https://www.geonames.org/314511/), [Kürkköy](https://www.geonames.org/305571/) and [Küllük](https://www.geonames.org/7470151/). The compressed model uses a point near [Ergani](https://www.geonames.org/315468/) and one near the [gazetteer entry for Colchis](https://pleiades.stoa.org/places/874432). Neither is a pin for a securely excavated station. See [Hazar basin sediments](https://www.sciencedirect.com/science/article/pii/S1040618212033915) for lake-level history.

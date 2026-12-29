@@ -32,6 +32,7 @@ enum {
     BookGroup = 50200,
     BookWaterwork = 50300,
     BookRouteChoice = 50350,
+    BookRouteDetail = 50380,
     BookExternal = 51000,
     BookEntry = 100000
 };
@@ -553,7 +554,11 @@ void bookAction(int id) {
         return;
     }
     const bool compareDesert = id >= BookDesert99 && id <= BookDesert101;
-    if ((id == BookTravel || id == BookTravelLater || compareDesert) && pageState.id >= 0) {
+    const bool detail = id == BookRouteDetail;
+    if (detail && (!directory.hellenicGroups.contains(pageState.id) ||
+                   directory.hellenicGroups.at(pageState.id).detailLabel.empty()))
+        return;
+    if ((id == BookTravel || id == BookTravelLater || detail || compareDesert) && pageState.id >= 0) {
         int n = pageState.id;
         if (compareDesert && !hasDesertComparison(n))
             return;
@@ -566,11 +571,13 @@ void bookAction(int id) {
             (study.eastern ? showEastern : showHellenistic) = true;
             if (state.material != State::Roads) roadDisplay = true;
             state.mapValues[State::Roads][0] = 0;
-            if (!study.first || id == BookTravelLater)
+            if (!study.first || id == BookTravelLater || detail)
                 networkReference = true;
             else
                 state.changeYear(study.first);
-            state.camera = fitJourney(study.bounds, study.eastern && !study.kind.empty() ? NearDistance : 22000.);
+            if (detail && waterInset(directory.all[n].key) >= 0) revealLakeFigure();
+            state.camera = fitJourney(detail ? study.detailBounds : study.bounds,
+                                      study.eastern && !study.kind.empty() ? NearDistance : 22000.);
         } else if (directory.roadStudies.contains(n)) {
             showItiner = true;
             const auto& study = directory.roadStudies.at(n);
@@ -608,9 +615,9 @@ void bookAction(int id) {
             siteSettingSaved = saveSettlements();
             return;
         }
-        const auto* p =
-            plan ? site.at(79)
-                 : (id - BookPhase < int(site.phases.size()) ? &site.phases[id - BookPhase] : nullptr);
+        const int phase = id - BookPhase - 1;
+        const auto* p = plan ? site.at(79) : id == BookPhase ? &site.preferred(state.year) :
+                (phase >= 0 && phase < int(site.phases.size()) ? &site.phases[phase] : nullptr);
         if (!p)
             return;
         revealGroup(HumanGroup);
@@ -620,7 +627,7 @@ void bookAction(int id) {
             settlementPlans = true;
         siteSettingSaved = saveSettlements();
         state.playing = false;
-        state.changeYear(p->sample);
+        if (id != BookPhase || !site.at(state.year)) state.changeYear(p->sample);
         locatedSite = pageState.id;
         state.camera = {e.x, e.y, plan ? NearDistance : 48000., 0, 0};
         state.camera.bound();
@@ -665,6 +672,7 @@ void bookAction(int id) {
     }
     if (id == BookLocate && pageState.id >= 0) {
         auto& e = directory.all[pageState.id];
+        if (waterInset(e.key) >= 0) revealLakeFigure();
         if (e.subject == Gazetteer::ReferenceType::Rivers && directory.riverContext.contains(pageState.id)) {
             for (const auto& river : directory.guideRivers)
                 if (river.article == pageState.id) {
@@ -957,7 +965,7 @@ void bookDrawer() {
                 line3 = records.at(byId.at(e.source)).region;
             if (e.category == Gazetteer::Settlement) {
                 const auto& record = directory.settlements.at(e.sourceRow);
-                const auto& period = record.phases.front();
+                const auto& period = record.preferred(state.year);
                 line3 =
                     tr(L"Display window") + L"  ·  " + labelYear(period.start) + L" – " + labelYear(period.end);
                 if (record.phases.size() > 1)

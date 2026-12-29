@@ -1,4 +1,4 @@
-// Independent settlement phases, with the spring and palace districts distinguished. See docs/oasis-settlements.md.
+// Separate site histories for oasis settlements and the Malatya plain. See docs/oasis-settlements.md.
 site(L"pleiades-814739", L"E01", L"Tayma", L"", L"Taymāʾ|Tayma|Tēma", 38.55, 27.6219,
     L"Tayma occupies a basin in northwestern Arabia. A salt flat lies north of the gardens and the old settlement core at Qrayyah. A tunnel linked one well to the temple. Whether the neighbouring houses drew from it remains unclear. There is no dated sequence of houses advancing onto the drying lake bed. Fifth- and fourth-century BCE graves inside the older wall do not establish the extent of occupation in that interval.", {
     {-1000, -721, 3, -861, L"Early and middle Iron Age", L"", L"Builders repaired the outer wall. Irrigation channels survive inside the enclosure, but the proposed well feeding them remains unexcavated.", L"", 0, false},
@@ -27,4 +27,25 @@ site(L"pleiades-687917", L"E02", L"Jericho", L"", L"Tell es-Sultan|Tell es Sulta
     {L"Bordeaux pilgrim, Itinerary §§596–597", L"https://topostext.org/work/231#596"},
     {L"Jerome, Letter 108.12, journey of Paula", L"https://intertextual.bible/read/jerome-epitaph-for-paula#v1-18"},
     {L"Pleiades, Jericho, names and Tell es-Sultan", L"https://pleiades.stoa.org/places/687917"},
+});
+site(L"pleiades-629040", L"E03", L"Melitene", L"", L"Melitena|Eski Malatya|Old Malatya|Battalgazi|Malatya|Eskimalatya|Malaṭiya|Malatiya|Malatiyah|Malatiyya|Malatiyyah|Malaṭīya|Malaṭīyah|Malāṭıyye|Malatiyye|ملطیه|Malaṭya|Melitēna|Melitēnē|mlz|Rhōmanopolis|Romanopolis|Rōmanopolis|XII Fulminata garrison|Pleiades", 38.3645942, 38.422023,
+    L"Roman Melitene developed around a legionary base on the plain west of the [[river-62:Euphrates]]. Its road junction lies about 4.5 km north of the older mound at [[settlement-pleiades-25078867:Arslantepe]]. The map locates the town near the junction. The precise limits of the camp remain uncertain.", {
+    {71, 100, 3, 85, L"Legionary base", L"Melitene", L"Sinclair places the camp around 71 or 72 CE. The first map year is approximate. Civilians settled near the fort.", L"", 0, false},
+    {101, 500, 2, 300, L"Town on the plain", L"Melitene", L"The civilian town expanded on the plain. The second century is a broad phase boundary. The atlas ends before the later enclosure described by Procopius.", L"", 0, false},
+}, {
+    {L"T. A. Sinclair · Eastern Turkey III, pp. 3, 15. Old Malatya and Arslantepe", L"https://api.pageplace.de/preview/DT0400.9781904597766_A24185414/preview-9781904597766_A24185414.pdf#page=10"},
+    {L"Pleiades · Melitene. The index point coincides with the mound (CC BY 3.0)", L"https://pleiades.stoa.org/places/629040"},
+    {L"Barrington Atlas · Map 64, Eski Malatya, crossings and roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL064_.pdf#page=5"},
+    {L"Notitia Dignitatum · eastern command in Armenia, legion at Melitena", L"https://www.r-site.org/f_lat/notitia_dignitatum.pdf#page=54"},
+    {L"Procopius · Buildings, book III, Melitene", L"https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Procopius/Buildings/3%2A.html"},
+    {L"Itiner-e · A. Pažout, selected station and approach geometry (CC BY 4.0)", L"https://doi.org/10.5281/zenodo.17122148"},
+});
+site(L"pleiades-25078867", L"E04", L"Arslantepe (Melid)", L"", L"Melid|Milid|Arslan Tepe|Arslantepe|Arslantepe Mound|Malitiya|Meliddu|Meliteya|Malitija|Milidiya|Malidiya|Melidu|Milidu|Pleiades", 38.3612, 38.38206,
+    L"Arslantepe is a settlement mound on the plain west of the [[river-62:Euphrates]]. The Iron Age centre at this site predates the Roman base at [[settlement-pleiades-629040:Melitene]], farther north. Later occupation and burials at the mound belong to a separate sequence.", {
+    {-1000, -712, 2, -856, L"Iron Age centre", L"Melid", L"The occupation predates the atlas. The map uses Melid, one of several recorded names, until the destruction recorded in 712 BCE. Brief later occupation does not fix a final abandonment date.", L"", 0, false},
+}, {
+    {L"Pleiades · Arslantepe (CC BY 3.0)", L"https://pleiades.stoa.org/places/25078867"},
+    {L"Arslantepe nomination file · phases and name, pp. 41 and 55", L"https://whc.unesco.org/document/172312#page=56"},
+    {L"Sapienza University · excavation at Arslantepe", L"https://dipantichita.web.uniroma1.it/index.php/en/arslantepe-italian-archaeological-mission-eastern-anatolia-maiao"},
+    {L"T. A. Sinclair · Eastern Turkey III, pp. 3, 15. Old Malatya and Arslantepe", L"https://api.pageplace.de/preview/DT0400.9781904597766_A24185414/preview-9781904597766_A24185414.pdf#page=10"},
 });

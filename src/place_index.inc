@@ -70,6 +70,9 @@ if (fs::exists(dataRoot / L"settlement-index.tsv")) {
     }
     size_t start = settlements.size();
     for (auto& c : batch) {
+        // The source combines the earlier mound and a later town to its north.
+        // The two curated entries below keep the Melitene key and the two locations.
+        if (c.id == L"629040") continue;
         // Survey labels are search aids. Do not print serials as place names.
         Str query = c.title + L"|" + c.aliases + L"|Pleiades";
         auto tail = c.title.find_last_of(L' ');

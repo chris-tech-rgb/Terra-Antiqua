@@ -163,7 +163,7 @@ void verifySettlements(fs::path root) {
         ui.bookArticle(byz);
         shot();
         click(UI::BookPhase, 1);
-        test(state.year == 100 && settlementDisplay && active(byz), "View phase enables overlay");
+        test(state.year == 79 && settlementDisplay && active(byz), "In-period view enables the overlay without changing year");
         auto& site = directory.settlements.at(directory.all[byz].sourceRow);
         state.changeYear(329);
         shot(L"old-name");
@@ -267,7 +267,7 @@ void verifySettlements(fs::path root) {
         }
         log << "Source places " << imported << " windows " << windows << " discontinuous " << gaps
             << " neighbouring " << adjacent << " active at 57 " << yearCount << endl;
-        test(imported == 4438 && windows == 4526 && gaps == 87 && yearCount == 3600 && adjacent > 0,
+        test(imported == 4437 && windows == 4524 && gaps == 86 && yearCount == 3599 && adjacent > 0,
              "Settlement inventory and dates");
         state.camera = {18., 40., 2500000, 0, 0};
         shot(L"places-off");
@@ -276,6 +276,33 @@ void verifySettlements(fs::path root) {
         shot(L"places");
         test(ui.shownSites.size() > 20, "Source distribution at regional scale");
         auto ref = [&](Str id) { return directory.find(L"settlement-pleiades-" + id); };
+        const int town = ref(L"629040"), mound = ref(L"25078867");
+        test(town >= 0 && mound >= 0 && town != mound, "Melitene and the mound are separate records");
+        const auto& m = directory.settlements.at(directory.all.at(town).sourceRow);
+        const auto& a = directory.settlements.at(directory.all.at(mound).sourceRow);
+        test(!m.imported && !a.imported && !m.at(70) && m.at(71) && m.at(150) && m.at(500) &&
+             a.at(-712) && !a.at(-711) && !a.at(150) && directory.all[town].y-directory.all[mound].y > .039,
+             "Town to the north preserves the old key without projecting a Roman fort into the Iron Age");
+        for (auto [key,date] : {pair{town,150},pair{mound,-712}}) {
+            state.changeYear(date);
+            ui.bookArticle(key);
+            shot();
+            click(UI::BookLocate,1);
+            shot(key == town ? L"melitene" : L"arslantepe");
+            test(state.year == date && ui.pageState.id == key, "Settlement locator keeps era and detail");
+        }
+        ui.bookArticle(town);
+        state.changeYear(150);
+        settlementDisplay = false;
+        shot();
+        click(UI::BookPhase,1);
+        test(state.year == 150 && active(town), "Main action keeps the current year in the later town");
+        shot(L"melitene-city");
+        click(UI::BookPhase+1,1);
+        test(state.year == m.phases[0].sample && active(town), "First phase remains accessible");
+        click(UI::BookPhase+2,1);
+        test(state.year == m.phases[1].sample && active(town), "Later phase accessible");
+        state.changeYear(57);
         int ora = ref(L"59954");
         ui.pageState = {};
         ui.pageState.id = -2;
@@ -295,6 +322,14 @@ void verifySettlements(fs::path root) {
         click(UI::BookLocate, 1);
         shot(L"site-gap");
         test(!active(ora) && ui.locatorDrawn && state.year == 100, "Gap remains unfilled");
+        const auto& past = directory.settlements.at(directory.all.at(ora).sourceRow);
+        test(&past.preferred(100) == &past.phases.front() && &past.preferred(280) == &past.phases.back(),
+             "Gap picks the nearer documented window without extending either one");
+        state.changeYear(280);
+        ui.pageState.scroll = 0;
+        shot();
+        click(UI::BookPhase,1);
+        test(active(ora) && state.year == past.phases.back().sample,"Off-period view selects displayed sample");
         for (auto y : {-330, -30, 300, 500}) {
             state.changeYear(y);
             shot();

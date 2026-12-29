@@ -212,6 +212,124 @@ void nameReferences(const Gazetteer::Entry& e) {
 }
 #include "article_opening.h"
 
+// A separate, modern, north-up comparison. Do not paint a managed lake into
+// the ancient surface, or silently change the globe's water/road hit masks.
+float lakeOffset = 0, lakeHeight = 0;
+void revealLakeFigure() {
+    if (lakeOffset < pageState.scroll || lakeOffset + lakeHeight > pageState.scroll + bookView)
+        pageState.scroll = clamp(lakeOffset - 6.f, 0.f, bookMax);
+}
+static int waterInset(const Str& key) {
+    if (key == L"road-east-mes-narmalcha" || key == L"feature-habbaniyah") return 0;
+    if (key == L"road-east-mes-sippar" || key == L"road-east-mes-arbela-babylon" || key == L"hydro-175140") return 1;
+    if (key == L"road-east-ir-fars-joreh" || key == L"hydro-15360") return 2;
+    if (key == L"road-east-ca-upper-tigris" || key == L"hydro-14682") return 3;
+    if (key == L"road-east-lv-hermus" || key == L"hydro-14677") return 4;
+    if (key == L"road-east-lv-ascania" || key == L"hydro-1342") return 5;
+    return -1;
+}
+void lakeFigure(int index, bool showSketch) {
+    struct ObservedWater {
+        int cols, rows;
+        double west, south, east, north;
+        const char* const* encoded;
+    };
+    #include "road_water.inc"
+    const auto& [cols,rows,west,south,east,north,encoded] = rasters[index];
+    constexpr unsigned ramp[] = {0x525941,0x326e70,0x2088a1,0x38b2cc,0x83e2ee};
+    const float w = panelW - 40, x = bookX() + 20;
+    lakeOffset = articleTop + pageState.scroll - clipTop;
+    articleParagraph(tr(L"Surface water occurrence · 1984–2021"), mint, 13, 600);
+    const float y = articleTop;
+    const double kmWide = (east - west) * 111.32 * cos((north + south)*.5*Rad);
+    const float width = min(w, 326.f), height = width * float((north-south)*110.91/kmWide);
+    const float left = x + (w - width)*.5f;
+    articleTop += height + 53;
+    lakeHeight = articleTop + pageState.scroll - clipTop - lakeOffset;
+    if (inspectParagraph || y > clipBottom || articleTop < clipTop) return;
+    if (!gfx.lakeOccurrence || gfx.lakeRaster != index) {
+        gfx.lakeOccurrence.Reset();
+        vector<unsigned> pixels;
+        pixels.reserve(cols*rows);
+        auto digit = [](char c){return c <= '9' ? c-'0' : c-'A'+10;};
+        for (int j = 0; j < rows; ++j) {
+            const char* s = encoded[j];
+            const auto end = pixels.size()+cols;
+            while (*s) {
+                const int band = *s-'0', count = digit(s[1])*16+digit(s[2]);
+                ensure(band >= 0 && band < 5 && count > 0 && pixels.size()+count <= end, "Lake inset run");
+                pixels.insert(pixels.end(),count,0xff000000u | ramp[band]);
+                s += 3;
+            }
+            ensure(pixels.size() == end, "Lake inset row width");
+        }
+        auto props = D2D1::BitmapProperties(
+            D2D1::PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM, D2D1_ALPHA_MODE_PREMULTIPLIED));
+        check(gfx.canvas->CreateBitmap(D2D1::SizeU(cols, rows), pixels.data(), cols*4, props, &gfx.lakeOccurrence));
+        gfx.lakeRaster = index;
+    }
+    box(x,y,w,height,0,base,1);
+    auto rect = D2D1::RectF(left, y, left + width, y + height);
+    gfx.canvas->DrawBitmap(gfx.lakeOccurrence.Get(),rect);
+    if (showSketch) {
+        // Project the same study again at inset scale. A gap in the atlas
+        // remains a gap here. All strokes are clipped to the satellite tile.
+        const auto& h = directory.hellenicGroups.at(pageState.id);
+        gfx.canvas->PushAxisAlignedClip(rect,D2D1_ANTIALIAS_MODE_ALIASED);
+        for (int k = 0; k < h.count; ++k) {
+            const bool emphasis = h.alternatives.empty() || h.highlights(pageState.roadId,h.firstId+k);
+            float px = 0, py = 0;
+            double phase = 0;
+            bool first = true;
+            for (auto [lon,lat] : directory.hellenicNetwork.at(h.firstId + k).points) {
+                float ax = left + width * float((lon - west)/(east - west));
+                float ay = y + height * float((north - lat)/(north - south));
+                if (!first) {
+                    const float length = hypotf(ax-px,ay-py);
+                    for (double d = 0; d < length; ) {
+                        const bool draw = phase < 6;
+                        const double step = min(length - d, (draw ? 6. : 10.) - phase);
+                        if (step <= 0 || d+step <= d) break;
+                        if (draw) {
+                            float u = float(d/length), v = float((d+step)/length);
+                            float sx = lerp(px,ax,u), sy = lerp(py,ay,u);
+                            float ex = lerp(px,ax,v), ey = lerp(py,ay,v);
+                            if (emphasis) line(sx,sy,ex,ey,base,3.4f);
+                            line(sx,sy,ex,ey,emphasis ? 0xffcc71 : 0xd5cec3,emphasis ? 1.8f : 1.f);
+                        }
+                        phase += step;
+                        if (phase >= 10) phase = 0;
+                        d += step;
+                    }
+                }
+                px = ax; py = ay; first = false;
+            }
+        }
+        gfx.canvas->PopAxisAlignedClip();
+    }
+    const int km = kmWide < 18 ? 2 : kmWide < 35 ? 5 : 10;
+    const float u = left + 10, v = y + height - 11, d = width * float(km/kmWide);
+    box(u-6,v-13,d+59,21,4,base,.89f);
+    line(u,v,u+d,v,white,1.4f);
+    for (float z : {u,u+d}) line(z,v-5,z,v+1,white,1.3f);
+    text(to_wstring(km) + L" km",u+d+5,v-13,46,21,11,white);
+    text(L"N",left+width-25,y+13,20,19,11,white,600,true);
+    line(left+width-15,y+5,left+width-15,y+17,white,1.3f);
+    for (float t : {-4.f,4.f}) line(left+width-15,y+5,left+width-15+t,y+11,white,1.3f);
+    constexpr const wchar_t* cuts[] = {L"0%",L"<25%",L"25–49%",L"50–74%",L"75–100%"};
+    for (int j=0;j<5;++j) {
+        const float cell = w / 5.f, a = x+cell*j;
+        box(a,y+height+5,cell-1,5,0,ramp[j],1);
+        text(cuts[j],a,y+height+10,cell,17,11,white,400,true);
+    }
+    text(L"Source: EC JRC/Google",x,y+height+27,144,18,11,muted);
+    if (showSketch) {
+        float badge = x+w-100;
+        for (int j=0;j<3;++j) line(badge+8*j,y+height+36,badge+8*j+5,y+height+36,0xffcc71,1.7f);
+        text(tr(L"Inferred"),badge+24,y+height+27,75,18,11,gold,600);
+    }
+}
+
 // North-up detail uses the same block rings as the globe. Local equirectangular
 // metres on WGS84 at the site latitude, shown only over this small excavation.
 void planDetail(float x, float y, float w) {
@@ -346,6 +464,7 @@ void renderArticle(int row) {
             if (articleTop + 32 > clipTop && articleTop < clipBottom)
                 button(BookLocate, bookX() + 20, articleTop, panelW - 40, 30, tr(L"Locate"), false, 13, 600, {}, true);
             articleTop += 37;
+            if (int index = waterInset(e.key); index >= 0) lakeFigure(index,false);
         } else
             personLocality(row);
         placePassages(row);
@@ -409,7 +528,8 @@ void renderArticle(int row) {
             else if (h.alternatives.empty())
                 articleParagraph(tr(L"Mapped segments") + L" · " + to_wstring(h.count), muted, 13);
             else
-                articleParagraph(tr(L"One journey · alternative routes") + L" · " + to_wstring(h.alternatives.size()), gold, 13, 600);
+                articleParagraph(e.key == L"road-east-ir-kur" || e.key == L"road-east-ca-upper-tigris" ? tr(L"Two approaches · limits of the evidence") :
+                                 tr(L"One journey · alternative routes") + L" · " + to_wstring(h.alternatives.size()), gold, 13, 600);
             if (articleTop + 34 > clipTop && articleTop < clipBottom) {
                 float width = panelW - 40, half = (width - 6) * .5f;
                 button(BookTravel, bookX() + 20, articleTop, h.first ? half : width, 33,
@@ -419,6 +539,12 @@ void renderArticle(int row) {
                     button(BookTravelLater, bookX() + 26 + half, articleTop, half, 33, tr(L"Keep map year"), false, 12, 600);
             }
             articleTop += 41;
+            if (!h.detailLabel.empty()) {
+                if (articleTop + 30 > clipTop && articleTop < clipBottom)
+                    button(BookRouteDetail, bookX() + 20, articleTop, panelW - 40, 30,
+                           tr(h.detailLabel), false, 13, 600);
+                articleTop += 37;
+            }
             if (!h.alternatives.empty()) {
                 const int active = h.choiceFor(pageState.roadId);
                 const int cols = panelW < 308 ? 2 : 3;
@@ -436,6 +562,13 @@ void renderArticle(int row) {
             if (directory.riverContext.contains(row))
                 articleParagraph(tr(gfx.drainageVisible() ? L"Modern channel · 1984–2021" :
                                     L"River lines are hidden"), contextBlue, 13, 600);
+            if (int index = waterInset(e.key); index >= 0) {
+                lakeFigure(index,true);
+                if (articleTop + 30 > clipTop && articleTop < clipBottom)
+                    button(BookTravelLater, bookX() + 20, articleTop, panelW - 40, 30,
+                           tr(L"Show full route at current year"), false, 13, 600);
+                articleTop += 37;
+            }
             if (!h.comparisonNote.empty()) articleParagraph(tr(h.comparisonNote), muted, 13);
             const bool inText = h.isItinerary() || h.sourceItinerary >= 0;
             auto passage = [&](int id) {
@@ -567,14 +700,17 @@ void renderArticle(int row) {
         bool core = e.key.starts_with(L"site-tiber-") || e.key.starts_with(L"site-sarno-");
         button(BookLocate, x, articleTop, 138, 32, tr(core ? L"Evidence map" : L"Locate"), true, 14, 600);
         if (e.category == Gazetteer::Settlement) {
-            const auto& first = directory.settlements.at(e.sourceRow).phases.front();
+            const auto& site = directory.settlements.at(e.sourceRow);
+            const bool here = site.at(state.year) != nullptr;
             button(BookPhase, x + 146, articleTop, panelW - 186, 32,
-                   tr(L"View phase") + L" · " + labelYear(first.sample), true, 13, 600);
+                   tr(here ? L"View" : L"View phase") + L" · " +
+                   labelYear(here ? state.year : site.preferred(state.year).sample), true, 13, 600);
         } else
             button(BookProfile, x + 146, articleTop, panelW - 186, 32, tr(L"Map profile"), false, 13, 600, {},
                    true);
     }
     articleTop += 43;
+    if (int index = waterInset(e.key); index >= 0) lakeFigure(index,false);
     if (auto it = directory.waterworkSites.find(row); it != directory.waterworkSites.end()) {
         const auto& window = it->second;
         const auto* currentPhase = window.active(state.year);
@@ -652,7 +788,8 @@ void renderArticle(int row) {
                                  muted, 13);
         }
         bookTag(tr(site.imported ? L"On the globe" : L"Occupation and names"));
-        int action = BookPhase;
+        const auto* current = site.at(state.year);
+        int action = BookPhase + 1;
         for (const auto& phase : site.phases) {
             articleParagraph(tr(phase.period) + L"   ·   " + tr(Gazetteer::settlementKind(phase.type)), gold,
                              13, 600);
@@ -673,8 +810,8 @@ void renderArticle(int row) {
                 articleParagraph(tr(phase.role), muted, 13);
             if (!phase.note.empty())
                 articleProse(tr(phase.note));
-            if (action != BookPhase)
-                viewSite(action, tr(L"View phase") + L" · " + labelYear(phase.sample));
+            if (site.phases.size() > 1)
+                viewSite(action, tr(L"View phase") + L" · " + labelYear(phase.sample), current == &phase);
             ++action;
         }
         articleParagraph(tr(L"Dates are evidence windows. A gap need not mean abandonment. Modern index names "

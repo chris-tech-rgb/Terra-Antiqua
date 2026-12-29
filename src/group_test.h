@@ -229,8 +229,14 @@ void verifyGroups(const fs::path& root) {
         ui.open(UI::Closed);
         state.material = 0;
         for (int n = 0; n < int(directory.all.size()); ++n)
-            if (ui.facets[n] == 12)
-                test(directory.waterworkSites.contains(n), "Each waterworks article has a single dated locator");
+            if (ui.facets[n] == 12) {
+                const auto& item = directory.all[n];
+                if (item.key == L"feature-royal-canal")
+                    test(!item.hasLocator() && !directory.waterworkSites.contains(n) && item.x == 0 && item.y == 0,
+                         "Unlocated canal has no map position or dated marker");
+                else
+                    test(directory.waterworkSites.contains(n), "Each mapped waterworks article has a dated locator");
+            }
         for (const auto& [i, dates] : directory.waterworkSites) {
             auto marked = [&] {
                 return any_of(ui.portMarks.begin(), ui.portMarks.end(), [&](auto& m) { return m.article == i; });

@@ -19,6 +19,23 @@ struct SettlementRecord {
                 return &phase;
         return nullptr;
     }
+    // For an off-period search, suggest the closest documented window. There
+    // is no year zero. A tie keeps the earlier window. This never creates an
+    // extra occupation or fills the intervening gap on the map.
+    const Occupation& preferred(int year) const {
+        auto ordinal = [](int y) { return y > 0 ? y - 1 : y; };
+        const Occupation* best = &phases.front();
+        int distance = INT_MAX;
+        for (const auto& p : phases) {
+            int delta = abs(ordinal(year) - ordinal(clamp(year,p.start,p.end)));
+            if (delta < distance) {
+                distance = delta;
+                best = &p;
+                if (!distance) break;
+            }
+        }
+        return *best;
+    }
 };
 vector<SettlementRecord> settlements;
 struct Insula {

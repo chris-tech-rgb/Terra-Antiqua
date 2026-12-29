@@ -237,6 +237,8 @@ void loadHellenistic() {
         auto& study = hellenicGroups[index];
         study.eastern = eastern; study.parent = section;
         study.first = a; study.last = b; study.kind = kind;
+        // Stroke IDs within a study are contiguous, even if it has only one approach.
+        study.firstId = (eastern ? easternBase : hellenicBase) + int(hellenicNetwork.size());
         if (!alternatives.empty()) {
             int assigned = 0;
             for (const auto& option : alternatives) {
@@ -245,7 +247,6 @@ void loadHellenistic() {
             }
             ensure(alternatives.size() > 1 && alternatives.size() <= 24 && assigned == int(legs.size()),
                    "Each mapped stroke must belong to one route alternative");
-            study.firstId = (eastern ? easternBase : hellenicBase) + int(hellenicNetwork.size());
             study.alternatives = alternatives;
         }
         for (auto& path : legs) {
@@ -317,5 +318,33 @@ void loadHellenistic() {
             connect(index,row);
         }
     };
+    // References to an unlocated place stay in the directory. A modern
+    // landmark can be visited explicitly but gets no historical place marker.
+    auto placeNote = [&](const Str& key, ReferenceType subject, const Str& title,
+                         const Str& synonyms, double x, double y) {
+        ensure(find(key) < 0, "Duplicate route reference");
+        Entry e;
+        e.key = key;
+        e.category = GeographicReference;
+        e.subject = subject;
+        e.en = title;
+        e.zh = translatedKey(title);
+        e.aliases = synonyms;
+        e.region = L"Asia";
+        e.x = x;
+        e.y = y;
+        e.hasStudyAnchor = (x != 0 || y != 0);
+        add(move(e));
+    };
+    auto detailView = [&](const Str& key, Box area, const Str& label, const Str& note) {
+        auto& item = hellenicGroups.at(find(L"road-east-" + key));
+        ensure(area.e > area.w && area.n > area.s && !label.empty(), "Invalid route detail extent");
+        item.detailBounds = area;
+        item.detailLabel = label;
+        item.comparisonNote = note;
+    };
     #include "eastern_routes.inc"
+    // Some notes are defined after the road whose paragraph references them.
+    for (const auto& [index, group] : hellenicGroups)
+        if (group.eastern && readings.contains(index)) connectReading(index, readings.at(index).prose);
 }
