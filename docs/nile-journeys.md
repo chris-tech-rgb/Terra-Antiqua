@@ -1,6 +1,6 @@
 # Strabo’s observations and the desert roads to Berenike
 
-In the [desktop atlas](people.md), open **Directory → Human geography → People → Strabo**. **Nile Valley** shows eight places and uses 26 BCE as a reference year. **Asia Minor notes** keeps the current map year and turns on **Cross-period**. Its six passages yield five map positions. **Lifetime footprints** lets you compare the two groups. The numbers identify records within each group. No continuous track connects the observations.
+In the [desktop atlas](people.md), open **Directory → Human geography → People → Strabo**. **Nile Valley** shows eight places and uses 26 BCE as a reference year. **Asia Minor notes** keeps the current map year and turns on **Cross-period**. Its six passages yield five map positions. **Lifetime footprints** lets you compare the two groups. The numbers identify records within each group. The [dashed Nile guide](journey-guides.md) follows the reference river upstream. Its arrows give a direction, with gaps at the delta and the excursions. The Asia Minor observations stay unconnected.
 
 The earlier Nile and Red Sea review prototype compared the Egyptian passages, the two temple sites and the desert road. It predates the Asia Minor group. The [desktop road comparison](road-index.md) describes the separate Coptos to Berenike corridor. Those stations are evidence for travel in the desert and carry no claim of a visit by Strabo or Pliny.
 

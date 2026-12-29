@@ -37,7 +37,7 @@ struct PersonRecord {
     int primary = 0;
     bool usesRoads() const {
         return account == Satire || account == Acts || account == Correspondence ||
-               account == Pilgrimage || account == Confessions || account == Procession ||
+               account == Pilgrimage || account == Confessions || account == Companion || account == Procession ||
                account == YoungerLetters || account == MoralLetters;
     }
     bool horace() const { return account == Satire; }

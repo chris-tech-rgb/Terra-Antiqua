@@ -30,7 +30,7 @@ addReading(L"person-strabo",
            L"Strabo describes travelling up the [[river-4:Nile]] and visiting places in [[region-705:Asia Minor]]. His first-person observations are grouped by region. The numbers identify entries within each group. The order of travel is uncertain.",
            L"Geography 17.1.24 · Sailing upstream", geography(L"17.1.24"));
 trip(L"Nile Valley", L"27–24 BCE · disputed",
-     L"Roller suggests late 27 or early 26 BCE for the expedition with Gallus. Herklotz suggests 25/24 BCE. These are alternatives for one journey. The map uses 26 BCE for comparison. Some observations in Egypt may belong to other visits.",
+     L"Roller suggests late 27 or early 26 BCE for the expedition with Gallus. Herklotz suggests 25/24 BCE. These are alternatives for one journey. The map uses 26 BCE for comparison. Some observations in Egypt may belong to other visits. The dashes follow the valley upstream. The order of the excursions and the ancient channel remain uncertain.",
      L"Strabo · Geography 2, 16 and 17", -26, -27, -24, 0xbfadff);
 observation(L"settlement-alexandria", L"Alexandria", L"16.2.25", 1, 727070, 29.897, 31.182,
             L"Strabo recalls asking glassworkers here about their materials. Elsewhere he places the departure of Gallus’s party in this city.",

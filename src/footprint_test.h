@@ -102,7 +102,7 @@ void verifyFootprints(fs::path root) {
              ui.footprints.size() == 1, "One representative year and 17 mapped passages");
         ui.bookOpen = false;
         shot(L"map");
-        test(ui.trailDashes && ui.personPaths.size() == directory.people.size() && ui.personPaths[0].size() == 27,
+        test(ui.trailDashes && ui.personPaths.size() == directory.people.size() && count_if(ui.personPaths[0].begin(), ui.personPaths[0].end(), [](auto& r){return r.trip == 1;}) == 27,
              "The Appian segment is split at the water transfer");
         roadDisplay = networkReference = singleDateRoads = true;
         ui.move(0, 0);
@@ -264,8 +264,7 @@ void verifyFootprints(fs::path root) {
                         gfx.heightAt(x, y, -1, &wet);
                         if (wet != 1 && !gaps++) log << "First dry " << x << ", " << y << endl;
                     }
-                    if (n >= 6) test(!gaps, "New sea guides stay offshore at every sample");
-                    if (n == 4) test(!gaps, "Cicero guide stays offshore at every sample");
+                    test(!gaps, "Sea guides stay offshore at every sample");
                     if (n == 5) {
                         log << "Rutilius " << t << " water samples " << path.points.size() << ", dry " << gaps << endl;
                         test(!gaps, "Northbound passage stays at sea");
@@ -286,12 +285,33 @@ void verifyFootprints(fs::path root) {
                     for (auto& m : ui.personMarks)
                         ensure(hypotf(m.x - a.x, m.y - a.y) >= 12.99f, "Direction obscures a place");
                 }
+                // Check geometry and rendered cues independently. A route can exist in
+                // the data but be too short to survive clipping or marker exclusion.
+                const bool pointOnly = (n == 3 && t == 1) || (n == 9 && t < 2) ||
+                    (n == 11 && t == 0) || (n == 12 && t == 2) ||
+                    (n == 13 && t != 1) || (n == 14 && t > 0);
+                log << "Coverage " << n << " " << t << " " << ui.trailDashes << " " << ui.visibleBearings.size() << endl;
+                test(ui.routesInComparison() != pointOnly && (ui.trailDashes > 0) != pointOnly,
+                     "Visible passages follow the coverage register");
+                test(ui.visibleBearings.empty() == pointOnly, "Arrow coverage at the framed scale");
+                if (pointOnly) {
+                    test(ui.placeOnlyReason() != tr(L"Places only"), "Give the reason for place-only records");
+                }
+                if (n == 8) {
+                    int roads = 0, sea = 0;
+                    for (const auto& path : ui.personPaths[n])
+                        if (path.trip == t) path.fid ? ++roads : ++sea;
+                    constexpr int legs[]{30, 28, 21, 23};
+                    test(roads == legs[t] && sea == int(t == 2), "Augustine route set by episode");
+                }
+                if (n == 8 && t == 2) {
+                    click(UI::PeopleRoutes);
+                    test(!ui.trailDashes && ui.visibleBearings.empty() && ui.footprintCount == 3,
+                         "Hide the sea and land guides, keep Augustine's places");
+                    click(UI::PeopleRoutes);
+                    test(ui.trailDashes && !ui.visibleBearings.empty(), "Restore the guides");
+                }
                 if (n >= 10) {
-                    const bool line = (n == 10 && t < 2) || (n == 11 && t > 0) ||
-                                      ((n == 12 || n == 13) && t == 1) || (n == 14 && t == 0);
-                    test(line == ui.routesInComparison(), "Guides limited to the documented travel groups");
-                    if (!line) test(ui.visibleBearings.empty(), "No invented direction between observations");
-                    else test(!ui.visibleBearings.empty(), "Directional cue for each mapped passage");
                     if (expected.size() == 1)
                         test(ui.endpointLabels == 1 && state.camera.dist >= 89000.,
                              "One named locality in its regional setting, without a circuit");
@@ -301,7 +321,7 @@ void verifyFootprints(fs::path root) {
                 }
                 if (n == 6 || n == 7)
                     test(!ui.visibleBearings.empty(), "Directions on the plotted inspection and pilgrimage stages");
-                if (n == 3 || (n == 4 && t == 3))
+                if (n == 3 && t == 1)
                     test(ui.visibleBearings.empty(), "Unconnected places have no direction arrows");
                 if (n == 5) {
                     constexpr int counts[] = {8, 8, 6, 5};
@@ -325,7 +345,7 @@ void verifyFootprints(fs::path root) {
                     constexpr int counts[] = {14, 10, 13, 3, 15};
                     test(t < 5 && int(expected.size()) == counts[t] &&
                          state.year == (t < 3 ? -51 : -50), "Cicero stop and date filter");
-                    test(ui.routesInComparison() == (t != 3), "No line invented for the hearings");
+                    test(ui.routesInComparison(), "Cicero has a corridor in each group");
                     if (t == 1 || t == 4)
                         test(ui.endpointLabels == 2, "Far view retains both ends of the crossing");
                     if (t == 1) {
@@ -358,8 +378,9 @@ void verifyFootprints(fs::path root) {
                 if (n == 3) {
                     test(rec.row == directory.find(L"person-strabo") && rec.stops.size() == 14 &&
                          rec.trips.size() == 2 && rec.trips[0].dated() && !rec.trips[1].dated() &&
-                         rec.stops[10].kind == 3 && ui.footprintCount == 13 && ui.personPaths[n].empty() &&
-                         !ui.routesInComparison(), "Thirteen Strabo anchors, no invented gorge or connecting line");
+                         rec.stops[10].kind == 3 && ui.footprintCount == 13 && !ui.personPaths[n].empty() &&
+                         all_of(ui.personPaths[n].begin(), ui.personPaths[n].end(), [](auto& a){ return a.trip == 0 &&
+                             a.points.front().second >= a.points.back().second; }), "Only a southbound Nile guide");
                     test(rec.stops.back().row == directory.find(L"feature-journey-599612") &&
                          all_of(rec.stops.begin(), rec.stops.end(), [](auto& p) {
                              return p.row >= 0 && p.passageUrl.ends_with(p.lines + L"/");
@@ -406,7 +427,9 @@ void verifyFootprints(fs::path root) {
                         return p.row >= 0 && !p.activity.empty() && p.passageUrl.starts_with(L"https://") &&
                                ((p.kind == 3) == (p.x == 0 && p.y == 0));
                     }), "Passages, coordinates and source links");
-                    if (n == 9) test(!ui.routesInComparison(), "Monica has no assumed road or sailing route");
+                    if (n == 9) test(ui.routesInComparison() && all_of(ui.personPaths[n].begin(),
+                         ui.personPaths[n].end(), [](auto& r){ return r.trip == 2 && r.fid; }),
+                         "Monica shares the southbound road but no assumed sea passage");
                     if (n == 7) {
                         test(rec.stops[15].row == rec.stops[21].row && rec.stops[15].trip != rec.stops[21].trip,
                              "First stay and return at Bethlehem share one entry");
@@ -453,7 +476,7 @@ void verifyFootprints(fs::path root) {
                 }
                 if (n == 4) {
                     test(rec.row == directory.find(L"person-cicero") && rec.stops.size() == 59 &&
-                         rec.trips.size() == 5 && ui.footprintCount == 46 && ui.personPaths[n].size() == 45,
+                         rec.trips.size() == 5 && ui.footprintCount == 46 && ui.personPaths[n].size() == 77,
                          "Cicero complete lifetime and reconstructed sections");
                     int unresolved = 0;
                     for (auto& p : rec.stops) {
@@ -481,7 +504,7 @@ void verifyFootprints(fs::path root) {
                     test(ui.footprintCount == 37, "Cicero in 51 BCE");
                     click(UI::PeopleTime);
                     click(UI::PersonTrip + 3);
-                    test(!ui.routesInComparison() && ui.footprintCount == 3, "Hearings remain unconnected");
+                    test(ui.routesInComparison() && ui.footprintCount == 3, "One possible corridor, three hearing locations");
                     click(UI::PersonTrip + 4);
                     shot(L"cicero-home");
                     const auto overview = state.camera;
@@ -538,6 +561,9 @@ void verifyFootprints(fs::path root) {
         test(ui.footprintCount == 9 && all_of(ui.personMarks.begin(), ui.personMarks.end(),
             [&](auto& m){ return m.colour == UI::personColours[m.person]; }),
             "Comparison pins correspond to the list colours");
+        test(any_of(ui.visibleBearings.begin(), ui.visibleBearings.end(), [](auto& c){return c.person == 8;}) &&
+             any_of(ui.visibleBearings.begin(), ui.visibleBearings.end(), [](auto& c){return c.person == 9;}),
+             "Both sets of direction cues survive the shared journey");
         visitMark(8, 11, L"ostia-augustine");
         visitMark(9, 5, L"ostia-monica");
         click(UI::BookEntry + b.back().row);

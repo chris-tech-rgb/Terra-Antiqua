@@ -16,9 +16,11 @@ The two writing dates follow the edition. Cicero supplies their relative order. 
 
 ## How to read the lines
 
-The [Itiner-e](https://itiner-e.org/) road geometry provides four independent comparisons. These run from Venusia via Tarentum towards Brundisium, from Ephesus towards Tralles, from Apamea via Synnada towards Philomelium, and across the Taurus towards Mopsuestia. The 38 source pieces retain their original vertices. The letters establish the sequence of visits. The road survey alone cannot establish the road travelled in 51 BCE.
+The [Itiner-e](https://itiner-e.org/) road geometry provides four comparisons for 51 BCE. These run from Venusia via Tarentum towards Brundisium, from Ephesus towards Tralles, from Apamea via Synnada towards Philomelium, and across the Taurus towards Mopsuestia. The 38 source pieces retain their original vertices. The letters establish the sequence of visits. The road survey alone cannot establish the road travelled in 51 BCE.
 
-Seven short offshore guides illustrate possible directions among attested places. On the last crossing the party travelled west from Cassiope towards Hydruntum. This contrasts with the earlier eastbound crossing towards Corcyra. Neither the lines nor their arrowheads locate a landing or specify a vessel’s exact course.
+Eleven offshore guides illustrate possible directions among attested places. The return from Ephesus to Piraeus has its own possible course. The record of the outbound islands gives no basis for a return visit. On the last crossing the party travelled west from Cassiope towards Hydruntum. This contrasts with the earlier eastbound crossing towards Corcyra. Neither the lines nor their arrowheads locate a landing or specify a vessel’s exact course.
+
+Road sections for 50 BCE add a possible approach from Laodicea towards Apamea, the road from Piraeus to Athens and part of the Appian option after Brundisium. See the [route register](journey-guides.md) for alternatives and limits.
 
 ## Court visits inland
 

@@ -1,4 +1,4 @@
-trip(L"Early places", L"Early decades CE", L"Accounts of an early life span many years. The map uses about 33 CE for the Damascus episode. Galatians mentions Arabia without a town. Acts and the letter are distinct witnesses to these movements.", L"Acts 9, 11, 22 · Galatians 1", 33, 32, 33, 0xf2b887);
+trip(L"Early places", L"Early decades CE", L"Acts and Galatians cover different episodes over many years. The map uses about 33 CE for the Damascus episode. Separate road guides indicate possible approaches to Damascus, Caesarea and Antioch. Arabia is unplaced.", L"Acts 9, 11, 22 · Galatians 1", 33, 32, 33, 0xf2b887);
 visit(L"", L"Tarsus", L"22:3", 0, 648789, 34.8964667, 36.9140431,
       L"In a speech in Acts, Paul names Tarsus in Cilicia as his birthplace.",
       L"");
@@ -72,7 +72,7 @@ visit(L"", L"Attalia", L"14:25–26", 0, 638778, 30.699968, 36.8903095,
 visit(L"", L"Antioch on the Orontes", L"14:26–28", 0, 658381, 36.1768424, 36.2158868,
       L"The account ends back in Antioch. It names neither the landing place nor the final approach inland.",
       L"The departure city is the Antioch on the Orontes, distinct from Pisidian Antioch.");
-trip(L"Council visit", L"c. 48–49 CE", L"Acts describes a round trip to Jerusalem with Barnabas. Phoenicia and Samaria are named on the outward journey. Neither region supplies a specific stop.", L"Acts 15:1–35", 49, 48, 49, 0xb8bcff);
+trip(L"Council visit", L"c. 48–49 CE", L"Paul and Barnabas went to Jerusalem and back. Acts names Phoenicia and Samaria on the outward journey. The dashes show sections of a possible southbound road. No intermediate stop or return route is fixed.", L"Acts 15:1–35", 49, 48, 49, 0xb8bcff);
 visit(L"", L"Antioch on the Orontes", L"15:1–3", 0, 658381, 36.1768424, 36.2158868,
       L"A dispute at Antioch leads the community to send Paul and Barnabas to Jerusalem.",
       L"");
@@ -82,7 +82,7 @@ visit(L"", L"Jerusalem", L"15:3–12", 0, 687928, 35.234978, 31.7771895,
 visit(L"", L"Antioch on the Orontes", L"15:22–35", 0, 658381, 36.1768424, 36.2158868,
       L"The delegation returns with a letter. Paul and Barnabas stay to teach in Antioch.",
       L"");
-trip(L"Second journey", L"c. 49–52 CE", L"From Antioch to Macedonia and Greece, returning via Ephesus and Caesarea. The account leaves the approach to Athens unclear. A Jerusalem visit in Acts 18:22 is an interpretation.", L"Acts 15:36–18:22", 50, 49, 52, 0x77cbff);
+trip(L"Second journey", L"c. 49–52 CE", L"From Antioch to Macedonia and Greece, returning via Ephesus and Caesarea. The account leaves the approach to Athens unclear. A Jerusalem visit in Acts 18:22 is an interpretation. The sea line from Ephesus towards Caesarea is a possible crossing. It implies no island call.", L"Acts 15:36–18:22", 50, 49, 52, 0x77cbff);
 visit(L"", L"Antioch on the Orontes", L"15:35–41", 0, 658381, 36.1768424, 36.2158868,
       L"Paul set out with Silas. Barnabas sailed separately to Cyprus.",
       L"The departure city is the Antioch on the Orontes, distinct from Pisidian Antioch.");

@@ -25,7 +25,7 @@ The [coastal passage](https://intertextual.bible/read/jerome-epitaph-for-paula#v
 
 ## Augustine at Carthage
 
-[Confessions V.8.14–15](https://www.gutenberg.org/files/3296/3296-h/3296-h.htm#link2H_4_0005) records a ship, the shore and a memorial of Cyprian. [O'Donnell's commentary on Book V](https://faculty.georgetown.edu/jod/conf/comm5.html) discusses several memorials. The city supplies a broad location for the departure. The Italian landing remains open. Later references to Rome and Milan give no basis for drawing intermediate waypoints. The only proposed road is a portion of the earlier return from Madauros towards Thagaste. See the [Stanford chronology](https://web.stanford.edu/class/ihum40/augchron.pdf) for the grouping of these episodes.
+[Confessions V.8.14–15](https://www.gutenberg.org/files/3296/3296-h/3296-h.htm#link2H_4_0005) records a ship, the shore and a memorial of Cyprian. [O'Donnell's commentary on Book V](https://faculty.georgetown.edu/jod/conf/comm5.html) discusses several memorials. The city supplies a broad location for the departure. The Italian landing remains open. No intermediate posting station is assigned to Augustine. The [road and sea guides](journey-guides.md) draw on independent material including a fourth-century itinerary. See the [Stanford chronology](https://web.stanford.edu/class/ihum40/augchron.pdf) for the grouping of these episodes.
 
 ## Monica at Ostia
 
@@ -36,6 +36,6 @@ In [Confessions IX.10–11](https://www.gutenberg.org/files/3296/3296-h/3296-h.h
 ## Geometry and checks
 
 - Geographical anchors use existing catalogue records or representative locations from [Pleiades contributors](https://pleiades.stoa.org/) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Individual records carry the relevant identifiers and links.
-- Road geometry comes from [Itiner-e, de Soto et al.](https://doi.org/10.5281/zenodo.17122148) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Paula uses segments 5126, 5009, 5008 and 5007 on the approach to Antioch, and 4851, 4850, 3277, 3276, 3275, 3312, 3226, 3311 and 3702 farther south. Augustine uses 1208 and 1209. Segments may be reversed for travel direction. Gaps stay open.
+- Road geometry comes from [Itiner-e, de Soto et al.](https://doi.org/10.5281/zenodo.17122148) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Paula uses segments 5126, 5009, 5008 and 5007 on the approach to Antioch, and 4851, 4850, 3277, 3276, 3275, 3312, 3226, 3311 and 3702 farther south. Augustine uses 1208 and 1209 near Madauros, further sections towards Carthage, and independent road references in Italy. The southbound alternative is shared with Monica. Segments may be reversed for travel direction. Gaps stay open.
 - Dashed paths are editorial possibilities. The terrain check verifies water beneath the drawn offshore guides. It cannot establish an ancient sailing track.
 - Run `--verify-footprints` with the research data and language pack to check the passages, group dates, hover targets, comparison colours, export and list controls. Use `--verify-catalogue` to check both directions of the internal links.

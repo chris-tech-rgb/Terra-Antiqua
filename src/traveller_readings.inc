@@ -99,7 +99,7 @@
     traveller(L"person-paula", L"Paula of Rome", L"Paula|Paula Romana|Paula of Bethlehem|Saint Paula|S. Paula",
               PersonRecord::Pilgrimage, 0);
     trip(L"Rome to Antioch", L"c. 385–386 CE",
-         L"Paula sailed from Portus with her daughter. The crossing from Cyprus ended at Seleucia Pieria. Antioch lay inland. The strait and Rhodes mark passages at sea, and the dates are approximate.",
+         L"Paula sailed from Portus with her daughter. The crossing from Cyprus ended at Seleucia Pieria. Antioch lay inland. The strait and Rhodes mark passages at sea, and the dates are approximate. The ship passed landmarks along the crossing. The gap in the strait leaves the precise channel open.",
          L"Jerome, Letter 108.6–7", 385, 385, 386, 0xfe99d9);
     scene(L"settlement-rome", L"Rome", 423025, 12.4916897, 41.8898697, 0, Contact::Ashore,
           L"Jerome, Letter 108.6", L"https://intertextual.bible/read/jerome-epitaph-for-paula#v1-8",
@@ -204,7 +204,7 @@
     traveller(L"person-augustine", L"Augustine of Hippo", L"Augustine|Aurelius Augustinus|Augustinus Hipponensis|Augustinus",
               PersonRecord::Confessions, 2);
     trip(L"Studies in North Africa", L"c. 370–371 CE",
-         L"A year at home separated two periods of study. Augustine recalls the cost of moving from a neighbouring town to a school much farther away in Carthage.",
+         L"A year at home separated two periods of study. Augustine recalls the cost of moving from a neighbouring town to a school much farther away in Carthage. The dashes show two possible road sections. The connection at his home town is unresolved.",
          L"Confessions 2.3.5–6, 3.1.1, 3.4.7", 371, 370, 371, 0xa6f37d);
     scene(L"settlement-pleiades-315065", L"Madauros", 315065, 7.902356, 36.07783, 0, Contact::Ashore,
           L"Confessions 2.3.5", L"https://www.gutenberg.org/files/3296/3296-h/3296-h.htm#link2H_4_0002",
@@ -219,7 +219,7 @@
           L"He describes arriving at Carthage and studying oratory there. Later in his studies he read Cicero’s Hortensius.",
           L"The year marks arrival. His reading came later in the course.");
     trip(L"Teaching in two cities", L"c. 375–376 CE",
-         L"A childhood friend’s death changed the way Augustine saw his home town. In his account, leaving for Carthage took him away from places they had known together.",
+         L"A childhood friend’s death changed the way Augustine saw his home town. In his account, leaving for Carthage took him away from places they had known together. The same road serves as a possible route on both visits. The text supplies no intermediate stops.",
          L"Confessions 4.4.7–9, 4.7.12, 6.7.11–12", 376, 375, 376, 0xffacc7);
     scene(L"feature-journey-315198", L"Thagaste", 315198, 8.004957, 36.238412, 0, Contact::Ashore,
           L"Confessions 4.4.7–9, 4.7.12", L"https://www.gutenberg.org/files/3296/3296-h/3296-h.htm#link2H_4_0004",
@@ -230,7 +230,7 @@
           L"He recalls teaching rhetoric in a public school at Carthage. A former pupil from his home town came back to hear him lecture.",
           L"This is a later recollection of his teaching years in the city.");
     trip(L"Rome, then Milan", L"c. 383–384 CE",
-         L"Augustine recalls a night sailing and later teaching in Rome. He names neither an intermediate call nor an Italian landing port. The journey to Milan followed a separate appointment.",
+         L"Augustine recalls a night sailing from Carthage in 383. The sea guide stops offshore because the Italian landing is unknown. After teaching in Rome he travelled to Milan in 384. The dashed road follows one possible corridor in a separate fourth-century itinerary.",
          L"Confessions 5.8.14–15, 5.12.22–5.13.23", 383, 383, 384, 0x69eed9);
     scene(L"settlement-pleiades-314921", L"Carthage", 314921, 10.323056, 36.853056, 1, Contact::Departure,
           L"Confessions 5.8.14–15", L"https://www.gutenberg.org/files/3296/3296-h/3296-h.htm#link2H_4_0005",
@@ -245,7 +245,7 @@
           L"After arriving in Milan he met Ambrose and listened closely to his public preaching, curious about his skill as a speaker.",
           L"The invitation provided for travel at public expense. No posting stations are listed.");
     trip(L"Milan to Ostia", L"c. 386–387 CE",
-         L"A stay in the countryside interrupted Augustine’s time in Milan. After his return to the city he and his companions went south. At Ostia they rested before a planned voyage to Africa.",
+         L"A stay in the countryside interrupted Augustine’s time in Milan. After his return to the city he and his companions went south. At Ostia they rested before a planned voyage to Africa. The southbound dashes use a possible road to Ostia. The account leaves the waypoints and the site of the country house uncertain.",
          L"Confessions 9.2.2–9.6.14, 9.8.17, 9.10.23", 387, 386, 387, 0x87c8ff);
     scene(L"settlement-pleiades-383706", L"Milan", 383706, 9.18806, 45.463746, 0, Contact::Ashore,
           L"Confessions 9.2.2–4, 9.4.7, 9.5.13", L"https://www.gutenberg.org/files/3296/3296-h/3296-h.htm#link2H_4_0009",
@@ -265,6 +265,12 @@
           L"The passage locates the stay in Ostia. It does not place their house or record a sailing from this port.");
     addReading(L"person-augustine", L"Augustine recalls [[settlement-pleiades-314921:Carthage]] first as a student, later as a teacher and finally as the shore he left at night for [[settlement-rome:Rome]]. The Confessions place him and his mother [[person-monica:Monica]] at [[feature-journey-422995:Ostia]] on a later journey towards Africa.",
                L"Confessions 2.3.5", L"https://www.gutenberg.org/files/3296/3296-h/3296-h.htm#link2H_4_0002");
+    addReading(L"person-augustine", L"", L"Opdebeeck · alternative passages from Carthage, p. 30 of PDF",
+               L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/AUTHORS/Opdebeeck2005-Shipwrecks%26Amphorae.pdf#page=30");
+    addReading(L"person-augustine", L"", L"Via Ostiensis · road evidence",
+               L"https://www.ostia-antica.org/vie/vie2.htm");
+    addReading(L"person-augustine", L"", L"Bordeaux Pilgrim · Rome to Milan, 612–617",
+               L"https://andrewjacobs.org/translations/bordeaux.html");
     addReading(L"person-augustine", L"", L"Augustine · chronology",
                L"https://web.stanford.edu/class/ihum40/augchron.pdf");
     addReading(L"person-augustine", L"", L"Confessions V · Carthage commentary",
@@ -294,7 +300,7 @@
           L"After joining Augustine, Monica took food and wine to memorial shrines as she had done in Africa. When the doorkeeper explained the local prohibition, she gave up the practice.",
           L"The passage identifies a local custom without naming a particular shrine.");
     trip(L"Towards Ostia", L"386–387 CE",
-         L"The narrative moves from Milan and a rural retreat to lodgings near the Tiber mouth. No stretch of the intervening road is specified.",
+         L"The narrative moves from Milan and a rural retreat to lodgings near the Tiber mouth. No stretch of the intervening road is specified. The road guide matches the journey shown for Augustine. Their planned crossing never took place together.",
          L"Confessions 9.4, 9.7, 9.10–11", 387, 386, 387, 0xfba6eb);
     scene(L"settlement-pleiades-383706", L"Milan", 383706, 9.18806, 45.463746, 0, Contact::Ashore,
           L"Confessions 9.7.15", L"https://www.gutenberg.org/files/3296/3296-h/3296-h.htm#link2H_4_0009",
@@ -314,6 +320,10 @@
           L"This is a second passage about the stay at Ostia. It supplies no separate address or onward voyage.");
     addReading(L"person-monica", L"[[person-augustine:Augustine]] describes two very different waits on shore. At [[settlement-pleiades-314921:Carthage]], Monica stayed behind when he sailed. At [[feature-journey-422995:Ostia]] they waited together for a crossing she never made.",
                L"Confessions 5.8.15", L"https://www.gutenberg.org/files/3296/3296-h/3296-h.htm#link2H_4_0005");
+    addReading(L"person-monica", L"", L"Via Ostiensis · road evidence",
+               L"https://www.ostia-antica.org/vie/vie2.htm");
+    addReading(L"person-monica", L"", L"Bordeaux Pilgrim · Rome to Milan, 612–617",
+               L"https://andrewjacobs.org/translations/bordeaux.html");
     addReading(L"person-monica", L"", L"Monica and Augustine · chronology",
                L"https://content.ucpress.edu/title/9780520280410/9780520280410_partone.pdf#page=3");
     addReading(L"person-monica", L"", L"Confessions VI · arrival in Milan",

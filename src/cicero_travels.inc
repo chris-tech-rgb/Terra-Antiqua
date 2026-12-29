@@ -170,7 +170,7 @@ letterStop(L"", L"Pindenissus", 662197, 3, 0., 0., L"Att. 5.20.5",
            L"No secure position has been identified. The sequence ends here without a map point.", L"Fam. 15.4.10");
 
 trip(L"Court circuit", L"Jan–July 50 BCE",
-     L"Letters place him on both sides of the Taurus again. A hearing for a distant district need not have taken place there. Repeated visits to Tarsus share one marker.",
+     L"Cicero held hearings on both sides of the Taurus. A possible road links Laodicea and Apamea. Neither the route he took nor the date of the encounter at Apamea is known. The riverside camp remains unplaced.",
      L"Atticus 5.21, 6.1–4 · Friends 2.17, 3.11", -50, -50, -50, 0xebf584);
 letterStop(L"", L"Tarsus", 648789, 0, 34.8964667, 36.9140431, L"Att. 5.21.7–8",
            L"He says he left Tarsus on 5 January. Beyond the Taurus he urged grain holders to make their stores available after a poor harvest.",
@@ -192,7 +192,7 @@ letterStop(L"", L"Tarsus", 648789, 0, 34.8964667, 36.9140431, L"Fam. 2.17.1",
            L"This is evidence of his presence before departure. The sailing date is separate.");
 
 trip(L"Return to Italy", L"Aug–Dec 50 BCE",
-     L"Letters to Tiro, who stayed behind ill at Patrae, record the return by sea. They distinguish waiting for a companion, waiting for wind and changing harbours. The line ends offshore where a landing is uncertain.",
+     L"Cicero wrote to Tiro about the crossing and delays on shore. The dashes show possible sea passages and part of the Appian road after Brundisium. Other roads were available. The final approach to Formiae remains open.",
      L"Friends 16.1–9 · Atticus 6.8–7.8 · Brutus 1", -50, -50, -50, 0xff9ec6);
 letterStop(L"", L"Side", 639105, 1, 31.3921629, 36.7683614, L"Fam. 3.12.4",
            L"On 3 August a letter from home reached him aboard ship as he approached Side.",
@@ -239,6 +239,8 @@ letterStop(L"", L"Brundisium", 442509, 0, 17.9429115, 40.638663, L"Att. 7.2.1–
 letterStop(L"feature-formiae", L"Formiae", 432839, 0, 13.6035325, 41.2560395, L"Att. 7.8.4",
            L"On 25 December he reached Formiae with Pompey. They talked in private about prospects for peace until evening.",
            L"This group ends with a documented visit. A proposed next stop is not plotted.");
+addReading(L"person-cicero", L"", L"Strabo · Geography 6.3.7, alternative roads in Italy",
+           L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0099.tlg001.perseus-eng3/section:6.3.7/");
 addReading(L"person-cicero", L"", L"Att. 5.14.1",
            L"https://www.attalus.org/cicero/atticus5.html#14");
 addReading(L"person-cicero", L"", L"Fam. 3.5.1",

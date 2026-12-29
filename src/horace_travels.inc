@@ -1,4 +1,4 @@
-trip(L"Life and study", L"Several years", L"Poems recall Venusia, schooling at Rome, study at Athens and flight at Philippi. The last Rome passage is a separate city scene. The view uses the battle year, 42 BCE. The passages leave the journeys between these places open.", L"Satires 1.6, 2.1 · Epistles 2.2 · Odes 2.7", -42, -42, -42, 0x91b7ff);
+trip(L"Life and study", L"Several years", L"The first dashes show how the family might have reached Rome for school by the Appian road. Athens, Philippi and a later scene in Rome come from separate passages. The map uses the battle year of 42 BCE for comparison.", L"Satires 1.6, 2.1 · Epistles 2.2 · Odes 2.7", -42, -42, -42, 0x91b7ff);
 visit(L"settlement-pleiades-442847", L"Venusia", L"Satires 2.1.34–36", 0, 442847, 15.827406, 40.969056,
       L"Horace links his origins to the land tilled on the border between Apulia and Lucania.",
       L"Nisbet places his birth here in 65 BCE. The poem gives no address or departure point.");

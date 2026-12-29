@@ -14,9 +14,9 @@ Lesbos and Rome each occur in two of these readings. The Acts of the Apostles, e
 
 ## Germanicus • 18 and 19 CE
 
-In [Annals 2.53](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.53/) the weather delay at Nicopolis helps locate an excursion to Actium. Tacitus describes Athens, the passage from Euboea to Lesbos and the later visit to the straits. The ship could not reach Samothrace. The two offshore guides cover parts of the Euboea–Lesbos and Perinthus–Byzantium passages. No port on either island is assumed. See [2.54](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.54/) and [2.55](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.55/).
+In [Annals 2.53](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.53/) the weather delay at Nicopolis helps locate an excursion to Actium. Tacitus describes Athens, the passage from Euboea to Lesbos and the later visit to the straits. The ship could not reach Samothrace. Four offshore guides cover parts of the Euboea–Lesbos and Perinthus–Byzantium passages and two stretches off Asia Minor towards Rhodes. No port on either island is assumed. See [2.54](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.54/) and [2.55](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.55/).
 
-For Egypt compare [2.59](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.59/), [2.60](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.60/) and [2.61](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.61/). The priest’s reading at Thebes is a local activity. The catalogue of Egyptian wonders interrupts the itinerary. The mouth sacred to Hercules has no pin, and no line follows a modern channel upstream.
+For Egypt compare [2.59](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.59/), [2.60](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.60/) and [2.61](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.61/). The priest’s reading at Thebes is a local activity. The catalogue of Egyptian wonders interrupts the itinerary. The mouth sacred to Hercules has no pin. A [dashed guide](journey-guides.md) follows the reference Nile upstream, leaving the ancient distributary and landings unresolved.
 
 ## Agrippina the Elder • 18 to 20 CE
 
@@ -26,7 +26,7 @@ The port of embarkation and the encounter at sea remain unplaced. See [2.75](htt
 
 ## Ovid • approximately 8 to 10 CE
 
-[Tristia 1.3](https://www.poetryintranslation.com/PITBR/Latin/OvidTristiaBkOne.php#BkTIchIII47) describes the departure from Rome. [1.10](https://www.poetryintranslation.com/PITBR/Latin/OvidTristiaBkOne.php#BkTIchX1) and 1.11 distinguish two ships and a further short crossing. The arrows stop off Samothrace. The subsequent ports in the prayer concern the original vessel. Tempyra remains in the text without an assigned modern position.
+[Tristia 1.3](https://www.poetryintranslation.com/PITBR/Latin/OvidTristiaBkOne.php#BkTIchIII47) describes the departure from Rome. [1.10](https://www.poetryintranslation.com/PITBR/Latin/OvidTristiaBkOne.php#BkTIchX1) and 1.11 distinguish two ships and a further short crossing. An initial guide leaves the Saronic Gulf towards the Cyclades. The later arrows stop off Samothrace. The subsequent ports in the prayer concern the original vessel. Tempyra remains in the text without an assigned modern position.
 
 [4.10](https://www.poetryintranslation.com/PITBR/Latin/OvidTristiaBkFour.php#BkTIVchX93) recalls the arrival in exile. [3.10 and 3.12](https://www.poetryintranslation.com/PITBR/Latin/OvidTristiaBkThree.php) describe winter ice and spring navigation at Tomis. One pin groups the three passages. The dates provide a working context for the poems. They do not date three separate visits or supply gridded ice observations.
 
@@ -34,7 +34,7 @@ The port of embarkation and the encounter at sea remain unplaced. See [2.75](htt
 
 [Letters 6.16](https://dcc.dickinson.edu/pliny-letters/6-16) concerns the uncle’s crossing. [6.20](https://www.attalus.org/pliny/ep6.html#20) records the younger Pliny’s reading, withdrawal with his mother and return. The stop beyond the buildings cannot be located precisely. To compare the narratives, add both accounts and open Misenum.
 
-[10.15–17b](https://www.attalus.org/pliny/ep10a.html#15) describes the voyage around Malea and the carriage journey from Ephesus to Pergamum. The mapped road represents one possible corridor. The place where coastal sailing resumed is unknown. The range 109–111 CE reflects [competing arrival dates](https://wsproject.org/editorial/alpha/v1/a1-37-pliny.pdf#page=1) for a single trip. The working year is 110. [10.67](https://www.attalus.org/pliny/ep10b.html#67) and [10.81](https://www.attalus.org/pliny/ep10b.html#81) are separate local reports. No direct road between the towns is inferred from letter order.
+[10.15–17b](https://www.attalus.org/pliny/ep10a.html#15) describes the voyage around Malea and the carriage journey from Ephesus to Pergamum. The line from Malea leaves the island calls open. The mapped road represents one possible corridor. The place where coastal sailing resumed is unknown. The range 109–111 CE reflects [competing arrival dates](https://wsproject.org/editorial/alpha/v1/a1-37-pliny.pdf#page=1) for a single trip. The working year is 110. [10.67](https://www.attalus.org/pliny/ep10b.html#67) and [10.81](https://www.attalus.org/pliny/ep10b.html#81) are separate local reports. No direct road between the towns is inferred from letter order.
 
 ## Seneca the Younger • undated letters
 

@@ -26,7 +26,7 @@
           L"Germanicus reached Lesbos. Tacitus places the birth of Agrippina’s daughter Julia during this stay.",
           L"The account names the island. It gives neither a town nor a landing place.");
     trip(L"Straits to Rhodes", L"18 CE",
-         L"Tacitus resumes the detailed itinerary in Thrace. The guide along the Marmara coast is hypothetical. North winds frustrated a visit to Samothrace, so the island has no arrival marker.",
+         L"Tacitus resumes the detailed itinerary in Thrace. The guide along the Marmara coast is hypothetical. North winds frustrated a visit to Samothrace, so the island has no arrival marker. Offshore dashes suggest an approach from the coast of Asia Minor. They imply no further calls.",
          L"Tacitus, Annals 2.54–55", 18, 18, 18, 0x87ebb5);
     scene(L"settlement-pleiades-511357", L"Perinthus", 511357, 27.952973, 40.971013, 0, Contact::Ashore,
           L"Tacitus, Annals 2.54", L"https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.54/",
@@ -53,7 +53,7 @@
           L"Piso caught up with Germanicus at Rhodes. When a storm drove Piso onto rocks, Germanicus sent warships to help.",
           L"The earlier crossing of the Cyclades belongs to Piso. The rescue vessels do not establish the route taken by Germanicus.");
     trip(L"Up the Nile", L"19 CE",
-         L"Alexandria precedes the ascent from Canopus. Tacitus groups wonders together, including pyramids and a lake. Their order cannot establish the course of the boat. The last named places are Elephantine and Syene.",
+         L"Alexandria precedes the ascent from Canopus. Tacitus groups wonders together, including pyramids and a lake. Their order cannot establish the course of the boat. The last named places are Elephantine and Syene. The arrows indicate the general direction upriver. The delta branches and landing points are left open.",
          L"Tacitus, Annals 2.59–61", 19, 19, 19, 0xffc684);
     scene(L"settlement-alexandria", L"Alexandria", 727070, 29.909773, 31.201435, 0, Contact::Ashore,
           L"Tacitus, Annals 2.59", L"https://beta.perseus.tufts.edu/urn:cts:latinLit:phi1351.phi005.perseus-eng2:2.59/",
@@ -147,7 +147,7 @@
     traveller(L"person-ovid", L"Ovid", L"Publius Ovidius Naso|Ovidius|Naso|Tristia",
               PersonRecord::Tristia, 1);
     trip(L"Rome to the Aegean", L"Winter, c. 8–9 CE",
-         L"Ovid recalls writing aboard two ships, one on each side of the Isthmus of Corinth. He names Cenchreae as the place where he joined the second ship. The poems leave the Italian embarkation point open.",
+         L"Ovid recalls writing aboard two ships, one on each side of the Isthmus of Corinth. He names Cenchreae as the place where he joined the second ship. The poems leave the Italian embarkation point open. A possible course leads out from Cenchreae towards the Cyclades. The poem names no island call here.",
          L"Ovid, Tristia 1.3, 1.10–11", 8, 8, 9, 0xf3d473);
     scene(L"settlement-rome", L"Rome", 423025, 12.4916897, 41.8898697, 0, Contact::Departure,
           L"Tristia 1.3.47–102", L"https://www.poetryintranslation.com/PITBR/Latin/OvidTristiaBkOne.php#BkTIchIII47",
@@ -227,7 +227,7 @@
           L"As daylight returned they made their way back to Misenum. They spent an anxious night there, still waiting for news of his uncle.",
           L"The return is another mention of the same town.");
     trip(L"To Bithynia", L"c. 109–111 CE",
-         L"The sea passage ended at Ephesus. A carriage took Pliny towards Pergamum. Dashes illustrate one possible road corridor. He later took coastal vessels, but the ports are unnamed. The alternative years refer to one arrival.",
+         L"The crossing off Cape Malea and the road from Ephesus to Pergamum are possible routes. Pliny later went by sea again. The transfer port is unknown. The dates are alternative years for one arrival.",
          L"Pliny, Letters 10.15–17b", 110, 109, 111, 0xb2f9a7);
     scene(L"feature-journey-570455", L"Cape Malea", 570455, 23.2016595, 36.4503568, 0, Contact::Passing,
           L"Pliny, Letters 10.15", L"https://www.attalus.org/pliny/ep10a.html#15",

@@ -131,11 +131,11 @@ void focusPerson(int n, int stop = -1) {
                 continue;
             bound(p.x, p.y);
         }
-        // Offshore routes can extend beyond all the sighted landmarks.
+        // A coastal crossing or mountain road can extend beyond its endpoints.
         // A request to locate a single stop must still frame just that stop.
         if (stop < 0 && showPersonRoutes)
             for (const auto& track : personPaths[id])
-                if (!track.fid && tripOnMap(id, track.trip))
+                if (tripOnMap(id, track.trip))
                     for (auto [x, y] : track.points) bound(x, y);
     };
     if (n >= 0)
@@ -677,7 +677,7 @@ void personList() {
         if (routes)
             button(PeopleRoutes, x + 5, v, 110, 26, tr(L"Inferred routes"), showPersonRoutes, 12, 600, {}, true);
         else
-            text(tr(L"Places only"), x + 5, v, 110, 26, 12, muted, 500, true);
+            text(placeOnlyReason(), x + 5, v, 110, 26, 12, muted, 500, true);
         if (count_if(footprints.begin(), footprints.end(), [&](auto& f) { return visiblePerson(f); }) > 1) {
             button(PeopleFit, x + 119, v, 99, 26, tr(L"Fit journeys"), false, 12, 600,
                    tr(L"See the visible journeys together"), true);
@@ -694,6 +694,23 @@ void personList() {
                 button(PeopleNext, x + 301, v, 29, 26, L"›", false, 18);
         }
     }
+}
+Str placeOnlyReason() const {
+    // Use all records in the selected group. A cropped view of a longer trip
+    // must not look like a single-site account.
+    int group = -1, row = -1;
+    for (const auto& f : footprints) {
+        if (!visiblePerson(f)) continue;
+        const auto& rec = directory.people[f.person];
+        for (const auto& p : rec.stops) {
+            if (!tripOnMap(f.person, p.trip)) continue;
+            if (p.kind == 3) return tr(L"Route unknown");
+            if (group >= 0 && (group != p.trip || row != p.row)) return tr(L"Separate notes");
+            group = p.trip;
+            row = p.row;
+        }
+    }
+    return row < 0 ? tr(L"Places only") : tr(L"One location");
 }
 bool routesInComparison() {
     if (personPaths.size() != directory.people.size())
@@ -733,6 +750,9 @@ void personKey() {
                 const auto& t = record.trips[i];
                 keyNote(key.c_str(), tr(t.label) + L" · " + tr(t.date), tripColour(f.person, i), 12, 600);
             }
+        if (showPersonRoutes && ((record.account == Gazetteer::PersonRecord::Geography && tripOnMap(f.person, 0)) ||
+                                 (record.account == Gazetteer::PersonRecord::NileVisit && tripOnMap(f.person, 2))))
+            keyNote(key.c_str(), tr(L"The upstream guide follows the reference Nile. Ancient channels and landings remain uncertain."), muted, 13);
         if (showPersonRoutes && record.account == Gazetteer::PersonRecord::Acts && tripOnMap(f.person, 1))
             keyNote(key.c_str(), tr(L"The first journey’s inland arrows show the outward leg. The return through the same towns has no separate road trace."), muted, 13);
         if (any_of(record.stops.begin(), record.stops.end(), [&](const auto& p) {
