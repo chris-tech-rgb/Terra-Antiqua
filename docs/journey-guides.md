@@ -6,7 +6,7 @@ Open **Directory → Human geography → People**, pick a journey and use **Infe
 
 A dashed line and its arrows illustrate a geographically plausible direction. The atlas keeps the locations and activities in the texts separate from these reconstructions. No route vertices become extra places visited. A dated journey does not date construction of a road. Intervening waypoints, harbours, intermediate years and returns are left open unless the text supports them.
 
-Of 64 groups, 53 have at least one section with a direction arrow at the initial framing in both languages. The other eleven retain their places. The register counts groups, including some with only a short illustrated section. It does not measure the fraction of travel distance known.
+Of 76 groups, 65 have at least one section with a direction arrow at the initial framing in both languages. The other eleven retain their places. The register counts groups, including some with only a short illustrated section. It does not measure the fraction of travel distance known.
 
 | Account | Groups with lines / all | Interpretation and omissions |
 | --- | ---: | --- |
@@ -18,18 +18,18 @@ Of 64 groups, 53 have at least one section with a direction arrow at the initial
 | [Rutilius Namatianus](rutilius-voyage.md) | 4 / 4 | Four stages along the coast preserve unlocated overnight stops and offshore landmarks. |
 | [Arrian](eastern-journeys.md) | 2 / 2 | Black Sea inspection with gaps where a harbour remains disputed. |
 | [Paula](eastern-journeys.md) | 3 / 3 | Longer offshore sections from Italy past Greece towards Cyprus. The strait and the Cypriot port remain open. |
-| [Augustine](eastern-journeys.md) | 4 / 4 | Two eastbound journeys in Africa, a separate crossing, north to Milan and later south towards Ostia. |
+| [Augustine](augustine-return.md) | 6 / 6 | Two eastbound journeys in Africa, a separate crossing, north to Milan and later south towards Ostia. Two further groups follow his return to Africa and selected later visits. |
 | [Monica](eastern-journeys.md) | 1 / 3 | Only the southbound comparison applies. The farewell at Carthage is one place. Neither port is given for her own crossing. |
 | [Germanicus](five-travellers.md) | 3 / 3 | Passages in the Aegean, the straits and off Asia Minor, and a valley guide up the Nile. |
 | [Agrippina the Elder](five-travellers.md) | 2 / 3 | The observations at Lesbos and Antioch are a year apart and do not describe a direct journey. |
 | [Ovid](five-travellers.md) | 2 / 3 | A possible course towards the Cyclades, then a separate stretch off Thrace. Three passages at Tomis describe one stay. |
 | [Pliny the Younger](five-travellers.md) | 1 / 3 | Sea and land approaches to Bithynia. The evacuation route from Misenum is unplaced. Two later letters do not establish a journey between towns. |
 | [Seneca](five-travellers.md) | 1 / 3 | A muddy road and the tunnel approach. Nesis gives a heading without a known landing. The estate visit has a single locality. |
-| [Xenophon](xenophon.md) | 3 / 3 | Selected approaches in Asia Minor, the westward sea stages on the Black Sea and a partial return crossing. The inland retreat is outside this selection. |
+| [Xenophon](xenophon.md) | 7 / 7 | The inland march, retreat along the Tigris, Black Sea passages and later movements in Greece. The northern mountains and conflicting exile traditions remain unresolved. |
 | [Themistocles](themistocles.md) | 3 / 3 | Separate sea passages for Tempe, Andros and the escape. The stop near Naxos stays offshore. |
 | [Pausanias](pausanias.md) | 3 / 3 | These arrows read sections of the roads in the guidebook. No dates or consecutive visits are assigned to the author. |
 | [Pheidippides](greek-journeys.md#the-messenger-sent-to-sparta) | 1 / 1 | Approaches near the two cities leave the mountain passage open. |
-| [Alexander](alexander.md) | 3 / 3 | Selected approaches to the Hellespont and in Egypt. A crossing by another contingent and two disputed returns from Siwa are excluded. |
+| [Alexander](alexander.md) | 9 / 9 | The Hellespont, Egypt, the march across Asia to the Punjab and selected passages on the return. The major mountain crossings remain open. A crossing by another contingent and two disputed returns from Siwa are excluded. |
 | [Herodotus](herodotus.md) | 1 / 3 | The river is a reference for the upstream direction. The other two groups collect separate observations without a continuous itinerary. |
 
 ## Augustine and Monica

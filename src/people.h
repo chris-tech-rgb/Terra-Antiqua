@@ -36,6 +36,14 @@ struct PersonRecord {
                    Anabasis, Themistocles, Pausanias, Herald, Alexander, Herodotus } account = Satire;
     vector<Trip> trips;
     int primary = 0;
+    // Keep persisted selectors and source IDs stable when earlier stages are added.
+    int orderedTrip(int slot) const {
+        static constexpr int march[] = {0,3,4,1,2,5,6};
+        static constexpr int expedition[] = {0,3,1,2,4,8,5,6,7};
+        if (account == Anabasis && trips.size() == size(march)) return march[slot];
+        if (account == Alexander && trips.size() == size(expedition)) return expedition[slot];
+        return slot;
+    }
     bool usesRoads() const {
         return account == Satire || account == Acts || account == Correspondence ||
                account == Pilgrimage || account == Confessions || account == Companion || account == Procession ||

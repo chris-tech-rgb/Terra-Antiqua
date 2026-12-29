@@ -363,6 +363,12 @@ void action(int id) {
         rememberLabels();
     if (naturalAction(id))
         return;
+    if (id == HellenicLayer || id == ItinerLayer) {
+        auto& layer = id == HellenicLayer ? showHellenistic : showItiner;
+        layer = !layer;
+        transportSaved = saveTransport();
+        return;
+    }
     if (id == ReferenceGrid || id == SpeculativeGrid || id == SingleDate) {
         auto& flag = id == ReferenceGrid ? networkReference
                      : id == SingleDate  ? singleDateRoads
@@ -485,6 +491,7 @@ void action(int id) {
     case MapReset:
         if (state.material == State::Roads) {
             networkReference = singleDateRoads = networkHypotheses = false;
+            showItiner = showHellenistic = true;
             transportSaved = saveTransport();
         }
         state.mapValues[state.material] = State::defaults(state.material);
@@ -778,8 +785,14 @@ bool move(int x, int y) {
             int road = networkAt(mx, my);
             if (road >= 0) {
                 id = RoadArchive + road;
-                const auto& segment = directory.network.at(road);
-                hint = tr(roadStatus(segment.first, segment.last, state.year));
+                hoveredRoadYear = state.year;
+                if (auto h = directory.hellenicNetwork.find(road); h != directory.hellenicNetwork.end())
+                    hint = entryTitle(h->second.article) + L" · " +
+                           tr(h->second.overlaps(state.year) ? L"Source period" : L"Cross-period reference");
+                else {
+                    const auto& segment = directory.network.at(road);
+                    hint = tr(roadStatus(segment.first, segment.last, state.year));
+                }
             }
         }
         SetCursor(LoadCursor(nullptr, id > 0 ? IDC_HAND : IDC_ARROW));

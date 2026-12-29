@@ -519,6 +519,7 @@ struct Gazetteer {
             loadRoadStudies();
             loadSeaRecords();
             loadPeople();
+            loadHellenistic();
         }
         for (const auto& core : deltaCores) {
             if (!byId.contains(core.id)) continue;

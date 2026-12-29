@@ -1,5 +1,7 @@
 # Journeys and lifetime footprints
 
+The [coverage register](journey-guides.md) distinguishes sections with direction guides from observations that have only a place. For a broad overview, try the nine sections of [Alexander](alexander.md) or the seven for [Xenophon](xenophon.md). Select a single journey to see the short guides at a closer scale.
+
 The [Greek journeys](greek-journeys.md) include Pheidippides, Themistocles, Herodotus, Xenophon, Alexander and Pausanias. The date of a text, a recorded visit and the date of a reference road can differ. A line in the guidebook of Pausanias follows his description of a road.
 
 In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace**, **Pliny the Elder**, **Strabo**, **Cicero**, **Rutilius Namatianus**, **Arrian**, **Paula of Rome**, **Augustine of Hippo**, **Monica**, **Germanicus**, **Agrippina the Elder**, **Ovid**, **Pliny the Younger** or **Seneca the Younger**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
@@ -76,7 +78,7 @@ The four buttons follow sections of one voyage in autumn 417 CE. **Lifetime foot
 
 ## Arrian, Paula, Augustine and Monica
 
-The [four readings and source guide](eastern-journeys.md) cover 54 mentions in 12 groups. For Arrian, try **North to Sebastopolis**. The blank interval around Chobus is intentional. For Paula, compare the two visits to Bethlehem in **Lifetime footprints**.
+The [four readings and source guide](eastern-journeys.md) cover 61 mentions in 14 groups, including [Augustine’s return to Africa](augustine-return.md). For Arrian, try **North to Sebastopolis**. The blank interval around Chobus is intentional. For Paula, compare the two visits to Bethlehem in **Lifetime footprints**.
 
 To compare Augustine and Monica, choose **Lifetime footprints** for each, then **Fit journeys**. Their markers use the colours beside their names. Open Ostia to see the passages together. Set 387 CE and turn off **Cross-period** to isolate the relevant date groups. Dates apply to groups, so individual events in the same group may be earlier. These two readings use one witness.
 

@@ -153,6 +153,53 @@ void focusPerson(int n, int stop = -1) {
     const bool oneSite = extent.w == extent.e && extent.s == extent.n;
     state.camera = fitJourney(extent, stop >= 0 ? 42000. : oneSite ? 90000. : 16000.);
     state.camera.bound();
+    // A wide itinerary can use the space between the small key and the
+    // comparison list. Fit projected points, since on a sphere an off-axis
+    // journey can occupy much less space than its longitude span suggests.
+    if (n >= 0 && stop < 0 && panel == Closed && bookOpen && state.camera.dist > 700000 &&
+        state.material == 0 && (!seaTravel || voyages.empty()) && footprints.size() == 1) {
+        const double unit = Earth * Rad, angle = 2 * tan(22 * Rad) / min(W,H);
+        const double zonal = unit * cos((extent.n + extent.s) * .5 * Rad);
+        const double left = 36., right = bookX() - 134., top = 236., bottom = H - 240.;
+        if (right > left + 320 && bottom > top + 130 && zonal > .2 * unit) {
+            vector<SeaPoint> samples;
+            for (const auto& p : directory.people[n].stops)
+                if (p.kind < 3 && tripOnMap(n,p.trip)) samples.emplace_back(p.x,p.y);
+            if (showPersonRoutes)
+                for (const auto& path : personPaths[n])
+                    if (tripOnMap(n,path.trip) && !path.points.empty()) {
+                        for (size_t i = 0; i < path.points.size(); i += max(size_t(1),path.points.size()/48))
+                            samples.push_back(path.points[i]);
+                        samples.push_back(path.points.back());
+                    }
+            const double initial = max((extent.e-extent.w)*zonal/(right-left),
+                                       (extent.n-extent.s)*unit/(bottom-top)) / angle;
+            for (double d = max(16000., initial * .72); d < state.camera.dist; d *= 1.065) {
+                Pose q{(extent.e+extent.w)*.5 + (W-left-right)*.5*d*angle/zonal,
+                       (extent.n+extent.s)*.5 - (H-top-bottom)*.5*d*angle/unit, d, 0, 0};
+                for (int attempt = 0; attempt < 6; ++attempt) {
+                    q.bound();
+                    Camera c;
+                    c.setup(q,0,int(W),int(H),0);
+                    double l = W, r = 0, t = H, b = 0;
+                    bool fits = true;
+                    for (auto [x,y] : samples) {
+                        float u,v;
+                        if (!c.project(x,y,0,u,v)) { fits = false; break; }
+                        l = min(l,double(u)); r = max(r,double(u));
+                        t = min(t,double(v)); b = max(b,double(v));
+                    }
+                    if (!fits) break;
+                    if (l >= left && r <= right && t >= top && b <= bottom) {
+                        state.camera = q;
+                        break;
+                    }
+                    q.x += .5 * (l+r-left-right) * angle * d / zonal;
+                    q.y -= .5 * (t+b-top-bottom) * angle * d / unit;
+                }
+            }
+        }
+    }
 }
 void viewTrip(int n, int trip) {
     auto& record = directory.people[n];
@@ -181,10 +228,11 @@ void personButtons(int row) {
             button(PersonLifetime, x, articleTop, panelW - 40, 31, tr(L"Lifetime footprints"),
                    c < 0, 13, 600, tr(L"Fit all recorded journeys without changing the year"), true);
         articleTop += 36;
-        for (int k = 0; k < int(record.trips.size()); ++k) {
+        for (int slot = 0; slot < int(record.trips.size()); ++slot) {
+            const int k = record.orderedTrip(slot);
             const auto& t = record.trips[k];
             if (articleTop + 32 > clipTop && articleTop < clipBottom) {
-                const float bx = x + (k % 2) * (half + 6);
+                const float bx = x + (slot % 2) * (half + 6);
                 const auto title = tr(t.label);
                 const int id = PersonTrip + k;
                 int size = 12;
@@ -194,7 +242,7 @@ void personButtons(int row) {
                 text(title, bx + 17, articleTop, half - 22, 30, size,
                      c == k ? gold : hot == id ? white : 0xd6e0e7, 600, true);
             }
-            if (k % 2 || k + 1 == int(record.trips.size()))
+            if (slot % 2 || slot + 1 == int(record.trips.size()))
                 articleTop += 35;
         }
     }
@@ -759,8 +807,8 @@ void personKey() {
                 keyNote(key.c_str(), tr(L"Arrows give the direction along a possible route. Gaps leave the path open."), muted, 13);
             first = false;
         }
-        for (int i = 0; i < int(record.trips.size()); ++i)
-            if (tripOnMap(f.person, i)) {
+        for (int slot = 0; slot < int(record.trips.size()); ++slot)
+            if (int i = record.orderedTrip(slot); tripOnMap(f.person, i)) {
                 const auto& t = record.trips[i];
                 keyNote(key.c_str(), tr(t.label) + L" · " + tr(t.date), tripColour(f.person, i), 12, 600);
             }
@@ -785,8 +833,8 @@ void personKey() {
         if (record.horace() && tripOnMap(f.person, record.primary))
             keyNote(key.c_str(), tr(L"Stops 13 and 14 are unplaced. The date is a hypothesis."), muted, 13);
         if (printing) {
-            for (int i = 0; i < int(record.trips.size()); ++i)
-                if (tripOnMap(f.person, i))
+            for (int slot = 0; slot < int(record.trips.size()); ++slot)
+                if (int i = record.orderedTrip(slot); tripOnMap(f.person, i))
                     para(tr(record.trips[i].citation), muted, 12);
             para(L"Pleiades · CC BY 3.0", muted, 12);
             if (showPersonRoutes && record.account == Gazetteer::PersonRecord::MoralLetters && tripOnMap(f.person, 0))

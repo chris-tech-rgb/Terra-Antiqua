@@ -6,10 +6,10 @@ All four entries are in **Directory → Human geography → People**. Each group
 | --- | --- | ---: | ---: | ---: | ---: |
 | Arrian | c. 131–132 CE | 2 | 13 | 12 | 11 |
 | Paula of Rome | c. 385–386 CE | 3 | 22 | 22 | 21 |
-| Augustine of Hippo | c. 370–387 CE | 4 | 12 | 11 | 6 |
+| [Augustine of Hippo](augustine-return.md) | c. 370–430 CE | 6 | 19 | 18 | 8 |
 | Monica | 383–387 CE | 3 | 7 | 5 | 3 |
 
-There are 37 distinct mapped places across the four readings. Augustine and Monica share Carthage, Milan and Ostia. Paula and Augustine share Rome. The two mentions of Cassiciacum, the crossing in Monica's account and the harbour of Chobus have no coordinates.
+There are 39 distinct mapped places across the four readings. Augustine and Monica share Carthage, Milan and Ostia. Paula and Augustine share Rome. The two mentions of Cassiciacum, the crossing in Monica's account and the harbour of Chobus have no coordinates.
 
 ## Arrian at Hyssus
 

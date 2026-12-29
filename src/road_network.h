@@ -52,6 +52,19 @@ struct NetworkRow {
     }
 };
 map<int, NetworkRow> network;
+// The earlier literary and archaeological series has distinct IDs, sources
+// and date semantics. Never count a reconstructed leg as an Itiner-e record.
+static constexpr int hellenicBase = 16000;
+map<int, NetworkRow> hellenicNetwork;
+struct HellenicGroup {
+    int first = 0, last = 0;
+    Box bounds{180,90,-180,-90};
+    int count = 0;
+    Str kind;
+};
+int hellenicIndex = -1;
+map<int, HellenicGroup> hellenicGroups;
+#include "hellenistic.h"
 int networkIndex = -1;
 bool roadFileError = false;
 void loadRoadNetwork() {

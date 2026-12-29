@@ -76,6 +76,10 @@ void loadPersonPaths() {
         auto offshore = [&](int trip, const vector<SeaPoint>& points) {
             traces.push_back({0, courseSamples(points, 225.), trip});
         };
+        // Short inferred overland passages, never read as Itiner-e IDs.
+        auto corridor = [&](int trip, const vector<SeaPoint>& points) {
+            traces.push_back({-4000000 - i * 1000 - int(traces.size()), courseSamples(points, 700.), trip});
+        };
         #include "xenophon_paths.inc"
         #include "themistocles_paths.inc"
         #include "pausanias_paths.inc"
@@ -220,6 +224,7 @@ void loadPersonPaths() {
                              {10.943,38.16}, {11.274,39.085}, {11.635,40.091}, {12.027,41.158}});
                 for (int id : north)
                     road(id, 2);
+                #include "augustine_routes.inc"
             }
             // A possible southbound road. No visit at the road junction in Rome
             // is inferred. Leave the villa excursion and planned voyage blank.
@@ -525,6 +530,9 @@ void paintPersonRoutes(bool batch = false) {
             auto* levels = moving ? routeWaterPage(-1 - int(f.person), leg, points.size()) : nullptr;
             vector<array<float, 4>> marks;
             float phase = 0, arc = 0, fromX = 0, fromY = 0;
+            // Give short segments a bearing candidate between neighbouring
+            // markers at regional scale. The same collision limits still apply.
+            const float span = state.camera.dist > 750000. ? 4.5f : 9.f;
             // Opposing directions separate the shared corridor on screen only.
             float shift = 0;
             if (trace.fid) {
@@ -580,19 +588,19 @@ void paintPersonRoutes(bool batch = false) {
                         const float a = px - dy * shift, b = py + dx * shift;
                         // The chord of a short screen interval smooths noisy
                         // vertices. Reject hairpins and starts of clipped runs.
-                        if (d + arc >= 9.f) {
-                            float offset = 9.f - arc;
-                            for (; offset <= d; offset += 9.f) {
+                        if (d + arc >= span) {
+                            float offset = span - arc;
+                            for (; offset <= d; offset += span) {
                                 float ex = a + dx * offset, ey = b + dy * offset;
                                 float tx = ex - fromX, ty = ey - fromY;
                                 float chord = hypotf(tx, ty);
-                                if (chord > 7.f && ex > 6 && ey > 6 && ex < W - 6 && ey < H - 6)
+                                if (chord > .78f * span && ex > 6 && ey > 6 && ex < W - 6 && ey < H - 6)
                                     bearings.push_back({(fromX + ex) * .5f, (fromY + ey) * .5f,
                                                         tx / chord, ty / chord, colour, int(f.person), trace.trip});
                                 fromX = ex;
                                 fromY = ey;
                             }
-                            arc = d - (offset - 9.f);
+                            arc = d - (offset - span);
                         } else {
                             arc += d;
                         }

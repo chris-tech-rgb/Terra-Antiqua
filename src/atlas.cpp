@@ -92,6 +92,7 @@ bool saveSeaIce() {
 // Optional transport is independent of settlement and label preferences.
 fs::path transportPreference;
 bool roadDisplay = false, seaTravel = false;
+bool showItiner = true, showHellenistic = true;
 bool networkReference = false, networkHypotheses = false, singleDateRoads = false;
 void readTransport(const fs::path& file) {
     ifstream in(file);
@@ -101,17 +102,23 @@ void readTransport(const fs::path& file) {
     bool land, sea, oldAppia;
     roadDisplay = seaTravel = false;
     networkReference = networkHypotheses = false;
+    showItiner = showHellenistic = true;
     singleDateRoads = false;
     bool full = false, speculative = false, single = false;
     if (!(in >> tag >> land >> sea >> oldAppia))
         return;
-    if (tag == "v2") {
+    bool itiner = true, hellenic = true;
+    if (tag == "v2" || tag == "v3") {
         if (!(in >> full >> speculative >> single))
+            return;
+        if (tag == "v3" && !(in >> itiner >> hellenic))
             return;
     } else if (tag != "v1")
         return;
     if (in >> extra)
         return;
+    showItiner = itiner;
+    showHellenistic = hellenic;
     roadDisplay = land;
     seaTravel = sea;
     networkReference = full;
@@ -119,11 +126,11 @@ void readTransport(const fs::path& file) {
     singleDateRoads = single;
 }
 bool saveTransport() {
-    // Keep the retired slot zero so earlier builds can still read the file.
+    // The original Appian flag stays retired. v3 adds independent source layers.
     return saveDisplaySetting(transportPreference,
-                              "v2 " + to_string(roadDisplay) + " " + to_string(seaTravel) + " 0 " +
+                              "v3 " + to_string(roadDisplay) + " " + to_string(seaTravel) + " 0 " +
                                   to_string(networkReference) + " " + to_string(networkHypotheses) + " " +
-                                  to_string(singleDateRoads));
+                                  to_string(singleDateRoads) + " " + to_string(showItiner) + " " + to_string(showHellenistic));
 }
 fs::path settlementPreference;
 unsigned settlementMask = 15;

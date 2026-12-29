@@ -208,9 +208,14 @@ void overlayControls() {
         top += 3;
         text(tr(L"Road comparisons"), left(), top, width(), 25, 13, gold, 600);
         top += 27;
-        row(SingleDate, tr(L"Single-limit emphasis"), singleDateRoads, ReferenceGrid, tr(L"Cross-period roads"),
-            networkReference);
-        if (!directory.network.empty())
+        if (!directory.hellenicNetwork.empty())
+            row(ItinerLayer, L"Itiner-e", showItiner, HellenicLayer, tr(L"Hellenistic routes"), showHellenistic);
+        if (showItiner)
+            row(SingleDate, tr(L"Single-limit emphasis"), singleDateRoads, ReferenceGrid, tr(L"Cross-period roads"),
+                networkReference);
+        else if (showHellenistic)
+            row(ReferenceGrid, tr(L"Cross-period roads"), networkReference);
+        if (showItiner && !directory.network.empty())
             row(SpeculativeGrid, tr(L"Hypothetical alignments"), networkHypotheses);
         para(tr(L"Reference lines do not establish travel in the selected year."), muted, 13);
     }

@@ -9,8 +9,8 @@ Start with **West on the Black Sea**. Compare Xenophon's observations ashore wit
 | [Pheidippides](#the-messenger-sent-to-sparta) | A dated mission and a story about a mountain. The course across the mountains is unknown. |
 | [Themistocles](themistocles.md) | Movements of the expedition in 480 BCE and the later escape. The latter leaves the map year unchanged. |
 | [Herodotus](herodotus.md) | What the author says he saw himself, what he learned by asking and where his own travel account ends. |
-| [Xenophon](xenophon.md) | Preparations, separate stages on the Black Sea and the west coast of Asia Minor. The return through the mountains has no continuous guide here. |
-| [Alexander](alexander.md) | Selected movements in Arrian's narrative, including passages involving Egypt. |
+| [Xenophon](xenophon.md) | From Sardis towards Cunaxa, north along the Tigris, west by sea and onwards to later journeys with Agesilaus and the exile traditions. The return through the mountains has no continuous guide here. |
+| [Alexander](alexander.md) | Nine groups from the Hellespont to Babylon via Egypt, the Iranian plateau, Bactria and the Punjab. |
 | [Pausanias](pausanias.md) | The geographical order of the guidebook. It supplies directions for the reader without establishing the dates of the author's visits. |
 
 ## The messenger sent to Sparta

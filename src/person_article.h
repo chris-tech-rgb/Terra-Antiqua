@@ -22,7 +22,8 @@ bool personArticle(int row) {
         articleParagraph(tr(L"Undated observations. Viewing them keeps the map year and enables cross-period comparison."), muted, 13);
     else
         articleParagraph(tr(L"The map year is a reference for the whole journey. Individual stops may have different dates."), muted, 13);
-    for (int section = 0; section < int(person.trips.size()); ++section) {
+    for (int slot = 0; slot < int(person.trips.size()); ++slot) {
+        const int section = person.orderedTrip(slot);
         if (selected >= 0 && selected != section)
             continue;
         const auto& t = person.trips[section];
@@ -68,7 +69,8 @@ bool personArticle(int row) {
     // Keep other places discoverable while the reader shows one journey.
     if (selected >= 0 && person.trips.size() > 1) {
         bookTag(tr(L"Places on other journeys"));
-        for (int k = 0; k < int(person.trips.size()); ++k) {
+        for (int slot = 0; slot < int(person.trips.size()); ++slot) {
+            const int k = person.orderedTrip(slot);
             if (selected == k)
                 continue;
             const auto& other = person.trips[k];

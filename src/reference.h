@@ -530,11 +530,23 @@ void bookAction(int id) {
             viewSea(n);
             return;
         }
-        if (directory.roadStudies.contains(n)) {
+        if (directory.hellenicGroups.contains(n)) {
+            const auto& study = directory.hellenicGroups.at(n);
+            showHellenistic = true;
+            if (state.material != State::Roads) roadDisplay = true;
+            state.mapValues[State::Roads][0] = 0;
+            if (n == directory.hellenicIndex || id == BookTravelLater)
+                networkReference = true;
+            else
+                state.changeYear(study.first);
+            state.camera = fitJourney(study.bounds, 22000.);
+        } else if (directory.roadStudies.contains(n)) {
+            showItiner = true;
             const auto& study = directory.roadStudies.at(n);
             int year = compareDesert ? 99 + (id - BookDesert99) : id == BookTravelLater ? study.later : study.earlier;
             viewRoadStudy(n, year, !compareDesert);
         } else if (n == directory.appia || n == directory.desertRoad) {
+            showItiner = true;
             const bool appia = n == directory.appia;
             state.changeYear(id == BookTravelLater ? (appia ? 334 : 150) : -100);
             if (state.material != State::Roads)

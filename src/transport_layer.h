@@ -10,6 +10,7 @@ void paintRoads(bool deferStrokes = false) {
     networkPicks.clear();
     roadFocus.clear();
     roadTally = {};
+    hellenicVisible = 0;
     waterOverlap = false;
     visibleRoads.clear();
     if (!showRoads()) {
@@ -19,7 +20,7 @@ void paintRoads(bool deferStrokes = false) {
     const float detail = roadDetail(state.camera.dist * .808 / max(1.f, H));
     const RoadView roadView(gfx.camera);
     paintReferenceRoads(detail, roadView);
-    for (const auto& r : directory.roadParts) {
+    if (showItiner) for (const auto& r : directory.roadParts) {
         auto period = roadTime(r.start, r.end, state.year, singleDateRoads, networkReference);
         if (period == RoadTime::Hidden || (state.material == State::Roads && state.documentedRoadsOnly() && r.style) ||
             (r.style == 2 && !networkHypotheses))

@@ -1,0 +1,21 @@
+# Augustine back in Africa
+
+In **Human geography → People → Augustine of Hippo**, the last two groups extend the four earlier selections. Across all six groups the atlas records nineteen appearances, eighteen positioned, in eight distinct mapped places. The unlocated earlier record is the country house at Cassiciacum. An appearance at the same place in a later decade is a separate record.
+
+## Back to Africa and Hippo, about 388–391 CE
+
+1. **Carthage.** Augustine recalls arriving from overseas with Alypius and staying with Innocentius during his illness. [The City of God 22.8, pages 485–486](https://www.gutenberg.org/files/45305/45305-h/45305-h.htm#Page_486) supplies the city and household. The year 388 and the context of the return from Italy follow the [University of Warsaw Presbyters Project, record 886](https://presbytersproject.ihuw.pl/index.php?SourceID=886&id=6). The preceding stay at Ostia does not establish where the travellers embarked, and the Carthage episode does not locate a landing. The map leaves that crossing open.
+2. **Thagaste.** [Possidius, Life 1](https://tertullian.org/fathers/possidius_life_of_augustine_02_text.htm#C1) identifies the home town. [Chapter 3](https://tertullian.org/fathers/possidius_life_of_augustine_02_text.htm#C3) records almost three years of shared living and teaching there. The 28 road sections run in the reverse direction to the earlier teaching journey. A break remains at the town.
+3. **Hippo Regius.** [Chapters 3–5](https://tertullian.org/fathers/possidius_life_of_augustine_02_text.htm#C3) describe the official Augustine hoped to meet, the gathering that led to his ordination and the community he established. The dating follows the [Stanford teaching chronology](https://web.stanford.edu/class/ihum40/augchron.pdf). Five sections show a possible inland approach. The town is [Pleiades 305090](https://pleiades.stoa.org/places/305090), distinct from Hippo Diarrhytus.
+
+## Carthage, Caesarea and Hippo, three episodes
+
+The group opens in 418 for the one journey illustrated. Its span of 411–430 bounds the records, without assigning intermediate years to a journey.
+
+* **Carthage, 411.** [Possidius 13–14](https://tertullian.org/fathers/possidius_life_of_augustine_02_text.htm#C13) relates the conference and the later controversy over its proceedings. Compare the [Stanford Encyclopedia of Philosophy on its date](https://plato.stanford.edu/entries/augustine/). The journey to Mauretania took place seven years later. No direct line leaves Carthage.
+* **A possible departure from Hippo and a visit to Caesarea, 418.** The account in [Possidius 14](https://tertullian.org/fathers/possidius_life_of_augustine_02_text.htm#C14) places the discussion with Emeritus at [Caesarea in Mauretania](https://pleiades.stoa.org/places/295279). [Brent D. Shaw, Sacred Violence, chapter 1, pages 10–11, especially note 3](https://api.pageplace.de/preview/DT0400.9781139037198_A23865838/preview-9781139037198_A23865838.pdf#page=32) weighs Carthage and Hippo as starting points and the possibility of travel by sea. The map adopts Hippo as a **hypothesis**. Its 51 road sections give one possible inland direction via the regions of Cirta, Sitifis and Auzia. These are anchors for the comparison only. They are not added to the itinerary. The exact alignment is an editorial choice.
+* **Hippo during the siege, 430.** [Possidius 28–29](https://tertullian.org/fathers/possidius_life_of_augustine_02_text.htm#C28) relates a conversation at the table with Augustine. The observation leaves the intervening twelve years untraced.
+
+## Verification and credits
+
+The [records](../src/augustine_return.inc) reuse the existing Carthage, Thagaste and Iol Caesarea entries. The new Hippo representative point follows [Pleiades](https://pleiades.stoa.org/places/305090), CC BY 3.0. The [guides](../src/augustine_routes.inc) use signed road identifiers from [Itiner-e, de Soto et al.](https://doi.org/10.5281/zenodo.17122148), CC BY 4.0. All 84 sections were checked against the local coordinate archive. The endpoints of consecutive sections match in each of the three runs. This verifies the geometry of the comparison only. No account identifies the complete route.

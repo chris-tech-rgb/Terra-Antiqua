@@ -314,7 +314,7 @@ bool legendChannels() const {
 }
 void overlayKey(int mode) {
     if (showRoads() && (!hidden || printing)) {
-        if (mode != State::Roads) {
+        if (showItiner && mode != State::Roads) {
             keyNote(L"roads", tr(L"Road evidence"), gold, 13, 600);
             for (int k = 0; k < 2; ++k) {
                 roadSample(left() + 1, top + 11, 43, k);
@@ -323,7 +323,21 @@ void overlayKey(int mode) {
                 top += 26;
             }
         }
-        if (!directory.network.empty() || !directory.roadParts.empty()) {
+        if (showHellenistic && directory.hellenicIndex >= 0 && !(mode == State::Roads && state.documentedRoadsOnly())) {
+            if (mode != State::Roads || printing) {
+                for (int j = 0; j < 3; ++j)
+                    line(left()+1+16*j,top+10,left()+11+16*j,top+10,HellenicColour,2.f);
+                keyText(L"@road-hellenistic", tr(L"Hellenistic routes"), left()+56, top, width()-58, 22, 13, mint, 600, false, 54);
+                top += 25;
+            }
+            keyNote(L"@road-hellenistic", tr(networkReference ?
+                L"Source period in violet. Pale lines are cross-period comparisons." :
+                L"Violet dashes show inferred corridors in the source period."), muted, 13);
+            if (printing) para(tr(L"See Hellenistic routes for individual texts and dating."), muted, 12);
+            if (waterOverlap && !showItiner)
+                keyNote(L"@road-hellenistic", tr(L"Faint dots · trace over model water"), mint, 13);
+        }
+        if (showItiner && (!directory.network.empty() || !directory.roadParts.empty())) {
             keyNote(L"@road-network", tr(L"Itiner-e road network"), mint, 13, 600);
             auto swatch = [&](unsigned colour, const wchar_t* caption) {
                 line(left() + 1, top + 10, left() + 40, top + 10, colour, 2.4f);
@@ -349,15 +363,17 @@ void overlayKey(int mode) {
             keyNote(L"@road-network", tr(L"Reference lines do not establish travel in the selected year."),
                     muted, 13);
         }
-        if (directory.roadParts.empty())
+        if (!showItiner) {
+            if (!showHellenistic) para(tr(L"Both road collections are hidden."), muted, 13);
+        } else if (directory.roadParts.empty())
             keyNote(L"roads", tr(L"Corridor examples unavailable"), gold, 13);
         else {
             keyNote(L"@road-appia", tr(L"Via Appia · from 312 BCE · 334 CE itinerary"), mint, 13);
             keyNote(L"@road-coptos", tr(L"Desert road · 200 BCE to 250 CE, with gaps"), mint, 13);
-            if (!printing && visibleRoads.empty() && roadTally == array<int, 4>{})
+            if (!printing && !hellenicVisible && visibleRoads.empty() && roadTally == array<int, 4>{})
                 para(tr(L"No matching segments in this view. Open a road above for examples."), muted, 13);
         }
-        if (printing && (!directory.roadParts.empty() || !directory.network.empty())) {
+        if (printing && showItiner && (!directory.roadParts.empty() || !directory.network.empty())) {
             para(L"Itiner-e 2024 · de Soto et al. / Redon & Manière · selected and reprojected · CC BY 4.0 "
                  L"· doi:10.5281/zenodo.17122148",
                  muted, 12);

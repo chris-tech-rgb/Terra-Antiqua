@@ -1,5 +1,8 @@
 // Screen-space picks stay outside the ordinary button list. A press on
 // a dense road map still permits a drag, and panel controls take priority.
+static constexpr int ItinerLayer = 31780, HellenicLayer = 31781;
+static constexpr unsigned HellenicColour = 0xbfa6ff;
+int hellenicVisible = 0;
 static constexpr int RoadArchive = 1320000, ReferenceGrid = 170, SpeculativeGrid = 171, SingleDate = 172;
 struct RoadEdge {
     float x, y, u, v;
@@ -158,16 +161,18 @@ vector<CachedRoad> roadBounds;
 vector<unsigned> roadDatedIndices;
 vector<V3> roadOverview;
 void paintReferenceRoads(float detail, const RoadView& view) {
-    if (roadBounds.size() != directory.network.size()) {
+    size_t total = directory.network.size() + directory.hellenicNetwork.size();
+    if (roadBounds.size() != total) {
         roadBounds.clear();
-        roadBounds.reserve(directory.network.size());
+        roadBounds.reserve(total);
         roadDatedIndices.clear();
         roadOverview.clear();
         size_t count = 0;
         for (const auto& item : directory.network)
             count += item.second.keep[2].size();
         roadOverview.reserve(count);
-        for (const auto& item : directory.network) {
+        for (auto* source : {&directory.network, &directory.hellenicNetwork})
+        for (const auto& item : *source) {
             const auto& row = item.second;
             unsigned first = unsigned(roadOverview.size());
             if (!row.undated())
@@ -194,6 +199,8 @@ void paintReferenceRoads(float detail, const RoadView& view) {
         const size_t count = pass ? roadDatedIndices.size() : roadBounds.size();
         for (size_t index = 0; index < count; ++index) {
             const auto& cached = roadBounds[pass ? roadDatedIndices[index] : index];
+            const bool hellenic = cached.row->id >= Gazetteer::hellenicBase;
+            if (!(hellenic ? showHellenistic : showItiner)) continue;
             auto period = roadTime(cached.first, cached.last, state.year, singleDateRoads, networkReference);
             const bool reference = period == RoadTime::Reference;
             if (period == RoadTime::Hidden || reference != (pass == 0) || !view.intersects(cached.sphere))
@@ -203,9 +210,10 @@ void paintReferenceRoads(float detail, const RoadView& view) {
             if ((strict && row.grade) || (row.grade == 2 && !networkHypotheses) ||
                 (!preview && !gfx.visible(row.bounds, 20000)))
                 continue;
-            const RoadPen pen = roadPen(row.grade, reference, period == RoadTime::Single, row.mainRoad, detail, false);
+            RoadPen pen = roadPen(row.grade, reference, period == RoadTime::Single, row.mainRoad, detail, hellenic);
+            if (hellenic && !reference) pen.ink = HellenicColour;
             const bool focus = bookOpen &&
-                (directory.inNamedRoad(pageState.id, fid) ||
+                ((hellenic && pageState.id == directory.hellenicIndex) || directory.inNamedRoad(pageState.id, fid) ||
                  (pageState.id == directory.networkIndex && pageState.roadId == fid) ||
                  (row.article >= 0 && pageState.id == row.article &&
                   (pageState.roadId < 0 || pageState.roadId == fid)));
@@ -220,7 +228,8 @@ void paintReferenceRoads(float detail, const RoadView& view) {
                     if (d < .035f)
                         return;
                     if (!any) {
-                        ++roadTally[row.grade == 2 ? 3 : reference ? 2 : row.open() ? 1 : 0];
+                        if (hellenic) ++hellenicVisible;
+                        else ++roadTally[row.grade == 2 ? 3 : reference ? 2 : row.open() ? 1 : 0];
                         any = true;
                     }
                     if (!printing && !hidden)

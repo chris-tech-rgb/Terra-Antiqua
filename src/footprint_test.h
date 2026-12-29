@@ -248,6 +248,7 @@ void verifyFootprints(fs::path root) {
             frame();
             for (int t = 0; t < int(rec.trips.size()); ++t) {
                 const int priorYear = state.year;
+                scrollTo(rec.trips.size() == 1 ? UI::PersonView : UI::PersonTrip + t);
                 click(rec.trips.size() == 1 ? UI::PersonView : UI::PersonTrip + t);
                 ui.move(0, 0);
                 shot(L"person-" + to_wstring(n) + L"-" + to_wstring(t));
@@ -297,7 +298,7 @@ void verifyFootprints(fs::path root) {
                 if (pointOnly) {
                     test(ui.placeOnlyReason() != tr(L"Places only"), "Give the reason for place-only records");
                 }
-                if (n == 8) {
+                if (n == 8 && t < 4) {
                     int roads = 0, sea = 0;
                     for (const auto& path : ui.personPaths[n])
                         if (path.trip == t) path.fid ? ++roads : ++sea;
@@ -312,8 +313,8 @@ void verifyFootprints(fs::path root) {
                     test(ui.trailDashes && !ui.visibleBearings.empty(), "Restore the guides");
                 }
                 if (n >= 15) {
-                    constexpr int mapped[][3] = {{3, 6, 8}, {4, 3, 5}, {5, 4, 6}, {3}, {5, 6, 4}, {4, 3, 2}};
-                    test(t < 3 && ui.footprintCount == mapped[n-15][t], "Greek travel locations by section");
+                    constexpr int mapped[][9] = {{3, 6, 8, 8, 5, 4, 4}, {4, 3, 5}, {5, 4, 6}, {3}, {5, 6, 4, 9, 7, 5, 5, 4, 9}, {4, 3, 2}};
+                    test(t < 9 && ui.footprintCount == mapped[n-15][t], "Greek travel locations by section");
                     test(!directory.all[rec.row].zh.empty() && all_of(rec.stops.begin(), rec.stops.end(), [](const auto& p) {
                         return p.row >= 0 && !p.activity.empty() && p.passageUrl.starts_with(L"https://") &&
                                ((p.kind == 3) == (p.x == 0 && p.y == 0));
@@ -396,6 +397,9 @@ void verifyFootprints(fs::path root) {
                 log << "Lifetime " << n << ": " << ui.footprintCount << " of " << expected.size() << endl;
                 test(ui.footprintCount == int(expected.size()), "All mapped places fit the lifetime view");
                 test(state.year == year && ui.chosenTrip(n) == -1, "Lifetime keeps the year");
+                log << "Overview " << n << " " << ui.trailDashes << " " << ui.visibleBearings.size() << endl;
+                if (n == 8 || n == 15 || n == 19)
+                    test(ui.trailDashes > 0 && !ui.visibleBearings.empty(), "Direction cues survive lifetime framing");
                 if (n == 3) {
                     test(rec.row == directory.find(L"person-strabo") && rec.stops.size() == 14 &&
                          rec.trips.size() == 2 && rec.trips[0].dated() && !rec.trips[1].dated() &&
@@ -430,8 +434,9 @@ void verifyFootprints(fs::path root) {
                 } else if (n == 10)
                     test(ui.footprintCount == 17, "Separate locations on the eastern tour and Nile");
                 else if (n >= 15) {
-                    constexpr int records[] = {18, 14, 16, 3, 16, 9};
-                    test(rec.trips.size() == 3 && int(rec.stops.size()) == records[n - 15] &&
+                    constexpr int records[] = {43, 14, 16, 3, 60, 9};
+                    constexpr int stages[] = {7, 3, 3, 1, 9, 3};
+                    test(rec.trips.size() == stages[n - 15] && int(rec.stops.size()) == records[n - 15] &&
                          (n != 17 || expected.size() == 14), "Greek accounts retain repeated and unplaced records");
                     exportPng(root / (L"new-export-" + to_wstring(n) + suffix));
                     frame();
@@ -439,8 +444,8 @@ void verifyFootprints(fs::path root) {
                     test(any_of(ui.personMarks.begin(), ui.personMarks.end(), [](auto& m){return m.visits > 1;}),
                          "Repeated visits share their pin");
                 if (n >= 6 && n < 15) {
-                    constexpr int groups[] = {2, 3, 4, 3, 3, 3, 3, 3, 3};
-                    constexpr int counts[] = {13, 22, 12, 7, 18, 9, 11, 10, 7};
+                    constexpr int groups[] = {2, 3, 6, 3, 3, 3, 3, 3, 3};
+                    constexpr int counts[] = {13, 22, 19, 7, 18, 9, 11, 10, 7};
                     constexpr int missing[] = {1, 0, 1, 2, 1, 2, 1, 1, 1};
                     if (n >= 10) {
                         constexpr int pinned[] = {17, 6, 8, 6, 5};
@@ -583,9 +588,9 @@ void verifyFootprints(fs::path root) {
         shot(L"shared-ostia");
         auto& a = directory.people[8].stops;
         auto& b = directory.people[9].stops;
-        test(a.back().row == b.back().row && a[5].row == b.front().row && a[7].row == b[2].row,
+        test(a[11].row == b.back().row && a[5].row == b.front().row && a[7].row == b[2].row,
              "Shared Ostia, Carthage and Milan");
-        test(ui.footprintCount == 9 && all_of(ui.personMarks.begin(), ui.personMarks.end(),
+        test(ui.footprintCount == 11 && all_of(ui.personMarks.begin(), ui.personMarks.end(),
             [&](auto& m){ return m.colour == UI::personColours[m.person]; }),
             "Comparison pins correspond to the list colours");
         test(any_of(ui.visibleBearings.begin(), ui.visibleBearings.end(), [](auto& c){return c.person == 8;}) &&

@@ -382,6 +382,28 @@ void renderArticle(int row) {
             for (int facet : {int(Gazetteer::Road), int(NamedRoads), int(SingleRoadNames), int(ReferenceRoadNames), int(Gazetteer::Voyage)})
                 if (facetTotals[facet])
                     roadBrowseButton(facet);
+        } else if (auto it = directory.hellenicGroups.find(row); it != directory.hellenicGroups.end()) {
+            const auto& h = it->second;
+            const bool overview = row == directory.hellenicIndex;
+            if (!overview) {
+                Str interval = labelYear(h.first);
+                if (h.first != h.last) interval += L" – " + labelYear(h.last);
+                articleParagraph(tr(h.kind) + L" · " + interval, gold, 14, 600);
+                int year = state.year;
+                articleParagraph(labelYear(year) + L" · " + tr(year >= h.first && year <= h.last ?
+                    L"Within the source period" : L"Outside the source period"), mint, 13);
+            }
+            articleParagraph(tr(L"Mapped segments") + L" · " + to_wstring(h.count), muted, 13);
+            if (articleTop + 34 > clipTop && articleTop < clipBottom) {
+                float width = panelW - 40, half = (width - 6) * .5f;
+                button(BookTravel, bookX() + 20, articleTop, overview ? width : half, 33,
+                    overview ? tr(L"View all periods") : tr(L"View") + L" · " + labelYear(h.first), true, 12, 600);
+                if (!overview)
+                    button(BookTravelLater, bookX() + 26 + half, articleTop, half, 33, tr(L"Keep map year"), false, 12, 600);
+            }
+            articleTop += 41;
+            articleParagraph(tr(L"Dates refer to the evidence. Dashed corridors are inferred. Pale lines fall outside the source period."), muted, 13);
+            if (overview) bookTag(tr(L"Hellenistic routes"));
         } else if (directory.seaRecords.contains(row))
             seaArticle(row);
         else if (directory.roadStudies.contains(row))

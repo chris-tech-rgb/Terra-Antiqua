@@ -1,7 +1,7 @@
     traveller(L"person-xenophon", L"Xenophon", L"Xenophon of Athens|Xenophon the Athenian|Xenophōn|Ξενοφῶν|Anabasis",
               PersonRecord::Anabasis, 1);
     trip(L"Before the march", L"c. 401 BCE",
-         L"Xenophon recalls consulting the oracle in Greece, then setting sail and meeting Cyrus inland. A later passage names Ephesus. Dashes illustrate part of a possible road towards Sardis using much later evidence. The sea crossing and the subsequent march east are left open.",
+         L"Xenophon recalls consulting the oracle in Greece, then setting sail and meeting Cyrus inland. A later passage names Ephesus. Dashes illustrate part of a possible road towards Sardis using much later evidence. The crossing is left open. The next group follows the expedition east.",
          L"Xenophon, Anabasis 3.1, 6.1", -401, -401, -401, 0x73deee);
     scene(L"feature-journey-540726", L"Delphi", 540726, 22.501169, 38.482289, 0, Contact::Ashore,
           L"Xenophon, Anabasis 3.1.5–7", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:3.1.5/",
@@ -81,7 +81,119 @@
           L"Xenophon, Anabasis 7.8.8–24", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:7.8.8/",
           L"In Pergamum a local host provided guides for a raid. Xenophon describes returning to the city and the arrival of Thibron, who took over the troops.",
           L"The marker locates the town. The raid in the surrounding countryside has no reconstructed route.");
-    addReading(L"person-xenophon", L"In the Anabasis, Xenophon recalls asking for advice at [[feature-journey-540726:Delphi]] before joining an expedition in Asia. On the return journey his party reached [[settlement-pleiades-857359:Trapezus]] and worked west along the [[marine-7:Black Sea]]. These selections resume at [[settlement-byzantion:Byzantium]] and end at [[settlement-pleiades-550812:Pergamum]].",
+    trip(L"Sardis to Cunaxa", L"401 BCE",
+         L"Cyrus led the army across the Taurus and down the Euphrates. Xenophon appears in person at the battle. Dashes indicate possible stretches of the march, leaving the disputed river crossing open.",
+         L"Xenophon, Anabasis 1.2–8", -401, -401, -401, 0x86e6ae);
+    scene(L"feature-journey-550867", L"Sardis", 550867, 28.040286, 38.488314, 0, Contact::Departure,
+          L"Xenophon, Anabasis 1.2.3–5", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:1.2.5/",
+          L"Contingents assembled at Sardis. Cyrus led the army through Lydia to a bridge of boats across the Maeander.",
+          L"The point marks the city where Xenophon joined the expedition. The bridge site remains open.");
+    scene(L"feature-journey-638811", L"Colossae", 638811, 29.2599209, 37.7867947, 0, Contact::Ashore,
+          L"Xenophon, Anabasis 1.2.6", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:1.2.6/",
+          L"One stage beyond the Maeander the army halted at Colossae for seven days. Menon arrived with reinforcements.",
+          L"The account describes the halt of the army as a whole.");
+    scene(L"feature-journey-638751", L"Celaenae", 638751, 30.1716214, 38.0700756, 0, Contact::Ashore,
+          L"Xenophon, Anabasis 1.2.7–9", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:1.2.7/",
+          L"During a thirty-day halt Cyrus reviewed his troops in the park. Xenophon describes the Marsyas rising below the citadel.",
+          L"The marker represents the city, whose river setting helps identify the stop.");
+    scene(L"feature-journey-648647", L"Iconium", 648647, 32.492295, 37.8724559, 0, Contact::Ashore,
+          L"Xenophon, Anabasis 1.2.19", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:1.2.19/",
+          L"The column halted at Iconium for three days before crossing Lycaonia.",
+          L"The inland stages between Celaenae and Iconium include several turns and delays. Their exact course remains open.");
+    scene(L"feature-journey-648670", L"Cilician Gates", 648670, 34.7862498, 37.2851391, 1, Contact::Ashore,
+          L"Xenophon, Anabasis 1.2.21–22", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:1.2.21/",
+          L"The ascent into Cilicia followed a steep wagon road. Once the guards withdrew, Cyrus crossed the mountains and descended into a well-watered plain.",
+          L"The pass constrains the direction of travel. The guide does not locate ancient road surfaces.");
+    scene(L"feature-journey-648789", L"Tarsus", 648789, 34.89646666, 36.9140431, 0, Contact::Ashore,
+          L"Xenophon, Anabasis 1.3.1", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:1.3.1/",
+          L"Suspecting that Cyrus intended to attack the king, the soldiers refused to advance. The army spent twenty days in Tarsus.",
+          L"This delay belongs to the army’s itinerary. Xenophon gives no separate lodging here.");
+    scene(L"feature-journey-658490", L"Issus", 658490, 36.15703875, 36.85366811, 0, Contact::Ashore,
+          L"Xenophon, Anabasis 1.4.1–3", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:1.4.2/",
+          L"Ships from the Peloponnese joined Cyrus at Issus during a three-day halt on the coast.",
+          L"The fleet’s arrival gives no reason to put Xenophon aboard a ship.");
+    scene(L"place-xenophon-thapsacus", L"Thapsacus", 0, 0, 0, 3, Contact::Ashore,
+          L"Xenophon, Anabasis 1.4.11–18", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:1.4.11/",
+          L"At Thapsacus Cyrus disclosed the march on Babylon. Menon’s troops forded the Euphrates before the rest of the army.",
+          L"The location of the ford is disputed. The river guide resumes downstream.");
+    scene(L"place-xenophon-cunaxa", L"Cunaxa vicinity", 0, 44.2, 33.2, 2, Contact::Ashore,
+          L"Xenophon, Anabasis 1.8.15–16", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:1.8.15/",
+          L"Xenophon approached Cyrus and asked whether he had orders for the Greek troops. Cyrus sent back word about the favourable sacrifices.",
+          L"Plutarch names Cunaxa. The point indicates a broad area up the Euphrates from Babylon. The battlefield is uncertain.");
+    trip(L"Tigris to the Black Sea", L"401–400 BCE",
+         L"After Cyrus died the Greeks turned north. The Tigris and two ruined cities suggest a corridor. Snowbound villages and the first sight of the sea remain in sequence without assigned coordinates.",
+         L"Xenophon, Anabasis 2.4–4.8", -400, -401, -400, 0xc9abff);
+    scene(L"place-xenophon-opis", L"Opis", 0, 0, 0, 3, Contact::Ashore,
+          L"Xenophon, Anabasis 2.4.25", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:2.4.25/",
+          L"At Opis the army reached a bridge over the Physcus and encountered the king’s brother leading troops.",
+          L"Uncertainty over the river and the city leaves the approach from Cunaxa open.");
+    scene(L"place-xenophon-zapatas", L"Great Zab vicinity", 0, 43.46, 35.99, 2, Contact::Ashore,
+          L"Xenophon, Anabasis 2.5.1–32, 3.1.47", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:2.5.1/",
+          L"The Greeks halted by the Zapatas. After the seizure of their generals, the officers chose Xenophon to replace Proxenus.",
+          L"The usual identification with the Great Zab locates a river corridor. The camp and meeting site remain uncertain.");
+    scene(L"settlement-pleiades-894019", L"Larisa on the Tigris", 894019, 43.3315353, 36.0999752, 2, Contact::Ashore,
+          L"Xenophon, Anabasis 3.4.6–9", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:3.4.7/",
+          L"The march reached a deserted city by the Tigris. Xenophon describes its thick brick walls on stone foundations.",
+          L"The marker uses Nimrud as a proposed identification of Larisa.");
+    scene(L"settlement-pleiades-874621", L"Mespila", 874621, 43.159937, 36.360762, 2, Contact::Ashore,
+          L"Xenophon, Anabasis 3.4.10", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:3.4.10/",
+          L"A stage farther on the Greeks passed another deserted stronghold. Xenophon notes the shells in its dressed stone foundations.",
+          L"The placement near Nineveh is an interpretation of the itinerary. The mountain route beyond remains open.");
+    scene(L"feature-journey-874545", L"Centrites river", 874545, 42.34210395, 37.91808767, 1, Contact::Ashore,
+          L"Xenophon, Anabasis 4.3.1, 20–30", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:4.3.1/",
+          L"Xenophon led part of the rearguard towards a second ford and covered the crossing of the baggage and camp followers.",
+          L"The point represents the river. Neither ford has been pinpointed.");
+    scene(L"place-xenophon-winter", L"Winter villages in Armenia", 0, 0, 0, 3, Contact::Ashore,
+          L"Xenophon, Anabasis 4.5.25", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:4.5.25/",
+          L"In the uplands the troops found dwellings dug into the ground. Xenophon describes the narrow entrances and the separate access for livestock.",
+          L"The description gives no secure village location.");
+    scene(L"place-xenophon-theches", L"Mount Theches", 0, 0, 0, 3, Contact::Ashore,
+          L"Xenophon, Anabasis 4.7.21–27", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:4.7.24/",
+          L"When shouting broke out ahead, Xenophon rode forward with the cavalry. The vanguard could see the sea from the summit.",
+          L"Several summits have been proposed. No single mountain receives the marker.");
+    scene(L"settlement-pleiades-857359", L"Trapezus", 857359, 39.728451, 41.005877, 0, Contact::Ashore,
+          L"Xenophon, Anabasis 4.8.22", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:4.8.22/",
+          L"The Greeks reached Trapezus and spent about a month in the neighbouring villages. Here the retreat met the Black Sea coast.",
+          L"The coastal journey starts at this same city. The two records refer to one stay.");
+    trip(L"With Agesilaus to Coronea", L"394 BCE",
+         L"Xenophon recalls returning with Agesilaus for the Boeotian campaign. The intermediate places follow the army in the Hellenica. His presence at each is inferred. Dashes use later roads for comparison.",
+         L"Xenophon, Anabasis 5.3.6 and Hellenica 4.2–3", -394, -394, -394, 0xff9bb9);
+    scene(L"marine-210", L"Hellespont", 501434, 26.4768661, 40.218808, 2, Contact::Ashore,
+          L"Xenophon, Hellenica 4.2.8", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg001.perseus-eng2/section:4.2.8/",
+          L"Agesilaus crossed the Hellespont. On the far side judges assessed the troops for prizes.",
+          L"This marker represents the strait. Xenophon gives no account of his own embarkation here.");
+    scene(L"feature-journey-501347", L"Amphipolis", 501347, 23.8415794, 40.8258115, 2, Contact::Ashore,
+          L"Xenophon, Hellenica 4.3.1", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg001.perseus-eng2/section:4.3.1/",
+          L"At Amphipolis Dercylidas brought Agesilaus news of a battle at Corinth. The army was hurrying west.",
+          L"The meeting fixes the army’s progress. Xenophon does not place himself at the interview.");
+    scene(L"settlement-pleiades-540957", L"Narthacium vicinity", 540957, 22.5088332, 38.9506438, 2, Contact::Ashore,
+          L"Xenophon, Hellenica 4.3.9", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg001.perseus-eng2/section:4.3.9/",
+          L"After a cavalry engagement Agesilaus set up a trophy between Pras and Narthacium and camped there.",
+          L"The settlement anchors the general area. The camp and trophy cannot be located from this point.");
+    scene(L"feature-journey-540717", L"Coronea", 540717, 22.957112, 38.391204, 1, Contact::Ashore,
+          L"Xenophon, Hellenica 4.3.16–20", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg001.perseus-eng2/section:4.3.16/",
+          L"Xenophon describes the armies advancing on the plain of Coronea, one from the river side and the other from the direction of Helicon.",
+          L"The marker locates the town near the battle. It cannot show where Xenophon stood.");
+    trip(L"Scillus and the exile tradition", L"Undated · 4th c. BCE",
+         L"Xenophon describes his home at Scillus. The following moves come from Diogenes Laertius. Guides cited by Pausanias told a different story of his residence after the land changed hands.",
+         L"Anabasis 5.3.7–12 and Diogenes Laertius 2.53", 0, 0, 0, 0xffe297);
+    scene(L"feature-journey-570674", L"Scillus", 570674, 21.6061165, 37.609715, 1, Contact::Ashore,
+          L"Xenophon, Anabasis 5.3.7–12", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:5.3.7/",
+          L"At Scillus Xenophon acquired land for Artemis. He describes the sanctuary and the annual feast shared with neighbours.",
+          L"The point marks the vicinity of Scillus. The boundaries of the estate are unknown.");
+    scene(L"feature-journey-570220", L"Elis", 570220, 21.37435885, 37.8912684, 2, Contact::Ashore,
+          L"Diogenes Laertius, Lives 2.53", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0004.tlg001.perseus-eng2:2.6/",
+          L"Diogenes says Xenophon had already gone to Elis when his sons withdrew from Scillus to Lepreum.",
+          L"The city stands for a place name that can also denote the surrounding territory.");
+    scene(L"settlement-pleiades-570423", L"Lepreum", 570423, 21.724696, 37.4403452, 2, Contact::Ashore,
+          L"Diogenes Laertius, Lives 2.53", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0004.tlg001.perseus-eng2:2.6/",
+          L"In this account Xenophon travelled from Elis to join his sons at Lepreum. The family then escaped together.",
+          L"A later road illustrates part of a possible approach from the north. No ancient itinerary specifies the road taken.");
+    scene(L"feature-journey-570182", L"Corinth", 570182, 22.8786144, 37.9056416, 2, Contact::Ashore,
+          L"Diogenes Laertius, Lives 2.53", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0004.tlg001.perseus-eng2:2.6/",
+          L"Diogenes names Corinth as the refuge where the family settled. Pausanias reports a local tradition that Xenophon remained safe at Scillus.",
+          L"The last leg remains open. These accounts cannot establish a single final residence.");
+    addReading(L"person-xenophon", L"Xenophon recalls consulting the oracle at [[feature-journey-540726:Delphi]] before marching east with Cyrus. His account traces the retreat from Babylonia to [[settlement-pleiades-857359:Trapezus]] on the [[marine-7:Black Sea]] and the return through [[settlement-byzantion:Byzantium]] to [[settlement-pleiades-550812:Pergamum]]. The later journeys follow his return with Agesilaus and competing accounts of his exile.",
                L"Xenophon, Anabasis 3.1.4–8", L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:3.1.4/");
     addReading(L"person-xenophon", L"", L"Xenophon’s life · chronology, Bloomsbury",
                L"https://media.bloomsbury.com/rep/files/Xenophon%27s%20Life%20and%20Times.pdf#page=1");
@@ -89,4 +201,10 @@
                L"https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Herodotus/5b%2A.html#54");
     addReading(L"place-xenophon-cerasus", L"", L"Manoledakis · The identification of Xenophon’s Kerasous (2022)",
                L"https://poj.peeters-leuven.be/content.php?url=article&id=3291140&journal_code=AWE");
+    addReading(L"person-xenophon", L"", L"Plutarch, Artaxerxes 8 · Cunaxa",
+               L"https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Lives/Artaxerxes%2A.html#8");
+    addReading(L"person-xenophon", L"", L"Xenophon, Anabasis 5.3.6 · returning with Agesilaus",
+               L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0032.tlg006.perseus-eng2/section:5.3.6/");
+    addReading(L"person-xenophon", L"", L"Pausanias 5.6.6 · the account from Elis",
+               L"https://beta.perseus.tufts.edu/urn:cts:greekLit:tlg0525.tlg001.perseus-eng2/section:5.6.6/");
     people.push_back(std::move(journey));

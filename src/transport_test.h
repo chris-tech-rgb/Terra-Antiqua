@@ -485,6 +485,63 @@ void verifyTransport(fs::path root) {
         click(UI::ReferenceGrid);
         click(UI::MapReset);
         test(!networkReference && !singleDateRoads && !networkHypotheses, "Restore date defaults");
+        ui.open(UI::Closed);
+        ui.bookOpen = false;
+        test(directory.hellenicNetwork.size() == 58 && directory.hellenicGroups.size() == 37, "Hellenistic inventory");
+        ui.action(UI::ItinerLayer);
+        readTransport(transportPreference);
+        test(!showItiner && showHellenistic, "Independent road choices persist");
+        for (const auto& [article, group] : directory.hellenicGroups) {
+            if (article == directory.hellenicIndex) continue;
+            networkReference = false;
+            ui.bookArticle(article);
+            shot();
+            click(UI::BookTravel, 1);
+            set<int> hits;
+            for (const auto& e : ui.networkPicks)
+                if (directory.roadPage(e.id) == article) hits.insert(e.id);
+            log << "Hellenistic " << article << " " << state.year << " " << hits.size() << "/" << group.count << endl;
+            test(state.year == group.first && int(hits.size()) == group.count, "Every mapped passage can be inspected");
+            if (article == directory.hellenicIndex + 1) {
+                shot(L"hellenistic-source");
+                bool picked = false;
+                for (auto edge : ui.networkPicks) {
+                    if (!hits.count(edge.id)) continue;
+                    const int mx = int((edge.x + edge.u) * .5f * ui.scale);
+                    const int my = int((edge.y + edge.v) * .5f * ui.scale);
+                    ui.move(mx, my);
+                    if (ui.under() > 0 || ui.networkAt(mx / ui.scale, my / ui.scale) != edge.id) continue;
+                    ui.down(mx, my, false);
+                    ui.up(mx, my);
+                    picked = ui.pageState.id == article && ui.pageState.roadId == edge.id;
+                    break;
+                }
+                test(picked, "A Hellenistic segment opens the matching text");
+                ui.move(0,0);
+                state.changeYear(150);
+                shot();
+                test(ui.networkPicks.empty() && !ui.hellenicVisible, "No Hellenistic traces outside dates by default");
+                click(UI::BookTravelLater, 1);
+                shot(L"hellenistic-context");
+                test(state.year == 150 && ui.hellenicVisible, "Reference preserves the current year");
+                ui.action(UI::HellenicLayer);
+                shot();
+                test(!showHellenistic && !ui.hellenicVisible && ui.networkPicks.empty(), "Hide both collections");
+            }
+        }
+        ui.bookArticle(directory.hellenicIndex);
+        shot();
+        click(UI::BookTravel, 1);
+        shot(L"hellenistic-overview");
+        ui.open(UI::Key);
+        shot(L"hellenistic-key");
+        ui.open(UI::Closed);
+        shot();
+        test(ui.hellenicVisible && networkReference, "Hellenistic overview");
+        ui.bookOpen = false;
+        ui.action(UI::ItinerLayer);
+        networkReference = false;
+        saveTransport();
         state.material = 0;
     }
 }

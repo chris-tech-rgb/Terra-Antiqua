@@ -195,6 +195,7 @@ struct UI {
     int hot = 0, drag = 0, edit = 0, currentSource = 0, currentTour = -1, reading = -1;
     bool moved = false, animating = false, hidden = false, ce = false, filter = false, invalid = false;
     Str query, typed, hint;
+    int hoveredRoadYear = 0;
 #include "labels.h"
     struct WaterReading {
         double x, y, radius;
@@ -729,6 +730,8 @@ struct UI {
             drawMaps();
         keyStrip();
         hoverPerson();
+        if (hot >= RoadArchive && hot < RoadArchive + 32000 && hoveredRoadYear != state.year)
+            hint.clear();
         if (enlarged < 0 && !hint.empty() && !drag && !edit && !mapOpen) {
             float w = min(370.f, max(110.f, float(hint.size()) * (chinese ? 14.2f : 7.4f) + 24));
             float x = clamp(mx - w / 2, 6.f, W - w - 6), y = my > H - 100 ? my - 46 : my + 23;

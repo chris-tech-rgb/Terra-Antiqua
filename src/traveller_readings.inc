@@ -277,6 +277,7 @@
                L"https://faculty.georgetown.edu/jod/conf/comm5.html");
     addReading(L"person-augustine", L"", L"Confessions IX · Cassiciacum commentary",
                L"https://faculty.georgetown.edu/jod/conf/comm9.html");
+    #include "augustine_return.inc"
     people.push_back(std::move(journey));
 
     traveller(L"person-monica", L"Monica", L"Monnica|Saint Monica|Monica of Thagaste|St Monica",

@@ -27,6 +27,8 @@ bool inNamedRoad(int article, int id) const {
     return binary_search(rows.begin(), rows.end(), id);
 }
 int roadPage(int id) const {
+    if (auto it = hellenicNetwork.find(id); it != hellenicNetwork.end())
+        return it->second.article;
     auto pos = network.find(id);
     return pos == network.end() || pos->second.article < 0 ? networkIndex : pos->second.article;
 }
