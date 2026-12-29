@@ -546,6 +546,22 @@ void verifyTransport(fs::path root) {
         shot();
         test(ui.hellenicVisible && networkReference, "Hellenistic overview");
         ui.action(UI::HellenicLayer);
+        auto connected = [&](const Str& from, const Str& to) {
+            int a = directory.find(from), b = directory.find(to);
+            if (a < 0 || b < 0) return false;
+            auto contains = [&](int u, int v) {
+                const auto& links = directory.all[u].related;
+                return find(links.begin(), links.end(), v) != links.end();
+            };
+            return contains(a,b) && contains(b,a);
+        };
+        test(connected(L"road-east-mes-arbela-plain",L"feature-journey-874478") &&
+             connected(L"road-east-mes-arbela-plain",L"feature-journey-874341") &&
+             connected(L"road-east-mes-arbela-babylon",L"feature-journey-893951") &&
+             connected(L"feature-greater-zab",L"feature-journey-874341") &&
+             connected(L"feature-greater-zab",L"place-xenophon-zapatas") &&
+             connected(L"road-east-mes-larissa",L"place-xenophon-zapatas"),
+             "Road, river and named stop links work in both directions");
         int sections = 0, groups = 0, legs = 0;
         for (const auto& [article, group] : directory.hellenicGroups) {
             if (!group.eastern) continue;
@@ -554,6 +570,47 @@ void verifyTransport(fs::path root) {
             ui.bookArticle(article);
             shot();
             click(UI::BookTravel, 1);
+            if (group.isItinerary()) {
+                const set<int> members(group.passages.begin(),group.passages.end());
+                const auto visible = [&]() {
+                    set<int> seen;
+                    for (const auto& edge : ui.networkPicks)
+                        if (members.count(directory.roadPage(edge.id))) seen.insert(edge.id);
+                    return int(seen.size());
+                };
+                test(group.first == 1 && group.last == 14 && members.size() == 23 &&
+                     members.size() == group.passages.size() && group.count == 29 &&
+                     state.year == 1 && visible() == group.count && !networkReference,
+                     "One source, distinct sections, all strokes in the document window");
+                for (int child : members) {
+                    const auto& part = directory.hellenicGroups.at(child);
+                    test(part.sourceItinerary == article && part.first == group.first && part.last == group.last &&
+                         !part.sourceSection.empty() && connected(directory.all[article].key,directory.all[child].key),
+                         "Bidirectional section link and matching date");
+                }
+                shot(L"stations");
+                for (int year : {-1,1,14,15}) {
+                    state.changeYear(year);
+                    shot();
+                    test(visible() == (year == 1 || year == 14 ? group.count : 0),
+                         "All passages follow the same date boundaries without a year zero");
+                }
+                click(UI::BookTravelLater,1);
+                test(state.year == 15 && networkReference && visible() == group.count, "Keep year and compare all sections");
+                shot(L"stations-reference");
+                click(UI::BookEntry + group.passages[10],1);
+                test(ui.pageState.id == directory.find(L"road-east-ir-stations-media") && state.year == 15,
+                     "Scroll to the Upper Media passage without retiming the map");
+                click(UI::BookTravel,1);
+                shot(L"stations-media");
+                click(UI::BookEntry + article,1);
+                test(ui.pageState.id == article && state.year == 1, "Read back from the passage to the source");
+                ui.bookArticle(directory.easternIndex);
+                shot();
+                click(UI::BookEntry + article,1);
+                test(ui.pageState.id == article, "Source collection is discoverable at the Eastern roads index");
+                continue;
+            }
             if (group.kind.empty()) {
                 test(showEastern && networkReference && state.year == -331 && ui.easternVisible, "All periods frame");
                 shot(L"eastern-" + to_wstring(sections++));
@@ -580,6 +637,8 @@ void verifyTransport(fs::path root) {
             if (key == L"road-east-ir-gorgan-axis") shot(L"gorgan");
             if (key == L"road-east-ir-gorgan-hollows") shot(L"gorgan-tracks");
             if (key == L"road-east-ir-gabiene") shot(L"gabiene");
+            if (key == L"road-east-ir-stations-gates") shot(L"stations-gates");
+            if (key == L"road-east-mes-diyala") shot(L"stations-diyala");
             set<int> hits;
             for (const auto& e : ui.networkPicks)
                 if (directory.roadPage(e.id) == article) hits.insert(e.id);
@@ -605,6 +664,58 @@ void verifyTransport(fs::path root) {
             log << "Reachable " << article << " " << accessible.size() << "/" << hits.size() << endl;
             ui.move(0,0);
             test(!accessible.empty(), "At least one point on the framed route selects this article");
+            if (!group.alternatives.empty()) {
+                const auto frameBefore = state.camera;
+                const int before = state.year;
+                const auto traces = ui.networkPicks.size();
+                const Str base = key == L"road-east-mes-arbela-plain" ? L"arbela" : key;
+                test(ui.alternativeArticle == article && group.choiceFor(ui.pageState.roadId) == 0,
+                     "On-screen alternatives are initially shown together");
+                shot(base + L"-together");
+                if (key == L"road-east-mes-arbela-plain") {
+                    test(ui.shownRiverContext == 1u, "Greater Zab reference accompanies the active study");
+                    ui.action(UI::RiverVisibility);
+                    shot(base + L"-no-river");
+                    test(!ui.shownRiverContext && ui.networkPicks.size() == traces, "R only hides the river guide");
+                    ui.action(UI::RiverVisibility);
+                    shot();
+                    test(ui.shownRiverContext == 1u, "R restores the river guide");
+                }
+                for (int choice = 1; choice <= int(group.alternatives.size()); ++choice) {
+                    click(UI::BookRouteChoice + choice, 1);
+                    const int pick = ui.pageState.roadId;
+                    bool paired = group.choiceFor(pick) == choice;
+                    int matching = 0;
+                    for (int id : hits) {
+                        if (!group.highlights(pick,id)) continue;
+                        ++matching;
+                        paired &= group.choiceFor(id) == choice;
+                    }
+                    test(paired && matching == group.alternatives[choice-1].legs,
+                         "Comparison emphasises all and only the strokes of one hypothesis");
+                    test(state.year == before && state.camera.x == frameBefore.x && state.camera.y == frameBefore.y &&
+                             state.camera.dist == frameBefore.dist && ui.networkPicks.size() == traces,
+                         "Changing hypothesis preserves the year, view and selectable lines");
+                    if (choice == 1 || choice == 3 || choice == int(group.alternatives.size()))
+                        shot(base + L"-choice-" + to_wstring(choice));
+                }
+                click(UI::BookRouteChoice, 1);
+                test(ui.pageState.roadId < 0 && ui.alternativeArticle == article, "Return to all hypotheses");
+                if (key == L"road-east-mes-arbela-plain") {
+                    for (int i = 0; i < int(directory.guideRivers.size()); ++i) {
+                        const auto& guide = directory.guideRivers[i];
+                        ui.bookArticle(guide.article);
+                        shot();
+                        click(UI::BookLocate,1);
+                        shot(i ? L"lesser-zab" : L"greater-zab");
+                        test(ui.shownRiverContext == (1u << i) && state.year == before,
+                             "Only this river appears as a modern guide");
+                    }
+                    ui.bookArticle(article);
+                    shot();
+                    click(UI::BookTravel,1);
+                }
+            }
             if (!group.first) {
                 test(networkReference, "Undated corridor preserves year and enables references");
                 networkReference = false;

@@ -604,6 +604,7 @@ struct Gazetteer {
         }
         if (physical && byId.contains(deltaCores[0].id)) loadTiberStudy();
         if (byId.contains(sarnoSoils[0].id)) loadSarnoStudy(physical);
+        if (physical) loadRiverGuides();
         use(L"index-names", 6, [&](auto& a) {
             int i = find(a[0]);
             ensure(i >= 0 && hasHan(a[3]) && !a[4].empty() &&

@@ -239,14 +239,115 @@ def write_floodplains(cache, output):
     )
 
 
+def zab_context(tile):
+    """Print the modern water guides for the two Zab rivers in hellenistic.h.
+
+    These are graphic comparisons. Never include them in the drainage topology,
+    the water mask, the modelled heights or a count of historical roads.
+    """
+    import hashlib
+
+    import rasterio
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import connected_components, dijkstra
+
+    # EC JRC/Google Global Surface Water v1.4 occurrence, 40E/40N, 1984-2021.
+    expected = "10decffbe340157fd3452c6cd018cedd8a663e4c3ef4df502175753283dbd763"
+    if hashlib.sha256(tile.read_bytes()).hexdigest() != expected:
+        raise ValueError("Expected occurrence_40E_40Nv1_4_2021.tif")
+    boxes = [(43.12, 35.76, 44.34, 36.87), (43.27, 35.18, 44.74, 36.087)]
+    # On the Greater Zab retain only the common part of paths to *both* arms
+    # of the Tigris. On the Lesser Zab stop well outside the modern barrage.
+    cases = [
+        [(20, [(44.18, 36.64), (43.31, 35.96), (43.30, 35.78)])],
+        [
+            (18, [(44.442, 35.859), (44.147, 35.786)]),
+            (25, [(44.09, 35.65), (43.918, 35.562)]),
+            (12, [(43.829, 35.52), (43.44, 35.245)]),
+        ],
+    ]
+
+    def axis(g, tr, lim, anchors):
+        # Eight connected neighbours. Penalize variable water on bars, but
+        # give an unobserved or dry cell no edge at all.
+        row, col = np.nonzero((g >= lim) & (g <= 100))
+        ids = np.full(g.shape, -1, dtype=np.int32)
+        ids[row, col] = np.arange(len(row))
+        cost = (1 + (100.0 - g[row, col]) * 0.023) ** 2
+        edges = []
+        for di, dj in [(1, -1), (1, 0), (1, 1), (0, 1)]:
+            ri, cj = row + di, col + dj
+            u = np.flatnonzero((ri < g.shape[0]) & (cj >= 0) & (cj < g.shape[1]))
+            v = ids[ri[u], cj[u]]
+            u, v = u[v >= 0], v[v >= 0]
+            length = np.hypot(di, dj * 0.81)
+            edges.append((u, v, (cost[u] + cost[v]) * length / 2))
+        i, j, weights = map(np.concatenate, zip(*edges))
+        graph = csr_matrix((weights, (i, j)), shape=(len(col), len(col)))
+        _, components = connected_components(graph, directed=False)
+        sizes = np.bincount(components)
+
+        def seed(x, y):
+            j, i = (~tr) * (x, y)
+            d = (row - int(i)) ** 2 + ((col - int(j)) * 0.81) ** 2
+            d[sizes[components] < 500] = np.inf
+            if d.min() > (0.05 / tr.a) ** 2:
+                raise ValueError("Missing water at reference point")
+            return d.argmin()
+
+        start, *ends = [seed(*q) for q in anchors]
+        _, prev = dijkstra(graph, directed=False, indices=start, return_predecessors=True)
+
+        def path(last):
+            out = [last]
+            while out[-1] != start:
+                k = prev[out[-1]]
+                if k < 0:
+                    raise ValueError("Disconnected water. Do not bridge this gap.")
+                out.append(k)
+            return out[::-1]
+
+        points = []
+        for cells in zip(*(path(k) for k in ends)):
+            if len(set(cells)) > 1:
+                break
+            k = cells[0]
+            points.append(tr * (col[k] + 0.5, row[k] + 0.5))
+        if len(points) < 20:
+            raise ValueError("Insufficient common reach")
+        return list(shapely.LineString(points).simplify(0.0006).coords)
+
+    with rasterio.open(tile) as dataset:
+        for n, (box, reaches) in enumerate(zip(boxes, cases)):
+            win = rasterio.windows.from_bounds(*box, transform=dataset.transform)
+            win = win.round_offsets().round_lengths()
+            water, transform = dataset.read(1, window=win), dataset.window_transform(win)
+            print(f"    resources[{n}].reaches = {{")
+            for level, seeds in reaches:
+                pts = axis(water, transform, level, seeds)
+                print("        {")
+                for start in range(0, len(pts), 4):
+                    print("            " + " ".join(
+                        f"{{{x:.5f}, {y:.5f}}}," for x, y in pts[start:start+4]
+                    ))
+                print("        },")
+            print("    };")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--output", type=Path, help="River axes TSV")
+    parser.add_argument("--zab-context", type=Path, help="Print reference reaches from a JRC water tile")
     parser.add_argument(
         "--floodplains", type=Path, help="Optional candidate delta grid"
     )
     args = parser.parse_args()
+    if args.zab_context:
+        if args.output or args.floodplains:
+            parser.error("Generate reference reaches separately from the model")
+        zab_context(args.zab_context)
+        return
     if not (args.output or args.floodplains):
         parser.error("Specify --output, --floodplains or both")
     if (

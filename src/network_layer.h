@@ -2,7 +2,7 @@
 // a dense road map still permits a drag, and panel controls take priority.
 static constexpr int ItinerLayer = 31780, HellenicLayer = 31781, EasternLayer = 31782;
 static constexpr unsigned HellenicColour = 0xbfa6ff, EasternColour = 0x73e1cf;
-int hellenicVisible = 0, easternVisible = 0;
+int hellenicVisible = 0, easternVisible = 0, alternativeArticle = -1;
 static constexpr int RoadArchive = 1320000, ReferenceGrid = 170, SpeculativeGrid = 171, SingleDate = 172;
 struct RoadEdge {
     float x, y, u, v;
@@ -159,6 +159,57 @@ struct CachedRoad {
     unsigned begin, end;
     int first, last;
 };
+// Cartographic references accompany only the open study or its river page.
+// They obey the physical overlays and R. They create neither water nor road hits.
+unsigned shownRiverContext = 0;
+static constexpr unsigned contextBlue = 0x5ba4d7;
+void paintRiverContext() {
+    if (!bookOpen || !gfx.drainageVisible() || state.direct || state.camera.dist > 2700000.)
+        return;
+    const int id = pageState.id;
+    auto context = directory.riverContext.find(id);
+    if (context == directory.riverContext.end()) return;
+    if (auto found = directory.hellenicGroups.find(id); found != directory.hellenicGroups.end()) {
+        const auto& h = found->second;
+        if (!showRoads() || !showEastern || (state.material == State::Roads && state.documentedRoadsOnly()) ||
+            roadTime(h.first,h.last,state.year,singleDateRoads,networkReference) == RoadTime::Hidden)
+            return;
+    }
+    for (int i = 0; i < int(directory.guideRivers.size()); ++i) {
+        const auto& ref = directory.guideRivers[i];
+        if (!(context->second & (1u << i)) || !gfx.visible(ref.bounds, 1000)) continue;
+        RoadPen pen{contextBlue,1.8f,.96f,.75f,0.f,1.f};
+        for (const auto& reach : ref.reaches) {
+            bool previous = false;
+            float px = 0, py = 0, phase = 0;
+            auto sample = [&](double x, double y) {
+                float u, v;
+                if (!gfx.camera.project(x,y,0,u,v) ||
+                    (state.camera.dist < 600000 && !gfx.camera.project(x,y,gfx.heightAt(x,y)*state.gain,u,v))) {
+                    previous = false;
+                    return;
+                }
+                u /= scale; v /= scale;
+                if (previous && hypotf(u-px,v-py) > .01f) {
+                    roadEdge(px,py,u,v,pen,phase,false);
+                    shownRiverContext |= 1u << i;
+                }
+                px = u; py = v;
+                previous = true;
+            };
+            for (size_t k = 0; k < reach.size(); ++k) {
+                auto [x,y] = reach[k];
+                if (k && state.camera.dist < 200000.) {
+                    auto [a,b] = reach[k-1];
+                    const int pieces = clamp(int(ceil(hypot(x-a,y-b)*111320/(state.camera.dist*.022))),1,80);
+                    for (int j = 1; j < pieces; ++j)
+                        sample(lerp(a,x,double(j)/pieces),lerp(b,y,double(j)/pieces));
+                }
+                sample(x,y);
+            }
+        }
+    }
+}
 vector<CachedRoad> roadBounds;
 vector<unsigned> roadDatedIndices;
 vector<V3> roadOverview;
@@ -189,6 +240,7 @@ void paintReferenceRoads(float detail, const RoadView& view) {
         }
     }
     gfx.strokes.clear();
+    paintRiverContext();
     const double metres = state.camera.dist * .808 / max(1.f, H);
     const int lod = metres > 4200 ? 2 : metres > 1100 ? 1 : metres > 180 ? 0 : -1;
     // Limit the coarser preview to roughly two logical pixels of source error.
@@ -199,6 +251,7 @@ void paintReferenceRoads(float detail, const RoadView& view) {
     const auto browse = bookOpen ? directory.hellenicGroups.find(pageState.id) : directory.hellenicGroups.end();
     const int section = browse != directory.hellenicGroups.end() && browse->second.eastern &&
                         browse->second.kind.empty() ? pageState.id : -1;
+    const bool itinerary = browse != directory.hellenicGroups.end() && browse->second.isItinerary();
     const bool strict = state.material == State::Roads && state.documentedRoadsOnly();
     for (int pass = 0; pass < 2; ++pass) {
         if (!pass && !networkReference)
@@ -225,11 +278,21 @@ void paintReferenceRoads(float detail, const RoadView& view) {
                 pen.opacity += .13f;
             }
             if (hellenic && !reference) pen.ink = eastern ? EasternColour : HellenicColour;
+            const bool competing = eastern && !directory.hellenicGroups.at(row.article).alternatives.empty();
+            const bool comparing = competing && bookOpen && pageState.id == row.article;
             const bool focus = bookOpen &&
                 ((hellenic && !eastern && pageState.id == directory.hellenicIndex) || directory.inNamedRoad(pageState.id, fid) ||
+                 (itinerary && eastern && directory.hellenicGroups.at(row.article).sourceItinerary == pageState.id) ||
                  (pageState.id == directory.networkIndex && pageState.roadId == fid) ||
                  (row.article >= 0 && pageState.id == row.article &&
-                  (pageState.roadId < 0 || pageState.roadId == fid)));
+                  (competing ? browse->second.highlights(pageState.roadId, fid) :
+                   (pageState.roadId < 0 || pageState.roadId == fid))));
+            // A comparison is local to the article. No source, date or user filter changes.
+            if (competing && !focus) {
+                pen.width *= comparing ? .65f : .86f;
+                pen.opacity *= comparing ? .48f : .80f;
+                pen.casing *= .68f;
+            }
             float px = 0, py = 0, phase = 0;
             bool last = false, any = false, water = false;
             auto projected = [&](float u, float v, int wet) {
@@ -241,6 +304,7 @@ void paintReferenceRoads(float detail, const RoadView& view) {
                     if (d < .035f)
                         return;
                     if (!any) {
+                        if (competing) alternativeArticle = row.article;
                         if (eastern) ++easternVisible;
                         else if (hellenic) ++hellenicVisible;
                         else ++roadTally[row.grade == 2 ? 3 : reference ? 2 : row.open() ? 1 : 0];

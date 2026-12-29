@@ -313,6 +313,18 @@ bool legendChannels() const {
            gfx.args.channels.z > gfx.args.channels.x;
 }
 void overlayKey(int mode) {
+    if (shownRiverContext && (!hidden || printing)) {
+        for (int i = 0; i < int(directory.guideRivers.size()); ++i) {
+            if (!(shownRiverContext & (1u << i))) continue;
+            const int id = directory.guideRivers[i].article;
+            line(left()+1,top+11,left()+44,top+11,contextBlue,2.f);
+            keyText((L"@" + directory.all[id].key).c_str(), entryTitle(id), left()+56, top,
+                    width()-58, 22, 13, mint, 600, false, 54);
+            top += 23;
+        }
+        para(tr(L"Modern channel · 1984–2021"), muted, 13);
+        if (printing) para(L"Source: EC JRC/Google · Global Surface Water 1.4", muted, 12);
+    }
     if (humanVisible() && waterworkNames && !directory.waterworkSites.empty() && (!hidden || printing)) {
         drawWaterwork(left()+10, top+12, false);
         drawWaterwork(left()+32, top+12, true);
@@ -354,6 +366,14 @@ void overlayKey(int mode) {
             keyNote(L"@road-east", tr(networkReference ?
                 L"Turquoise dashes mark inferred corridors in period. Pale lines compare other periods." :
                 L"Turquoise dashes mark possible corridors within the source dates."), muted, 13);
+            if (alternativeArticle >= 0) {
+                const auto& item = directory.all[alternativeArticle];
+                const auto& study = directory.hellenicGroups.at(alternativeArticle);
+                const int pick = bookOpen && pageState.id == alternativeArticle ? study.choiceFor(pageState.roadId) : 0;
+                Str caption = tr(L"Alternative routes") + L" · " + entryTitle(alternativeArticle);
+                if (pick) caption += L" · " + tr(study.alternatives[pick - 1].via);
+                keyNote((L"@" + item.key).c_str(), caption, mint, 13);
+            }
             if (waterOverlap && !showItiner && !showHellenistic)
                 keyNote(L"@road-east", tr(L"Faint dots · trace over model water"), mint, 13);
         }

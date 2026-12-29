@@ -11,10 +11,14 @@ void paintRoads(bool deferStrokes = false) {
     roadFocus.clear();
     roadTally = {};
     hellenicVisible = easternVisible = 0;
+    alternativeArticle = -1;
+    shownRiverContext = 0;
     waterOverlap = false;
     visibleRoads.clear();
     if (!showRoads()) {
         gfx.strokes.clear();
+        paintRiverContext();
+        if (shownRiverContext && !deferStrokes) gfx.drawStrokes();
         return;
     }
     const float detail = roadDetail(state.camera.dist * .808 / max(1.f, H));

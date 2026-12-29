@@ -56,6 +56,10 @@ map<int, NetworkRow> network;
 // and date semantics. Never count a reconstructed leg as an Itiner-e record.
 static constexpr int hellenicBase = 16000, easternBase = 20000;
 map<int, NetworkRow> hellenicNetwork;
+struct RouteAlternative {
+    Str via;
+    int legs;
+};
 struct HellenicGroup {
     int first = 0, last = 0;
     Box bounds{180,90,-180,-90};
@@ -63,6 +67,35 @@ struct HellenicGroup {
     Str kind;
     bool eastern = false;
     int parent = -1;
+    // Alternatives share one article, one source window and one map extent.
+    // Each may span several strokes with deliberate gaps at unknown crossings.
+    int firstId = -1;
+    vector<RouteAlternative> alternatives;
+    Str comparisonNote;
+    // Source order is independent of location in the regional catalogue.
+    int sourceItinerary = -1;
+    Str sourceSection;
+    vector<int> passages;
+    bool isItinerary() const { return !passages.empty(); }
+    int firstLeg(int choice) const {
+        if (choice <= 0 || choice > int(alternatives.size())) return -1;
+        int id = firstId;
+        for (int i = 1; i < choice; ++i) id += alternatives[i - 1].legs;
+        return id;
+    }
+    int choiceFor(int id) const {
+        if (id < firstId) return 0;
+        int next = firstId;
+        for (int i = 0; i < int(alternatives.size()); ++i) {
+            next += alternatives[i].legs;
+            if (id < next) return i + 1;
+        }
+        return 0;
+    }
+    bool highlights(int pick, int id) const {
+        if (pick < 0 || pick == id) return true;
+        return !alternatives.empty() && choiceFor(pick) && choiceFor(pick) == choiceFor(id);
+    }
 };
 int hellenicIndex = -1, easternIndex = -1;
 map<int, HellenicGroup> hellenicGroups;

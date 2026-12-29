@@ -31,6 +31,7 @@ enum {
     BookCategory = 50100,
     BookGroup = 50200,
     BookWaterwork = 50300,
+    BookRouteChoice = 50350,
     BookExternal = 51000,
     BookEntry = 100000
 };
@@ -510,6 +511,14 @@ void bookAction(int id) {
         }
         return;
     }
+    if (id >= BookRouteChoice && id < BookRouteChoice + 25) {
+        auto it = directory.hellenicGroups.find(pageState.id);
+        const int choice = id - BookRouteChoice;
+        if (it != directory.hellenicGroups.end() && !it->second.alternatives.empty() &&
+            choice <= int(it->second.alternatives.size()))
+            pageState.roadId = it->second.firstLeg(choice);
+        return;
+    }
     if ((id == BookLocate || (id >= BookWaterwork && id < BookWaterwork + Gazetteer::MaxWorkPhases)) &&
         directory.waterworkSites.contains(pageState.id)) {
         auto& item = directory.all[pageState.id];
@@ -656,6 +665,15 @@ void bookAction(int id) {
     }
     if (id == BookLocate && pageState.id >= 0) {
         auto& e = directory.all[pageState.id];
+        if (e.subject == Gazetteer::ReferenceType::Rivers && directory.riverContext.contains(pageState.id)) {
+            for (const auto& river : directory.guideRivers)
+                if (river.article == pageState.id) {
+                    state.camera = fitJourney(river.bounds,42000.);
+                    state.camera.bound();
+                    if (!gfx.drainageVisible()) action(RiverVisibility);
+                    return;
+                }
+        }
         if (e.hasLocator()) {
             locatedSite = pageState.id;
             state.camera = fitJourney({e.x, e.y, e.x, e.y}, 42000.);

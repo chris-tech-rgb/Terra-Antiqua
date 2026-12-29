@@ -334,6 +334,13 @@ void renderArticle(int row) {
     if (e.directoryOnly()) {
         deltaArticle(e, row);
         sarnoArticle(e, row);
+        if (e.subject == Gazetteer::ReferenceType::Rivers && directory.riverContext.contains(row)) {
+            if (articleTop + 32 > clipTop && articleTop < clipBottom)
+                button(BookLocate, bookX() + 20, articleTop, panelW - 40, 30,
+                       tr(L"Compare river course"), true, 13, 600);
+            articleTop += 37;
+            if (!gfx.drainageVisible()) articleParagraph(tr(L"River lines are hidden"), gold, 13);
+        }
         if (e.hasLocator()) {
             articleParagraph(coordinate(e.x, e.y), muted, 13);
             if (articleTop + 32 > clipTop && articleTop < clipBottom)
@@ -391,12 +398,18 @@ void renderArticle(int row) {
             if (h.first) {
                 Str interval = labelYear(h.first);
                 if (h.first != h.last) interval += L" – " + labelYear(h.last);
-                articleParagraph(tr(h.kind) + L" · " + interval, gold, 14, 600);
+                const Str label = (h.isItinerary() || h.sourceItinerary >= 0) ? tr(L"Text dated to about") : tr(h.kind);
+                articleParagraph(label + L" · " + interval, gold, 14, 600);
                 int year = state.year;
                 articleParagraph(labelYear(year) + L" · " + tr(year >= h.first && year <= h.last ?
                     L"Within the source period" : L"Outside the source period"), mint, 13);
             }
-            articleParagraph(tr(L"Mapped segments") + L" · " + to_wstring(h.count), muted, 13);
+            if (h.isItinerary())
+                articleParagraph(tr(L"Mapped sections") + L" · " + to_wstring(h.passages.size()), muted, 13);
+            else if (h.alternatives.empty())
+                articleParagraph(tr(L"Mapped segments") + L" · " + to_wstring(h.count), muted, 13);
+            else
+                articleParagraph(tr(L"One journey · alternative routes") + L" · " + to_wstring(h.alternatives.size()), gold, 13, 600);
             if (articleTop + 34 > clipTop && articleTop < clipBottom) {
                 float width = panelW - 40, half = (width - 6) * .5f;
                 button(BookTravel, bookX() + 20, articleTop, h.first ? half : width, 33,
@@ -406,13 +419,57 @@ void renderArticle(int row) {
                     button(BookTravelLater, bookX() + 26 + half, articleTop, half, 33, tr(L"Keep map year"), false, 12, 600);
             }
             articleTop += 41;
-            articleParagraph(tr(h.eastern ? L"Dates describe the evidence. Dashes show possible routes. Pale lines are undated or outside the source period." :
-                                L"Dates refer to the evidence. Dashed corridors are inferred. Pale lines fall outside the source period."), muted, 13);
-            if (h.eastern && overview) {
+            if (!h.alternatives.empty()) {
+                const int active = h.choiceFor(pageState.roadId);
+                const int cols = panelW < 308 ? 2 : 3;
+                const float cell = (panelW - 40 + 5) / cols;
+                for (int option = 0; option <= int(h.alternatives.size()); ++option) {
+                    if (articleTop + 30 > clipTop && articleTop < clipBottom) {
+                        const Str label = option ? tr(h.alternatives[option - 1].via) : tr(L"Compare all");
+                        button(BookRouteChoice + option, bookX() + 20 + (option % cols) * cell,
+                               articleTop, cell - 5, 30, label, active == option, 12, 600);
+                    }
+                    if ((option + 1) % cols == 0 || option == int(h.alternatives.size())) articleTop += 35;
+                }
+                articleTop += 3;
+            }
+            if (directory.riverContext.contains(row))
+                articleParagraph(tr(gfx.drainageVisible() ? L"Modern channel · 1984–2021" :
+                                    L"River lines are hidden"), contextBlue, 13, 600);
+            if (!h.comparisonNote.empty()) articleParagraph(tr(h.comparisonNote), muted, 13);
+            const bool inText = h.isItinerary() || h.sourceItinerary >= 0;
+            auto passage = [&](int id) {
+                const auto& section = directory.hellenicGroups.at(id);
+                return L"§" + section.sourceSection + L"    " + internal(id,entryTitle(id));
+            };
+            if (h.sourceItinerary >= 0) {
+                articleProse(tr(h.kind) + L"  ·  " + internal(h.sourceItinerary, entryTitle(h.sourceItinerary)) +
+                             L"  ·  §" + h.sourceSection, mint, 14, 600);
+            }
+            if (inText)
+                articleParagraph(tr(L"The dating is approximate. It describes the text, not the years of traffic. Dashed lines are possible approaches."), muted, 13);
+            else
+                articleParagraph(tr(h.eastern ? L"Dates describe the evidence. Dashes show possible routes. Pale lines are undated or outside the source period." :
+                                    L"Dates refer to the evidence. Dashed corridors are inferred. Pale lines fall outside the source period."), muted, 13);
+            if (h.isItinerary()) {
+                bookTag(tr(L"In the order of the text"));
+                for (int id : h.passages) articleProse(passage(id), muted, 13);
+                articleProse(internal(h.parent, entryTitle(h.parent)), mint, 13);
+            } else if (h.eastern && overview) {
+                if (row == directory.easternIndex) {
+                    bookTag(tr(L"By written source"));
+                    for (int id : e.related) {
+                        auto item = directory.hellenicGroups.find(id);
+                        if (item != directory.hellenicGroups.end() && item->second.isItinerary())
+                            articleProse(internal(id,entryTitle(id)) + L"  ·  " +
+                                         to_wstring(item->second.passages.size()) + L" " + tr(L"segments"), muted, 13);
+                    }
+                }
                 bookTag(tr(row == directory.easternIndex ? L"Browse by region" : L"Routes and source dates"));
                 for (int id : e.related) {
                     auto item = directory.hellenicGroups.find(id);
-                    if (item == directory.hellenicGroups.end() || item->second.parent != row) continue;
+                    if (item == directory.hellenicGroups.end() || item->second.parent != row ||
+                        item->second.isItinerary()) continue;
                     const auto& sub = item->second;
                     Str dates = sub.first ? labelYear(sub.first) : sub.kind.empty() ?
                         to_wstring(sub.count) + L" " + tr(L"segments") : tr(L"No secure date");
@@ -466,7 +523,8 @@ void renderArticle(int row) {
             if (auto r = directory.hellenicGroups.find(row); r != directory.hellenicGroups.end() && r->second.eastern) {
                 auto other = directory.hellenicGroups.find(n);
                 if (other != directory.hellenicGroups.end() &&
-                    (other->second.parent == row || (!r->second.kind.empty() && r->second.parent == n))) continue;
+                    (other->second.parent == row || (!r->second.kind.empty() && r->second.parent == n) ||
+                     other->second.sourceItinerary == row || r->second.sourceItinerary == n)) continue;
             }
             if (auto study = directory.roadStudies.find(row); study != directory.roadStudies.end() &&
                 study->second.linksStation(directory.all[n].key))

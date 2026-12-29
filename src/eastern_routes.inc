@@ -1,67 +1,69 @@
 // Inferred travel corridors. Date windows describe sources. See docs/eastern-roads.md.
 easternSection(L"", L"Eastern roads",
     L"From the Nile to the Indus, these corridors trace routes suggested by texts, sites and terrain. Open a region to compare the evidence. Lines that meet can belong to different centuries. Gaps leave uncertain passages open.",
-    L"Example · Encyclopaedia Iranica, Isidorus of Charax, Stations and the western route", L"https://www.iranicaonline.org/articles/isidorus-of-charax/");
+    L"Example · Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm");
 connect(easternIndex,hellenicIndex);
 
 [&]() {
 easternSection(L"-mesopotamia", L"Mesopotamia and the Zagros",
     L"The Euphrates and Tigris valleys connect the Syrian approaches to the lowlands of Babylonia. Compare routes into the Zagros with the march from Arbela. River channels and ford positions can change.",
-    L"Example · Encyclopaedia Iranica, Isidorus of Charax, Stations and the western route", L"https://www.iranicaonline.org/articles/isidorus-of-charax/");
-group(L"mes-ant-zeugma", L"Antioch to Zeugma by the northern uplands", -25, -1, L"Reconstructed corridor",
-    L"The long-distance route begins at Antioch. The station list only becomes detailed at the Euphrates. Cyrrhus is one plausible upland approach, not a stop named by Isidore.",
-    L"Encyclopaedia Iranica, Isidorus of Charax, Stations and the western route", L"https://www.iranicaonline.org/articles/isidorus-of-charax/",
+    L"Example · Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm");
+group(L"mes-ant-zeugma", L"Antioch to Zeugma by the northern uplands", 1, 14, L"Reconstructed corridor",
+    L"The long-distance route begins at [[feature-journey-658381:Antioch]]. The station list only becomes detailed at the [[river-62:Euphrates]]. Cyrrhus is one plausible upland approach, not a stop named by Isidore.",
+    L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{36.16,36.202}, {36.258,36.248}, {36.359,36.304}, {36.49,36.352}, {36.589,36.37}, {36.702,36.384}, {36.77,36.444}, {36.833,36.519}, {36.879,36.583}, {36.911,36.674}, {36.96,36.745}, {37.058,36.81}, {37.184,36.868}, {37.279,36.952}, {37.389,37.009}, {37.506,37.033}, {37.616,37.039}, {37.746,37.05}, {37.87,37.055}},
     });
-group(L"mes-balikh", L"Zeugma to the Balikh valley", -25, -1, L"Recorded journey",
-    L"The itinerary crosses from Zeugma to Apamea and passes Anthemusias before the Balikh stations. Batnae and the Harran plain guide the reconstruction. Distances in schoeni cannot fix the well sites.",
+addReading(L"road-east-mes-ant-zeugma", L"", L"Encyclopaedia Iranica, Isidorus of Charax, Stations and the western route", L"https://www.iranicaonline.org/articles/isidorus-of-charax/");
+group(L"mes-balikh", L"Zeugma to the Balikh valley", 1, 14, L"Recorded journey",
+    L"The itinerary crosses from [[settlement-pleiades-658636:Zeugma]] to Apamea and passes Anthemusias before the Balikh stations. Batnae and the Harran plain guide the reconstruction. Distances in schoeni cannot fix the well sites.",
     L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{37.87,37.055}, {37.887,37.078}, {37.971,37.049}, {38.036,37.023}, {38.133,37.004}, {38.219,36.981}, {38.321,36.969}, {38.424,36.976}, {38.531,36.934}, {38.657,36.915}, {38.789,36.896}, {38.891,36.864}, {39.031,36.864}, {39.043,36.751}, {39.018,36.632}, {39.005,36.523}, {39.026,36.406}, {39.018,36.295}, {39.034,36.222}, {39.063,36.154}, {39.083,36.071}, {39.068,36.005}, {39.057,35.95}},
     });
-group(L"mes-callinicum", L"Nicephorium to the Khabur mouth", -25, -1, L"Recorded journey",
-    L"The list follows the Euphrates past a royal station and a canal to Phaliga. The Khabur mouth is a firmer landmark than the village. The later fortress at Circesium serves as a reference.",
+group(L"mes-callinicum", L"Nicephorium to the Khabur mouth", 1, 14, L"Recorded journey",
+    L"The list follows the [[river-62:Euphrates]] past a royal station and a canal to Phaliga. The Khabur mouth is a firmer landmark than the village. The later fortress at Circesium serves as a reference.",
     L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{39.057,35.95}, {39.168,35.938}, {39.274,35.948}, {39.394,35.917}, {39.508,35.863}, {39.612,35.794}, {39.734,35.761}, {39.822,35.689}, {39.879,35.607}, {39.952,35.556}, {40.029,35.476}, {40.077,35.393}, {40.159,35.333}, {40.254,35.301}, {40.331,35.236}, {40.43,35.157}},
     });
-group(L"mes-dura", L"Khabur junction to Dura-Europos", -25, -1, L"Recorded journey",
+group(L"mes-dura", L"Khabur junction to Dura-Europos", 1, 14, L"Recorded journey",
     L"The Aburas confluence precedes Asich and Dura in the account. The Euphrates terrace constrains the direction. The change of bank near the confluence remains unlocated.",
     L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{40.43,35.157}, {40.438,35.133}},
         {{40.398,35.096}, {40.438,35.049}, {40.481,35.001}, {40.528,34.94}, {40.573,34.905}, {40.601,34.861}, {40.66,34.812}, {40.691,34.777}, {40.727,34.747}},
     });
-group(L"mes-anatho", L"Dura-Europos to Anatho", -25, -1, L"Recorded journey",
-    L"Fortified places and island settlements punctuate this reach of the Euphrates. The line approaches the ancient island at Anatho along the valley edge. It does not identify a landing stage.",
+group(L"mes-anatho", L"Dura-Europos to Anatho", 1, 14, L"Recorded journey",
+    L"Fortified places and island settlements punctuate this reach of the [[river-62:Euphrates]]. The line approaches the ancient island at Anatho along the valley edge. It does not identify a landing stage.",
     L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{40.727,34.747}, {40.779,34.676}, {40.827,34.613}, {40.868,34.539}, {40.905,34.463}, {40.947,34.401}, {41.037,34.349}, {41.114,34.331}, {41.197,34.337}, {41.302,34.352}, {41.37,34.403}, {41.451,34.423}, {41.544,34.419}, {41.621,34.439}, {41.73,34.432}, {41.854,34.434}, {41.931,34.449}, {41.979,34.468}},
     });
-group(L"mes-hit", L"Anatho to the bitumen springs at Hit", -25, -1, L"Recorded journey",
+group(L"mes-hit", L"Anatho to the bitumen springs at Hit", 1, 14, L"Recorded journey",
     L"Island towns precede the springs at Is. The ancient valley floor differs from the modern reservoir. The gap avoids choosing a track through inundated ground.",
     L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{41.979,34.468}, {42.058,34.433}, {42.123,34.408}, {42.195,34.373}, {42.264,34.334}},
         {{42.374,34.114}, {42.44,34.073}, {42.493,34.009}, {42.514,33.954}, {42.588,33.904}, {42.671,33.866}, {42.725,33.785}, {42.785,33.706}, {42.825,33.643}},
     });
-group(L"mes-narmalcha", L"Hit to Seleucia by the Royal Canal", -25, -1, L"Recorded journey",
-    L"The stations turn away from the Euphrates for Seleucia on the Tigris. The canal changed course. Only the approaches are shown around the disputed departure from the river.",
+group(L"mes-narmalcha", L"Hit to Seleucia by the Royal Canal", 1, 14, L"Recorded journey",
+    L"The stations turn away from the [[river-62:Euphrates]] for [[settlement-pleiades-894084:Seleucia]] on the [[river-120:Tigris]]. The canal changed course. Only the approaches are shown around the disputed departure from the river.",
     L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{42.825,33.643}, {42.917,33.571}, {43.009,33.514}, {43.098,33.467}, {43.186,33.439}, {43.282,33.429}, {43.374,33.404}, {43.486,33.379}, {43.588,33.357}, {43.687,33.328}, {43.787,33.309}, {43.863,33.253}},
         {{44.023,33.191}, {44.117,33.157}, {44.212,33.127}, {44.301,33.123}, {44.4,33.103}, {44.524,33.098}},
     });
-group(L"mes-diyala", L"The Tigris cities to the Diyala valley", -25, -1, L"Reconstructed corridor",
-    L"Seleucia and Ctesiphon faced one another across the Tigris. The eastbound trade corridor approaches the Zagros via the Diyala lowlands. Its river crossing is left open.",
-    L"Encyclopaedia Iranica, Commerce iii. In the Parthian and Sasanian periods", L"https://www.iranicaonline.org/articles/commerce-iii/",
+group(L"mes-diyala", L"The Tigris cities to the Diyala valley", 1, 14, L"Reconstructed corridor",
+    L"The itinerary leaves [[settlement-pleiades-894084:Seleucia]] for the east. A route up the Diyala lowlands would start across the [[river-120:Tigris]] near [[settlement-pleiades-893976:Ctesiphon]]. The crossing remains open.",
+    L"Isidore of Charax, Parthian Stations 1–3, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{44.524,33.098}, {44.536,33.105}},
         {{44.58,33.09}, {44.61,33.161}, {44.659,33.249}, {44.704,33.366}, {44.744,33.458}, {44.718,33.554}, {44.679,33.631}, {44.647,33.747}, {44.718,33.839}, {44.821,33.93}, {44.927,34.012}, {45.038,34.119}, {45.112,34.19}, {45.171,34.257}, {45.268,34.334}, {45.389,34.389}, {45.475,34.45}, {45.576,34.514}},
     });
-group(L"mes-zagros", L"The Zagros ascent to Behistun", -25, -1, L"Recorded journey",
-    L"The list puts Chala before the Zagros and Bagistana beyond Lower Media. The approach uses the valley near Qasr-e Shirin and the Kermanshah plain. Individual mountain stations are unresolved.",
+addReading(L"road-east-mes-diyala", L"", L"Encyclopaedia Iranica, Commerce iii. In the Parthian and Sasanian periods", L"https://www.iranicaonline.org/articles/commerce-iii/");
+group(L"mes-zagros", L"The Zagros ascent to Behistun", 1, 14, L"Recorded journey",
+    L"The list puts Chala before the [[region-664:Zagros]] and Bagistana beyond Lower Media. The approach uses the valley near Qasr-e Shirin and the Kermanshah plain. Individual mountain stations are unresolved.",
     L"Isidore of Charax, Parthian Stations 2–5, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{45.576,34.514}, {45.661,34.473}, {45.73,34.442}, {45.805,34.444}, {45.856,34.465}, {45.923,34.449}, {46.004,34.407}, {46.106,34.358}, {46.157,34.307}, {46.211,34.269}, {46.28,34.228}, {46.376,34.164}, {46.467,34.11}, {46.528,34.118}, {46.588,34.126}, {46.642,34.145}, {46.704,34.167}, {46.755,34.193}, {46.788,34.207}, {46.815,34.222}, {46.838,34.255}, {46.953,34.291}, {47.066,34.321}, {47.135,34.341}, {47.189,34.336}, {47.265,34.328}, {47.311,34.338}, {47.36,34.343}, {47.391,34.349}, {47.416,34.364}, {47.431,34.371}, {47.435,34.388}},
@@ -158,14 +160,14 @@ group(L"mes-sippar", L"Opis via Sippar to Babylon", -539, -539, L"Recorded journ
         {{44.51,33.065}, {44.42,33.057}, {44.328,33.056}, {44.254,33.06}, {44.255,32.993}, {44.294,32.918}, {44.331,32.839}, {44.35,32.768}, {44.385,32.68}, {44.408,32.601}, {44.425,32.537}},
     });
 group(L"mes-royal-zab", L"The Royal Road towards Arbela", -500, -401, L"Reconstructed corridor",
-    L"Herodotus gives river crossings. A later fifth-century itinerary supplies Arbela. The northern approach across the Navkur plain is one hypothesis. Both the ford and a possible bridge remain unplaced.",
+    L"Herodotus gives river crossings. A later fifth-century itinerary supplies [[feature-journey-874341:Arbela]]. The northern approach across the Navkur plain is one hypothesis. The crossing of the [[feature-greater-zab:Greater Zab]] remains unplaced.",
     L"Catalogue of Archaeological Sites, The Greater Zab Valley, p. 45, route 3", L"https://api.pageplace.de/preview/DT0400.9783447392594_A45105923/preview-9783447392594_A45105923.pdf#page=46",
     {
         {{43.251,36.659}, {43.353,36.627}, {43.437,36.599}, {43.494,36.573}, {43.581,36.552}, {43.663,36.505}, {43.722,36.462}},
         {{43.822,36.392}, {43.857,36.327}, {43.891,36.275}, {43.948,36.218}, {44.01,36.19}},
     });
 group(L"mes-royal-arbela", L"From Arbela to the Diyala lowlands", -500, -401, L"Reconstructed corridor",
-    L"The sequence of the two Zab rivers and the Diyala constrains a southeastern corridor. The Kirkuk foothills provide a possible line. Exact stations south of Arbela cannot be read from Herodotus.",
+    L"The sequence of the [[feature-greater-zab:Greater Zab]], [[feature-lesser-zab:Lesser Zab]] and Diyala constrains a southeastern corridor. The Kirkuk foothills provide a possible line. Exact stations south of [[feature-journey-874341:Arbela]] cannot be read from Herodotus.",
     L"Catalogue of Archaeological Sites, The Greater Zab Valley, p. 45, route 3", L"https://api.pageplace.de/preview/DT0400.9783447392594_A45105923/preview-9783447392594_A45105923.pdf#page=46",
     {
         {{44.01,36.19}, {44.051,36.086}, {44.09,35.996}, {44.116,35.923}, {44.147,35.823}, {44.191,35.74}, {44.247,35.668}, {44.319,35.572}, {44.396,35.469}, {44.4,35.366}, {44.456,35.26}, {44.526,35.146}, {44.605,35.041}, {44.67,34.93}, {44.708,34.81}, {44.728,34.697}, {44.768,34.564}, {44.836,34.457}, {44.937,34.358}, {45.039,34.269}, {45.112,34.19}},
@@ -183,21 +185,33 @@ group(L"mes-tigris-royal", L"Tigris east-bank corridor", -500, -401, L"Reconstru
         {{44.647,33.747}, {44.556,33.834}, {44.456,33.938}, {44.357,34.054}, {44.249,34.151}, {44.141,34.257}, {44.012,34.353}, {43.86,34.457}, {43.775,34.585}, {43.672,34.694}, {43.59,34.795}, {43.493,34.891}, {43.431,35.004}, {43.409,35.13}, {43.339,35.236}, {43.316,35.364}, {43.301,35.459}, {43.304,35.565}, {43.324,35.665}, {43.33,35.788}, {43.357,35.906}},
     });
 group(L"mes-larissa", L"From the Greater Zab to Larissa and Mespila", -401, -401, L"Recorded journey",
-    L"Xenophon describes two ruined cities on the retreat. The usual identifications with Nimrud and Nineveh guide the sequence. The crossing at the Zab is left short of a precise ford.",
+    L"Xenophon describes two ruined cities on the retreat. The usual identifications with [[settlement-pleiades-894019:Nimrud]] and [[settlement-pleiades-874621:Nineveh]] guide the sequence. The crossing at the [[feature-greater-zab:Greater Zab]] has no securely located ford.",
     L"Xenophon, Anabasis 2.4 and 3.4, trans. H. G. Dakyns", L"https://www.gutenberg.org/files/1170/1170-h/1170-h.htm",
     {
         {{43.357,35.906}, {43.401,35.953}},
         {{43.367,36.042}, {43.332,36.1}, {43.313,36.143}, {43.278,36.189}, {43.232,36.238}, {43.191,36.286}, {43.173,36.324}, {43.16,36.36}},
     });
 group(L"mes-arbela-plain", L"Approaches to Arbela after Gaugamela", -331, -331, L"Reconstructed corridor",
-    L"The battle site is disputed. Both the northern and southern identifications face a crossing of the Greater Zab on the way to Arbela. The line starts beyond the disputed area.",
-    L"Encyclopaedia Iranica, Gaugamela, campaign geography", L"https://www.iranicaonline.org/articles/gaugamela-/",
+    L"The pursuit after [[feature-journey-874478:Gaugamela]] crossed the [[feature-greater-zab:Greater Zab]] on the way to [[feature-journey-874341:Arbela]]. The battlefield is disputed. Two approaches start near Tell Gomel in the north and three near Karamleis in the south.",
+    L"Marciak, Sobiech & Pirowski, Klio 102 (2020), figs. 2, 6–7 · schematic approaches", L"https://doi.org/10.1515/klio-2020-1005",
     {
-        {{43.609,36.313}, {43.66,36.288}, {43.717,36.261}},
-        {{43.799,36.234}, {43.874,36.218}, {43.948,36.218}, {44.01,36.19}},
-    });
+        {{43.494,36.573}, {43.575,36.557}, {43.647,36.545}, {43.718,36.54}, {43.79,36.527}, {43.835,36.508}},
+        {{43.891,36.482}, {43.908,36.429}, {43.925,36.361}, {43.958,36.309}, {43.978,36.243}, {44.01,36.19}},
+        {{43.494,36.573}, {43.558,36.548}, {43.613,36.516}, {43.682,36.492}, {43.745,36.464}, {43.79,36.442}},
+        {{43.84,36.412}, {43.869,36.375}, {43.901,36.312}, {43.955,36.253}, {44.01,36.19}},
+        {{43.4096,36.30569}, {43.491,36.304}, {43.5576,36.29832}, {43.627,36.299}},
+        {{43.678,36.269}, {43.717,36.261}, {43.799,36.234}, {43.874,36.218}, {43.948,36.218}, {44.01,36.19}},
+        {{43.4096,36.30569}, {43.436,36.28}, {43.466,36.246}, {43.536,36.199}},
+        {{43.6,36.178}, {43.656,36.171}, {43.74,36.177}, {43.842,36.173}, {43.94,36.185}, {44.01,36.19}},
+        {{43.4096,36.30569}, {43.416,36.233}, {43.425,36.175}, {43.445,36.115}, {43.47,36.066}},
+        {{43.516,36.045}, {43.612,36.065}, {43.694,36.079}, {43.788,36.118}, {43.872,36.146}, {43.95,36.167}, {44.01,36.19}},
+    }, {{L"Chammah", 2}, {L"Dahlare", 2}, {L"Manquba", 2}, {L"Wardak", 2}, {L"Al Kuwayr", 2}});
+addReading(L"road-east-mes-arbela-plain", L"", L"Encyclopaedia Iranica, Gaugamela, campaign geography", L"https://www.iranicaonline.org/articles/gaugamela-/");
+addReading(L"road-east-mes-arbela-plain", L"", L"Edmonds, the Greater Zab crossings · fig. 6", L"https://www.uni-muenster.de/imperia/md/content/altoriental/edmonds_gaugamela_preprint.pdf#page=26");
+addReading(L"road-east-mes-arbela-plain", L"", L"Pleiades contributors · Gaugamela (CC BY 3.0)", L"https://pleiades.stoa.org/places/874478");
+addReading(L"road-east-mes-arbela-plain", L"", L"GeoNames · modern location checks (CC BY 4.0)", L"https://www.geonames.org/");
 group(L"mes-arbela-babylon", L"From Arbela south to Babylon", -331, -331, L"Reconstructed corridor",
-    L"Diodorus links Alexander’s stay at Arbela with the march on Babylon. A possible return to the Tigris plain is traced here. The route through the lower canal country remains uncertain.",
+    L"Diodorus links Alexander’s stay at [[feature-journey-874341:Arbela]] with the march on [[feature-journey-893951:Babylon]]. A possible return to the [[river-120:Tigris]] plain is traced here. The route through the lower canal country remains uncertain.",
     L"Diodorus Siculus, Library of History 17.64–65", L"https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Diodorus_Siculus/17D%2A.html#64",
     {
         {{44.01,36.19}, {43.953,36.114}, {43.89,36.047}, {43.809,35.977}, {43.721,35.892}, {43.637,35.803}, {43.555,35.706}, {43.49,35.582}, {43.445,35.457}, {43.394,35.373}, {43.339,35.236}, {43.409,35.13}, {43.431,35.004}, {43.493,34.891}, {43.59,34.795}, {43.672,34.694}, {43.775,34.585}, {43.86,34.457}, {44.012,34.353}, {44.141,34.257}, {44.249,34.151}, {44.357,34.054}, {44.419,33.929}, {44.42,33.802}, {44.396,33.681}, {44.367,33.568}, {44.329,33.457}, {44.318,33.318}},
@@ -398,9 +412,9 @@ group(L"ir-zagros", L"Susa and the Luristan shortcut", -317, -317, L"Recorded jo
         {{47.76,33.14}, {47.81,33.21}, {47.91,33.29}, {48.04,33.38}, {48.2,33.44}, {48.35,33.49}, {48.48,33.59}, {48.63,33.72}, {48.75,33.84}, {48.83,33.94}, {48.74,34.11}, {48.68,34.24}, {48.69,34.39}, {48.69,34.7}, {48.52,34.8}},
     });
 addReading(L"road-east-ir-zagros", L"", L"Ghobadizadeh and Sallaberger (2023), fig. 3, later crossings for comparison", L"https://www.assyriologie.uni-muenchen.de/personen/professoren/sallaberger/publ_sallaberger/ghobadizadeh_wasa_2023.pdf#page=4");
-group(L"ir-bisotun", L"Behistun to Kangavar", 1, 100, L"Recorded journey",
-    L"The station list moves from Bagistana into Upper Media and names Concobar. The route follows the river valley towards the Kangavar basin. The exact stations are uncertain.",
-    L"Isidore of Charax, Parthian Stations 5–6", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=10",
+group(L"ir-bisotun", L"Behistun to Kangavar", 1, 14, L"Recorded journey",
+    L"The route from Bagistana to Concobar leads east into Upper Media. The river valley below Behistun offers a way into the Kangavar basin. The intervening village stations have no secure locations.",
+    L"Isidore of Charax, Parthian Stations 5–6, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{47.435,34.388}, {47.52,34.42}, {47.61,34.455}, {47.7,34.48}, {47.84,34.48}, {47.96,34.5}},
     });
@@ -479,21 +493,45 @@ group(L"ir-median-uplands", L"The central plateau towards Ecbatana", -330, -330,
         {{51.669,32.656}, {51.55,32.78}, {51.39,32.97}, {51.2,33.1}, {50.98,33.27}, {50.9427,33.297}, {50.9005,33.3201}, {50.8689,33.3514}, {50.8439,33.3879}, {50.78,33.45}, {50.57,33.62}},
         {{50.16,33.74}, {49.95,33.88}, {49.68,34.03}, {49.42,34.11}, {49.17,34.2}, {48.91,34.27}, {48.69,34.39}},
     });
-group(L"ir-media", L"Ecbatana to Rhagae across Media", 1, 100, L"Recorded journey",
-    L"The Parthian list passes from Upper Media to the district of Rhagae. This reconstruction uses the basin of Saveh as a terrain guide. Anonymous stations cannot be pinned to later caravan stops.",
-    L"Isidore of Charax, Parthian Stations 6–7", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=10",
+group(L"ir-stations-media", L"Concobar to Ecbatana", 1, 14, L"Reconstructed corridor",
+    L"On the road to [[feature-journey-903021:Ecbatana]], the text lists a customs post and a royal residence after Concobar. The dashed line tests an approach from Kangavar through the Asadabad area. Neither building has been fixed on the map.",
+    L"Isidore of Charax, Parthian Stations 6, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
+    {
+        {{47.96,34.5}, {48.019,34.565}, {48.04,34.619}, {48.115,34.71}, {48.119,34.781}, {48.181,34.831}, {48.294,34.856}, {48.406,34.86}, {48.477,34.802}, {48.52,34.8}},
+    });
+addReading(L"road-east-ir-stations-media", L"", L"Iranian Studies · Routes on the Kangavar–Asadabad plain", L"https://www.cambridge.org/core/journals/iranian-studies/article/abs/with-the-caravan-of-isidore-of-charax-on-the-road-of-upper-media-reconstruction-of-the-ancient-routes-and-some-old-toponyms-in-the-kangavarasadabad-plain-based-on-historical-texts-and-archaeological-evidence/50BFFDCFD9F1B6E50F554DC36D661B7D");
+addReading(L"road-east-ir-stations-media", L"", L"Encyclopaedia Iranica · Adrapana, proposed location", L"https://www.iranicaonline.org/articles/adrapana-the-third-station-from-the-western-border-of-upper-media-recorded-by-isidore-of-charax-in-the-1st-century-a/");
+addReading(L"road-east-ir-stations-media", L"", L"Encyclopaedia Iranica · Asadabad and its pass", L"https://www.iranicaonline.org/articles/asadabad-iran/");
+addReading(L"road-east-ir-stations-media", L"", L"GeoNames · Asadabad pass, terrain control only", L"https://www.geonames.org/142866/");
+addReading(L"road-east-ir-stations-media", L"", L"Pleiades · Kangavar / Concobar", L"https://pleiades.stoa.org/places/903054");
+addReading(L"road-east-ir-stations-media", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds, terrain comparison", L"https://doi.org/10.25921/fd45-gt74");
+group(L"ir-media", L"Ecbatana to Rhagae across Media", 1, 14, L"Recorded journey",
+    L"From [[feature-journey-903021:Ecbatana]] the road enters the district of [[feature-journey-903104:Rhagae]]. The Saveh basin suggests a possible approach. The unnamed villages cannot be matched to later caravan stops with confidence.",
+    L"Isidore of Charax, Parthian Stations 6–7, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{48.52,34.8}, {48.64,34.86}, {48.83,34.93}, {49.04,35.02}, {49.26,35.07}, {49.52,35.12}, {49.75,35.1}, {50.02,35.05}, {50.27,35.05}, {50.5,35.03}, {50.66,35.21}, {50.84,35.37}, {51.06,35.49}, {51.24,35.53}, {51.44,35.59}},
     });
 group(L"ir-charax", L"Rhagae and the Caspian Gates", -330, -330, L"Recorded journey",
-    L"Alexander rested at Rhagae before entering the defile. The low saddle east of the plain is one candidate for the Caspian Gates. No camp or exact pass is identified.",
+    L"Alexander rested at [[feature-journey-903104:Rhagae]] before entering the defile. The low saddle east of the plain is one candidate for the [[feature-journey-903004:Caspian Gates]]. No camp or exact pass is identified.",
     L"Arrian, Anabasis 3.20", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_182",
     {
         {{51.44,35.59}, {51.57,35.53}, {51.71,35.49}, {51.86,35.45}, {52.02,35.37}, {52.17,35.29}, {52.31,35.26}, {52.49,35.28}},
     });
-group(L"ir-comisena", L"Choarena to the Damghan plain", 1, 100, L"Reconstructed corridor",
+group(L"ir-stations-gates", L"Rhagae through the Caspian Gates", 1, 14, L"Reconstructed corridor",
+    L"From [[feature-journey-903104:Rhagae]] the station list leads through the [[feature-journey-903004:Caspian Gates]] to the narrow valley of Choarene. The sketch uses a pass east of the plain. Charax is mentioned near the mountain, but its location remains disputed.",
+    L"Isidore of Charax, Parthian Stations 7–8, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
+    {
+        {{51.44,35.59}, {51.473,35.56}, {51.498,35.556}, {51.702,35.373}, {51.931,35.36}, {52.01,35.294}, {52.148,35.29}, {52.21,35.26}, {52.402,35.26}, {52.423,35.281}, {52.49,35.28}},
+    });
+addReading(L"road-east-ir-stations-gates", L"", L"Encyclopaedia Iranica · Caspian Gates", L"https://www.iranicaonline.org/articles/caspian-gates-an-ancient-toponym-identifying-a-ground-level-pass-that-runs-east-and-west-through-a-southern-spur-of-the-albo/");
+addReading(L"road-east-ir-stations-gates", L"", L"Encyclopaedia Iranica · Charax in Rhagiana", L"https://www.iranicaonline.org/articles/charax-town-in-the-seleucid-and-parthian-province-of-rhagiana-the-area-around-modern-ray/");
+addReading(L"road-east-ir-stations-gates", L"", L"Encyclopaedia Iranica · Choara and Choarene", L"https://www.iranicaonline.org/articles/choara-and-choarene-latin-forms-of-gk/");
+addReading(L"road-east-ir-stations-gates", L"", L"Pleiades · Caspiae Portae, proposed pass", L"https://pleiades.stoa.org/places/903004");
+addReading(L"road-east-ir-stations-gates", L"", L"Pleiades · Choarene district", L"https://pleiades.stoa.org/places/942256");
+addReading(L"road-east-ir-stations-gates", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds, terrain comparison", L"https://doi.org/10.25921/fd45-gt74");
+group(L"ir-comisena", L"Choarena to the Damghan plain", 1, 14, L"Reconstructed corridor",
     L"Villages provided stages between Choarena and Comisena. Water from the mountains supported movement along the northern desert rim. The eastern junction represents only the proposed area of Hecatompylos.",
-    L"Isidore of Charax, Parthian Stations 8–10", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=10",
+    L"Isidore of Charax, Parthian Stations 8–9, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{52.49,35.28}, {52.66,35.3}, {52.89,35.34}, {53.08,35.44}, {53.28,35.52}, {53.45,35.59}, {53.69,35.7}, {53.86,35.84}, {54.038,35.961}},
     });
@@ -503,59 +541,61 @@ group(L"ir-hyrkania", L"Hyrcania and the approaches to Sirynx", -209, -209, L"Re
     {
         {{54.43,36.81}, {54.25,36.793}, {54.09,36.76}, {53.94,36.728}, {53.74,36.697}, {53.54,36.688}, {53.44,36.679}},
     });
-group(L"ir-astauene", L"From Comisena towards Astauene", 1, 100, L"Reconstructed corridor",
-    L"The station list names Hyrcania before Astauene. These strokes suggest access to the Hyrcanian plain from the Damghan side and an eastward continuation. Several crossings of the Alborz are possible.",
-    L"Isidore of Charax, Parthian Stations 9–11", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=10",
+group(L"ir-astauene", L"From Comisena towards Astauene", 1, 14, L"Reconstructed corridor",
+    L"The station list names [[feature-journey-942333:Hyrcania]] before Astauene. These strokes suggest access to the [[feature-journey-942333:Hyrcania]]n plain from the Damghan side and an eastward continuation. Several crossings of the Alborz are possible.",
+    L"Isidore of Charax, Parthian Stations 9–11, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{54.038,35.961}, {54.25,36.1}, {54.44,36.18}, {54.64,36.26}, {54.88,36.34}, {55.0,36.47}},
         {{54.43,36.81}, {54.65,36.91}, {54.89,37.03}, {55.16,37.13}, {55.4,37.22}, {55.65,37.32}, {55.6963,37.3363}, {55.7422,37.3537}, {55.793,37.3584}, {55.89,37.38}, {55.9342,37.3963}, {55.9762,37.4179}, {56.023,37.428}, {56.0727,37.431}, {56.12,37.44}, {56.1672,37.42}, {56.2165,37.41}, {56.3422,37.3969}, {56.42,37.4}, {56.4705,37.4012}, {56.5215,37.4079}, {56.6463,37.3976}, {56.72,37.38}, {56.7646,37.4061}, {56.8132,37.4227}, {56.8647,37.4325}, {56.9187,37.4365}, {57.02,37.46}, {57.31,37.47}},
     });
-group(L"ir-nisa", L"Kopet Dag approaches to Nisa", 1, 100, L"Reconstructed corridor",
+group(L"ir-nisa", L"Kopet Dag approaches to Nisa", 1, 14, L"Reconstructed corridor",
     L"The itinerary places Parthaunisa after Astauene. Southern valley and northern piedmont strokes illustrate access to Nisa. The mountain crossing and the location of Asaac remain open.",
-    L"Isidore of Charax, Parthian Stations 11–12", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+    L"Isidore of Charax, Parthian Stations 11–12, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{57.31,37.47}, {57.56,37.4}, {57.77,37.27}, {58.02,37.18}, {58.24,37.13}, {58.45,37.08}},
         {{58.49,37.66}, {58.41,37.76}, {58.32,37.85}, {58.194,37.951}},
     });
-group(L"ir-abivard", L"Nisa and the northern piedmont", 1, 100, L"Reconstructed corridor",
+group(L"ir-abivard", L"Nisa and the northern piedmont", 1, 14, L"Reconstructed corridor",
     L"The station sequence links Nisa with the district usually associated with Abivard. This approach follows the watered strip where the foothills meet the desert. Individual ancient staging posts remain uncertain.",
-    L"Isidore of Charax, Parthian Stations 12–13", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+    L"Isidore of Charax, Parthian Stations 12–13, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{58.194,37.951}, {58.37,37.94}, {58.56,37.89}, {58.73,37.78}, {58.94,37.65}, {59.13,37.55}, {59.32,37.45}, {59.58,37.354}},
     });
-group(L"ir-margiana", L"The Tejen fan and Merv oasis", 1, 100, L"Reconstructed corridor",
+group(L"ir-margiana", L"The Tejen fan and Merv oasis", 1, 14, L"Reconstructed corridor",
     L"Margiana and its well-watered Antioch follow the foothill district. A northern approach via the Tejen fan is possible. The line does not trace wells in the intervening dry belt.",
-    L"Isidore of Charax, Parthian Stations 13–14", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+    L"Isidore of Charax, Parthian Stations 13–14, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{59.58,37.354}, {59.77,37.41}, {59.99,37.4}, {60.23,37.4}, {60.44,37.38}, {60.67,37.42}, {60.91,37.46}, {61.16,37.51}, {61.38,37.53}, {61.62,37.56}, {61.82,37.62}, {62.03,37.64}, {62.178,37.667}},
     });
-group(L"ir-hari", L"The Merv and Herat oases", 1, 100, L"Reconstructed corridor",
-    L"Trade connected the Herat and Merv oases. The Tejen and Hari Rud valleys offer one possible approach. The marker at Merv denotes an oasis centre, not a specific caravan gate.",
-    L"Encyclopaedia Iranica, Commerce iii · Parthian trade", L"https://www.iranicaonline.org/articles/commerce-iii/",
+group(L"ir-hari", L"The Merv and Herat oases", 1, 14, L"Reconstructed corridor",
+    L"After Margiana the list turns south to Aria. From the Merv oasis one possible route follows the Tejen and Hari Rud valleys towards [[settlement-pleiades-961874:Herat]]. It does not locate a caravan gate at Merv.",
+    L"Isidore of Charax, Parthian Stations 14–15, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{62.178,37.667}, {61.98,37.54}, {61.78,37.41}, {61.58,37.27}, {61.36,37.05}, {61.18,36.84}, {61.11,36.56}, {61.15,36.34}, {61.16,36.11}, {61.1933,36.0343}, {61.2243,35.9849}, {61.2387,35.9383}, {61.24,35.89}, {61.2507,35.7433}, {61.2516,35.6725}, {61.27,35.62}, {61.28,35.39}, {61.23,35.15}, {61.18,34.94}, {61.13,34.72}, {61.1,34.53}, {61.26,34.37}, {61.51,34.34}, {61.75,34.33}, {61.99,34.35}, {62.188384,34.345833}},
     });
-group(L"ir-ariana", L"Herat to the Farah plain", 1, 100, L"Reconstructed corridor",
-    L"The ancient station of Phra has been associated with Farah. The approach from the Herat oasis follows the Shindand basin and the western edge of the highlands. The name match is uncertain.",
-    L"Encyclopaedia Iranica, Farah", L"https://www.iranicaonline.org/articles/farah/",
+addReading(L"road-east-ir-hari", L"", L"Encyclopaedia Iranica, Commerce iii · Parthian trade", L"https://www.iranicaonline.org/articles/commerce-iii/");
+group(L"ir-ariana", L"Herat to the Farah plain", 1, 14, L"Reconstructed corridor",
+    L"The ancient station of Phra has been associated with Farah. The approach from the [[settlement-pleiades-961874:Herat]] oasis follows the Shindand basin and the western edge of the highlands. The name match is uncertain.",
+    L"Isidore of Charax, Parthian Stations 15–16, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{62.188384,34.345833}, {62.14,34.2}, {62.07,34.02}, {61.98,33.81}, {61.99,33.59}, {62.08,33.41}, {62.17,33.26}, {62.23,33.07}, {62.2373,33.0322}, {62.246,32.9945}, {62.239,32.9561}, {62.24,32.88}, {62.19,32.7}, {62.12,32.57}, {62.11165,32.38212}},
     });
-group(L"ir-zarang", L"Farah to the Sistan basin", 1, 100, L"Reconstructed corridor",
+addReading(L"road-east-ir-ariana", L"", L"Encyclopaedia Iranica, Farah", L"https://www.iranicaonline.org/articles/farah/");
+group(L"ir-zarang", L"Farah to the Sistan basin", 1, 14, L"Reconstructed corridor",
     L"After Phra the itinerary leads towards Zarangiana and Sakastan. The western edge of the Farah plain and lower river country suggest a passage. Changing lake margins make the terminal approach uncertain.",
-    L"Isidore of Charax, Parthian Stations 16–18", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+    L"Isidore of Charax, Parthian Stations 16–18, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{62.11165,32.38212}, {62.01,32.26}, {61.89,32.08}, {61.77,31.93}, {61.7,31.76}, {61.9,31.59}, {61.968,31.42}, {61.982,31.2}, {61.882,30.963}},
     });
-group(L"ir-helmand", L"The lower Helmand valley", 1, 100, L"Reconstructed corridor",
+group(L"ir-helmand", L"The lower Helmand valley", 1, 14, L"Reconstructed corridor",
     L"The itinerary passes through Sakastan before Arachosia. The bend of the lower Helmand offers water in otherwise dry country. No ancient bank or ferry position can be inferred from the current river alone.",
-    L"Isidore of Charax, Parthian Stations 17–19", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+    L"Isidore of Charax, Parthian Stations 18–19, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{61.882,30.963}, {62.02,30.8}, {62.19,30.67}, {62.37,30.55}, {62.61,30.49}, {62.83,30.46}, {63.06,30.45}, {63.31,30.51}, {63.5,30.64}, {63.71,30.79}, {63.91,30.94}, {64.08,31.09}, {64.21,31.31}, {64.35,31.49}},
     });
-group(L"ir-arachotus", L"The Arghandab approach to Kandahar", 1, 100, L"Reconstructed corridor",
-    L"The eastern terminus of the preserved itinerary lay beside the Arachotus. This interpretation follows the Arghandab towards Old Kandahar. The exact Helmand crossing and intermediate towns remain unresolved.",
-    L"Isidore of Charax, Parthian Stations 18–19", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+group(L"ir-arachotus", L"The Arghandab approach to Kandahar", 1, 14, L"Reconstructed corridor",
+    L"The eastern terminus of the preserved itinerary lay beside the Arachotus. This interpretation follows the Arghandab towards [[feature-journey-630721027:Old Kandahar]]. The exact Helmand crossing and intermediate towns remain unresolved.",
+    L"Isidore of Charax, Parthian Stations 19, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
     {
         {{64.35,31.49}, {64.49,31.54}, {64.68,31.57}, {64.88,31.5}, {65.07,31.47}, {65.27,31.51}, {65.46,31.55}, {65.659,31.603}},
     });
@@ -2274,6 +2314,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ca-media",L"road-east-ir-asadabad"},
         {L"road-east-ca-media",L"road-east-ir-ganjnameh"},
         {L"road-east-ca-media",L"road-east-ir-media"},
+        {L"road-east-ca-media",L"road-east-ir-stations-media"},
         {L"road-east-ca-media",L"road-east-ir-zagros"},
         {L"road-east-ca-mespila",L"road-east-lv-navkur"},
         {L"road-east-ca-mespila",L"road-east-mes-khorsabad"},
@@ -2408,6 +2449,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-alvand",L"road-east-ir-ganjnameh"},
         {L"road-east-ir-alvand",L"road-east-ir-media"},
         {L"road-east-ir-alvand",L"road-east-ir-median-uplands"},
+        {L"road-east-ir-alvand",L"road-east-ir-stations-media"},
         {L"road-east-ir-alvand",L"road-east-ir-zagros"},
         {L"road-east-ir-arachotus",L"road-east-ir-ghazni"},
         {L"road-east-ir-arachotus",L"road-east-ir-helmand"},
@@ -2419,6 +2461,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-asadabad",L"road-east-ir-bisotun"},
         {L"road-east-ir-asadabad",L"road-east-ir-ganjnameh"},
         {L"road-east-ir-asadabad",L"road-east-ir-media"},
+        {L"road-east-ir-asadabad",L"road-east-ir-stations-media"},
         {L"road-east-ir-asadabad",L"road-east-ir-zagros"},
         {L"road-east-ir-astauene",L"road-east-ir-comisena"},
         {L"road-east-ir-astauene",L"road-east-ir-hyrkania"},
@@ -2430,6 +2473,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-bactra",L"road-east-ir-oxus"},
         {L"road-east-ir-badghis",L"road-east-ir-hari"},
         {L"road-east-ir-badghis",L"road-east-up-jam"},
+        {L"road-east-ir-bisotun",L"road-east-ir-stations-media"},
         {L"road-east-ir-bisotun",L"road-east-mes-zagros"},
         {L"road-east-ir-boluran",L"road-east-ir-paipol"},
         {L"road-east-ir-boluran",L"road-east-ir-seymareh"},
@@ -2440,6 +2484,8 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-borida",L"road-east-ir-paraetacene"},
         {L"road-east-ir-charax",L"road-east-ir-comisena"},
         {L"road-east-ir-charax",L"road-east-ir-media"},
+        {L"road-east-ir-charax",L"road-east-ir-stations-gates"},
+        {L"road-east-ir-comisena",L"road-east-ir-stations-gates"},
         {L"road-east-ir-cyrus",L"road-east-ir-paraetacene"},
         {L"road-east-ir-drapsaca",L"road-east-ir-oxus"},
         {L"road-east-ir-drapsaca",L"road-east-up-kunduz"},
@@ -2449,6 +2495,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-fars-joreh",L"road-east-ir-fars-mashhad"},
         {L"road-east-ir-fars-komaraj",L"road-east-ir-fars-moshir"},
         {L"road-east-ir-ganjnameh",L"road-east-ir-media"},
+        {L"road-east-ir-ganjnameh",L"road-east-ir-stations-media"},
         {L"road-east-ir-ganjnameh",L"road-east-ir-zagros"},
         {L"road-east-ir-gashomar",L"road-east-ir-shapuri"},
         {L"road-east-ir-gashomar",L"road-east-ir-somaq"},
@@ -2464,6 +2511,8 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-karun",L"road-east-ir-susiana"},
         {L"road-east-ir-karun",L"road-east-ir-uxian"},
         {L"road-east-ir-kur",L"road-east-ir-mamasani"},
+        {L"road-east-ir-media",L"road-east-ir-stations-gates"},
+        {L"road-east-ir-media",L"road-east-ir-stations-media"},
         {L"road-east-ir-media",L"road-east-ir-zagros"},
         {L"road-east-ir-median-uplands",L"road-east-ir-paraetacene"},
         {L"road-east-ir-median-uplands",L"road-east-ir-zagros"},
@@ -2479,6 +2528,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-shapuri",L"road-east-ir-zagros"},
         {L"road-east-ir-shirin-ivan",L"road-east-mes-diyala"},
         {L"road-east-ir-shirin-ivan",L"road-east-mes-zagros"},
+        {L"road-east-ir-stations-media",L"road-east-ir-zagros"},
         {L"road-east-ir-susiana",L"road-east-ir-uxian"},
         {L"road-east-ir-susiana",L"road-east-ir-zagros"},
         {L"road-east-ir-susiana",L"road-east-mes-babylon-susa"},
@@ -2515,6 +2565,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-lv-marathus",L"road-east-lv-sidon"},
         {L"road-east-lv-marathus",L"road-east-mes-ant-zeugma"},
         {L"road-east-lv-marathus",L"road-east-mes-antioch-beroea"},
+        {L"road-east-lv-navkur",L"road-east-mes-arbela-plain"},
         {L"road-east-lv-navkur",L"road-east-mes-royal-zab"},
         {L"road-east-lv-nisibis",L"road-east-mes-balikh"},
         {L"road-east-lv-nisibis",L"road-east-mes-edessa"},
@@ -2552,6 +2603,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-mes-arbela-babylon",L"road-east-mes-royal-zab"},
         {L"road-east-mes-arbela-babylon",L"road-east-mes-sippar"},
         {L"road-east-mes-arbela-babylon",L"road-east-mes-tigris-royal"},
+        {L"road-east-mes-arbela-plain",L"road-east-mes-nineveh-karmallis"},
         {L"road-east-mes-arbela-plain",L"road-east-mes-royal-arbela"},
         {L"road-east-mes-arbela-plain",L"road-east-mes-royal-zab"},
         {L"road-east-mes-ashur-tabira",L"road-east-mes-hatra-ashur"},
@@ -2762,6 +2814,8 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ir-shapuri",L"Kashgan|Khorram Abad|Luristan|Shahpourkhast"},
         {L"road-east-ir-shirin-ivan",L"Gilan-e Gharb|Ivan|Khorasan Road|Luristan"},
         {L"road-east-ir-somaq",L"Kashgan|Kashkan bridge|Kuhdasht|Luristan"},
+        {L"road-east-ir-stations-gates",L"Caspiae Portae|Charax in Rhagiana|Choarena|Choarene|Ray|Rhaga|Rhagae|Tang-e Sar-e Darra"},
+        {L"road-east-ir-stations-media",L"Adrapana|Alvand|Asadabad|Bazigraban|Concobar|Ecbatana|Hagmatana|Hamadan|Kangavar"},
         {L"road-east-ir-susiana",L"Shushtar|Susa"},
         {L"road-east-ir-tarhan",L"Diyala|Paiasen|Sartarhan|Seymareh|Siah Peleh"},
         {L"road-east-ir-uxian",L"Shushtar"},
@@ -2798,6 +2852,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-lv-termessus",L"Perge"},
         {L"road-east-lv-thapsacus",L"Aleppo area|Damascus|Hama area|Homs area"},
         {L"road-east-lv-troad",L"Arisbe|Ilium|Percote"},
+        {L"road-east-mes-arbela-plain",L"Al Kuwayr|Alexander|Arbela|Chammah|Dahlare|Eski Kelek|Gaetli|Gaugamela|Greater Zab|Karamleis|Manquba|Navkur|Tell Gomel|Wardak"},
         {L"road-east-mes-ashur-isdere",L"Ashur|Assur|Isdere|Makhmur|Qalat Sherqat|Tall Ibrahim Bayis|Tell Akrah"},
         {L"road-east-mes-ashur-tabira",L"Assur|Aššur|Qalat Sherqat|Tabira Gate|Tell Alibat|Tulul al Baj|Tulul al-Bag"},
         {L"road-east-mes-babylon-bridge",L"Babylon|Esagila|Etemenanki|Nabopolassar|Old Euphrates|Processional Way"},
@@ -2831,6 +2886,38 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
     };
     for (auto [id,words] : terms) all.at(find(id)).words += fold(words) + L"|";
 }();
+
+// The shared date is for the text. These links add no new map strokes.
+itinerary(L"parthian", L"Parthian Stations",
+    L"Isidore of Charax lists stops east from the [[river-62:Euphrates]] to [[feature-journey-630721027:Arachosia]]. The western approach from [[feature-journey-658381:Antioch]] is inferred. The map follows Shipley’s dating of the text. An earlier date has also been proposed.",
+    L"D. Graham J. Shipley, Isidoros of Charax (2024) · dating",
+    L"https://www.cambridge.org/core/books/abs/geographers-of-the-ancient-greek-world/isidoros-of-charax/1A22927A050223E571158E7322927399", {
+        {L"mes-ant-zeugma", L"1"},
+        {L"mes-balikh", L"1"},
+        {L"mes-callinicum", L"1"},
+        {L"mes-dura", L"1"},
+        {L"mes-anatho", L"1"},
+        {L"mes-hit", L"1"},
+        {L"mes-narmalcha", L"1"},
+        {L"mes-diyala", L"1–3"},
+        {L"mes-zagros", L"2–5"},
+        {L"ir-bisotun", L"5–6"},
+        {L"ir-stations-media", L"6"},
+        {L"ir-media", L"6–7"},
+        {L"ir-stations-gates", L"7–8"},
+        {L"ir-comisena", L"8–9"},
+        {L"ir-astauene", L"9–11"},
+        {L"ir-nisa", L"11–12"},
+        {L"ir-abivard", L"12–13"},
+        {L"ir-margiana", L"13–14"},
+        {L"ir-hari", L"14–15"},
+        {L"ir-ariana", L"15–16"},
+        {L"ir-zarang", L"16–18"},
+        {L"ir-helmand", L"18–19"},
+        {L"ir-arachotus", L"19"},
+    });
+addReading(L"road-east-parthian", L"", L"Isidore of Charax, Parthian Stations §§1–19, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm");
+addReading(L"road-east-parthian", L"", L"Encyclopaedia Iranica · Isidorus of Charax, dating debate", L"https://www.iranicaonline.org/articles/isidorus-of-charax/");
 connect(find(L"settlement-pleiades-814739"), find(L"road-east-arabia-tayma-north"));
 connect(find(L"settlement-pleiades-814739"), find(L"road-east-arabia-tayma-dedan"));
 connect(find(L"settlement-pleiades-687917"), find(L"person-paula"));
