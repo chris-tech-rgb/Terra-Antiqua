@@ -2,16 +2,20 @@
 static constexpr int PeoplePicker = 37000, PersonMember = 37001, PersonView = 37002,
                      PeopleFold = 37003, PeopleClear = 37004, PeopleTime = 37005,
                      PeopleLayer = 37006, PersonLocality = 37007, PeopleRoutes = 37008, PeopleFit = 37009,
-                     PersonPlace = 37010, PersonPin = 37100, PersonFocus = 37500,
+                     PersonPlace = 37010, PeoplePrev = 37090, PeopleNext = 37091,
+                     PersonPin = 37100, PersonFocus = 37500,
                      PersonRemove = 38000, PersonHide = 38500;
 struct Footprint {
     int person, colour;
     bool shown;
 };
 vector<Footprint> footprints;
+int peoplePage = 0;
+bool compareByPerson = false;
 bool showPeople = false, peopleFolded = false, peopleCrossTime = true;
 int footprintCount = 0;
-static constexpr unsigned personColours[] = {0x64efff, 0xff96cf, 0xb7f579, 0xbfadff, 0xff858a, 0x69e8fc};
+static constexpr unsigned personColours[] = {0x64efff, 0xff96cf, 0xb7f579, 0xbfadff, 0xff858a,
+                                               0x58baff, 0x55e8b5, 0xf5adef, 0x8edaff, 0xffd37c};
 bool showPersonRoutes = true;
 int personIndex(int row) const {
     for (int i = 0; i < int(directory.people.size()); ++i)
@@ -38,6 +42,9 @@ bool tripOnMap(int n, int trip) const {
     return peopleCrossTime || (t.dated() && state.year >= t.first && state.year <= t.last);
 }
 unsigned tripColour(int n, int trip) const {
+    // Keep the comparison colours stable when a companion is removed.
+    if (compareByPerson && footprintIndex(n) >= 0)
+        return personColours[n % std::size(personColours)];
     return directory.people[n].trips[trip].colour;
 }
 bool validPersonDate(const Footprint& f) const {
@@ -76,6 +83,18 @@ Str passageRef(const Gazetteer::PersonRecord& r, int i) const {
 bool visiblePerson(const Footprint& f) const {
     return showPeople && humanVisible() && f.shown && (peopleCrossTime || validPersonDate(f));
 }
+Str shortPersonName(const Gazetteer::PersonRecord& record) const {
+    switch (record.account) {
+    case Gazetteer::PersonRecord::ReturnPoem: return tr(L"Rutilius");
+    case Gazetteer::PersonRecord::Confessions: return tr(L"Augustine");
+    case Gazetteer::PersonRecord::Pilgrimage: return tr(L"Paula");
+    default: return entryTitle(record.row);
+    }
+}
+int peoplePageSize() const {
+    const int seaPanel = seaTravel && !voyages.empty() ? 44 + 32 * voyageVisibleRows() : 0;
+    return max(1, (int(H) - 115 - 69 - 212 - seaPanel) / 32);
+}
 void addPerson(int n) {
     int i = footprintIndex(n);
     if (i < 0) {
@@ -84,6 +103,8 @@ void addPerson(int n) {
         footprints[i].shown = true;
     peopleFolded = false;
     showPeople = true;
+    compareByPerson = footprints.size() > 1;
+    peoplePage = footprintIndex(n) / peoplePageSize();
     revealGroup(HumanGroup);
 }
 void focusPerson(int n, int stop = -1) {
@@ -153,9 +174,14 @@ void personButtons(int row) {
             const auto& t = record.trips[k];
             if (articleTop + 32 > clipTop && articleTop < clipBottom) {
                 const float bx = x + (k % 2) * (half + 6);
-                button(PersonTrip + k, bx, articleTop, half, 30, tr(t.label), c == k,
-                       12, 600, tr(t.date), true);
-                dot(bx + 10, articleTop + 15, 3.5f, t.colour);
+                const auto title = tr(t.label);
+                const int id = PersonTrip + k;
+                int size = 12;
+                while (size > 10 && cueWidth(title, size) > half - 23) --size;
+                button(id, bx, articleTop, half, 30, {}, c == k, 12, 600, title + L" · " + tr(t.date), true);
+                dot(bx + 10, articleTop + 15, 3.5f, tripColour(n, k));
+                text(title, bx + 17, articleTop, half - 22, 30, size,
+                     c == k ? gold : hot == id ? white : 0xd6e0e7, 600, true);
             }
             if (k % 2 || k + 1 == int(record.trips.size()))
                 articleTop += 35;
@@ -219,7 +245,7 @@ void removePerson(int i) {
         return;
     footprints.erase(footprints.begin() + i);
     if (footprints.empty()) {
-        showPeople = peopleFolded = false;
+        showPeople = peopleFolded = compareByPerson = false;
         peopleCrossTime = true;
     }
 }
@@ -232,7 +258,9 @@ bool personAction(int id) {
         next.id = -2;
         next.category = Gazetteer::Person;
         navigate(next);
-    } else if (id == PersonLocality || (id >= PersonPlace && id < PersonPin))
+    } else if (id == PeoplePrev || id == PeopleNext)
+        peoplePage += id == PeoplePrev ? -1 : 1;
+    else if (id == PersonLocality || (id >= PersonPlace && id < PersonPin))
         personLocality(pageState.id, id == PersonLocality ? 0 : id - PersonPlace);
     else if (id == PeopleFit)
         focusPerson(-1);
@@ -247,7 +275,7 @@ bool personAction(int id) {
     else if (id == PeopleClear) {
         footprints.clear();
         peopleCrossTime = true;
-        showPeople = peopleFolded = false;
+        showPeople = peopleFolded = compareByPerson = false;
     } else if (id >= PersonLifetime && id < PersonFocus) {
         const int n = personIndex(pageState.id);
         if (n >= 0) {
@@ -518,8 +546,7 @@ void hoverPerson() {
     const auto& record = directory.people[mark.person];
     const auto& stop = markStop(mark);
     drawPersonMark(mark, true);
-    const Str title = (record.account == Gazetteer::PersonRecord::ReturnPoem
-                       ? tr(L"Rutilius") : entryTitle(record.row)) + L"  ·  " + tr(stop.name);
+    const Str title = shortPersonName(record) + L"  ·  " + tr(stop.name);
     Str kind = contactLabel(stop);
     if (kind.empty()) kind = tr(stop.kind == 0 ? L"Place in the account" :
                         stop.kind == 1 ? L"Approximate place" : L"Inferred stop");
@@ -588,7 +615,11 @@ void hoverPerson() {
 void personList() {
     if (hidden || printing || mapOpen || panel != Closed || footprints.empty() || !humanVisible() || !showPeople)
         return;
-    int rows = peopleFolded ? 0 : int(footprints.size());
+    int total = int(footprints.size()), limit = peoplePageSize();
+    int pages = (total + limit - 1) / limit;
+    peoplePage = clamp(peoplePage, 0, pages - 1);
+    int first = peoplePage * limit;
+    int rows = peopleFolded ? 0 : min(limit, total - first);
     float x = 20, w = 335, h = 38 + 32.f * rows + (rows ? 31.f : 0.f), y = H - 115 - h;
     if (seaTravel && !voyages.empty())
         y -= 44 + 32.f * voyageVisibleRows();
@@ -601,7 +632,7 @@ void personList() {
     button(PeopleClear, x + 192, y + 4, 62, 29, tr(L"Clear list"), false, 12, 500, tr(L"Remove all people"));
     button(PeoplePicker, x + w - 38, y + 4, 33, 29, L"+", false, 18, 500, tr(L"People"), true);
     for (int j = 0; j < rows; ++j) {
-        const auto& f = footprints[j];
+        const auto& f = footprints[first + j];
         const auto& record = directory.people[f.person];
         const auto accent = chosenTrip(f.person) < 0 ? personColours[f.colour % std::size(personColours)]
                                                      : tripColour(f.person, chosenTrip(f.person));
@@ -612,8 +643,7 @@ void personList() {
         box(bx, v + 2, 33, 28, 6, hot == PersonHide + f.person ? raised : base, 1.f, true);
         dot(bx + 16.5f, v + 16, 5, accent, !f.shown);
         hit(bx, v + 2, 33, 28, PersonHide + f.person, tr(f.shown ? L"Hide footprints" : L"Show footprints"));
-        const auto name = record.account == Gazetteer::PersonRecord::ReturnPoem
-                              ? tr(L"Rutilius") : entryTitle(record.row);
+        const auto name = shortPersonName(record);
         text(name, x + 45, v, 111, 31, 13, ink, 600);
         int c = chosenTrip(f.person);
         Str status = !visiblePerson(f) ? tr(L"Hidden") : c < 0 ?
@@ -635,9 +665,18 @@ void personList() {
         if (count_if(footprints.begin(), footprints.end(), [&](auto& f) { return visiblePerson(f); }) > 1) {
             button(PeopleFit, x + 119, v, 99, 26, tr(L"Fit journeys"), false, 12, 600,
                    tr(L"See the visible journeys together"), true);
-            text(tr(L"Hover for details"), x + 220, v, w - 222, 26, 12, muted, 400, true);
-        } else
+            if (pages == 1)
+                text(tr(L"Hover for details"), x + 220, v, w - 222, 26, 12, muted, 400, true);
+        } else if (pages == 1)
             text(tr(L"Hover for activities · Click for place"), x + 118, v, w - 122, 26, 12, muted, 400, true);
+        if (pages > 1) {
+            if (peoplePage > 0)
+                button(PeoplePrev, x + 222, v, 29, 26, L"‹", false, 18);
+            text(to_wstring(peoplePage + 1) + L" / " + to_wstring(pages),
+                 x + 251, v, 49, 26, 12, muted, 500, true);
+            if (peoplePage + 1 < pages)
+                button(PeopleNext, x + 301, v, 29, 26, L"›", false, 18);
+        }
     }
 }
 bool routesInComparison() {
@@ -662,6 +701,8 @@ void personKey() {
                     (validPersonDate(f) || (chosenTrip(f.person) >= 0 && !record.trips[chosenTrip(f.person)].dated()) ? Str() : L"  ·  " + tr(L"Other date")),
                 chosenTrip(f.person) < 0 ? personColours[f.colour % std::size(personColours)] : tripColour(f.person, chosenTrip(f.person)), 13, 600);
         if (first) {
+            if (footprints.size() > 1)
+                keyNote(key.c_str(), tr(L"Colours identify people in this comparison."), muted, 13);
             keyNote(key.c_str(), tr(printing
                 ? L"Numbers follow the source. Rings indicate approximate locations and open corners indicate inferences."
                 : L"Hover over a point for the place and activity. Rings mark approximate locations and open corners mark inferences."), muted, 13);
@@ -678,7 +719,9 @@ void personKey() {
             }
         if (showPersonRoutes && record.account == Gazetteer::PersonRecord::Acts && tripOnMap(f.person, 1))
             keyNote(key.c_str(), tr(L"The first journey’s inland arrows show the outward leg. The return through the same towns has no separate road trace."), muted, 13);
-        if (record.account == Gazetteer::PersonRecord::ReturnPoem)
+        if (any_of(record.stops.begin(), record.stops.end(), [&](const auto& p) {
+                return tripOnMap(f.person, p.trip) && p.offshoreLandmark();
+            }))
             keyNote(key.c_str(), tr(L"Diamonds mark offshore sightings and approaches. They do not establish a landing."), muted, 13);
         if (record.account == Gazetteer::PersonRecord::Correspondence)
             keyNote(key.c_str(), tr(L"A letter written at one place may recall another. Dashes trace possible corridors."), muted, 13);

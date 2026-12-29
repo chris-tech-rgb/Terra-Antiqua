@@ -28,10 +28,14 @@ struct Trip {
 struct PersonRecord {
     int row;
     vector<PersonStop> stops;
-    enum Account { Satire, Acts, Pliny, Geography, Correspondence, ReturnPoem } account = Satire;
+    enum Account { Satire, Acts, Pliny, Geography, Correspondence, ReturnPoem,
+                   Inspection, Pilgrimage, Confessions, Companion } account = Satire;
     vector<Trip> trips;
     int primary = 0;
-    bool usesRoads() const { return account == Satire || account == Acts || account == Correspondence; }
+    bool usesRoads() const {
+        return account == Satire || account == Acts || account == Correspondence ||
+               account == Pilgrimage || account == Confessions;
+    }
     bool horace() const { return account == Satire; }
     int number(int k) const { return k - trips[stops[k].trip].start + 1; }
 };
@@ -345,6 +349,7 @@ void loadPeople() {
     #include "strabo_travels.inc"
     #include "cicero_travels.inc"
     #include "rutilius_travels.inc"
+    #include "traveller_readings.inc"
     for (auto& record : people) {
         ensure(!record.trips.empty() && record.primary < int(record.trips.size()), "Missing trip");
         for (auto& t : record.trips)

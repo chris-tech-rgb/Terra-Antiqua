@@ -490,8 +490,9 @@ void renderArticle(int row) {
                    true);
         articleTop += 41;
     }
+    // A passage may also refer to a port, island, or strait.
+    placePassages(row);
     if (e.category == Gazetteer::Settlement) {
-        placePassages(row);
         const auto& site = directory.settlements.at(e.sourceRow);
         auto viewSite = [&](int action, Str label, bool active = false) {
             if (articleTop + 32 > clipTop && articleTop < clipBottom)

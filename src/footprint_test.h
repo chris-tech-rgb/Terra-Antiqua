@@ -13,7 +13,7 @@ void verifyFootprints(fs::path root) {
     const int paul = directory.find(L"person-paul");
     test(paul >= 0 && directory.people.at(1).row == paul && directory.people[1].trips.size() == 6,
          "Paul has six groups including the journey to Rome");
-    test(row >= 0 && directory.people.size() == 6 && directory.people.front().row == row,
+    test(row >= 0 && directory.people.size() == 10 && directory.people.front().row == row,
          "Each reviewed person is in the directory");
     auto& person = directory.people.front();
     int h = person.trips[person.primary].start;
@@ -240,7 +240,7 @@ void verifyFootprints(fs::path root) {
              "Paul keeps his own colour after removing Horace");
         click(UI::PeopleClear);
         click(UI::VoyageClear);
-        for (int n : {5, 4, 1, 0, 2, 3}) {
+        for (int n : {6, 7, 8, 9, 5, 4, 1, 0, 2, 3}) {
             const auto& rec = directory.people[n];
             ui.bookArticle(rec.row);
             ui.pageState.scroll = 0;
@@ -263,6 +263,7 @@ void verifyFootprints(fs::path root) {
                         gfx.heightAt(x, y, -1, &wet);
                         if (wet != 1 && !gaps++) log << "First dry " << x << ", " << y << endl;
                     }
+                    if (n >= 6) test(!gaps, "New sea guides stay offshore at every sample");
                     if (n == 4) test(!gaps, "Cicero guide stays offshore at every sample");
                     if (n == 5) {
                         log << "Rutilius " << t << " water samples " << path.points.size() << ", dry " << gaps << endl;
@@ -284,6 +285,8 @@ void verifyFootprints(fs::path root) {
                     for (auto& m : ui.personMarks)
                         ensure(hypotf(m.x - a.x, m.y - a.y) >= 12.99f, "Direction obscures a place");
                 }
+                if (n == 6 || n == 7)
+                    test(!ui.visibleBearings.empty(), "Directions on the plotted inspection and pilgrimage stages");
                 if (n == 3 || (n == 4 && t == 3))
                     test(ui.visibleBearings.empty(), "Unconnected places have no direction arrows");
                 if (n == 5) {
@@ -371,6 +374,26 @@ void verifyFootprints(fs::path root) {
                 } else
                     test(any_of(ui.personMarks.begin(), ui.personMarks.end(), [](auto& m){return m.visits > 1;}),
                          "Repeated visits share their pin");
+                if (n >= 6) {
+                    constexpr int groups[] = {2, 3, 4, 3}, counts[] = {13, 22, 12, 7}, missing[] = {1, 0, 1, 2};
+                    int i = n - 6;
+                    test(int(rec.trips.size()) == groups[i] && int(rec.stops.size()) == counts[i] &&
+                         count_if(rec.stops.begin(), rec.stops.end(), [](auto& p){ return p.kind == 3; }) == missing[i],
+                         "Stages and unplaced passages retained");
+                    test(all_of(rec.stops.begin(), rec.stops.end(), [](auto& p){
+                        return p.row >= 0 && !p.activity.empty() && p.passageUrl.starts_with(L"https://") &&
+                               ((p.kind == 3) == (p.x == 0 && p.y == 0));
+                    }), "Passages, coordinates and source links");
+                    if (n == 9) test(!ui.routesInComparison(), "Monica has no assumed road or sailing route");
+                    if (n == 7) {
+                        test(rec.stops[15].row == rec.stops[21].row && rec.stops[15].trip != rec.stops[21].trip,
+                             "First stay and return at Bethlehem share one entry");
+                        test(rec.stops[5].offshoreLandmark() && !rec.stops[6].offshoreLandmark(),
+                             "Rhodes is a landmark, Cyprus a visit");
+                    }
+                    exportPng(root / (L"new-export-" + to_wstring(n) + suffix));
+                    frame();
+                }
                 if (n == 5) {
                     using Role = Gazetteer::PersonStop::Contact;
                     test(rec.row == directory.find(L"person-rutilius") && rec.stops.size() == 32 &&
@@ -480,5 +503,49 @@ void verifyFootprints(fs::path root) {
             click(UI::PeopleClear);
         }
         test(ui.voyages.empty(), "Separate voyage clear");
+        ui.bookOpen = false;
+        state.changeYear(387);
+        ui.viewTrip(8, -1);
+        ui.viewTrip(9, -1);
+        ui.focusPerson(-1);
+        shot(L"shared-ostia");
+        auto& a = directory.people[8].stops;
+        auto& b = directory.people[9].stops;
+        test(a.back().row == b.back().row && a[5].row == b.front().row && a[7].row == b[2].row,
+             "Shared Ostia, Carthage and Milan");
+        test(ui.footprintCount == 9 && all_of(ui.personMarks.begin(), ui.personMarks.end(),
+            [&](auto& m){ return m.colour == UI::personColours[m.person]; }),
+            "Comparison pins correspond to the list colours");
+        visitMark(8, 11, L"ostia-augustine");
+        visitMark(9, 5, L"ostia-monica");
+        click(UI::BookEntry + b.back().row);
+        test(ui.pageState.id == b.back().row, "Open both travellers at Ostia");
+        test(b.back().row == directory.find(L"feature-journey-422995") &&
+             b.back().row != directory.find(L"port-ostia"), "The lodging is located at town scale, away from the core record");
+        ui.move(1, 1);
+        shot(L"ostia-town");
+        ui.pageState.scroll = min(240.f, float(ui.bookMax));
+        shot(L"ostia-passages");
+        click(UI::BookClose);
+        click(UI::PeopleTime);
+        test(ui.footprintCount == 4 && state.year == 387, "Milan and Ostia only for both accounts in 387");
+        click(UI::PeopleTime);
+        click(UI::PersonRemove + 8);
+        test(ui.footprints.size() == 1 && ui.footprintIndex(9) >= 0 &&
+             ui.tripColour(9, 2) == UI::personColours[9], "Removing one account preserves the other");
+        click(UI::PeopleClear);
+        // The legend and one sea passage stay reachable on a small screen.
+        ensure(SetWindowPos(gfx.hwnd, nullptr, 0, 0, 1190, 730, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOZORDER) != FALSE, "Resize");
+        ui.selectVoyage(directory.voyage, true);
+        for (int n = 0; n < int(directory.people.size()); ++n) ui.addPerson(n);
+        frame();
+        shot(L"comparison-list");
+        test(ui.peoplePage == 1, "New member visible on the second page");
+        click(UI::PeoplePrev);
+        click(UI::PeopleNext);
+        click(UI::PersonRemove + 9);
+        test(ui.footprints.size() == 9 && ui.voyages.size() == 1, "Remove from a later page");
+        click(UI::PeopleClear);
+        click(UI::VoyageClear);
     }
 }

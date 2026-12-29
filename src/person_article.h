@@ -9,9 +9,13 @@ bool personArticle(int row) {
     articleProse(tr(reading.prose));
     personButtons(row);
     const bool poem = person.horace();
+    const int selected = chosenTrip(entry.sourceRow);
     if (person.account == Gazetteer::PersonRecord::ReturnPoem)
         articleParagraph(tr(L"Four sections of one voyage. Diamonds mark places seen or passed at sea. The ship need not have stopped there."), muted, 13);
-    const int selected = chosenTrip(entry.sourceRow);
+    else if (any_of(person.stops.begin(), person.stops.end(), [&](const auto& p) {
+                 return (selected < 0 || selected == p.trip) && p.offshoreLandmark();
+             }))
+        articleParagraph(tr(L"Diamonds mark offshore sightings and approaches. They do not establish a landing."), muted, 13);
     if (selected < 0)
         articleParagraph(tr(L"Recorded journeys only. A white dot marks repeated mentions. Open a place for all its passages."), muted, 13);
     else if (!person.trips[selected].dated())
@@ -108,6 +112,13 @@ void placePassages(int row) {
     if (!showPeople || !humanVisible())
         return;
     bool heading = false;
+    const auto hasAccount = [&](auto account) {
+        return any_of(footprints.begin(), footprints.end(), [&](const auto& f) {
+            const auto& rec = directory.people[f.person];
+            return rec.account == account && visiblePerson(f) && any_of(rec.stops.begin(), rec.stops.end(),
+                [&](auto& p) { return p.row == row && p.kind != 3 && tripOnMap(f.person, p.trip); });
+        });
+    };
     for (const auto& f : footprints) {
         if (!visiblePerson(f))
             continue;
@@ -116,9 +127,12 @@ void placePassages(int row) {
             const auto& p = record.stops[i];
             if (p.row != row || p.kind == 3 || !tripOnMap(f.person, p.trip))
                 continue;
-            if (!heading)
+            if (!heading) {
                 bookTag(tr(L"Accounts at this place"));
-            heading = true;
+                if (hasAccount(Gazetteer::PersonRecord::Confessions) && hasAccount(Gazetteer::PersonRecord::Companion))
+                    articleParagraph(tr(L"One account, two travellers. Both sets of passages come from Augustine."), muted, 13);
+                heading = true;
+            }
             const auto title = internal(record.row, entryTitle(record.row));
             const auto& t = record.trips[p.trip];
             articleProse(title + L"  ·  " + tr(t.label) + L"  ·  " + tr(t.date), tripColour(f.person, p.trip), 14, 600);
@@ -126,8 +140,7 @@ void placePassages(int row) {
             if (!contact.empty()) articleParagraph(contact, muted, 13);
             articleProse(tr(p.activity));
             auto citation = to_wstring(record.number(i)) + L"  ·  " + passageRef(record, i);
-            if (record.account == Gazetteer::PersonRecord::Correspondence ||
-                record.account == Gazetteer::PersonRecord::ReturnPoem) {
+            if (!p.passageUrl.empty()) {
                 if (!p.note.empty()) articleProse(tr(p.note), muted, 13);
                 bookSource(citation, p.passageUrl);
                 if (!p.parallel.second.empty())

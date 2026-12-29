@@ -1,6 +1,6 @@
 # Journeys and lifetime footprints
 
-In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace**, **Pliny the Elder**, **Strabo**, **Cicero** or **Rutilius Namatianus**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
+In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace**, **Pliny the Elder**, **Strabo**, **Cicero**, **Rutilius Namatianus**, **Arrian**, **Paula of Rome**, **Augustine of Hippo** or **Monica**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
 
 ## Try the map
 
@@ -71,6 +71,12 @@ The five groups follow the outward journey, the Aegean crossing, the passage ove
 Open **Rome to the baths**. Compare the diamond at Pyrgi with the mooring at Centumcellae. Hover over either symbol for the passage, then click for the account of what happened there. In **Around Argentarius**, the mouth of the Umbro and a later night on an unnamed beach have separate entries. Only the river mouth has a map symbol.
 
 The four buttons follow sections of one voyage in autumn 417 CE. **Lifetime footprints** combines the 32 passages at 25 mapped places and keeps three entries without coordinates in the article. Diamonds mark places sighted, passed or approached from the sea. Use **Inferred routes** to hide the offshore guides while retaining the places. See [the poem, chronology and geography](rutilius-voyage.md).
+
+## Arrian, Paula, Augustine and Monica
+
+The [four readings and source guide](eastern-journeys.md) cover 54 mentions in 12 groups. For Arrian, try **North to Sebastopolis**. The blank interval around Chobus is intentional. For Paula, compare the two visits to Bethlehem in **Lifetime footprints**.
+
+To compare Augustine and Monica, choose **Lifetime footprints** for each, then **Fit journeys**. Their markers use the colours beside their names. Open Ostia to see the passages together. Set 387 CE and turn off **Cross-period** to isolate the relevant date groups. Dates apply to groups, so individual events in the same group may be earlier. These two readings use one witness.
 
 ## Sources and limits
 

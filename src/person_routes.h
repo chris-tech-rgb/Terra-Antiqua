@@ -126,6 +126,34 @@ void loadPersonPaths() {
             offshore(4, {{18.561,40.197}, {18.49,40.346}, {18.348,40.514}, {18.145,40.64}, {18.056,40.675}});
             continue;
         }
+        if (record.account == Gazetteer::PersonRecord::Inspection) {
+            sea(0, L"voyage-apsarus");
+            // Leave the disputed harbour at Chobus between two independent guides.
+            offshore(1, {{41.494,41.611}, {41.534,41.682}, {41.617,41.771}, {41.670,41.890},
+                         {41.664,41.986}, {41.617,42.064}, {41.560,42.139}});
+            offshore(1, {{41.066,42.813}, {41.025,42.864}, {40.993,42.914}, {40.990,42.937}});
+            continue;
+        }
+        if (record.account == Gazetteer::PersonRecord::Pilgrimage) {
+            // Letter 108 gives no Cypriot port, so start east of the island.
+            offshore(0, {{12.175,41.724}, {12.349,41.400}, {12.760,41.087}, {12.896,40.975}});
+            offshore(0, {{34.294,35.006}, {34.831,35.267}, {35.350,35.683}, {35.793,36.072}});
+            for (int id : {-5126, -5009, -5008, 5007})
+                road(id, false, false, 0);
+            // Road traces provide context. The text skips side trips and the
+            // network cannot resolve the turnoff to Zarephath or a lodging.
+            for (int id : {-4851, -4850, -3277, -3276, -3275, -3312, -3226, -3311, 3702})
+                road(id, false, false, 1);
+            offshore(2, {{32.619,31.242}, {33.115,31.403}, {33.792,31.556}, {34.318,31.608}});
+            continue;
+        }
+        if (record.account == Gazetteer::PersonRecord::Confessions) {
+            // Madaura towards Thagaste. Stop at the last matching network
+            // vertex. No Italian landfall is specified for the voyage of 383.
+            for (int id : {1208, 1209})
+                road(id, false, false, 0);
+            continue;
+        }
         // Textual observations with no surveyed route must never inherit a different traveller's lines.
         if (!record.usesRoads())
             continue;
