@@ -1,0 +1,21 @@
+# Approaches to the Persian Gates and Persepolis
+
+In the winter of 331–330 BCE a mountain column and a baggage column advanced separately towards Persepolis. [Arrian, Anabasis 3.17–18](https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_174) describes the departure from Susa, resistance in the Uxian country, a carriage road for Parmenion, a blocked mountain passage, a detour and a bridge. The eight entries here show how different readings place parts of this sequence on the ground. Their dates refer to the campaign. Neither the construction date of a road nor continuous use follows from these dates.
+
+## Two proposed approaches to the same pass
+
+The two interpretations are alternatives. The army cannot be assumed to have passed through both defiles. Even the place where the columns separated is disputed.
+
+* **Haftgel and Meyran.** [Jona Lendering’s reconstruction](https://www.livius.org/articles/battle/persian-gate-330-bce) takes the Pasitigris crossing near Shushtar and places the separation near Haftgel. The proposed southwestern movement connects the existing Uxian foothills section with the Ram Hormoz lowland road. A second piece shows the plain north of Yasuj and the entrance to the Meyran valley. The Marun crossing and the intervening mountain road remain unresolved. The map omits both a defensive wall and a precise night path.
+* **Fahlian and Beyza.** A different reconstruction keeps the army together to Fahlian. The possible approach via the Fahlian river and its eastern continuation ends by the uplands near Molla Susan. [Yu Taishan, note 11, following Bosworth](https://sino-platonic.org/complete/spp381_greece_central_asia.pdf#page=41) describes more than one path beyond this area. [A. Sh. Shahbazi on Ariobarzanes](https://www.iranicaonline.org/articles/ariobarzanes/) discusses the older Tang-e Khas identification, the Ardakan uplands and the descent into the Beyza plain. The second stroke resumes on that plain without fixing a gorge. The archive-based road to the upper Kor in the [Iranian plateau series](eastern-iran.md) remains independently dated.
+
+## The longer road and the crossing
+
+* **Shapur and Arzan.** In the Fahlian interpretation Parmenion could continue south to the Kazerun plain. Shahbazi describes the longer approach by the Shapur and Shiraz valleys. The intervening [Arzan basin](https://www.iranicaonline.org/articles/dast-e-arzan/) supplies a geographic reference. The line breaks at uncertain ascents. Yu’s note also mentions a longer swing by Firuzabad. Its detailed alignment and its relationship to the much later roads around Gor are unclear.
+* **Zarqan and Marvdasht.** [G. G. Aperghis, Managing an Empire, pp. 138–140](https://helios-eie.ekt.gr/EIE/bitstream/10442/16840/2/DARBANDI%20%26%20ZOURNATZI_Ancient%20Greece%20%26%20Ancient%20Iran_2008.pdf#page=172) compares travel stations, a Greek milestone and two branches near the Kor and Pulvar. The suggested junction southwest of Marvdasht locates a possible corridor. Neither the milestone nor the ration records establish the place where the army bridged the river. [Arrian 3.18](https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_177) records troops preparing the crossing and the subsequent rush to Persepolis. The final stroke begins beyond the unresolved crossing.
+
+## Scope and validation
+
+The ten strokes contain 72 vertices. All 62 consecutive pairs are distinct even after reversing direction and comparing with the Hellenistic, Iranian plateau, eastern highland, Caucasian and Mesopotamian sets. On the reference mask all 1,741 samples taken at intervals up to 200 metres fell on land. This checks drawing consistency only. Pass positions and contemporary river channels require independent evidence.
+
+The later return west out of Carmania remains a separate question. [Arrian 6.29](https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_364) establishes the Pasargadae destination. Neither that passage nor [the general evidence for traffic to Carmania](https://www.iranicaonline.org/articles/carmania-region-east-of-fars-province/) locates the missing mountain stages with sufficient precision to join the [Jiroft and Bampur pieces](eastern-highlands.md) to Pasargadae.

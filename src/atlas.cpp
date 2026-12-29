@@ -92,7 +92,7 @@ bool saveSeaIce() {
 // Optional transport is independent of settlement and label preferences.
 fs::path transportPreference;
 bool roadDisplay = false, seaTravel = false;
-bool showItiner = true, showHellenistic = true;
+bool showItiner = true, showHellenistic = true, showEastern = true;
 bool networkReference = false, networkHypotheses = false, singleDateRoads = false;
 void readTransport(const fs::path& file) {
     ifstream in(file);
@@ -102,16 +102,18 @@ void readTransport(const fs::path& file) {
     bool land, sea, oldAppia;
     roadDisplay = seaTravel = false;
     networkReference = networkHypotheses = false;
-    showItiner = showHellenistic = true;
+    showItiner = showHellenistic = showEastern = true;
     singleDateRoads = false;
     bool full = false, speculative = false, single = false;
     if (!(in >> tag >> land >> sea >> oldAppia))
         return;
-    bool itiner = true, hellenic = true;
-    if (tag == "v2" || tag == "v3") {
+    bool itiner = true, hellenic = true, eastern = true;
+    if (tag == "v2" || tag == "v3" || tag == "v4") {
         if (!(in >> full >> speculative >> single))
             return;
-        if (tag == "v3" && !(in >> itiner >> hellenic))
+        if (tag != "v2" && !(in >> itiner >> hellenic))
+            return;
+        if (tag == "v4" && !(in >> eastern))
             return;
     } else if (tag != "v1")
         return;
@@ -119,6 +121,7 @@ void readTransport(const fs::path& file) {
         return;
     showItiner = itiner;
     showHellenistic = hellenic;
+    showEastern = tag == "v4" ? eastern : (itiner || hellenic);
     roadDisplay = land;
     seaTravel = sea;
     networkReference = full;
@@ -126,11 +129,12 @@ void readTransport(const fs::path& file) {
     singleDateRoads = single;
 }
 bool saveTransport() {
-    // The original Appian flag stays retired. v3 adds independent source layers.
+    // The original Appian flag stays retired. v4 adds the eastern collection.
     return saveDisplaySetting(transportPreference,
-                              "v3 " + to_string(roadDisplay) + " " + to_string(seaTravel) + " 0 " +
+                              "v4 " + to_string(roadDisplay) + " " + to_string(seaTravel) + " 0 " +
                                   to_string(networkReference) + " " + to_string(networkHypotheses) + " " +
-                                  to_string(singleDateRoads) + " " + to_string(showItiner) + " " + to_string(showHellenistic));
+                                  to_string(singleDateRoads) + " " + to_string(showItiner) + " " + to_string(showHellenistic) +
+                                  " " + to_string(showEastern));
 }
 fs::path settlementPreference;
 unsigned settlementMask = 15;

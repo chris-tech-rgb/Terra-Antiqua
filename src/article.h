@@ -384,8 +384,11 @@ void renderArticle(int row) {
                     roadBrowseButton(facet);
         } else if (auto it = directory.hellenicGroups.find(row); it != directory.hellenicGroups.end()) {
             const auto& h = it->second;
-            const bool overview = row == directory.hellenicIndex;
-            if (!overview) {
+            const bool overview = h.kind.empty();
+            const bool undated = !overview && !h.first;
+            if (undated)
+                articleParagraph(tr(h.kind) + L" · " + tr(L"No secure date"), gold, 14, 600);
+            if (h.first) {
                 Str interval = labelYear(h.first);
                 if (h.first != h.last) interval += L" – " + labelYear(h.last);
                 articleParagraph(tr(h.kind) + L" · " + interval, gold, 14, 600);
@@ -396,14 +399,29 @@ void renderArticle(int row) {
             articleParagraph(tr(L"Mapped segments") + L" · " + to_wstring(h.count), muted, 13);
             if (articleTop + 34 > clipTop && articleTop < clipBottom) {
                 float width = panelW - 40, half = (width - 6) * .5f;
-                button(BookTravel, bookX() + 20, articleTop, overview ? width : half, 33,
-                    overview ? tr(L"View all periods") : tr(L"View") + L" · " + labelYear(h.first), true, 12, 600);
-                if (!overview)
+                button(BookTravel, bookX() + 20, articleTop, h.first ? half : width, 33,
+                    overview ? tr(L"View all periods") : undated ? tr(L"Show as reference") :
+                    tr(L"View") + L" · " + labelYear(h.first), true, 12, 600);
+                if (h.first)
                     button(BookTravelLater, bookX() + 26 + half, articleTop, half, 33, tr(L"Keep map year"), false, 12, 600);
             }
             articleTop += 41;
-            articleParagraph(tr(L"Dates refer to the evidence. Dashed corridors are inferred. Pale lines fall outside the source period."), muted, 13);
-            if (overview) bookTag(tr(L"Hellenistic routes"));
+            articleParagraph(tr(h.eastern ? L"Dates describe the evidence. Dashes show possible routes. Pale lines are undated or outside the source period." :
+                                L"Dates refer to the evidence. Dashed corridors are inferred. Pale lines fall outside the source period."), muted, 13);
+            if (h.eastern && overview) {
+                bookTag(tr(row == directory.easternIndex ? L"Browse by region" : L"Routes and source dates"));
+                for (int id : e.related) {
+                    auto item = directory.hellenicGroups.find(id);
+                    if (item == directory.hellenicGroups.end() || item->second.parent != row) continue;
+                    const auto& sub = item->second;
+                    Str dates = sub.first ? labelYear(sub.first) : sub.kind.empty() ?
+                        to_wstring(sub.count) + L" " + tr(L"segments") : tr(L"No secure date");
+                    if (sub.first != sub.last) dates += L" – " + labelYear(sub.last);
+                    articleProse(internal(id,entryTitle(id)) + L"  ·  " + dates, muted,13);
+                }
+            } else if (overview) bookTag(tr(L"Hellenistic routes"));
+            else if (h.eastern && h.parent >= 0)
+                articleProse(internal(h.parent, entryTitle(h.parent)), mint, 13);
         } else if (directory.seaRecords.contains(row))
             seaArticle(row);
         else if (directory.roadStudies.contains(row))
@@ -445,6 +463,11 @@ void renderArticle(int row) {
         references();
         indexBlock(e);
         for (int n : e.related) {
+            if (auto r = directory.hellenicGroups.find(row); r != directory.hellenicGroups.end() && r->second.eastern) {
+                auto other = directory.hellenicGroups.find(n);
+                if (other != directory.hellenicGroups.end() &&
+                    (other->second.parent == row || (!r->second.kind.empty() && r->second.parent == n))) continue;
+            }
             if (auto study = directory.roadStudies.find(row); study != directory.roadStudies.end() &&
                 study->second.linksStation(directory.all[n].key))
                 continue;
@@ -472,7 +495,7 @@ void renderArticle(int row) {
     // Only mapped entries have a locator. Keep this separate from authored measurements,
     // sample codes and source coordinates, including conflicting reported locations.
     Str metadata = coordinate(e.x, e.y);
-    if (e.key.starts_with(L"site-sarno-")) metadata = L"≈ " + metadata;
+    if (e.key.starts_with(L"site-sarno-") || e.category == 12) metadata = L"≈ " + metadata;
     if (e.key.starts_with(L"change-work-"))
         metadata += L"  ·  " + tr(L"Regional reference point");
     const Str area = e.category == 10 ? records.at(byId.at(e.source)).region : Str{};
@@ -494,6 +517,32 @@ void renderArticle(int row) {
                    true);
     }
     articleTop += 43;
+    if (auto it = directory.waterworkSites.find(row); it != directory.waterworkSites.end()) {
+        const auto& window = it->second;
+        int first = window.first;
+        Str period = labelYear(first);
+        if (window.resume) {
+            if (window.breakAfter != first) period += L" – " + labelYear(window.breakAfter);
+            period += L"  /  " + labelYear(window.resume);
+        }
+        if (window.last != (window.resume ? window.resume : first)) period += L" – " + labelYear(window.last);
+        articleParagraph(tr(L"Source period") + L" · " + period, mint, 13);
+        articleParagraph(tr(state.year < first ? L"Before the display period. Use the date button to see the site." :
+                            !window.covers(state.year) ? L"Site only · use in this year is uncertain" :
+                            L"The symbol locates the site. It does not establish yearly operation."), muted, 13);
+        if (articleTop + 34 > clipTop && articleTop < clipBottom) {
+            const float width = window.resume ? (panelW - 46) * .5f : panelW - 40;
+            button(BookWaterwork, x, articleTop, width, 31, tr(L"View") + L" · " + labelYear(first), false, 12, 600);
+            if (window.resume)
+                button(BookWorkResume, x + width + 6, articleTop, width, 31,
+                       tr(L"View") + L" · " + labelYear(window.resume), false, 12, 600);
+        }
+        articleTop += 39;
+        if (auto note = directory.workNotes.find(row); note != directory.workNotes.end()) {
+            articleProse(tr(note->second), muted, 13);
+            deltaArticle(e, row);
+        }
+    }
     if (e.key.starts_with(L"site-sarno-") && directory.find(sarnoStudy) >= 0) {
         if (articleTop + 31 > clipTop && articleTop < clipBottom)
             button(BookEntry + directory.find(sarnoStudy), x, articleTop, panelW - 42, 30,

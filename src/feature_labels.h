@@ -30,9 +30,13 @@ void paintNames() {
     eligible.clear();
     drawMargins();
     placePorts();
-    const bool showWorks = humanVisible() && waterworkNames;
+    // Infrastructure uses dedicated symbols even when natural labels are off.
+    for (const auto& m : portMarks)
+        if (directory.all[m.article].category == 12 && m.width > 0)
+            labelled.push_back(m.article);
+    labelsDrawn = int(labelled.size());
     const bool evidence = evidenceNames();
-    if (!nameBits && !showWorks && !evidence && !oceanBits && !showingPlateText())
+    if (!nameBits && !evidence && !oceanBits && !showingPlateText())
         return;
     auto& items = directory.all;
     auto& t = state.camera;
@@ -53,7 +57,6 @@ void paintNames() {
     auto enabled = [&](int c) {
         return c >= 17   ? oceanEnabled(c) && (c < 28 || plateText)
                : c < 10  ? bool(nameBits & (1u << c))
-               : c == 12 ? showWorks
                          : evidence && (c == 10 || (!state.direct && (c == 11 || c == 16)));
     };
     auto distanceToCentre = [&](float u, float v) { return hypot(u - (l + r) * .5, v - H * .5); };
@@ -201,11 +204,6 @@ void paintNames() {
             if (state.year < h.start || state.year > h.end)
                 continue;
         }
-        if (e.category == 12 && none_of(e.works.begin(), e.works.end(), [&](int n) {
-                auto& a = directory.works[n];
-                return (a[1].empty() || state.year >= stoi(a[1])) && (a[2].empty() || state.year <= stoi(a[2]));
-            }))
-            continue;
         if (i != chosen && e.category == 2 && rank >= 4 && t.dist > 60000 &&
             max(e.north - e.south, e.east - e.west) * 111195 < 16 * mpp)
             continue;

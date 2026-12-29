@@ -189,6 +189,8 @@ struct Gazetteer {
     }
     int find(const Str& id) const {
         auto i = byKey.find(id);
+        if (i == byKey.end() && id == L"feature-journey-687917")
+            i = byKey.find(L"settlement-pleiades-687917");
         return i == byKey.end() ? -1 : i->second;
     }
     static Str bi(const Str& value) {
@@ -315,6 +317,56 @@ struct Gazetteer {
 #include "ocean_index.h"
 #include "physical_readings.h"
 #include "people.h"
+    // Source coverage belongs to a location, not to the individual dated
+    // events in hydraulic.tsv. Later views can retain a site as a reference.
+    struct WorkWindow {
+        int first, last, breakAfter = 0, resume = 0;
+        bool covers(int y) const {
+            return y >= first && y <= last && (!resume || y <= breakAfter || y >= resume);
+        }
+    };
+    map<int, WorkWindow> waterworkSites;
+    map<int, Str> workNotes;
+    bool showWork(int i, int y) const {
+        auto it = waterworkSites.find(i);
+        return it != waterworkSites.end() && y >= it->second.first;
+    }
+    void loadWaterworkSites() {
+        auto site = [&](const Str& key, const Str& title, double x, double y,
+                        int first, int last, const Str& body, const Str& credit, const Str& url,
+                        initializer_list<const wchar_t*> links, int breakAfter = 0, int resume = 0) {
+            ensure(first && last && first <= last && first >= -1000 && last <= 500 &&
+                   abs(x) < 180 && abs(y) < 90, "Waterwork site window");
+            int i = find(key);
+            if (i < 0) {
+                Entry e;
+                e.key = key;
+                e.category = 12;
+                e.en = title;
+                e.zh = translatedKey(title);
+                e.x = x; e.y = y;
+                i = add(move(e));
+            }
+            ensure((!breakAfter && !resume) || (breakAfter >= first && resume > breakAfter && resume <= last),
+                   "Waterwork phase gap");
+            // Convert existing reference articles in place. This preserves
+            // their citations, aliases, core records and inbound links.
+            auto& entry = all[i];
+            if (entry.category == GeographicReference && entry.subject == ReferenceType::Waterworks) {
+                entry.category = 12;
+                entry.x = x;
+                entry.y = y;
+                entry.words += fold(title) + L"|" + fold(translatedKey(title)) + L"|";
+                workNotes[i] = body;
+            }
+            ensure(all[i].category == 12 && waterworkSites.emplace(i, WorkWindow{first,last,breakAfter,resume}).second,
+                   "Duplicate waterwork site");
+            addReading(key, workNotes.contains(i) ? Str{} : body, credit, url);
+            for (auto other : links)
+                connect(i, find(other));
+        };
+        #include "waterwork_sites.inc"
+    }
     void lakeContext() {
         auto path = readingRoot / L"reading-lakes.tsv";
         if (!fs::exists(path))
@@ -584,6 +636,7 @@ struct Gazetteer {
             all[j].words += fold(a[3]) + L"|" + fold(a[4]) + L"|";
             works.push_back(a);
         });
+        if (physical) loadWaterworkSites();
         use(L"gauge-sources", 3, [&](auto& a) { gauges[find(a[0])] = {a[1], a[2]}; });
         use(L"object-links", 3, [&](auto& a) {
             int i = find(a[0]), j = find(a[2]);

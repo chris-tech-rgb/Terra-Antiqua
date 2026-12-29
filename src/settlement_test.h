@@ -69,7 +69,7 @@ void verifySettlements(fs::path root) {
             ui.bookArticle(s.entry);
             ui.open(UI::Names);
             state.camera = {12, 46, 4300000, 0, 0};
-            bool capture = s.code == L"S06" || s.code == L"S09";
+            bool capture = s.code == L"S06" || s.code == L"S09" || s.code == L"E01" || s.code == L"E02";
             auto snap = [&](Str suffix) { shot(capture ? e.key + suffix : Str{}); };
             state.changeYear(57);
             settlementDisplay = true;

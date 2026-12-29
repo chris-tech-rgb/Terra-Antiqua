@@ -10,7 +10,7 @@ void paintRoads(bool deferStrokes = false) {
     networkPicks.clear();
     roadFocus.clear();
     roadTally = {};
-    hellenicVisible = 0;
+    hellenicVisible = easternVisible = 0;
     waterOverlap = false;
     visibleRoads.clear();
     if (!showRoads()) {

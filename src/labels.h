@@ -154,6 +154,18 @@ void overlayControls() {
                 waterworkNames);
         else if (works)
             row(WaterworkNames, tr(L"Waterworks"), waterworkNames);
+        if (works && waterworkNames) {
+            int inPeriod = 0, later = 0;
+            for (auto [i, span] : directory.waterworkSites) {
+                if (state.year >= span.first && !span.covers(state.year)) ++later;
+                else if (state.year >= span.first) ++inPeriod;
+            }
+            button(BookWorkList, left()+14, top, width()-14, 29,
+                   tr(L"Global list") + L"  ·  " + tr(L"In period") + L" " +
+                   to_wstring(inPeriod) + L"  ·  " + tr(L"Site only") + L" " + to_wstring(later),
+                   false, 12, 600, {}, true);
+            top += 33;
+        }
         bool roads = !directory.roadParts.empty() || !directory.network.empty();
         if (roads)
             row(RoadSwitch, tr(state.material == State::Roads ? L"Roads on other maps" : L"Ancient roads"),
@@ -210,10 +222,16 @@ void overlayControls() {
         top += 27;
         if (!directory.hellenicNetwork.empty())
             row(ItinerLayer, L"Itiner-e", showItiner, HellenicLayer, tr(L"Hellenistic routes"), showHellenistic);
+        if (directory.easternIndex >= 0) {
+            const float rowY = top;
+            row(EasternLayer, tr(L"Eastern roads"), showEastern, OverlaySpacing);
+            button(BookEntry + directory.easternIndex, left() + half + 6, rowY, half, 29,
+                   tr(L"Browse by region") + L"  ›", false, 12, 600, tr(L"Eastern roads"), true);
+        }
         if (showItiner)
             row(SingleDate, tr(L"Single-limit emphasis"), singleDateRoads, ReferenceGrid, tr(L"Cross-period roads"),
                 networkReference);
-        else if (showHellenistic)
+        else if (showHellenistic || showEastern)
             row(ReferenceGrid, tr(L"Cross-period roads"), networkReference);
         if (showItiner && !directory.network.empty())
             row(SpeculativeGrid, tr(L"Hypothetical alignments"), networkHypotheses);

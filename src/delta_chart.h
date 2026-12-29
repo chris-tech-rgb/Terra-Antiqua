@@ -1,5 +1,6 @@
 // The same Detail intervals drive the chart, the evidence filter and
 // the record drawer. Use yearIndex so that the axis has no year zero.
+float deltaChartOffset = 0;
 void deltaArticle(const Gazetteer::Entry& e, int row) {
     auto notes = directory.deltaNotes.find(row);
     if (notes == directory.deltaNotes.end()) return;
@@ -8,6 +9,7 @@ void deltaArticle(const Gazetteer::Entry& e, int row) {
         if (articleTop + 33 > clipTop && articleTop < clipBottom)
             button(BookDeltaMap, x, articleTop, width, 32, tr(L"Show cores on Evidence map"), true, 13, 600);
         articleTop += 39;
+        deltaChartOffset = pageState.scroll + articleTop - clipTop;
         float y = articleTop, l = x + 98, r = x + width - 14;
         auto time = [&](int year) { return l + (r - l) * clamp(yearIndex(year), 0, 1499) / 1499.f; };
         if (y + 161 > clipTop && y < clipBottom) {

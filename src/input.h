@@ -363,8 +363,8 @@ void action(int id) {
         rememberLabels();
     if (naturalAction(id))
         return;
-    if (id == HellenicLayer || id == ItinerLayer) {
-        auto& layer = id == HellenicLayer ? showHellenistic : showItiner;
+    if (id == HellenicLayer || id == ItinerLayer || id == EasternLayer) {
+        auto& layer = id == EasternLayer ? showEastern : id == HellenicLayer ? showHellenistic : showItiner;
         layer = !layer;
         transportSaved = saveTransport();
         return;
@@ -491,7 +491,7 @@ void action(int id) {
     case MapReset:
         if (state.material == State::Roads) {
             networkReference = singleDateRoads = networkHypotheses = false;
-            showItiner = showHellenistic = true;
+            showItiner = showHellenistic = showEastern = true;
             transportSaved = saveTransport();
         }
         state.mapValues[state.material] = State::defaults(state.material);

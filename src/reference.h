@@ -26,6 +26,9 @@ enum {
     BookSoilMap,
     BookSoilDepth,
     BookSoilHeight,
+    BookWaterwork,
+    BookWorkList,
+    BookWorkResume,
     BookPhase = 50030,
     BookCategory = 50100,
     BookGroup = 50200,
@@ -300,10 +303,7 @@ bool bookPick(double x, double y, int explicitId = -1, vector<int>* candidates =
         if (e.category == 15)
             return !humanVisible() || !portNames || !directory.portVisible(e, state.year);
         if (e.category == 12)
-            return !humanVisible() || !waterworkNames || none_of(e.works.begin(), e.works.end(), [&](int n) {
-                const auto& a = directory.works[n];
-                return (a[1].empty() || state.year >= stoi(a[1])) && (a[2].empty() || state.year <= stoi(a[2]));
-            });
+            return !humanVisible() || !waterworkNames || !directory.showWork(i, state.year);
         if (e.category == 28 || e.category == 29)
             return !physicalVisible() || !platesOn;
         return e.category == 3 && !gfx.drainageVisible() && i != explicitId;
@@ -390,7 +390,7 @@ void bookPin() {
     if (e.category == 10 || ((e.category == 11 || e.category == 16) && (!evidenceNames() || state.direct)))
         return; // Site pins own the date and sample filters on the Evidence map.
     if (e.category >= 17 || e.category == 15 || e.category == 3 || e.category == 2 ||
-        (e.category == 12 && (!humanVisible() || !waterworkNames)))
+        e.category == 12)
         return;
     float u, v;
     if (!gfx.camera.project(e.x, e.y, gfx.heightAt(e.x, e.y) * state.gain, u, v))
@@ -459,6 +459,13 @@ void bookAction(int id) {
         navigate(next);
         return;
     }
+    if (id == BookWorkList) {
+        PageState list;
+        list.id = -2;
+        list.category = 12;
+        navigate(list);
+        return;
+    }
     if (id == BookAll || (id >= BookCategory && id < BookCategory + FacetCount)) {
         PageState next;
         next.id = -2;
@@ -504,6 +511,20 @@ void bookAction(int id) {
         }
         return;
     }
+    if ((id == BookWaterwork || id == BookWorkResume || id == BookLocate) && directory.waterworkSites.contains(pageState.id)) {
+        auto& item = directory.all[pageState.id];
+        auto period = directory.waterworkSites.at(pageState.id);
+        if (id != BookLocate) {
+            if (id == BookWorkResume && !period.resume) return;
+            state.playing = false;
+            state.changeYear(id == BookWorkResume ? period.resume : period.first);
+        }
+        waterworkNames = true;
+        revealGroup(HumanGroup);
+        state.camera = fitJourney({item.x, item.y, item.x, item.y}, 55000.);
+        state.camera.bound();
+        return;
+    }
     if (id == BookHarbour && pageState.id >= 0) {
         auto& item = directory.all[pageState.id];
         if (item.category != 15)
@@ -532,10 +553,10 @@ void bookAction(int id) {
         }
         if (directory.hellenicGroups.contains(n)) {
             const auto& study = directory.hellenicGroups.at(n);
-            showHellenistic = true;
+            (study.eastern ? showEastern : showHellenistic) = true;
             if (state.material != State::Roads) roadDisplay = true;
             state.mapValues[State::Roads][0] = 0;
-            if (n == directory.hellenicIndex || id == BookTravelLater)
+            if (!study.first || id == BookTravelLater)
                 networkReference = true;
             else
                 state.changeYear(study.first);
@@ -608,6 +629,8 @@ void bookAction(int id) {
             // This explicit comparison opens the sample map at the user's
             // year, including out-of-range cores as muted reference points.
             open(Closed);
+            if (id == BookDeltaMap && deltaChartOffset + 169 > pageState.scroll + bookView)
+                pageState.scroll = clamp(deltaChartOffset - 39.f, 0.f, bookMax);
             state.material = 3;
             filter = false;
             reading = -1;

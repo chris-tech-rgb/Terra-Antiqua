@@ -137,7 +137,7 @@ void verifyHarbours(fs::path root) {
             capture(L"delta-canal");
             test(ui.pageState.id == canal && state.year == 100, "Core returns to comparison");
             click(UI::BookDeltaMap);
-            frame();
+            capture(L"delta-chart");
             int samples = 0;
             for (auto& core : deltaCores) {
                 auto key = Str(L"site-") + core.id;
@@ -146,7 +146,9 @@ void verifyHarbours(fs::path root) {
                 test(t >= 0 && find(result.begin(), result.end(), t) != result.end() &&
                      !directory.all[t].zh.empty(), "Published core alias and bilingual title");
                 samples += int(records[index].dates.size());
-                test(present(UI::BookEntry + t), "Visible chart entry for each core");
+                test(any_of(ui.buttons.begin(), ui.buttons.end(), [&](const auto& b) {
+                         return b.action == UI::BookEntry + t && b.x >= ui.bookX() && b.h > 12;
+                     }), "Visible chart entry for each core in the reading pane");
             }
             test(samples == 14, "Included radiocarbon intervals");
             auto pose = state.camera;

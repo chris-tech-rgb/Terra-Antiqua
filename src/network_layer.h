@@ -1,8 +1,8 @@
 // Screen-space picks stay outside the ordinary button list. A press on
 // a dense road map still permits a drag, and panel controls take priority.
-static constexpr int ItinerLayer = 31780, HellenicLayer = 31781;
-static constexpr unsigned HellenicColour = 0xbfa6ff;
-int hellenicVisible = 0;
+static constexpr int ItinerLayer = 31780, HellenicLayer = 31781, EasternLayer = 31782;
+static constexpr unsigned HellenicColour = 0xbfa6ff, EasternColour = 0x73e1cf;
+int hellenicVisible = 0, easternVisible = 0;
 static constexpr int RoadArchive = 1320000, ReferenceGrid = 170, SpeculativeGrid = 171, SingleDate = 172;
 struct RoadEdge {
     float x, y, u, v;
@@ -22,7 +22,9 @@ int networkAt(float x, float y) const {
         float dx = e.u - e.x, dy = e.v - e.y;
         float t = clamp(((x - e.x) * dx + (y - e.y) * dy) / max(.0001f, dx * dx + dy * dy), 0.f, 1.f);
         float d = powf(x - e.x - t * dx, 2) + powf(y - e.y - t * dy, 2);
-        if (d < limit) {
+        // Date-supported linework is drawn after reference traces. For
+        // coincident paths prefer that visible trace over an older pick.
+        if (d < limit || (best >= 0 && d == limit)) {
             best = e.id;
             limit = d;
         }
@@ -192,6 +194,11 @@ void paintReferenceRoads(float detail, const RoadView& view) {
     // Limit the coarser preview to roughly two logical pixels of source error.
     // Never use it where clipping subdivides segments or samples terrain/water.
     const bool preview = !printing && inMotion() && state.camera.dist >= 850000 && metres >= 1150;
+    // A regional guide subtly reinforces its pale reference strokes without
+    // promoting them into the selected year's evidence.
+    const auto browse = bookOpen ? directory.hellenicGroups.find(pageState.id) : directory.hellenicGroups.end();
+    const int section = browse != directory.hellenicGroups.end() && browse->second.eastern &&
+                        browse->second.kind.empty() ? pageState.id : -1;
     const bool strict = state.material == State::Roads && state.documentedRoadsOnly();
     for (int pass = 0; pass < 2; ++pass) {
         if (!pass && !networkReference)
@@ -200,7 +207,8 @@ void paintReferenceRoads(float detail, const RoadView& view) {
         for (size_t index = 0; index < count; ++index) {
             const auto& cached = roadBounds[pass ? roadDatedIndices[index] : index];
             const bool hellenic = cached.row->id >= Gazetteer::hellenicBase;
-            if (!(hellenic ? showHellenistic : showItiner)) continue;
+            const bool eastern = cached.row->id >= Gazetteer::easternBase;
+            if (!(eastern ? showEastern : hellenic ? showHellenistic : showItiner)) continue;
             auto period = roadTime(cached.first, cached.last, state.year, singleDateRoads, networkReference);
             const bool reference = period == RoadTime::Reference;
             if (period == RoadTime::Hidden || reference != (pass == 0) || !view.intersects(cached.sphere))
@@ -211,9 +219,14 @@ void paintReferenceRoads(float detail, const RoadView& view) {
                 (!preview && !gfx.visible(row.bounds, 20000)))
                 continue;
             RoadPen pen = roadPen(row.grade, reference, period == RoadTime::Single, row.mainRoad, detail, hellenic);
-            if (hellenic && !reference) pen.ink = HellenicColour;
+            if (section >= 0 && eastern && reference &&
+                (section == directory.easternIndex || directory.hellenicGroups.at(row.article).parent == section)) {
+                pen.width += .32f;
+                pen.opacity += .13f;
+            }
+            if (hellenic && !reference) pen.ink = eastern ? EasternColour : HellenicColour;
             const bool focus = bookOpen &&
-                ((hellenic && pageState.id == directory.hellenicIndex) || directory.inNamedRoad(pageState.id, fid) ||
+                ((hellenic && !eastern && pageState.id == directory.hellenicIndex) || directory.inNamedRoad(pageState.id, fid) ||
                  (pageState.id == directory.networkIndex && pageState.roadId == fid) ||
                  (row.article >= 0 && pageState.id == row.article &&
                   (pageState.roadId < 0 || pageState.roadId == fid)));
@@ -228,7 +241,8 @@ void paintReferenceRoads(float detail, const RoadView& view) {
                     if (d < .035f)
                         return;
                     if (!any) {
-                        if (hellenic) ++hellenicVisible;
+                        if (eastern) ++easternVisible;
+                        else if (hellenic) ++hellenicVisible;
                         else ++roadTally[row.grade == 2 ? 3 : reference ? 2 : row.open() ? 1 : 0];
                         any = true;
                     }

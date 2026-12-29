@@ -296,7 +296,7 @@ float mapControls(float x, float y, float w, bool compact) {
     bool dual = mode <= 2 || mode == 5 || mode == 14 || State::hasRange(mode);
     bool changed = state.mapValues[mode] != State::defaults(mode);
     if (mode == State::Roads)
-        changed |= networkReference || singleDateRoads || networkHypotheses || !showItiner || !showHellenistic;
+        changed |= networkReference || singleDateRoads || networkHypotheses || !showItiner || !showHellenistic || !showEastern;
     if (mode == 3)
         changed = state.direct || filter;
     if (mode == 4)
@@ -335,11 +335,11 @@ float mapControls(float x, float y, float w, bool compact) {
             if (showItiner)
                 choices(y + 74, SingleDate, ReferenceGrid, tr(L"Single-limit emphasis"), tr(L"Cross-period roads"),
                         singleDateRoads, networkReference);
-            else if (showHellenistic)
+            else if (showHellenistic || showEastern)
                 button(ReferenceGrid, leftEdge, y + 74, inner, 30, tr(L"Cross-period roads"), networkReference, 13, 600);
             else
                 button(MapReset, leftEdge, y + 74, inner, 30, tr(L"Reset"), false, 13, 600);
-            caption = tr(!showItiner && !showHellenistic ? L"Both road collections are hidden."
+            caption = tr(!showItiner && !showHellenistic && !showEastern ? L"All road collections are hidden."
                          : waterOverlap       ? L"Faint dots · trace over model water"
                          : networkReference ? L"Pale lines do not establish use in this year."
                                             : L"Time limits do not prove use in a given year.");
@@ -556,11 +556,12 @@ float themeLegend(float x, float y, bool compact) {
     float h = missingClimate ? 39.f : i == 14 ? 168.f : 81.f;
     int roadRows = state.documentedRoadsOnly() ? 1 : 2;
     const bool hellenicKey = showHellenistic && directory.hellenicIndex >= 0 && roadRows == 2;
+    const bool easternKey = showEastern && directory.easternIndex >= 0 && roadRows == 2;
     if (!showItiner) roadRows = 0;
-    const bool refKey = networkReference && (showItiner || hellenicKey);
+    const bool refKey = networkReference && (showItiner || hellenicKey || easternKey);
     const int extras = showItiner ? 53 : 30;
     if (i == State::Roads)
-        h = 38.f + 24 * roadRows + 23 * (hellenicKey || !showItiner) + (compact ? extras + 23 * refKey : 0);
+        h = 38.f + 24 * roadRows + 23 * max(int(!showItiner), int(hellenicKey) + int(easternKey)) + (compact ? extras + 23 * refKey : 0);
     float height = h + 34 + (missingKey ? 24 : 0) + (!limit.empty() && !missingClimate ? 23 : 0);
     box(x, y, w, height, 11, base, .96f, true);
     if (compact) {
@@ -584,15 +585,21 @@ float themeLegend(float x, float y, bool compact) {
                     line(x + 16 + k * 17, pos + 11, x + 27 + k * 17, pos + 11, HellenicColour, 2.f);
                 keyText(L"@road-hellenistic", tr(L"Hellenistic routes"), x + 75, pos, w - 90, 23, 13, white, 400, false, 60);
             }
-            if (!showItiner && !hellenicKey)
-                text(tr(showHellenistic ? L"No inferred alignments" : L"Both road collections are hidden."),
+            if (easternKey) {
+                const float pos = y + 36 + 24.f * roadRows + 23.f * hellenicKey;
+                for (int k = 0; k < 3; ++k)
+                    line(x + 16 + k * 17, pos + 11, x + 27 + k * 17, pos + 11, EasternColour, 2.f);
+                keyText(L"@road-east", tr(L"Eastern roads"), x + 75, pos, w - 90, 23, 13, white, 400, false, 60);
+            }
+            if (!showItiner && !hellenicKey && !easternKey)
+                text(tr(showHellenistic || showEastern ? L"No inferred alignments" : L"All road collections are hidden."),
                      x + 16, y + 36, w - 32, 23, 13, muted, 400);
         }
         if (compact) {
             if (refKey) {
                 float v = y + h - extras - 23;
                 line(x + 16, v + 11, x + 63, v + 11, RoadUnknown, 1.6f);
-                keyText(showItiner ? L"@road-network" : L"@road-hellenistic", tr(showItiner ? referenceCaption() : L"Cross-period reference"), x + 75, v, w - 90, 23, 13,
+                keyText(showItiner ? L"@road-network" : hellenicKey ? L"@road-hellenistic" : L"@road-east", tr(showItiner ? referenceCaption() : L"Cross-period reference"), x + 75, v, w - 90, 23, 13,
                         white, 400, false, 60);
             }
             if (showItiner) keyText(L"@road-appia", tr(L"Via Appia"), x + 15, y + h - 53, 102, 23, 13, mint, 600);

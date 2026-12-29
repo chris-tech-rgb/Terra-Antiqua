@@ -64,6 +64,7 @@ void loadSettlements() {
 #include "occupation.inc"
 #include "road_towns.inc"
 #include "place_index.inc"
+#include "oasis_settlements.inc"
     // Optional, local CC BY extract. Retain each source identifier. Reject
     // incomplete or conflicting rings instead of connecting gaps.
     ifstream f(dataRoot / L"pompeii-blocks.tsv");

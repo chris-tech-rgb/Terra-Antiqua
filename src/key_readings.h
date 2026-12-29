@@ -554,6 +554,9 @@ void loadKeyReadings() {
          L"moisture or exclude flooding. Nearby [[legend-wetland:wetlands]] can straddle that transition.",
          L"Stanley et al. / Buried Canopic channel",
          L"https://repository.si.edu/bitstream/handle/10088/2847/Stanley2006.pdf"},
+        {L"legend-waterworks", KeyEvidence, L"Waterworks and their dates", L"Waterworks|Irrigation|Canal",
+         L"Waterworks divert, store or drain water. A blue symbol places an installation within the period supported by the entry. A grey symbol keeps its location visible between or after dated phases without assuming it was still in use. The year an account records a work, such as the completion of the [[work-lingqu:Lingqu Canal]], can differ from the span of its use.",
+         L"Lingqu Canal · UNESCO tentative list", L"https://whc.unesco.org/en/tentativelists/5814/"},
         {L"legend-harbour-site", KeyEvidence, L"Harbour site",
          L"Ancient harbours|Ancient ports|Harbour location",
          L"A harbour site identifies a local setting for landing or shelter. The solid harbour point gives a "

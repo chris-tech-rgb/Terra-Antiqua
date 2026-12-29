@@ -313,6 +313,13 @@ bool legendChannels() const {
            gfx.args.channels.z > gfx.args.channels.x;
 }
 void overlayKey(int mode) {
+    if (humanVisible() && waterworkNames && !directory.waterworkSites.empty() && (!hidden || printing)) {
+        drawWaterwork(left()+10, top+12, false);
+        drawWaterwork(left()+32, top+12, true);
+        keyText(L"waterworks", tr(L"Waterworks"), left()+56, top, width()-58, 24, 13, mint, 600, false, 54);
+        top += 26;
+        para(tr(L"Blue marks a source period. Grey shows a site between or after dated phases."), muted, 13);
+    }
     if (showRoads() && (!hidden || printing)) {
         if (showItiner && mode != State::Roads) {
             keyNote(L"roads", tr(L"Road evidence"), gold, 13, 600);
@@ -336,6 +343,19 @@ void overlayKey(int mode) {
             if (printing) para(tr(L"See Hellenistic routes for individual texts and dating."), muted, 12);
             if (waterOverlap && !showItiner)
                 keyNote(L"@road-hellenistic", tr(L"Faint dots · trace over model water"), mint, 13);
+        }
+        if (showEastern && directory.easternIndex >= 0 && !(mode == State::Roads && state.documentedRoadsOnly())) {
+            if (mode != State::Roads || printing) {
+                for (int j = 0; j < 3; ++j)
+                    line(left()+1+16*j,top+10,left()+11+16*j,top+10,EasternColour,2.f);
+                keyText(L"@road-east", tr(L"Eastern roads"), left()+56, top, width()-58, 22, 13, mint, 600, false, 54);
+                top += 25;
+            }
+            keyNote(L"@road-east", tr(networkReference ?
+                L"Turquoise dashes mark inferred corridors in period. Pale lines compare other periods." :
+                L"Turquoise dashes mark possible corridors within the source dates."), muted, 13);
+            if (waterOverlap && !showItiner && !showHellenistic)
+                keyNote(L"@road-east", tr(L"Faint dots · trace over model water"), mint, 13);
         }
         if (showItiner && (!directory.network.empty() || !directory.roadParts.empty())) {
             keyNote(L"@road-network", tr(L"Itiner-e road network"), mint, 13, 600);
@@ -364,13 +384,13 @@ void overlayKey(int mode) {
                     muted, 13);
         }
         if (!showItiner) {
-            if (!showHellenistic) para(tr(L"Both road collections are hidden."), muted, 13);
+            if (!showHellenistic && !showEastern) para(tr(L"All road collections are hidden."), muted, 13);
         } else if (directory.roadParts.empty())
             keyNote(L"roads", tr(L"Corridor examples unavailable"), gold, 13);
         else {
             keyNote(L"@road-appia", tr(L"Via Appia · from 312 BCE · 334 CE itinerary"), mint, 13);
             keyNote(L"@road-coptos", tr(L"Desert road · 200 BCE to 250 CE, with gaps"), mint, 13);
-            if (!printing && !hellenicVisible && visibleRoads.empty() && roadTally == array<int, 4>{})
+            if (!printing && !hellenicVisible && !easternVisible && visibleRoads.empty() && roadTally == array<int, 4>{})
                 para(tr(L"No matching segments in this view. Open a road above for examples."), muted, 13);
         }
         if (printing && showItiner && (!directory.roadParts.empty() || !directory.network.empty())) {

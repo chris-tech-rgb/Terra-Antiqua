@@ -21,6 +21,10 @@ void verifyTransport(fs::path root) {
     legacy("v2 1 0 0 1 0 0");
     test(roadDisplay && !seaTravel && networkReference && !networkHypotheses && !singleDateRoads,
          "Old local flag cannot suppress cross-period lines");
+    legacy("v3 1 0 0 1 0 1 0 0");
+    test(!showEastern && !showItiner && !showHellenistic, "Migration honours hidden networks");
+    legacy("v3 1 0 0 1 0 1 1 1");
+    test(showEastern && showItiner && showHellenistic && singleDateRoads && networkReference, "Migrate source layers");
     readTransport(root / L"no-settings");
     test(!roadDisplay && !networkReference && !seaTravel && !singleDateRoads, "Opt-in default");
     using Time = UI::RoadTime;
@@ -487,12 +491,15 @@ void verifyTransport(fs::path root) {
         test(!networkReference && !singleDateRoads && !networkHypotheses, "Restore date defaults");
         ui.open(UI::Closed);
         ui.bookOpen = false;
-        test(directory.hellenicNetwork.size() == 58 && directory.hellenicGroups.size() == 37, "Hellenistic inventory");
+        test(directory.hellenicGroups.at(directory.hellenicIndex).count == 58 &&
+             count_if(directory.hellenicGroups.begin(), directory.hellenicGroups.end(),
+                      [](auto& item){return !item.second.eastern;}) == 37, "Hellenistic inventory");
+        if (showEastern) ui.action(UI::EasternLayer);
         ui.action(UI::ItinerLayer);
         readTransport(transportPreference);
-        test(!showItiner && showHellenistic, "Independent road choices persist");
+        test(!showItiner && showHellenistic && !showEastern, "Independent road choices persist");
         for (const auto& [article, group] : directory.hellenicGroups) {
-            if (article == directory.hellenicIndex) continue;
+            if (group.eastern || article == directory.hellenicIndex) continue;
             networkReference = false;
             ui.bookArticle(article);
             shot();
@@ -538,6 +545,78 @@ void verifyTransport(fs::path root) {
         ui.open(UI::Closed);
         shot();
         test(ui.hellenicVisible && networkReference, "Hellenistic overview");
+        ui.action(UI::HellenicLayer);
+        int sections = 0, groups = 0, legs = 0;
+        for (const auto& [article, group] : directory.hellenicGroups) {
+            if (!group.eastern) continue;
+            networkReference = false;
+            state.changeYear(-331);
+            ui.bookArticle(article);
+            shot();
+            click(UI::BookTravel, 1);
+            if (group.kind.empty()) {
+                test(showEastern && networkReference && state.year == -331 && ui.easternVisible, "All periods frame");
+                shot(L"eastern-" + to_wstring(sections++));
+                continue;
+            }
+            ++groups;
+            const auto& key = directory.all[article].key;
+            if (key == L"road-east-mes-arbela-babylon") shot(L"alexander-babylon");
+            if (key == L"road-east-gt-meyran") shot(L"persian-gates-north");
+            if (key == L"road-east-gt-layleh") shot(L"persian-gates-south");
+            if (key == L"road-east-cas-lowland") shot(L"darband");
+            if (key == L"road-east-eg-sikait") shot(L"sikait");
+            if (key == L"road-east-sinai-horus") shot(L"sinai");
+            set<int> hits;
+            for (const auto& e : ui.networkPicks)
+                if (directory.roadPage(e.id) == article) hits.insert(e.id);
+            log << "Eastern " << article << " " << state.year << " " << hits.size() << "/" << group.count << endl;
+            test(state.year == (group.first ? group.first : -331) && int(hits.size()) == group.count,
+                 "All authored legs in view");
+            if (!group.first) {
+                test(networkReference, "Undated corridor preserves year and enables references");
+                networkReference = false;
+                shot();
+                test(none_of(ui.networkPicks.begin(),ui.networkPicks.end(),[&](auto e){return hits.count(e.id);}),
+                     "Undated corridor has no dates to highlight");
+            }
+            legs += group.count;
+            if (groups == 1) {
+                shot(L"east-first");
+                bool picked = false;
+                for (auto edge : ui.networkPicks) {
+                    if (!hits.count(edge.id)) continue;
+                    const int mx = int((edge.x + edge.u) * .5f * ui.scale);
+                    const int my = int((edge.y + edge.v) * .5f * ui.scale);
+                    ui.move(mx, my);
+                    if (ui.under() > 0 || ui.networkAt(mx / ui.scale, my / ui.scale) != edge.id) continue;
+                    ui.down(mx, my, false); ui.up(mx, my);
+                    picked = ui.pageState.id == article && ui.pageState.roadId == edge.id;
+                    break;
+                }
+                test(picked, "Eastern corridor opens matching text");
+                ui.move(0,0);
+                state.changeYear(group.first > -1000 ? -1000 : 500);
+                shot();
+                test(none_of(ui.networkPicks.begin(), ui.networkPicks.end(), [&](auto e){return hits.count(e.id);}),
+                     "No out-of-period trace by default");
+                click(UI::BookTravelLater, 1);
+                test(any_of(ui.networkPicks.begin(), ui.networkPicks.end(), [&](auto e){return hits.count(e.id);}),
+                     "Out-of-period route restored by reference");
+                ui.action(UI::EasternLayer);
+                shot();
+                test(ui.networkPicks.empty() && !ui.easternVisible, "Hidden eastern collection has no hits");
+            }
+        }
+        test(groups >= 100 && sections >= 4 && legs == directory.hellenicGroups.at(directory.easternIndex).count,
+             "Region totals match inventory");
+        ui.bookArticle(directory.easternIndex);
+        shot();
+        click(UI::BookTravel, 1);
+        ui.open(UI::Key);
+        shot(L"east-key");
+        ui.open(UI::Closed);
+        ui.action(UI::HellenicLayer);
         ui.bookOpen = false;
         ui.action(UI::ItinerLayer);
         networkReference = false;

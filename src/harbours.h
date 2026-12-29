@@ -9,7 +9,7 @@ vector<PortMark> portMarks;
 void placePorts() {
     portMarks.clear();
     visiblePorts.clear();
-    if (!humanVisible() || !portNames || directory.portIds.empty())
+    if (!humanVisible() || (!portNames && !waterworkNames))
         return;
     struct Label {
         float x, y, w;
@@ -17,7 +17,11 @@ void placePorts() {
     vector<Label> captions;
     vector<pair<float, float>> symbols;
     // Draw the selected site last so that its target wins a coincident hit.
-    auto ids = directory.portIds;
+    vector<int> ids;
+    if (portNames) ids = directory.portIds;
+    if (waterworkNames)
+        for (auto [i, window] : directory.waterworkSites)
+            if (state.year >= window.first) ids.push_back(i);
     if (bookOpen) {
         auto active = find(ids.begin(), ids.end(), pageState.id);
         if (active != ids.end())
@@ -25,7 +29,7 @@ void placePorts() {
     }
     for (int i : ids) {
         auto& e = directory.all[i];
-        if (!directory.portVisible(e, state.year))
+        if (e.category != 12 && !directory.portVisible(e, state.year))
             continue;
         float x, y;
         if (!gfx.camera.project(e.x, e.y, gfx.heightAt(e.x, e.y) * state.gain, x, y))
@@ -40,7 +44,7 @@ void placePorts() {
         bool nearbySymbol = any_of(symbols.begin(), symbols.end(),
                                    [&](auto a) { return hypot(x - a.first, y - a.second) < 14; });
         auto& mark = portMarks.emplace_back(PortMark{i, x, y});
-        visiblePorts.push_back(i);
+        if (e.category != 12) visiblePorts.push_back(i);
         symbols.push_back({x, y});
         if ((nearbySymbol || state.camera.dist > 4900000) && !current)
             continue;
@@ -63,6 +67,17 @@ void placePorts() {
         }
     }
 }
+// Two piers with a water line. Open piers distinguish a later reference.
+void drawWaterwork(float x, float y, bool reference) {
+    unsigned c = reference ? 0xa1b7ca : 0x79dcff;
+    box(x-8, y-8, 16, 16, 5, 0x071523, .95f);
+    for (float u : {x-5.f, x+2.f}) {
+        box(u, y-5, 3, 9, 1, c, 1);
+        if (reference) box(u+1, y-4, 1, 7, 0, base, 1);
+    }
+    line(x-6, y+4, x+6, y+4, c, 1.4f);
+    if (!reference) line(x-3, y-1, x+3, y-1, c, 1.5f);
+}
 void paintPorts() {
     for (const auto& mark : portMarks) {
         int i = mark.article;
@@ -75,7 +90,12 @@ void paintPorts() {
         unsigned colour = e.source == L"basin" ? gold : 0x83f5e2;
         if (current || hot == id)
             dot(x, y, 11, white, true, .9f);
-        if (e.source == L"structure") {
+        if (e.category == 12) {
+            const bool reference = !directory.waterworkSites.at(i).covers(state.year);
+            colour = reference ? 0xa1b7ca : 0x79dcff;
+            tooltip = s + L"  ·  " + tr(reference ? L"Site only · use in this year is uncertain" : L"Waterworks");
+            drawWaterwork(x, y, reference);
+        } else if (e.source == L"structure") {
             box(x - 6, y - 6, 12, 12, 2, 0x071523, 1);
             box(x - 4, y - 4, 8, 8, 1, colour, 1);
         } else {

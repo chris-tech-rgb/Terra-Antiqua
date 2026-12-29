@@ -347,6 +347,11 @@ void verifyKeyLinks(fs::path root) {
             page(L"harbour-" + to_wstring(yr));
         }
         ui.portNames = false;
+        ui.waterworkNames = true;
+        state.camera = {110.68611, 25.60278, 85000., 0, 0};
+        state.changeYear(150);
+        page(L"waterworks");
+        ui.waterworkNames = false;
         state.camera = {50., 42., 252000, 0, 0};
         state.changeYear(-1);
         ui.open(UI::Key);

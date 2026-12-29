@@ -1,0 +1,2436 @@
+// Inferred travel corridors. Date windows describe sources. See docs/eastern-roads.md.
+easternSection(L"", L"Eastern roads",
+    L"From the Nile to the Indus, these corridors trace routes suggested by texts, sites and terrain. Open a region to compare the evidence. Lines that meet can belong to different centuries. Gaps leave uncertain passages open.",
+    L"Example · Encyclopaedia Iranica, Isidorus of Charax, Stations and the western route", L"https://www.iranicaonline.org/articles/isidorus-of-charax/");
+connect(easternIndex,hellenicIndex);
+
+[&]() {
+easternSection(L"-mesopotamia", L"Mesopotamia and the Zagros",
+    L"The Euphrates and Tigris valleys connect the Syrian approaches to the lowlands of Babylonia. Compare routes into the Zagros with the march from Arbela. River channels and ford positions can change.",
+    L"Example · Encyclopaedia Iranica, Isidorus of Charax, Stations and the western route", L"https://www.iranicaonline.org/articles/isidorus-of-charax/");
+group(L"mes-ant-zeugma", L"Antioch to Zeugma by the northern uplands", -25, -1, L"Reconstructed corridor",
+    L"The long-distance route begins at Antioch. The station list only becomes detailed at the Euphrates. Cyrrhus is one plausible upland approach, not a stop named by Isidore.",
+    L"Encyclopaedia Iranica, Isidorus of Charax, Stations and the western route", L"https://www.iranicaonline.org/articles/isidorus-of-charax/",
+    {
+        {{36.16,36.202}, {36.258,36.248}, {36.359,36.304}, {36.49,36.352}, {36.589,36.37}, {36.702,36.384}, {36.77,36.444}, {36.833,36.519}, {36.879,36.583}, {36.911,36.674}, {36.96,36.745}, {37.058,36.81}, {37.184,36.868}, {37.279,36.952}, {37.389,37.009}, {37.506,37.033}, {37.616,37.039}, {37.746,37.05}, {37.87,37.055}},
+    });
+group(L"mes-balikh", L"Zeugma to the Balikh valley", -25, -1, L"Recorded journey",
+    L"The itinerary crosses from Zeugma to Apamea and passes Anthemusias before the Balikh stations. Batnae and the Harran plain guide the reconstruction. Distances in schoeni cannot fix the well sites.",
+    L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
+    {
+        {{37.87,37.055}, {37.887,37.078}, {37.971,37.049}, {38.036,37.023}, {38.133,37.004}, {38.219,36.981}, {38.321,36.969}, {38.424,36.976}, {38.531,36.934}, {38.657,36.915}, {38.789,36.896}, {38.891,36.864}, {39.031,36.864}, {39.043,36.751}, {39.018,36.632}, {39.005,36.523}, {39.026,36.406}, {39.018,36.295}, {39.034,36.222}, {39.063,36.154}, {39.083,36.071}, {39.068,36.005}, {39.057,35.95}},
+    });
+group(L"mes-callinicum", L"Nicephorium to the Khabur mouth", -25, -1, L"Recorded journey",
+    L"The list follows the Euphrates past a royal station and a canal to Phaliga. The Khabur mouth is a firmer landmark than the village. The later fortress at Circesium serves as a reference.",
+    L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
+    {
+        {{39.057,35.95}, {39.168,35.938}, {39.274,35.948}, {39.394,35.917}, {39.508,35.863}, {39.612,35.794}, {39.734,35.761}, {39.822,35.689}, {39.879,35.607}, {39.952,35.556}, {40.029,35.476}, {40.077,35.393}, {40.159,35.333}, {40.254,35.301}, {40.331,35.236}, {40.43,35.157}},
+    });
+group(L"mes-dura", L"Khabur junction to Dura-Europos", -25, -1, L"Recorded journey",
+    L"The Aburas confluence precedes Asich and Dura in the account. The Euphrates terrace constrains the direction. The change of bank near the confluence remains unlocated.",
+    L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
+    {
+        {{40.43,35.157}, {40.438,35.133}},
+        {{40.398,35.096}, {40.438,35.049}, {40.481,35.001}, {40.528,34.94}, {40.573,34.905}, {40.601,34.861}, {40.66,34.812}, {40.691,34.777}, {40.727,34.747}},
+    });
+group(L"mes-anatho", L"Dura-Europos to Anatho", -25, -1, L"Recorded journey",
+    L"Fortified places and island settlements punctuate this reach of the Euphrates. The line approaches the ancient island at Anatho along the valley edge. It does not identify a landing stage.",
+    L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
+    {
+        {{40.727,34.747}, {40.779,34.676}, {40.827,34.613}, {40.868,34.539}, {40.905,34.463}, {40.947,34.401}, {41.037,34.349}, {41.114,34.331}, {41.197,34.337}, {41.302,34.352}, {41.37,34.403}, {41.451,34.423}, {41.544,34.419}, {41.621,34.439}, {41.73,34.432}, {41.854,34.434}, {41.931,34.449}, {41.979,34.468}},
+    });
+group(L"mes-hit", L"Anatho to the bitumen springs at Hit", -25, -1, L"Recorded journey",
+    L"Island towns precede the springs at Is. The ancient valley floor differs from the modern reservoir. The gap avoids choosing a track through inundated ground.",
+    L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
+    {
+        {{41.979,34.468}, {42.058,34.433}, {42.123,34.408}, {42.195,34.373}, {42.264,34.334}},
+        {{42.374,34.114}, {42.44,34.073}, {42.493,34.009}, {42.514,33.954}, {42.588,33.904}, {42.671,33.866}, {42.725,33.785}, {42.785,33.706}, {42.825,33.643}},
+    });
+group(L"mes-narmalcha", L"Hit to Seleucia by the Royal Canal", -25, -1, L"Recorded journey",
+    L"The stations turn away from the Euphrates for Seleucia on the Tigris. The canal changed course. Only the approaches are shown around the disputed departure from the river.",
+    L"Isidore of Charax, Parthian Stations 1, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
+    {
+        {{42.825,33.643}, {42.917,33.571}, {43.009,33.514}, {43.098,33.467}, {43.186,33.439}, {43.282,33.429}, {43.374,33.404}, {43.486,33.379}, {43.588,33.357}, {43.687,33.328}, {43.787,33.309}, {43.863,33.253}},
+        {{44.023,33.191}, {44.117,33.157}, {44.212,33.127}, {44.301,33.123}, {44.4,33.103}, {44.524,33.098}},
+    });
+group(L"mes-diyala", L"The Tigris cities to the Diyala valley", -25, -1, L"Reconstructed corridor",
+    L"Seleucia and Ctesiphon faced one another across the Tigris. The eastbound trade corridor approaches the Zagros via the Diyala lowlands. Its river crossing is left open.",
+    L"Encyclopaedia Iranica, Commerce iii. In the Parthian and Sasanian periods", L"https://www.iranicaonline.org/articles/commerce-iii/",
+    {
+        {{44.524,33.098}, {44.536,33.105}},
+        {{44.58,33.09}, {44.61,33.161}, {44.659,33.249}, {44.704,33.366}, {44.744,33.458}, {44.718,33.554}, {44.679,33.631}, {44.647,33.747}, {44.718,33.839}, {44.821,33.93}, {44.927,34.012}, {45.038,34.119}, {45.112,34.19}, {45.171,34.257}, {45.268,34.334}, {45.389,34.389}, {45.475,34.45}, {45.576,34.514}},
+    });
+group(L"mes-zagros", L"The Zagros ascent to Behistun", -25, -1, L"Recorded journey",
+    L"The list puts Chala before the Zagros and Bagistana beyond Lower Media. The approach uses the valley near Qasr-e Shirin and the Kermanshah plain. Individual mountain stations are unresolved.",
+    L"Isidore of Charax, Parthian Stations 2–5, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
+    {
+        {{45.576,34.514}, {45.661,34.473}, {45.73,34.442}, {45.805,34.444}, {45.856,34.465}, {45.923,34.449}, {46.004,34.407}, {46.106,34.358}, {46.157,34.307}, {46.211,34.269}, {46.28,34.228}, {46.376,34.164}, {46.467,34.11}, {46.528,34.118}, {46.588,34.126}, {46.642,34.145}, {46.704,34.167}, {46.755,34.193}, {46.788,34.207}, {46.815,34.222}, {46.838,34.255}, {46.953,34.291}, {47.066,34.321}, {47.135,34.341}, {47.189,34.336}, {47.265,34.328}, {47.311,34.338}, {47.36,34.343}, {47.391,34.349}, {47.416,34.364}, {47.431,34.371}, {47.435,34.388}},
+    });
+group(L"mes-dumeir", L"Strata Diocletiana from Damascus to Palmyra", 284, 305, L"Road evidence",
+    L"A desert road by Dumeir linked the Damascus oasis to Palmyra. Late Roman works followed a corridor with earlier tracks. The date refers to the reign associated with the works.",
+    L"E. H. Seland, Climate and Environment, The Oxford Handbook of Palmyra, pp. 19–20", L"https://api.pageplace.de/preview/DT0400.9780190858124_A48410659/preview-9780190858124_A48410659.pdf#page=39",
+    {
+        {{36.306,33.51}, {36.396,33.524}, {36.479,33.546}, {36.586,33.595}, {36.665,33.648}, {36.744,33.668}, {36.872,33.671}, {36.959,33.711}, {37.036,33.742}, {37.1,33.773}, {37.181,33.822}, {37.218,33.866}, {37.247,33.916}, {37.326,33.984}, {37.392,34.054}, {37.47,34.098}, {37.544,34.148}, {37.607,34.189}, {37.695,34.222}, {37.776,34.257}, {37.832,34.267}, {37.93,34.312}, {38.012,34.352}, {38.082,34.386}, {38.127,34.446}, {38.2,34.501}, {38.27,34.55}},
+    });
+group(L"mes-sura", L"Strata Diocletiana from Palmyra to Sura", 284, 305, L"Road evidence",
+    L"The northward desert road approaches the Euphrates through the Resafa sector. Forts constrain the broad line. The same date cannot be assigned to every surviving structure.",
+    L"E. H. Seland, Climate and Environment, The Oxford Handbook of Palmyra, pp. 19–20", L"https://api.pageplace.de/preview/DT0400.9780190858124_A48410659/preview-9780190858124_A48410659.pdf#page=39",
+    {
+        {{38.27,34.55}, {38.364,34.605}, {38.459,34.627}, {38.583,34.671}, {38.66,34.716}, {38.733,34.779}, {38.8,34.832}, {38.883,34.901}, {38.945,34.968}, {38.961,35.034}, {38.927,35.099}, {38.933,35.179}, {38.957,35.271}, {38.908,35.356}, {38.861,35.432}, {38.805,35.504}, {38.758,35.629}, {38.743,35.696}, {38.778,35.749}, {38.813,35.802}, {38.803,35.85}, {38.78,35.897}},
+    });
+group(L"mes-emesa", L"Emesa and the Palmyrene oasis", 1, 272, L"Reconstructed corridor",
+    L"Boundary stones suggest tracks west towards the territory of Emesa. The approach along the southern foothills is a working interpretation. Five days is a caravan estimate.",
+    L"E. H. Seland, Climate and Environment, The Oxford Handbook of Palmyra, pp. 19–20", L"https://api.pageplace.de/preview/DT0400.9780190858124_A48410659/preview-9780190858124_A48410659.pdf#page=39",
+    {
+        {{36.719,34.738}, {36.816,34.721}, {36.926,34.691}, {37.021,34.671}, {37.112,34.64}, {37.207,34.616}, {37.306,34.586}, {37.423,34.554}, {37.542,34.509}, {37.669,34.466}, {37.795,34.445}, {37.903,34.41}, {38.008,34.387}, {38.082,34.386}, {38.127,34.446}, {38.2,34.501}, {38.27,34.55}},
+    });
+group(L"mes-apamea", L"Apamea towards Palmyra", 1, 272, L"Reconstructed corridor",
+    L"Territorial markers support movement towards Apamea. The reconstructed western approach uses the Orontes basin. A gap marks the uncertain way across the uplands towards the oasis.",
+    L"E. H. Seland, Climate and Environment, The Oxford Handbook of Palmyra, pp. 19–20", L"https://api.pageplace.de/preview/DT0400.9780190858124_A48410659/preview-9780190858124_A48410659.pdf#page=39",
+    {
+        {{36.402,35.421}, {36.476,35.363}, {36.566,35.266}, {36.673,35.217}, {36.749,35.133}, {36.851,35.104}, {36.963,35.063}, {37.057,35.051}, {37.172,35.038}, {37.315,35.04}, {37.475,35.036}, {37.569,35.003}, {37.661,34.968}},
+        {{38.137,34.782}, {38.164,34.707}, {38.217,34.636}, {38.27,34.55}},
+    });
+group(L"mes-seriane", L"Palmyra via Seriane and Chalcis to Beroia", 284, 400, L"Reconstructed corridor",
+    L"Itineraries and strongholds suggest a secondary northwest route. The identification of Seriane near Isriya and the path between stations remain tentative.",
+    L"E. H. Seland, Climate and Environment, The Oxford Handbook of Palmyra, pp. 19–20", L"https://api.pageplace.de/preview/DT0400.9780190858124_A48410659/preview-9780190858124_A48410659.pdf#page=39",
+    {
+        {{38.27,34.55}, {38.217,34.636}, {38.164,34.707}, {38.137,34.782}, {38.099,34.89}, {38.056,34.994}, {38.014,35.077}, {37.987,35.176}, {37.939,35.27}, {37.859,35.332}, {37.8,35.388}, {37.749,35.496}, {37.691,35.586}, {37.651,35.685}, {37.585,35.739}, {37.519,35.81}, {37.395,35.862}, {37.244,35.938}, {37.13,35.981}, {37.01,36.008}, {37.089,36.089}, {37.143,36.154}, {37.163,36.199}},
+    });
+group(L"mes-antioch-beroea", L"Antioch to Beroia", 284, 400, L"Reconstructed corridor",
+    L"The western end of a proposed route through Chalcis and Beroia leads to Antioch. The guide indicates passage from the plain east of Antioch into the limestone hills.",
+    L"E. H. Seland, Climate and Environment, The Oxford Handbook of Palmyra, pp. 19–20", L"https://api.pageplace.de/preview/DT0400.9780190858124_A48410659/preview-9780190858124_A48410659.pdf#page=39",
+    {
+        {{36.16,36.202}, {36.258,36.248}, {36.359,36.304}, {36.485,36.289}, {36.58,36.245}, {36.651,36.205}, {36.733,36.195}, {36.839,36.179}, {36.953,36.178}, {37.072,36.187}, {37.163,36.199}},
+    });
+group(L"mes-desert-dura", L"The desert approaches to Dura-Europos", 1, 256, L"Reconstructed corridor",
+    L"Palmyrenes lived at Dura. The direct desert crossing remains poorly traced, so only broad approaches are offered. The presence of a community does not date an individual journey.",
+    L"E. H. Seland, Climate and Environment, The Oxford Handbook of Palmyra, pp. 19–20", L"https://api.pageplace.de/preview/DT0400.9780190858124_A48410659/preview-9780190858124_A48410659.pdf#page=39",
+    {
+        {{38.27,34.55}, {38.364,34.605}, {38.459,34.627}, {38.583,34.671}, {38.689,34.686}, {38.801,34.682}, {38.912,34.681}, {39.054,34.683}},
+        {{40.153,34.714}, {40.264,34.704}, {40.38,34.709}, {40.486,34.725}, {40.612,34.739}, {40.727,34.747}},
+    });
+group(L"mes-qaara", L"The desert track towards Hit", 98, 272, L"Reconstructed corridor",
+    L"Aerial survey identified a cleared track across the desert. A connection towards Hit and another by Wadi Hawran are debated. Inscriptions dated 98 concern herdsmen. They cannot establish an opening date.",
+    L"M. Gawlikowski, Tadmor–Palmyra, pp. 43–45, fig. 20", L"https://fundacja.irsa.com.pl/wp-content/uploads/2021/12/Gawlikowski-Tadmor-Palmyra.pdf#page=44",
+    {
+        {{38.27,34.55}, {38.352,34.49}, {38.469,34.426}, {38.612,34.39}, {38.758,34.358}, {38.931,34.321}, {39.099,34.278}, {39.266,34.238}, {39.428,34.194}, {39.594,34.151}, {39.762,34.113}, {39.934,34.071}, {40.111,34.029}, {40.281,33.983}, {40.441,33.939}, {40.629,33.895}, {40.802,33.856}, {40.98,33.813}},
+        {{42.184,33.703}, {42.336,33.683}, {42.488,33.68}, {42.656,33.657}, {42.825,33.643}},
+    });
+group(L"mes-hierapolis", L"From Beroia to the Euphrates crossing", 363, 363, L"Recorded journey",
+    L"Julian reached Hierapolis before crossing on boats to the road for Batnae in Osrhoene. Beroia guides the approach. The crossing is left open. Two towns bore the name Batnae.",
+    L"Ammianus Marcellinus, Res Gestae 23.2–3, trans. J. C. Rolfe", L"https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Ammian/23%2A.html#2.6",
+    {
+        {{37.163,36.199}, {37.278,36.233}, {37.368,36.281}, {37.452,36.325}, {37.538,36.384}, {37.661,36.413}, {37.78,36.452}, {37.881,36.49}, {37.956,36.526}, {38.01,36.567}, {38.055,36.61}},
+        {{38.229,36.711}, {38.288,36.782}, {38.336,36.857}, {38.385,36.919}, {38.424,36.976}},
+    });
+group(L"mes-edessa", L"From the Sarug fork to Edessa and Nisibis", 224, 500, L"Road evidence",
+    L"The northern road from the Sarug fork connected Edessa with Nisibis. Its corridor follows the northern plains. The dates bracket the Sasanian comparison within the atlas.",
+    L"G. Widengren, Arbāyistān, Encyclopaedia Iranica", L"https://www.iranicaonline.org/articles/arbayistan-name-of-a-mesopotamian-province-in-the-sasanian-empire/",
+    {
+        {{38.424,36.976}, {38.527,37.021}, {38.625,37.064}, {38.715,37.111}, {38.795,37.15}, {38.945,37.169}, {39.089,37.182}, {39.253,37.189}, {39.387,37.209}, {39.53,37.195}, {39.674,37.192}, {39.816,37.172}, {39.972,37.139}, {40.09,37.128}, {40.215,37.115}, {40.361,37.134}, {40.498,37.128}, {40.63,37.105}, {40.747,37.095}, {40.83,37.099}, {40.93,37.101}, {41.077,37.081}, {41.22,37.07}},
+    });
+group(L"mes-singara", L"The southern branch to Singara and Mosul", 224, 500, L"Reconstructed corridor",
+    L"The southern road crossed northern Mesopotamia towards the Sinjar foothills and the Tigris. The approaches use the Harran plain. No particular bridge to the east bank can be assigned.",
+    L"G. Widengren, Arbāyistān, Encyclopaedia Iranica", L"https://www.iranicaonline.org/articles/arbayistan-name-of-a-mesopotamian-province-in-the-sasanian-empire/",
+    {
+        {{38.424,36.976}, {38.531,36.934}, {38.657,36.915}, {38.789,36.896}, {38.891,36.864}, {39.031,36.864}, {39.161,36.837}, {39.324,36.824}, {39.496,36.818}, {39.667,36.815}, {39.83,36.83}, {40.002,36.846}, {40.138,36.821}, {40.294,36.755}, {40.453,36.657}, {40.596,36.571}, {40.744,36.49}, {40.897,36.403}, {41.051,36.34}, {41.204,36.28}, {41.36,36.232}, {41.509,36.228}, {41.672,36.261}, {41.778,36.279}, {41.862,36.322}, {42.028,36.328}, {42.179,36.335}, {42.329,36.358}, {42.483,36.381}, {42.636,36.391}, {42.805,36.395}, {42.976,36.362}, {43.104,36.345}},
+    });
+group(L"mes-khorsabad", L"Nineveh to Dur-Sharrukin", -706, -705, L"Reconstructed corridor",
+    L"The new capital depended on its connection to Nineveh. The short guide approaches along the Khosr valley. The palace occupation window does not date the road surface.",
+    L"ORACC, Dur-Šarruken, the Fortress of Sargon", L"https://oracc2.museum.upenn.edu/saao/aebp/essentials/cities/durarruken/index.html",
+    {
+        {{43.16,36.36}, {43.173,36.378}, {43.183,36.4}, {43.193,36.423}, {43.202,36.446}, {43.212,36.469}, {43.224,36.486}, {43.232,36.496}},
+    });
+group(L"mes-opis", L"The Diyala approach to Opis", -539, -539, L"Recorded journey",
+    L"The reconstruction of the Persian advance follows the lower Diyala towards Opis. The ancient city location and the position of the engagement on the Tigris remain approximate.",
+    L"Encyclopaedia Iranica, Babylonia i. Median and Achaemenid periods, events of 539 BCE", L"https://www.iranicaonline.org/articles/babylonia/babylonia-i/",
+    {
+        {{45.171,34.257}, {45.112,34.19}, {45.038,34.119}, {44.927,34.012}, {44.821,33.93}, {44.718,33.839}, {44.647,33.747}, {44.679,33.631}, {44.718,33.554}, {44.744,33.458}, {44.704,33.366}, {44.698,33.285}, {44.702,33.184}},
+    });
+group(L"mes-sippar", L"Opis via Sippar to Babylon", -539, -539, L"Recorded journey",
+    L"The chronicle places the entry into Babylon after the fall of Sippar. The crossing south of Opis is open. The vanguard and Cyrus reached Babylon at different times.",
+    L"Encyclopaedia Iranica, Babylonia i. Median and Achaemenid periods, events of 539 BCE", L"https://www.iranicaonline.org/articles/babylonia/babylonia-i/",
+    {
+        {{44.702,33.184}, {44.682,33.141}, {44.636,33.104}},
+        {{44.51,33.065}, {44.42,33.057}, {44.328,33.056}, {44.254,33.06}, {44.255,32.993}, {44.294,32.918}, {44.331,32.839}, {44.35,32.768}, {44.385,32.68}, {44.408,32.601}, {44.425,32.537}},
+    });
+group(L"mes-royal-zab", L"The Royal Road towards Arbela", -500, -401, L"Reconstructed corridor",
+    L"Herodotus gives river crossings. A later fifth-century itinerary supplies Arbela. The northern approach across the Navkur plain is one hypothesis. Both the ford and a possible bridge remain unplaced.",
+    L"Catalogue of Archaeological Sites, The Greater Zab Valley, p. 45, route 3", L"https://api.pageplace.de/preview/DT0400.9783447392594_A45105923/preview-9783447392594_A45105923.pdf#page=46",
+    {
+        {{43.251,36.659}, {43.353,36.627}, {43.437,36.599}, {43.494,36.573}, {43.581,36.552}, {43.663,36.505}, {43.722,36.462}},
+        {{43.822,36.392}, {43.857,36.327}, {43.891,36.275}, {43.948,36.218}, {44.01,36.19}},
+    });
+group(L"mes-royal-arbela", L"From Arbela to the Diyala lowlands", -500, -401, L"Reconstructed corridor",
+    L"The sequence of the two Zab rivers and the Diyala constrains a southeastern corridor. The Kirkuk foothills provide a possible line. Exact stations south of Arbela cannot be read from Herodotus.",
+    L"Catalogue of Archaeological Sites, The Greater Zab Valley, p. 45, route 3", L"https://api.pageplace.de/preview/DT0400.9783447392594_A45105923/preview-9783447392594_A45105923.pdf#page=46",
+    {
+        {{44.01,36.19}, {44.051,36.086}, {44.09,35.996}, {44.116,35.923}, {44.147,35.823}, {44.191,35.74}, {44.247,35.668}, {44.319,35.572}, {44.396,35.469}, {44.4,35.366}, {44.456,35.26}, {44.526,35.146}, {44.605,35.041}, {44.67,34.93}, {44.708,34.81}, {44.728,34.697}, {44.768,34.564}, {44.836,34.457}, {44.937,34.358}, {45.039,34.269}, {45.112,34.19}},
+    });
+group(L"mes-susa-royal", L"The Royal Road towards Susa", -500, -401, L"Reconstructed corridor",
+    L"The Royal Road connected Assyria with Susa. The eastern margin of the plain offers a possible continuation below the Diyala. The placement of stations near the marshes remains open.",
+    L"Encyclopaedia Iranica, Achaemenid Dynasty ii. The empire, roads", L"https://www.iranicaonline.org/articles/achaemenid-dynasty/achaemenid-dynasty-ii-the-empire/",
+    {
+        {{45.112,34.19}, {45.157,34.083}, {45.223,33.973}, {45.309,33.854}, {45.446,33.762}, {45.558,33.666}, {45.589,33.543}, {45.639,33.423}, {45.737,33.317}, {45.852,33.209}, {45.937,33.119}, {46.029,33.023}, {46.163,32.943}, {46.29,32.843}, {46.42,32.735}, {46.568,32.667}, {46.708,32.566}, {46.86,32.463}, {46.998,32.38}, {47.123,32.33}, {47.265,32.279}, {47.389,32.231}, {47.554,32.174}, {47.698,32.153}, {47.836,32.137}, {47.97,32.131}, {48.121,32.178}, {48.26,32.19}},
+    });
+group(L"mes-tigris-royal", L"Tigris east-bank corridor", -500, -401, L"Reconstructed corridor",
+    L"A second geographical reading emphasises the eastern bank of the Tigris. The guide follows the terraces. It is a comparison to the foothill interpretation. It cannot independently prove two simultaneous trunk roads.",
+    L"Encyclopaedia Iranica, Tigris River, routes on the eastern bank", L"https://www.iranicaonline.org/articles/tigris-river/",
+    {
+        {{44.647,33.747}, {44.556,33.834}, {44.456,33.938}, {44.357,34.054}, {44.249,34.151}, {44.141,34.257}, {44.012,34.353}, {43.86,34.457}, {43.775,34.585}, {43.672,34.694}, {43.59,34.795}, {43.493,34.891}, {43.431,35.004}, {43.409,35.13}, {43.339,35.236}, {43.316,35.364}, {43.301,35.459}, {43.304,35.565}, {43.324,35.665}, {43.33,35.788}, {43.357,35.906}},
+    });
+group(L"mes-larissa", L"From the Greater Zab to Larissa and Mespila", -401, -401, L"Recorded journey",
+    L"Xenophon describes two ruined cities on the retreat. The usual identifications with Nimrud and Nineveh guide the sequence. The crossing at the Zab is left short of a precise ford.",
+    L"Xenophon, Anabasis 2.4 and 3.4, trans. H. G. Dakyns", L"https://www.gutenberg.org/files/1170/1170-h/1170-h.htm",
+    {
+        {{43.357,35.906}, {43.401,35.953}},
+        {{43.367,36.042}, {43.332,36.1}, {43.313,36.143}, {43.278,36.189}, {43.232,36.238}, {43.191,36.286}, {43.173,36.324}, {43.16,36.36}},
+    });
+group(L"mes-arbela-plain", L"Approaches to Arbela after Gaugamela", -331, -331, L"Reconstructed corridor",
+    L"The battle site is disputed. Both the northern and southern identifications face a crossing of the Greater Zab on the way to Arbela. The line starts beyond the disputed area.",
+    L"Encyclopaedia Iranica, Gaugamela, campaign geography", L"https://www.iranicaonline.org/articles/gaugamela-/",
+    {
+        {{43.609,36.313}, {43.66,36.288}, {43.717,36.261}},
+        {{43.799,36.234}, {43.874,36.218}, {43.948,36.218}, {44.01,36.19}},
+    });
+group(L"mes-arbela-babylon", L"From Arbela south to Babylon", -331, -331, L"Reconstructed corridor",
+    L"Diodorus links Alexander’s stay at Arbela with the march on Babylon. A possible return to the Tigris plain is traced here. The route through the lower canal country remains uncertain.",
+    L"Diodorus Siculus, Library of History 17.64–65", L"https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Diodorus_Siculus/17D%2A.html#64",
+    {
+        {{44.01,36.19}, {43.953,36.114}, {43.89,36.047}, {43.809,35.977}, {43.721,35.892}, {43.637,35.803}, {43.555,35.706}, {43.49,35.582}, {43.445,35.457}, {43.394,35.373}, {43.339,35.236}, {43.409,35.13}, {43.431,35.004}, {43.493,34.891}, {43.59,34.795}, {43.672,34.694}, {43.775,34.585}, {43.86,34.457}, {44.012,34.353}, {44.141,34.257}, {44.249,34.151}, {44.357,34.054}, {44.419,33.929}, {44.42,33.802}, {44.396,33.681}, {44.367,33.568}, {44.329,33.457}, {44.318,33.318}},
+        {{44.254,33.06}, {44.255,32.993}, {44.294,32.918}, {44.331,32.839}, {44.35,32.768}, {44.385,32.68}, {44.408,32.601}, {44.425,32.537}},
+    });
+group(L"mes-babylon-susa", L"The twenty-day march to Susa", -331, -331, L"Reconstructed corridor",
+    L"Arrian gives twenty days between Babylon and Susa. The bends are a plausible lowland passage. The Tigris crossing is open. The same text supplies no sequence of daily camps.",
+    L"Arrian, Anabasis of Alexander 3.16, trans. E. J. Chinnock", L"https://en.wikisource.org/wiki/Page:The_Anabasis_of_Alexander.djvu/194",
+    {
+        {{44.425,32.537}, {44.498,32.581}, {44.571,32.636}, {44.686,32.698}, {44.781,32.757}, {44.889,32.795}, {44.985,32.818}},
+        {{45.166,32.894}, {45.29,32.921}, {45.425,32.949}, {45.571,32.973}, {45.707,32.989}, {45.852,33.014}, {46.029,33.023}, {46.163,32.943}, {46.29,32.843}, {46.42,32.735}, {46.568,32.667}, {46.708,32.566}, {46.86,32.463}, {46.998,32.38}, {47.123,32.33}, {47.265,32.279}, {47.389,32.231}, {47.554,32.174}, {47.698,32.153}, {47.836,32.137}, {47.97,32.131}, {48.121,32.178}, {48.26,32.19}},
+    });
+group(L"mes-susa-opis", L"The overland column from Susa towards Opis", -324, -324, L"Reconstructed corridor",
+    L"Hephaestion led troops overland to meet Alexander at Opis. The intervening route is a foothill hypothesis. Alexander’s own voyage by the Gulf and Tigris must be traced separately.",
+    L"W. Heckel, The Conquests of Alexander the Great, ch. 9, pp. 142–152", L"https://www.cambridge.org/core/books/abs/conquests-of-alexander-the-great/long-road-from-susa-to-babylon/181A4158C40CFEE68A254B0BA52C79AF",
+    {
+        {{48.26,32.19}, {48.121,32.178}, {47.97,32.131}, {47.836,32.137}, {47.698,32.153}, {47.554,32.174}, {47.389,32.231}, {47.265,32.279}, {47.123,32.33}, {46.998,32.38}, {46.86,32.463}, {46.708,32.566}, {46.568,32.667}, {46.42,32.735}, {46.29,32.843}, {46.163,32.943}, {46.029,33.023}, {45.937,33.119}, {45.809,33.149}, {45.681,33.162}, {45.536,33.178}, {45.416,33.191}, {45.264,33.19}, {45.121,33.2}, {44.967,33.224}, {44.829,33.223}, {44.702,33.184}},
+    });
+}();
+
+[&]() {
+easternSection(L"-iran", L"Iranian plateau and the eastern valleys",
+    L"Routes approach the Iranian plateau through the Zagros, skirt the central deserts and follow valleys towards Bactria. A shared valley may have carried different tracks in different centuries.",
+    L"Example · J. Velázquez Muñoz, From Susa to Ecbatana", L"https://iranologia.es/en/2021/01/27/from-susa-to-ecbatana-two-alternatives-to-the-achaemenid-road/");
+group(L"ir-zagros", L"Susa and the Luristan shortcut", -317, -317, L"Recorded journey",
+    L"Antigonus took the short, difficult route into Media. Separate approaches suggest the Kashgan and Khorramabad valleys. The intervening gorges and mountain camps remain unlocated.",
+    L"J. Velázquez Muñoz, From Susa to Ecbatana", L"https://iranologia.es/en/2021/01/27/from-susa-to-ecbatana-two-alternatives-to-the-achaemenid-road/",
+    {
+        {{48.26,32.19}, {48.22,32.35}, {48.17,32.49}, {48.13,32.64}, {48.08,32.78}, {48.03,32.89}},
+        {{47.76,33.14}, {47.81,33.21}, {47.91,33.29}, {48.04,33.38}, {48.2,33.44}, {48.35,33.49}, {48.48,33.59}, {48.63,33.72}, {48.75,33.84}, {48.83,33.94}, {48.74,34.11}, {48.68,34.24}, {48.69,34.39}, {48.69,34.7}, {48.52,34.8}},
+    });
+group(L"ir-bisotun", L"Behistun to Kangavar", 1, 100, L"Recorded journey",
+    L"The station list moves from Bagistana into Upper Media and names Concobar. The route follows the river valley towards the Kangavar basin. The exact stations are uncertain.",
+    L"Isidore of Charax, Parthian Stations 5–6", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=10",
+    {
+        {{47.435,34.388}, {47.52,34.42}, {47.61,34.455}, {47.7,34.48}, {47.84,34.48}, {47.96,34.5}},
+    });
+group(L"ir-asadabad", L"Kangavar to Ecbatana by Asadabad", -550, -330, L"Reconstructed corridor",
+    L"One proposed Achaemenid branch ran through the Asadabad valley and approached the north side of Alvand. Snow could affect the crossing. The period covers the attribution, with no opening date.",
+    L"J. Velázquez Muñoz, From Susa to Ecbatana", L"https://iranologia.es/en/2021/01/27/from-susa-to-ecbatana-two-alternatives-to-the-achaemenid-road/",
+    {
+        {{47.96,34.5}, {48.015,34.56}, {48.07,34.68}, {48.12,34.78}, {48.22,34.83}, {48.32,34.87}, {48.42,34.87}, {48.52,34.8}},
+    });
+group(L"ir-alvand", L"Southern circuit of Alvand", -550, -330, L"Reconstructed corridor",
+    L"A second reconstruction skirts the heights through the valleys of Tuyserkan and Jowkar. This longer alternative may have suited winter travel. Neither seasonal use nor a single surveyed road is established.",
+    L"J. Velázquez Muñoz, From Susa to Ecbatana", L"https://iranologia.es/en/2021/01/27/from-susa-to-ecbatana-two-alternatives-to-the-achaemenid-road/",
+    {
+        {{47.96,34.5}, {48.035,34.46}, {48.14,34.47}, {48.27,34.5}, {48.44,34.55}, {48.4705,34.5157}, {48.5113,34.4932}, {48.56,34.48}, {48.69,34.39}, {48.69,34.53}, {48.69,34.7}, {48.52,34.8}},
+    });
+group(L"ir-ardalan", L"The western approach from the Sanandaj basin", -331, -331, L"Reconstructed corridor",
+    L"After Gaugamela, Darius made for Ecbatana. One reading brings him through the Sanandaj basin. Only the eastern approach is indicated. The alternative through Baneh remains open.",
+    L"J. Velázquez Muñoz, From Susa to Ecbatana", L"https://iranologia.es/en/2021/01/27/from-susa-to-ecbatana-two-alternatives-to-the-achaemenid-road/",
+    {
+        {{47.0,35.307}, {47.16,35.25}, {47.37,35.18}, {47.6,35.16}, {47.6482,35.1595}, {47.6973,35.1646}, {47.7445,35.1576}, {47.79,35.14}, {47.98,35.09}, {48.12,35.04}, {48.24,34.99}, {48.32,34.87}},
+    });
+group(L"ir-susiana", L"Susa to the Ram Hormuz plain", -504, -495, L"Reconstructed corridor",
+    L"Rations for official travellers document movement between Susa and Persepolis. This lowland reconstruction passes the Karun near Shushtar. The tablets give no exact crossing here.",
+    L"Encyclopaedia Iranica, Hidali · Persepolis Fortification archive", L"https://www.iranicaonline.org/articles/hidali/",
+    {
+        {{48.26,32.19}, {48.35,32.22}, {48.46,32.21}, {48.58,32.18}, {48.72,32.12}, {48.86,32.048}, {48.97,31.98}, {49.12,31.85}, {49.26,31.69}, {49.37,31.5}, {49.46,31.37}, {49.604,31.272}},
+    });
+group(L"ir-hidali", L"Ram Hormuz to the Behbahan basin", -504, -495, L"Reconstructed corridor",
+    L"Hidali was one of the stations where travellers received provisions. Its proposed locations span much of this approach. The line follows the foothills and assigns no point to the station.",
+    L"Encyclopaedia Iranica, Hidali · Persepolis Fortification archive", L"https://www.iranicaonline.org/articles/hidali/",
+    {
+        {{49.604,31.272}, {49.73,31.24}, {49.86,31.16}, {50.0,31.03}, {50.12,30.91}, {50.22,30.74}, {50.28,30.61}},
+    });
+group(L"ir-mamasani", L"Behbahan to the Mamasani plains", -504, -495, L"Reconstructed corridor",
+    L"Linked plains lead southeast from Behbahan towards the uplands of Fars. Travel accounts in the Persepolis archive supply the time window. The passage between individual plains is inferred.",
+    L"C. Petrie, Routes and plains · Mamasani and the Kur basin", L"https://www.archatlas.org/journal/cpetrie/routesandplains/",
+    {
+        {{50.28,30.61}, {50.42,30.58}, {50.56,30.51}, {50.72,30.44}, {50.86,30.39}, {51.01,30.34}, {51.18,30.29}, {51.33,30.23}, {51.508,30.17}},
+    });
+group(L"ir-kur", L"Mamasani and the upper Kor basin", -504, -495, L"Reconstructed corridor",
+    L"Several routes could reach the high plain from Mamasani. The sketch uses a northern approach towards the Kor and leaves the high saddle open. Dates follow the archive evidence for travel between the capitals.",
+    L"C. Petrie, Routes and plains · Mamasani and the Kur basin", L"https://www.archatlas.org/journal/cpetrie/routesandplains/",
+    {
+        {{51.508,30.17}, {51.62,30.18}, {51.729,30.22}, {51.83,30.28}},
+        {{52.02,30.32}, {52.14,30.28}, {52.24,30.24}, {52.34,30.147}, {52.43,30.2}},
+    });
+group(L"ir-borida", L"The Kor crossing west of Persepolis", -500, -401, L"Road evidence",
+    L"A paved approach and the Bard-e Borida causeway support a road west of Persepolis. Masonry suggests a fifth-century BCE date. The line generalises its setting and cannot locate surviving slabs.",
+    L"Encyclopaedia Iranica, Bridges", L"https://www.iranicaonline.org/articles/bridges/",
+    {
+        {{52.43,30.2}, {52.47,30.14}, {52.55,30.08}, {52.66,30.02}, {52.76,29.98}, {52.88841,29.935945}},
+    });
+group(L"ir-uxian", L"Susiana and the Uxian foothills", -331, -330, L"Reconstructed corridor",
+    L"Arrian describes an advance from Susa and a detour around a defended approach. The possible foothill passage leaves the night march and exact barrier untraced.",
+    L"Arrian, Anabasis 3.17", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_174",
+    {
+        {{48.86,32.048}, {49.01,32.02}, {49.15,31.99}, {49.29,31.93}, {49.43,31.85}, {49.55,31.77}, {49.64,31.69}},
+    });
+group(L"ir-cyrus", L"Pasargadae to Persepolis", -325, -324, L"Recorded journey",
+    L"Arrian describes the return to Pasargadae and Persepolis and the visit to the tomb of Cyrus. The line indicates the valley approach. The narrow reaches do not establish a surviving road bed.",
+    L"Arrian, Anabasis 6.29–30, 7.1", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_364",
+    {
+        {{53.1727335,30.1914385}, {53.147,30.153}, {53.084,30.105}, {53.06,30.07}, {52.997,30.031}, {52.908,30.005}, {52.88841,29.935945}},
+    });
+group(L"ir-paraetacene", L"Persepolis towards Paraetacene", -330, -330, L"Reconstructed corridor",
+    L"Alexander passed through Paraetacene on his way north from Persepolis. The Isfahan region provides a broad reference for the district. The trace leaves the uncertain southern mountain crossing open.",
+    L"Encyclopaedia Iranica, Achaemenid satrapies · Paraetacene", L"https://www.iranicaonline.org/articles/achaemenid-satrapies/",
+    {
+        {{52.88841,29.935945}, {52.85,29.994}, {52.877,30.046}, {52.9196,30.0499}, {52.9559,30.0686}, {52.994,30.083}, {53.093,30.19}, {53.134,30.34}},
+        {{53.19,30.72}, {53.05,30.92}, {52.8,31.14}, {52.63,31.32}, {52.49,31.53}, {52.24,31.73}, {52.08,31.94}, {51.98,32.2}, {51.9179,32.2981}, {51.8916,32.356}, {51.8604,32.3969}, {51.82,32.43}, {51.669,32.656}},
+    });
+group(L"ir-median-uplands", L"The central plateau towards Ecbatana", -330, -330, L"Reconstructed corridor",
+    L"The march from Paraetacene ended at Ecbatana after news that Darius had left. Separate upland approaches illustrate a possible passage northwest. The account gives no sequence of intermediate towns.",
+    L"Arrian, Anabasis 3.19", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_179",
+    {
+        {{51.669,32.656}, {51.55,32.78}, {51.39,32.97}, {51.2,33.1}, {50.98,33.27}, {50.9427,33.297}, {50.9005,33.3201}, {50.8689,33.3514}, {50.8439,33.3879}, {50.78,33.45}, {50.57,33.62}},
+        {{50.16,33.74}, {49.95,33.88}, {49.68,34.03}, {49.42,34.11}, {49.17,34.2}, {48.91,34.27}, {48.69,34.39}},
+    });
+group(L"ir-media", L"Ecbatana to Rhagae across Media", 1, 100, L"Recorded journey",
+    L"The Parthian list passes from Upper Media to the district of Rhagae. This reconstruction uses the basin of Saveh as a terrain guide. Anonymous stations cannot be pinned to later caravan stops.",
+    L"Isidore of Charax, Parthian Stations 6–7", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=10",
+    {
+        {{48.52,34.8}, {48.64,34.86}, {48.83,34.93}, {49.04,35.02}, {49.26,35.07}, {49.52,35.12}, {49.75,35.1}, {50.02,35.05}, {50.27,35.05}, {50.5,35.03}, {50.66,35.21}, {50.84,35.37}, {51.06,35.49}, {51.24,35.53}, {51.44,35.59}},
+    });
+group(L"ir-charax", L"Rhagae and the Caspian Gates", -330, -330, L"Recorded journey",
+    L"Alexander rested at Rhagae before entering the defile. The low saddle east of the plain is one candidate for the Caspian Gates. No camp or exact pass is identified.",
+    L"Arrian, Anabasis 3.20", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_182",
+    {
+        {{51.44,35.59}, {51.57,35.53}, {51.71,35.49}, {51.86,35.45}, {52.02,35.37}, {52.17,35.29}, {52.31,35.26}, {52.49,35.28}},
+    });
+group(L"ir-comisena", L"Choarena to the Damghan plain", 1, 100, L"Reconstructed corridor",
+    L"Villages provided stages between Choarena and Comisena. Water from the mountains supported movement along the northern desert rim. The eastern junction represents only the proposed area of Hecatompylos.",
+    L"Isidore of Charax, Parthian Stations 8–10", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=10",
+    {
+        {{52.49,35.28}, {52.66,35.3}, {52.89,35.34}, {53.08,35.44}, {53.28,35.52}, {53.45,35.59}, {53.69,35.7}, {53.86,35.84}, {54.038,35.961}},
+    });
+group(L"ir-hyrkania", L"Hyrcania and the approaches to Sirynx", -209, -209, L"Reconstructed corridor",
+    L"Polybius names Tambrax and Sirynx in the Hyrcanian campaign. A coastal plain approach is illustrated west of Gorgan, towards a proposed site near Behshahr. Neither town is identified securely.",
+    L"Encyclopaedia Iranica, Gorgan iv · Polybius 10.31", L"https://www.iranicaonline.org/articles/gorgan-iv/",
+    {
+        {{54.43,36.81}, {54.25,36.793}, {54.09,36.76}, {53.94,36.728}, {53.74,36.697}, {53.54,36.688}, {53.44,36.679}},
+    });
+group(L"ir-astauene", L"From Comisena towards Astauene", 1, 100, L"Reconstructed corridor",
+    L"The station list names Hyrcania before Astauene. These strokes suggest access to the Hyrcanian plain from the Damghan side and an eastward continuation. Several crossings of the Alborz are possible.",
+    L"Isidore of Charax, Parthian Stations 9–11", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=10",
+    {
+        {{54.038,35.961}, {54.25,36.1}, {54.44,36.18}, {54.64,36.26}, {54.88,36.34}, {55.0,36.47}},
+        {{54.43,36.81}, {54.65,36.91}, {54.89,37.03}, {55.16,37.13}, {55.4,37.22}, {55.65,37.32}, {55.6963,37.3363}, {55.7422,37.3537}, {55.793,37.3584}, {55.89,37.38}, {55.9342,37.3963}, {55.9762,37.4179}, {56.023,37.428}, {56.0727,37.431}, {56.12,37.44}, {56.1672,37.42}, {56.2165,37.41}, {56.3422,37.3969}, {56.42,37.4}, {56.4705,37.4012}, {56.5215,37.4079}, {56.6463,37.3976}, {56.72,37.38}, {56.7646,37.4061}, {56.8132,37.4227}, {56.8647,37.4325}, {56.9187,37.4365}, {57.02,37.46}, {57.31,37.47}},
+    });
+group(L"ir-nisa", L"Kopet Dag approaches to Nisa", 1, 100, L"Reconstructed corridor",
+    L"The itinerary places Parthaunisa after Astauene. Southern valley and northern piedmont strokes illustrate access to Nisa. The mountain crossing and the location of Asaac remain open.",
+    L"Isidore of Charax, Parthian Stations 11–12", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+    {
+        {{57.31,37.47}, {57.56,37.4}, {57.77,37.27}, {58.02,37.18}, {58.24,37.13}, {58.45,37.08}},
+        {{58.49,37.66}, {58.41,37.76}, {58.32,37.85}, {58.194,37.951}},
+    });
+group(L"ir-abivard", L"Nisa and the northern piedmont", 1, 100, L"Reconstructed corridor",
+    L"The station sequence links Nisa with the district usually associated with Abivard. This approach follows the watered strip where the foothills meet the desert. Individual ancient staging posts remain uncertain.",
+    L"Isidore of Charax, Parthian Stations 12–13", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+    {
+        {{58.194,37.951}, {58.37,37.94}, {58.56,37.89}, {58.73,37.78}, {58.94,37.65}, {59.13,37.55}, {59.32,37.45}, {59.58,37.354}},
+    });
+group(L"ir-margiana", L"The Tejen fan and Merv oasis", 1, 100, L"Reconstructed corridor",
+    L"Margiana and its well-watered Antioch follow the foothill district. A northern approach via the Tejen fan is possible. The line does not trace wells in the intervening dry belt.",
+    L"Isidore of Charax, Parthian Stations 13–14", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+    {
+        {{59.58,37.354}, {59.77,37.41}, {59.99,37.4}, {60.23,37.4}, {60.44,37.38}, {60.67,37.42}, {60.91,37.46}, {61.16,37.51}, {61.38,37.53}, {61.62,37.56}, {61.82,37.62}, {62.03,37.64}, {62.178,37.667}},
+    });
+group(L"ir-hari", L"The Merv and Herat oases", 1, 100, L"Reconstructed corridor",
+    L"Trade connected the Herat and Merv oases. The Tejen and Hari Rud valleys offer one possible approach. The marker at Merv denotes an oasis centre, not a specific caravan gate.",
+    L"Encyclopaedia Iranica, Commerce iii · Parthian trade", L"https://www.iranicaonline.org/articles/commerce-iii/",
+    {
+        {{62.178,37.667}, {61.98,37.54}, {61.78,37.41}, {61.58,37.27}, {61.36,37.05}, {61.18,36.84}, {61.11,36.56}, {61.15,36.34}, {61.16,36.11}, {61.1933,36.0343}, {61.2243,35.9849}, {61.2387,35.9383}, {61.24,35.89}, {61.2507,35.7433}, {61.2516,35.6725}, {61.27,35.62}, {61.28,35.39}, {61.23,35.15}, {61.18,34.94}, {61.13,34.72}, {61.1,34.53}, {61.26,34.37}, {61.51,34.34}, {61.75,34.33}, {61.99,34.35}, {62.188384,34.345833}},
+    });
+group(L"ir-ariana", L"Herat to the Farah plain", 1, 100, L"Reconstructed corridor",
+    L"The ancient station of Phra has been associated with Farah. The approach from the Herat oasis follows the Shindand basin and the western edge of the highlands. The name match is uncertain.",
+    L"Encyclopaedia Iranica, Farah", L"https://www.iranicaonline.org/articles/farah/",
+    {
+        {{62.188384,34.345833}, {62.14,34.2}, {62.07,34.02}, {61.98,33.81}, {61.99,33.59}, {62.08,33.41}, {62.17,33.26}, {62.23,33.07}, {62.2373,33.0322}, {62.246,32.9945}, {62.239,32.9561}, {62.24,32.88}, {62.19,32.7}, {62.12,32.57}, {62.11165,32.38212}},
+    });
+group(L"ir-zarang", L"Farah to the Sistan basin", 1, 100, L"Reconstructed corridor",
+    L"After Phra the itinerary leads towards Zarangiana and Sakastan. The western edge of the Farah plain and lower river country suggest a passage. Changing lake margins make the terminal approach uncertain.",
+    L"Isidore of Charax, Parthian Stations 16–18", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+    {
+        {{62.11165,32.38212}, {62.01,32.26}, {61.89,32.08}, {61.77,31.93}, {61.7,31.76}, {61.9,31.59}, {61.968,31.42}, {61.982,31.2}, {61.882,30.963}},
+    });
+group(L"ir-helmand", L"The lower Helmand valley", 1, 100, L"Reconstructed corridor",
+    L"The itinerary passes through Sakastan before Arachosia. The bend of the lower Helmand offers water in otherwise dry country. No ancient bank or ferry position can be inferred from the current river alone.",
+    L"Isidore of Charax, Parthian Stations 17–19", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+    {
+        {{61.882,30.963}, {62.02,30.8}, {62.19,30.67}, {62.37,30.55}, {62.61,30.49}, {62.83,30.46}, {63.06,30.45}, {63.31,30.51}, {63.5,30.64}, {63.71,30.79}, {63.91,30.94}, {64.08,31.09}, {64.21,31.31}, {64.35,31.49}},
+    });
+group(L"ir-arachotus", L"The Arghandab approach to Kandahar", 1, 100, L"Reconstructed corridor",
+    L"The eastern terminus of the preserved itinerary lay beside the Arachotus. This interpretation follows the Arghandab towards Old Kandahar. The exact Helmand crossing and intermediate towns remain unresolved.",
+    L"Isidore of Charax, Parthian Stations 18–19", L"https://www.tha.de/~harsch/graeca/Chronologia/S_ante01/Isidor/isi_part.pdf#page=12",
+    {
+        {{64.35,31.49}, {64.49,31.54}, {64.68,31.57}, {64.88,31.5}, {65.07,31.47}, {65.27,31.51}, {65.46,31.55}, {65.659,31.603}},
+    });
+group(L"ir-badghis", L"From the Herat oasis through Badghis", 1, 100, L"Reconstructed corridor",
+    L"The Parthian trade corridor branched northeast towards Bactria. These approaches follow the northern edge of the Herat oasis and the Badghis uplands. The precise watershed crossing and overnight stops remain open.",
+    L"Encyclopaedia Iranica, Commerce iii · Parthian trade", L"https://www.iranicaonline.org/articles/commerce-iii/",
+    {
+        {{62.188384,34.345833}, {62.35,34.4}, {62.54,34.47}, {62.72,34.57}},
+        {{62.93,34.88}, {63.09,34.98}, {63.29,35.08}, {63.3564,35.133}, {63.3994,35.1709}, {63.4474,35.1948}, {63.53,35.25}, {63.6634,35.33}, {63.7336,35.3622}, {63.7778,35.3931}, {63.81,35.43}, {64.01,35.59}, {64.23,35.78}, {64.45,35.88}, {64.76,35.93}},
+    });
+group(L"ir-bactra", L"Northern piedmont into Bactra", 1, 100, L"Reconstructed corridor",
+    L"An eastern branch of the trade network reached Bactria. The broad route along the foot of the Hindu Kush uses the watered fans north of the mountains. Modern town positions serve only to orient the corridor.",
+    L"Encyclopaedia Iranica, Commerce iii · Parthian trade", L"https://www.iranicaonline.org/articles/commerce-iii/",
+    {
+        {{64.76,35.93}, {64.87,36.08}, {65.0,36.28}, {65.16,36.47}, {65.39,36.6}, {65.61,36.67}, {65.82,36.72}, {66.07,36.78}, {66.26,36.82}, {66.47,36.84}, {66.71,36.8}, {66.901097,36.767941}},
+    });
+group(L"ir-oxus", L"Bactra towards the Oxus", -329, -329, L"Recorded journey",
+    L"The march north from Bactra ended in a difficult river crossing. A lowland route towards the south bank is indicated. Neither the crossing point nor the contemporary river course is fixed.",
+    L"Arrian, Anabasis 3.29", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_199",
+    {
+        {{66.901097,36.767941}, {66.91,36.86}, {66.93,36.954}, {66.89,37.06}, {66.87,37.15}, {66.89,37.24}},
+    });
+group(L"ir-drapsaca", L"Drapsaca towards Bactra", -329, -329, L"Recorded journey",
+    L"Arrian places rest at Drapsaca before the advance on Aornus and Bactra. The line represents the movement west across the plain. The first two cities cannot be assigned exact waypoints.",
+    L"Arrian, Anabasis 3.29", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_199",
+    {
+        {{68.68,36.64}, {68.47,36.62}, {68.24,36.68}, {68.0,36.71}, {67.76,36.68}, {67.53,36.67}, {67.33,36.72}, {67.13,36.74}, {66.901097,36.767941}},
+    });
+group(L"ir-ghazni", L"Arachosia and the Ghazni approach", -330, -329, L"Reconstructed corridor",
+    L"The march from Arachosia continued through snow towards the Hindu Kush. The Tarnak valley offers an approach from the Kandahar basin. Ghazni is a terrain reference, with no claim of a halt.",
+    L"Arrian, Anabasis 3.28", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_197",
+    {
+        {{65.659,31.603}, {65.82,31.63}, {66.01,31.68}, {66.24,31.78}, {66.46,31.92}, {66.68,32.03}, {66.91,32.15}, {67.11,32.31}, {67.32,32.5}, {67.5,32.64}, {67.67,32.83}, {67.86,33.01}, {68.06,33.15}, {68.24,33.34}, {68.41,33.51}},
+    });
+group(L"ir-kapisa", L"The high basins towards Kapisa", -330, -329, L"Reconstructed corridor",
+    L"A proposed northern continuation approaches the Kabul basin and the site usually associated with Alexandria below the Hindu Kush. The actual mountain crossing beyond the basin is untraced.",
+    L"Arrian, Anabasis 3.28–29", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_197",
+    {
+        {{68.41,33.51}, {68.52,33.64}, {68.7,33.84}, {68.81,34.01}, {68.8151,34.0771}, {68.8101,34.1235}, {68.8187,34.163}, {68.84,34.2}, {68.9,34.38}, {68.9463,34.3935}, {68.9814,34.4184}, {69.0103,34.4496}, {69.08,34.5}, {69.14,34.62}, {69.15,34.76}, {69.21,34.89}, {69.310488,34.992542}},
+    });
+group(L"ir-karun", L"Shushtar and the Karun crossing", 260, 300, L"Road evidence",
+    L"A Sasanian bridge and barrage carried traffic across the Karun near Shushtar. The late third century gives the traditional construction context. The short line locates its approaches, without reconstructing the arches.",
+    L"Encyclopaedia Iranica, Band · Band-e Qaysar", L"https://www.iranicaonline.org/articles/band-dam/",
+    {
+        {{48.814,32.068}, {48.83,32.062}, {48.843,32.055}, {48.851,32.053}, {48.86,32.048}},
+    });
+group(L"ir-gur-west", L"Farrashband to the plain of Gor", 224, 500, L"Reconstructed corridor",
+    L"A barrier above the pass overlooks the road joining Sasanian settlements west of Gor with the round city. The broad period is clipped to the atlas. The date of the wall and the precise climb are uncertain.",
+    L"Encyclopaedia Iranica, Fortifications", L"https://www.iranicaonline.org/articles/fortifications/",
+    {
+        {{52.09,28.86}, {52.158,28.853}, {52.23,28.857}, {52.319,28.87}, {52.3602,28.8523}, {52.406,28.852}, {52.486,28.851}, {52.534,28.852}},
+    });
+group(L"ir-gur-north", L"Northern approach to Gor", 401, 450, L"Road evidence",
+    L"The bridge inscription links Mihr-Narseh to the northern access road through the gorge at Firuzabad. The date refers to the bridge. The first road and later repairs may belong to different periods.",
+    L"Encyclopaedia Iranica, Bridges", L"https://www.iranicaonline.org/articles/bridges/",
+    {
+        {{52.539,28.97}, {52.535,28.946}, {52.532,28.92}, {52.528,28.905}, {52.532,28.887}, {52.538,28.87}, {52.534,28.852}},
+    });
+}();
+
+[&]() {
+easternSection(L"-arabia", L"Arabian caravan routes and the Hauran",
+    L"Caravan routes link oases, highland passes and markets. The southern descent towards Aila has uneven evidence. Lines stop where neither the text nor the terrain supports a particular crossing.",
+    L"Example · Habas (Rubin), The Nawa–Dera Road, pp. 139–140", L"https://scriptaclassica.org/index.php/sci/article/download/4401/3891#page=1");
+group(L"arabia-hauran-west", L"Damascus to Nawa and Adraha", 200, 299, L"Reconstructed corridor",
+    L"The western approach avoids the basalt of the Lejja. Third-century testimony helps trace movement south from Nawa. The precise alignment there is disputed.",
+    L"Habas (Rubin), The Nawa–Dera Road, pp. 139–140", L"https://scriptaclassica.org/index.php/sci/article/download/4401/3891#page=1",
+    {
+        {{36.306,33.51}, {36.30896,33.50075}, {36.30406,33.48425}, {36.2842,33.46697}, {36.27363,33.44686}, {36.25829,33.42365}, {36.25339,33.41256}, {36.25171,33.40147}, {36.25764,33.38239}, {36.26035,33.36305}, {36.25007,33.35308}, {36.2432,33.34642}, {36.23315,33.33172}, {36.20518,33.29379}, {36.18364,33.24959}, {36.16353,33.23541}, {36.14728,33.20408}, {36.1242,33.16592}, {36.12523,33.15689}, {36.10834,33.12234}, {36.10822,33.11254}, {36.10422,33.09398}, {36.10969,33.08126}, {36.10949,33.06414}, {36.09599,33.03231}, {36.06065,32.9913}, {36.05631,32.97953}, {36.05471,32.93209}, {36.04224,32.88916}, {36.03769,32.83766}, {36.03076,32.81929}, {36.03013,32.80355}, {36.02725,32.79193}, {36.03177,32.76029}, {36.02996,32.75518}, {36.02748,32.70774}, {36.05257,32.67431}, {36.08671,32.63532}, {36.10338,32.62632}, {36.10362,32.6189}},
+    });
+addReading(L"road-east-arabia-hauran-west", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-hauran-east", L"Eastern rim of the Lejja", 100, 299, L"Reconstructed corridor",
+    L"The eastern approach to Bostra skirts the lava field and passes through the Suwayda area. The northern alignment is less well fixed.",
+    L"Habas (Rubin), The Nawa–Dera Road, pp. 139–140", L"https://scriptaclassica.org/index.php/sci/article/download/4401/3891#page=1",
+    {
+        {{36.306,33.51}, {36.32148,33.49929}, {36.33579,33.44788}, {36.34107,33.44353}, {36.36149,33.4173}, {36.36771,33.40559}, {36.37445,33.40186}, {36.37652,33.39823}, {36.37435,33.39346}, {36.37628,33.38478}, {36.38258,33.3806}, {36.38345,33.37815}, {36.38152,33.35818}, {36.3855,33.34253}, {36.38526,33.32135}, {36.40243,33.28266}, {36.40762,33.27541}, {36.41062,33.26131}, {36.42824,33.23788}, {36.447,33.21995}, {36.45208,33.21176}, {36.4667,33.19902}, {36.47323,33.19083}, {36.48257,33.18578}, {36.48791,33.18354}, {36.49536,33.17483}, {36.49854,33.17377}, {36.50086,33.16846}, {36.51106,33.15942}, {36.51635,33.15206}, {36.53117,33.11858}, {36.53179,33.11433}, {36.52329,33.10034}, {36.52319,33.09588}, {36.52609,33.08541}, {36.53158,33.07609}, {36.55594,33.04437}, {36.57416,33.03366}, {36.58398,33.01788}, {36.59207,33.01124}, {36.59307,33.00859}, {36.58955,33.00189}, {36.58982,32.98822}, {36.59632,32.98046}, {36.60508,32.94603}, {36.60295,32.91161}, {36.59909,32.9032}, {36.59719,32.90048}, {36.5965,32.88352}, {36.58419,32.84546}, {36.57639,32.82884}, {36.57843,32.79316}, {36.57911,32.78263}, {36.57567,32.76303}, {36.56654,32.7148}, {36.56529,32.70708}, {36.55675,32.7039}, {36.51187,32.58177}, {36.48916,32.53421}, {36.48362,32.52647}, {36.48,32.52}},
+    });
+addReading(L"road-east-arabia-hauran-east", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-phaena", L"The basalt crossing at Phaena", 100, 299, L"Road evidence",
+    L"Milestones support a transverse route through the lava field. It branches from the western road near Kisweh and rejoins the eastern approach near Suwayda.",
+    L"Habas (Rubin), The Nawa–Dera Road, pp. 139–140", L"https://scriptaclassica.org/index.php/sci/article/download/4401/3891#page=1",
+    {
+        {{36.25007,33.35308}, {36.25489,33.33496}, {36.26128,33.32498}, {36.29172,33.30057}, {36.30266,33.27758}, {36.30767,33.27079}, {36.30924,33.26684}, {36.30896,33.25175}, {36.30659,33.2391}, {36.31129,33.22727}, {36.38517,33.1435}, {36.39405,33.13582}, {36.39263,33.13094}, {36.40132,33.12453}, {36.40402,33.12056}, {36.4037,33.11713}, {36.42276,33.08485}, {36.42716,33.0727}, {36.43248,33.0648}, {36.43878,33.04565}, {36.44232,33.04308}, {36.46089,33.00866}, {36.47038,32.98146}, {36.46946,32.96979}, {36.46414,32.96189}, {36.46658,32.95361}, {36.55404,32.72133}, {36.55675,32.7039}},
+    });
+addReading(L"road-east-arabia-phaena", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-adraha", L"Adraha to Bostra", 100, 299, L"Road evidence",
+    L"This eastward link allows travellers on the western road from Damascus to reach Bostra. The window marks the Roman context of the comparison.",
+    L"Habas (Rubin), The Nawa–Dera Road, pp. 139–140", L"https://scriptaclassica.org/index.php/sci/article/download/4401/3891#page=1",
+    {
+        {{36.10362,32.6189}, {36.11204,32.61833}, {36.12128,32.62025}, {36.16159,32.60184}, {36.16891,32.60071}, {36.18103,32.59317}, {36.20829,32.58219}, {36.23135,32.56934}, {36.25396,32.5629}, {36.30091,32.55628}, {36.31621,32.5522}, {36.40219,32.5407}, {36.48,32.52}},
+    });
+addReading(L"road-east-arabia-adraha", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-gerasa", L"Adraha through Gerasa to Philadelphia", 100, 299, L"Reconstructed corridor",
+    L"The western highway turns towards Gerasa, then south towards the site of Amman. The approach from Adraha includes reconstructed sections.",
+    L"Habas (Rubin), The Nawa–Dera Road, pp. 139–140", L"https://scriptaclassica.org/index.php/sci/article/download/4401/3891#page=1",
+    {
+        {{36.10362,32.6189}, {36.10338,32.61611}, {36.1007,32.61384}, {36.10006,32.61004}, {36.05936,32.59499}, {36.04953,32.58245}, {36.03253,32.5323}, {35.99728,32.48537}, {35.96425,32.45151}, {35.95574,32.43467}, {35.94969,32.42651}, {35.9472,32.40476}, {35.95208,32.39519}, {35.94615,32.38814}, {35.94779,32.38085}, {35.94411,32.3777}, {35.93551,32.377}, {35.92427,32.36338}, {35.91931,32.36106}, {35.91345,32.35171}, {35.91242,32.34365}, {35.90384,32.33725}, {35.89539,32.33501}, {35.88909,32.33042}, {35.89186,32.32256}, {35.89008,32.30584}, {35.89269,32.30154}, {35.8946,32.28575}, {35.89344,32.28258}, {35.89174,32.27931}, {35.88928,32.26662}, {35.88991,32.26134}, {35.88575,32.25455}, {35.88503,32.24639}, {35.88726,32.24088}, {35.88534,32.23669}, {35.88841,32.235}, {35.89303,32.22692}, {35.88922,32.21735}, {35.89381,32.21198}, {35.88424,32.1894}, {35.88374,32.18391}, {35.88589,32.18048}, {35.89562,32.17484}, {35.89727,32.17134}, {35.90618,32.17026}, {35.91277,32.16091}, {35.91021,32.1602}, {35.90396,32.15348}, {35.90504,32.14575}, {35.90703,32.14543}, {35.91511,32.13176}, {35.91353,32.12439}, {35.91878,32.11053}, {35.91386,32.10389}, {35.91733,32.10047}, {35.92653,32.0963}, {35.92725,32.09268}, {35.93295,32.09029}, {35.93004,32.08771}, {35.92686,32.08065}, {35.92254,32.07779}, {35.92034,32.0688}, {35.91385,32.0617}, {35.90797,32.0401}, {35.90899,32.03501}, {35.92001,32.02635}, {35.92143,32.02155}, {35.9183,32.01577}, {35.92003,32.00644}, {35.91777,32.00092}, {35.91881,31.99665}, {35.91697,31.98715}, {35.9189,31.9774}, {35.92356,31.97054}, {35.92618,31.96214}, {35.93211,31.95875}, {35.9359,31.95133}},
+    });
+addReading(L"road-east-arabia-gerasa", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-bostra-gerasa", L"Gerasa and the Bostra junction", 100, 299, L"Reconstructed corridor",
+    L"An eastward branch from Gerasa joins the highway south of Bostra. Its western part is less securely located than the basalt section.",
+    L"Habas (Rubin), The Nawa–Dera Road, pp. 139–140", L"https://scriptaclassica.org/index.php/sci/article/download/4401/3891#page=1",
+    {
+        {{35.89269,32.30154}, {35.9018,32.30664}, {35.91165,32.30786}, {35.92273,32.30166}, {35.92312,32.30007}, {35.92907,32.30007}, {35.93065,32.30825}, {35.93317,32.31186}, {35.94681,32.3094}, {35.95039,32.30733}, {35.95374,32.30893}, {35.96097,32.30846}, {35.96567,32.31273}, {35.97233,32.3125}, {35.97437,32.32145}, {35.98558,32.32097}, {35.98861,32.31807}, {35.9915,32.31855}, {35.99868,32.31299}, {36.00665,32.31175}, {36.01346,32.31547}, {36.03198,32.31484}, {36.0365,32.3163}, {36.05528,32.31636}, {36.08837,32.32101}, {36.09284,32.32311}, {36.11318,32.32929}, {36.14922,32.33108}, {36.20177,32.34441}, {36.27408,32.38457}, {36.28486,32.38856}, {36.31002,32.40633}, {36.33259,32.41733}, {36.38232,32.44529}},
+    });
+addReading(L"road-east-arabia-bostra-gerasa", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-thantia", L"Via Nova across the basalt plain", 111, 114, L"Road evidence",
+    L"Milestones record a road project from the Syrian frontier to the Red Sea. The guide follows the descent from Bostra through Thantia towards the springs near Zarqa and Philadelphia.",
+    L"Dolinka, Aila, pp. 94–95 and fig. 47", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=4",
+    {
+        {{36.48,32.52}, {36.48275,32.51796}, {36.47539,32.51614}, {36.47142,32.51245}, {36.45478,32.50405}, {36.41073,32.46479}, {36.38232,32.44529}, {36.35451,32.39504}, {36.34155,32.38163}, {36.27778,32.32216}, {36.22944,32.27031}, {36.22202,32.26272}, {36.22171,32.24854}, {36.21879,32.2336}, {36.20846,32.21766}, {36.18874,32.19386}, {36.16732,32.17891}, {36.15367,32.16597}, {36.14475,32.16413}, {36.13822,32.155}, {36.12303,32.14894}, {36.1079,32.13855}, {36.10974,32.13464}, {36.11934,32.1261}, {36.12074,32.12017}, {36.1188,32.11048}, {36.11405,32.09344}, {36.1075,32.08134}, {36.09864,32.07287}, {36.09242,32.06088}, {36.08684,32.05559}, {36.08716,32.04537}, {36.08696,32.02731}, {36.07882,32.02204}, {36.07813,32.01837}, {36.07011,32.01505}, {36.06793,32.01035}, {36.06048,32.0076}, {36.05629,32.00925}, {36.05273,32.00843}, {36.04647,32.00603}, {36.04007,32.00074}, {36.02833,31.996}, {36.0212,31.99554}, {36.00418,31.98969}, {35.99258,31.9824}, {35.98741,31.98161}, {35.97754,31.97616}, {35.97147,31.96904}, {35.96525,31.96813}, {35.95535,31.95438}, {35.93911,31.95291}, {35.9359,31.95133}},
+    });
+addReading(L"road-east-arabia-thantia", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-madaba", L"The Madaba plateau road", 111, 114, L"Reconstructed corridor",
+    L"South of Philadelphia the corridor approaches Esbus and Madaba. The section towards Dibon is much better located than the first approach from the north.",
+    L"Dolinka, Aila, pp. 94–95 and fig. 47", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=4",
+    {
+        {{35.9359,31.95133}, {35.92912,31.94449}, {35.92922,31.9386}, {35.93765,31.92712}, {35.93902,31.9132}, {35.93696,31.9049}, {35.93847,31.89648}, {35.93446,31.88926}, {35.93128,31.8741}, {35.92622,31.8609}, {35.92309,31.8577}, {35.91755,31.84413}, {35.88239,31.81925}, {35.85922,31.8138}, {35.84559,31.81802}, {35.83482,31.81748}, {35.8171,31.80712}, {35.80807,31.799}, {35.8059,31.77935}, {35.80009,31.76514}, {35.79639,31.74339}, {35.79082,31.73289}, {35.79408,31.71769}, {35.78536,31.67541}, {35.77215,31.64739}, {35.76868,31.63142}, {35.77136,31.6292}, {35.77212,31.62593}, {35.76085,31.6}, {35.76039,31.58978}, {35.76444,31.58186}, {35.76209,31.58022}, {35.76044,31.57181}, {35.76175,31.56985}, {35.75847,31.56808}, {35.75954,31.56089}, {35.76389,31.55656}, {35.76274,31.55545}, {35.76442,31.55047}, {35.76239,31.54978}, {35.77477,31.54585}, {35.78017,31.53949}, {35.78444,31.5294}, {35.78621,31.51648}, {35.78343,31.51006}, {35.78374,31.50174}, {35.77997,31.4997}},
+    });
+addReading(L"road-east-arabia-madaba", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-mujib", L"Dibon across Wadi Mujib", 111, 114, L"Reconstructed corridor",
+    L"The deep gorge interrupts the plateau between Dibon and Areopolis. Its descent and ascent are reconstructed. The branch at the southern end leads towards Karak.",
+    L"Dolinka, Aila, pp. 94–95 and fig. 47", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=4",
+    {
+        {{35.77997,31.4997}, {35.77989,31.49456}, {35.77862,31.47628}, {35.78136,31.47418}, {35.78133,31.46869}, {35.78349,31.4683}, {35.78304,31.46681}, {35.78485,31.46704}, {35.78606,31.46437}, {35.79311,31.46433}, {35.80033,31.46113}, {35.79928,31.45785}, {35.80146,31.45704}, {35.80282,31.45212}, {35.80094,31.45008}, {35.80168,31.44552}, {35.79805,31.44383}, {35.79451,31.43857}, {35.7947,31.43584}, {35.79661,31.43714}, {35.79037,31.4281}, {35.75387,31.38686}, {35.74337,31.37277}, {35.74114,31.36461}, {35.7404,31.3462}, {35.74372,31.3088}, {35.7395,31.2741}, {35.736,31.27202}, {35.73843,31.26846}, {35.73598,31.2499}, {35.73815,31.23512}, {35.73769,31.19636}, {35.73942,31.18354}, {35.73659,31.17807}, {35.73814,31.17269}, {35.73014,31.16994}},
+        {{35.73014,31.16994}, {35.7178,31.17375}, {35.71333,31.17847}, {35.70795,31.18029}, {35.7032,31.17964}, {35.70802,31.18316}, {35.7057,31.18434}},
+    });
+addReading(L"road-east-arabia-mujib", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-hasa", L"The Wadi Hasa crossing and Petra", 111, 114, L"Reconstructed corridor",
+    L"The road continues across Wadi Hasa to the uplands near Shobak, then descends towards Petra. The steeper northern approaches are reconstructed.",
+    L"Dolinka, Aila, pp. 94–95 and fig. 47", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=4",
+    {
+        {{35.73014,31.16994}, {35.73071,31.16026}, {35.71031,31.1187}, {35.70449,31.10236}, {35.70407,31.0842}, {35.70882,31.05012}, {35.71359,31.03551}, {35.7178,31.02784}, {35.74747,31.00895}, {35.76279,31.00182}, {35.78239,30.98187}, {35.78364,30.97908}, {35.77981,30.97898}, {35.78148,30.97811}, {35.77772,30.9748}, {35.77825,30.97049}, {35.77368,30.96928}, {35.77427,30.96235}, {35.77193,30.95589}, {35.77288,30.95389}, {35.77068,30.94963}, {35.77176,30.94784}, {35.77579,30.94696}, {35.77437,30.94412}, {35.77632,30.93973}, {35.77365,30.93913}, {35.7742,30.93493}, {35.77294,30.9355}, {35.77103,30.93373}, {35.77233,30.92779}, {35.76922,30.92941}, {35.76684,30.92684}, {35.76306,30.92584}, {35.75873,30.92097}, {35.76065,30.91423}, {35.75581,30.89473}, {35.76496,30.87143}, {35.76079,30.85778}, {35.76214,30.85314}, {35.76,30.84703}, {35.76392,30.83764}, {35.76073,30.83231}, {35.75913,30.83531}, {35.74899,30.82297}, {35.75031,30.81943}, {35.74781,30.8057}, {35.74023,30.78626}, {35.72613,30.76367}, {35.72592,30.75956}, {35.72873,30.75514}, {35.7266,30.75041}, {35.72327,30.74733}, {35.7248,30.74218}, {35.72278,30.73864}, {35.72419,30.72948}, {35.71903,30.71925}, {35.71336,30.71223}, {35.70742,30.70971}, {35.69349,30.70781}, {35.69423,30.70001}, {35.69101,30.69941}, {35.68554,30.68689}, {35.67609,30.68102}, {35.66451,30.66696}, {35.65691,30.64866}, {35.65147,30.63009}, {35.6497,30.60895}, {35.64395,30.60282}, {35.63739,30.58332}, {35.6284,30.55924}, {35.6282,30.54102}, {35.61753,30.53155}, {35.60533,30.52905}, {35.59992,30.53183}, {35.58155,30.52486}, {35.57661,30.52102}, {35.57216,30.5185}, {35.56191,30.51693}, {35.55746,30.51784}, {35.55472,30.52113}, {35.5501,30.52189}, {35.54158,30.51928}, {35.53589,30.51551}, {35.53119,30.51162}, {35.52704,30.50164}, {35.52324,30.46755}, {35.52547,30.45154}, {35.5191,30.44049}, {35.50358,30.40346}, {35.50317,30.39647}, {35.50596,30.39309}, {35.51358,30.3901}, {35.51559,30.38656}, {35.51571,30.38051}, {35.50806,30.36616}, {35.5076,30.36055}, {35.5099,30.35389}, {35.50043,30.34667}, {35.49991,30.33601}, {35.49422,30.33226}, {35.49232,30.32872}, {35.48919,30.33072}, {35.49392,30.32635}, {35.48371,30.32201}, {35.48228,30.31798}, {35.47495,30.3261}, {35.46953,30.32497}, {35.467,30.32159}, {35.46231,30.32091}, {35.4592,30.32116}, {35.45685,30.32344}, {35.45136,30.32248}, {35.44752,30.32468}, {35.44674,30.32845}, {35.444,30.329}},
+    });
+addReading(L"road-east-arabia-hasa", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-auara", L"Petra to the wells at Auara", 111, 114, L"Reconstructed corridor",
+    L"South of Petra the road crosses high ground and reaches Auara at Humayma. The guide preserves the bend near Zodocatha. Milestones are scarce in this southern sector.",
+    L"Dolinka, Aila, pp. 94–95 and fig. 47", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=4",
+    {
+        {{35.444,30.329}, {35.44674,30.32845}, {35.44752,30.32468}, {35.45136,30.32248}, {35.45685,30.32344}, {35.4592,30.32116}, {35.46231,30.32091}, {35.467,30.32159}, {35.46953,30.32497}, {35.47495,30.3261}, {35.48228,30.31798}, {35.48371,30.32201}, {35.49392,30.32635}, {35.49764,30.32376}, {35.50327,30.29856}, {35.50774,30.2938}, {35.50902,30.28881}, {35.50758,30.28555}, {35.50973,30.27864}, {35.50702,30.25905}, {35.50801,30.25394}, {35.52382,30.23356}, {35.53303,30.23013}, {35.53098,30.22594}, {35.5328,30.2238}, {35.52841,30.21352}, {35.53016,30.21157}, {35.52925,30.20972}, {35.53283,30.20617}, {35.5314,30.20243}, {35.52258,30.19127}, {35.51549,30.19123}, {35.51258,30.18835}, {35.51444,30.18641}, {35.51137,30.18426}, {35.50346,30.16959}, {35.49436,30.16233}, {35.49438,30.14486}, {35.48591,30.12458}, {35.48633,30.11608}, {35.47809,30.11265}, {35.47527,30.10491}, {35.4734,30.09467}, {35.47386,30.09017}, {35.47719,30.08771}, {35.47688,30.08575}, {35.4705,30.07906}, {35.46471,30.07621}, {35.46063,30.06817}, {35.46147,30.06327}, {35.46475,30.05861}, {35.47669,30.05162}, {35.47739,30.04809}, {35.47371,30.03728}, {35.47172,30.035}, {35.46425,30.03305}, {35.46026,30.03031}, {35.45483,30.0309}, {35.45191,30.02838}, {35.44768,30.03018}, {35.44572,30.02827}, {35.43836,30.02954}, {35.44264,30.03354}, {35.44248,30.03523}, {35.44082,30.03301}, {35.42486,30.03449}, {35.42025,30.03319}, {35.41603,30.02523}, {35.41876,30.01763}, {35.42297,30.01643}, {35.42177,30.01517}, {35.41544,30.00291}, {35.41042,30.00073}, {35.4094,29.99702}, {35.40212,29.99269}, {35.39579,29.98644}, {35.39208,29.97842}, {35.38564,29.97463}, {35.38047,29.97767}, {35.37005,29.97709}, {35.3481,29.9532}},
+    });
+addReading(L"road-east-arabia-auara", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-aila", L"Descent to Aila", 111, 114, L"Road evidence",
+    L"The route leaves the high desert, then descends by Wadi Yitm towards the gulf. The endpoint is the port area. The road project dates cannot identify a quay.",
+    L"Dolinka, Aila, pp. 94–95 and fig. 47", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=4",
+    {
+        {{35.3481,29.9532}, {35.34212,29.94552}, {35.33888,29.92683}, {35.33997,29.92029}, {35.33704,29.9066}, {35.33466,29.90268}, {35.33428,29.89246}, {35.33168,29.88991}, {35.33083,29.87773}, {35.33674,29.86342}, {35.33713,29.84997}, {35.3341,29.8404}, {35.32869,29.83132}, {35.30866,29.80377}, {35.30201,29.78019}, {35.29414,29.76268}, {35.28042,29.71883}, {35.25775,29.68624}, {35.23439,29.66069}, {35.22162,29.6523}, {35.21223,29.64262}, {35.20276,29.63847}, {35.2032,29.63138}, {35.19968,29.62697}, {35.19593,29.61628}, {35.19,29.6132}, {35.18584,29.60729}, {35.17635,29.59276}, {35.17539,29.58802}, {35.17164,29.58424}, {35.17097,29.57966}, {35.1697,29.57789}, {35.16565,29.57727}, {35.16122,29.56896}, {35.15444,29.56608}, {35.14971,29.56158}, {35.14707,29.55488}, {35.13997,29.54731}, {35.13612,29.54473}, {35.12815,29.54637}, {35.12425,29.55676}, {35.11917,29.56048}, {35.11377,29.55828}, {35.10893,29.5622}, {35.1071,29.56205}, {35.10138,29.55791}, {35.09566,29.55786}, {35.07993,29.56365}, {35.08012,29.56787}, {35.07485,29.57206}, {35.06217,29.57249}, {35.04364,29.56731}, {35.01621,29.54952}, {35.003,29.529}},
+    });
+addReading(L"road-east-arabia-aila", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-araba", L"Petra to Moa across the Arabah", -100, 100, L"Reconstructed corridor",
+    L"The Nabataean camel track and the later built descent have different histories. This is one possible westward passage to the caravan station at Moa.",
+    L"Ben David, Proceedings of the Seminar for Arabian Studies 42 (2012), pp. 17–27", L"https://www.archaeopresspublishing.com/ojs/index.php/PSAS/article/view/1747",
+    {
+        {{35.444,30.329}, {35.44038,30.33033}, {35.44611,30.33434}, {35.44765,30.33821}, {35.45262,30.34049}, {35.45156,30.34247}, {35.45694,30.3474}, {35.45533,30.34814}, {35.45608,30.35316}, {35.45142,30.35856}, {35.4518,30.36201}, {35.44548,30.3604}, {35.44159,30.36092}, {35.44037,30.36251}, {35.43469,30.36282}, {35.43244,30.36707}, {35.42968,30.36766}, {35.42825,30.36962}, {35.42976,30.37127}, {35.42932,30.37458}, {35.42229,30.37478}, {35.42663,30.37693}, {35.42898,30.38032}, {35.42466,30.39228}, {35.42282,30.3913}, {35.42018,30.39247}, {35.41464,30.39045}, {35.41409,30.38539}, {35.40726,30.37907}, {35.4075,30.37576}, {35.40382,30.37621}, {35.40261,30.3738}, {35.39961,30.36371}, {35.40103,30.35943}, {35.39382,30.35476}, {35.38578,30.35852}, {35.37879,30.35818}, {35.37767,30.36107}, {35.372,30.36289}, {35.36183,30.36929}, {35.34829,30.36797}, {35.3361,30.3637}, {35.32774,30.36349}, {35.32389,30.35815}, {35.32036,30.3574}, {35.32068,30.36812}, {35.316,30.39425}, {35.30095,30.39854}, {35.27635,30.40846}, {35.26091,30.41841}, {35.23467,30.43227}, {35.22764,30.4344}, {35.21816,30.44507}, {35.20459,30.45406}, {35.20253,30.45702}, {35.20287,30.46021}, {35.20073,30.46189}, {35.18795,30.4646}, {35.18453,30.4687}, {35.1848,30.48524}, {35.18229,30.49381}, {35.17897,30.49682}, {35.1702,30.49729}, {35.16743,30.49986}, {35.15592,30.50102}, {35.14233,30.51019}, {35.14721,30.52393}, {35.1499,30.52721}, {35.15315,30.52833}, {35.16033,30.53913}},
+    });
+addReading(L"road-east-arabia-araba", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-ramon", L"Moa to Oboda through Makhtesh Ramon", 150, 300, L"Road evidence",
+    L"Built stretches and milestone stations survive in the basin and on the plateau above. Their dating is debated. The Roman window follows the later interpretation of the masonry.",
+    L"Ben David, Proceedings of the Seminar for Arabian Studies 42 (2012), pp. 17–27", L"https://www.archaeopresspublishing.com/ojs/index.php/PSAS/article/view/1747",
+    {
+        {{35.16033,30.53913}, {35.14755,30.53985}, {35.14484,30.54256}, {35.14666,30.54381}, {35.14484,30.54615}, {35.14261,30.54479}, {35.13949,30.54589}, {35.13839,30.54237}, {35.13177,30.54329}, {35.12345,30.54844}, {35.12151,30.54691}, {35.11694,30.54681}, {35.10477,30.54928}, {35.0984,30.55459}, {35.09217,30.55368}, {35.0898,30.55481}, {35.08682,30.56094}, {35.07771,30.56607}, {35.07293,30.56654}, {35.06062,30.56359}, {35.05065,30.56687}, {35.04433,30.57106}, {35.04286,30.57551}, {35.03168,30.57402}, {35.02683,30.57751}, {35.02278,30.57738}, {35.00942,30.57348}, {35.0054,30.57994}, {34.99795,30.58423}, {34.98332,30.58347}, {34.98166,30.58789}, {34.97509,30.59056}, {34.97009,30.58865}, {34.96703,30.58917}, {34.96446,30.58704}, {34.96285,30.58776}, {34.96417,30.59233}, {34.95897,30.59329}, {34.95718,30.59805}, {34.9546,30.59858}, {34.95203,30.6039}, {34.94971,30.60342}, {34.94619,30.60521}, {34.94218,30.60367}, {34.93977,30.60455}, {34.93179,30.61511}, {34.92487,30.63209}, {34.92376,30.63782}, {34.93204,30.66649}, {34.92887,30.67316}, {34.92888,30.67886}, {34.92535,30.68487}, {34.92855,30.68876}, {34.926,30.69194}, {34.92126,30.69324}, {34.91701,30.70018}, {34.91274,30.69987}, {34.90548,30.70382}, {34.89861,30.70371}, {34.89449,30.70676}, {34.88771,30.70802}, {34.89055,30.71023}, {34.88847,30.71362}, {34.88931,30.71734}, {34.88755,30.71849}, {34.88903,30.72271}, {34.88531,30.7238}, {34.88449,30.7277}, {34.88179,30.72621}, {34.87469,30.73027}, {34.87114,30.73026}, {34.86691,30.73377}, {34.86391,30.73207}, {34.8498,30.72986}, {34.81604,30.75073}, {34.80724,30.7539}, {34.80273,30.76194}, {34.80286,30.7671}, {34.79899,30.77436}, {34.78514,30.78993}, {34.77582,30.79505}, {34.77366,30.79421}},
+    });
+addReading(L"road-east-arabia-ramon", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-gaza", L"Oboda to Gaza via Elusa", 70, 79, L"Reconstructed corridor",
+    L"The road descends from the Negev highlands through Elusa towards the Mediterranean. Pliny gives Gaza as a terminus, leaving the individual intervening stages unnamed.",
+    L"Pliny, Natural History 12.63–65", L"https://penelope.uchicago.edu/Holland/pliny12.html",
+    {
+        {{34.77366,30.79421}, {34.77042,30.79322}, {34.76774,30.79471}, {34.76479,30.79979}, {34.75981,30.81294}, {34.75178,30.82488}, {34.74833,30.82664}, {34.74819,30.83045}, {34.74025,30.8315}, {34.73886,30.83519}, {34.72782,30.84456}, {34.7307,30.85474}, {34.73635,30.85754}, {34.74353,30.86521}, {34.74595,30.87207}, {34.75148,30.88063}, {34.75515,30.89164}, {34.75058,30.89674}, {34.74968,30.90133}, {34.74529,30.90256}, {34.73685,30.89704}, {34.73322,30.89713}, {34.73318,30.90099}, {34.73131,30.9029}, {34.72839,30.90342}, {34.72503,30.90706}, {34.71161,30.911}, {34.71011,30.91719}, {34.70398,30.91832}, {34.70102,30.922}, {34.70284,30.92454}, {34.71907,30.92535}, {34.72171,30.92762}, {34.71372,30.93275}, {34.70659,30.93228}, {34.70216,30.93407}, {34.70273,30.94035}, {34.69569,30.94974}, {34.69457,30.96384}, {34.6997,30.99698}, {34.69674,31.00076}, {34.69599,31.01713}, {34.68975,31.02312}, {34.67725,31.05757}, {34.66231,31.06934}, {34.65293,31.08312}, {34.65512,31.09686}, {34.64357,31.09845}, {34.64062,31.10732}, {34.62514,31.13399}, {34.61582,31.14517}, {34.60668,31.1517}, {34.58393,31.19086}, {34.572,31.1985}, {34.56231,31.21174}, {34.55075,31.23243}, {34.54515,31.27662}, {34.53378,31.30347}, {34.50693,31.35419}, {34.50189,31.3939}, {34.50171,31.40882}, {34.50339,31.41329}, {34.50115,31.4215}, {34.49406,31.43194}, {34.48735,31.44648}, {34.458,31.511}},
+    });
+addReading(L"road-east-arabia-gaza", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-udruh", L"Udruh and the eastern approach to Petra", -100, 100, L"Reconstructed corridor",
+    L"Tracks arriving from the Hijaz could turn west at Udruh. The line joins the Petra approach above the city. Its junction is a geographical approximation.",
+    L"Abudanah, Settlement Patterns and Military Organisation, pp. 128–133", L"https://theses.ncl.ac.uk/jspui/bitstream/10443/232/1/abudanh06v1.pdf#page=145",
+    {
+        {{35.5957,30.32907}, {35.56734,30.32564}, {35.5419,30.32467}, {35.53216,30.32088}, {35.51673,30.32078}, {35.513,30.32233}, {35.50813,30.32071}, {35.49764,30.32376}},
+    });
+addReading(L"road-east-arabia-udruh", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"arabia-mudawwara", L"Tabuk through Mudawwara to Udruh", -100, 100, L"Reconstructed corridor",
+    L"One published alternative follows the eastern edge of the Hisma towards Maan. Other caravans could have entered the highlands farther west. Neither the wells nor the itinerary fixes a single track.",
+    L"Abudanah, Settlement Patterns and Military Organisation, pp. 128–133", L"https://theses.ncl.ac.uk/jspui/bitstream/10443/232/1/abudanh06v1.pdf#page=145",
+    {
+        {{36.565,28.398}, {36.542,28.487}, {36.509,28.59}, {36.485,28.712}, {36.394,28.819}, {36.32,28.956}, {36.23,29.095}, {36.167,29.224}, {36.103,29.33}, {36.058,29.476}, {36.009,29.566}, {35.965,29.695}, {35.906,29.835}, {35.877,30.005}, {35.799,30.134}, {35.734,30.197}, {35.649,30.247}, {35.5957,30.32907}},
+    });
+group(L"arabia-hijaz", L"Hegra towards Tabuk", -100, 100, L"Reconstructed corridor",
+    L"Caravan traffic linked the oasis with the north. The two approaches leave the disputed middle section open. The later railway cannot establish an ancient path.",
+    L"Abudanah, Settlement Patterns and Military Organisation, pp. 128–133", L"https://theses.ncl.ac.uk/jspui/bitstream/10443/232/1/abudanh06v1.pdf#page=145",
+    {
+        {{37.9523,26.7982}, {37.933,26.85}, {37.874,26.942}, {37.814,27.013}, {37.736,27.092}, {37.674,27.192}, {37.583,27.284}, {37.482,27.369}},
+        {{36.97,27.893}, {36.88,27.961}, {36.804,28.04}, {36.742,28.153}, {36.646,28.26}, {36.591,28.355}, {36.565,28.398}},
+    });
+group(L"arabia-dumat", L"Bostra and the Wadi Sirhan corridor", -100, 100, L"Reconstructed corridor",
+    L"The comparison follows the approach to Azraq and the long depression towards Dumata. Its water sources allowed several alternatives. The gap marks the poorly constrained desert stretch.",
+    L"Dolinka, Aila, p. 92, fig. 45 after Young", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=2",
+    {
+        {{36.48,32.52}, {36.532,32.443}, {36.598,32.349}, {36.646,32.217}, {36.723,32.113}, {36.735,31.997}, {36.825,31.875}, {36.895,31.782}, {36.942,31.652}, {37.051,31.521}, {37.161,31.432}, {37.302,31.389}, {37.38,31.328}, {37.489,31.288}, {37.68,31.191}, {37.88,31.119}},
+        {{38.285,30.991}, {38.424,30.913}, {38.57,30.816}, {38.71,30.67}, {38.868,30.546}, {38.999,30.495}, {39.15,30.431}, {39.275,30.31}, {39.372,30.186}, {39.5,30.029}, {39.663,29.904}, {39.776,29.83}, {39.88222,29.80321}},
+    });
+group(L"arabia-bayir", L"The three camps east of Bayir", 106, 106, L"Reconstructed corridor",
+    L"Three temporary camps suggest movement east-southeast from the wells. An association with the events of 106 is a hypothesis. The guide stops well before the proposed objective at Dumata.",
+    L"Fradley et al., Antiquity 97 (2023), fig. 1", L"https://www.cambridge.org/core/journals/antiquity/article/lost-campaign-new-evidence-of-roman-temporary-camps-in-northern-arabia/538421A1D1F89C6EA23F1B757D08CB91",
+    {
+        {{36.68016,30.76196}, {36.765,30.742}, {36.86,30.695}, {36.975,30.666}, {37.103,30.612}, {37.233,30.573}, {37.337,30.529}, {37.439,30.482}, {37.53,30.46}, {37.642,30.417}, {37.77,30.386}, {37.891,30.33}},
+    });
+group(L"arabia-tayma-north", L"Dumata to Tayma", -100, 100, L"Reconstructed corridor",
+    L"A published caravan network links the two oases. The strokes point into the desert from each end, leaving the interior camps and precise crossing unknown.",
+    L"Dolinka, Aila, p. 92, fig. 45 after Young", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=2",
+    {
+        {{39.88222,29.80321}, {39.786,29.752}, {39.678,29.609}, {39.551,29.466}, {39.485,29.351}, {39.42,29.209}, {39.318,29.097}},
+        {{38.987,28.324}, {38.877,28.202}, {38.776,28.034}, {38.72,27.931}, {38.641,27.823}, {38.607,27.731}, {38.55,27.6219}},
+    });
+group(L"arabia-tayma-dedan", L"Tayma and Dedan in the Harran stele", -552, -552, L"Reconstructed corridor",
+    L"Both oases appear in the account of Nabonidus. The comparison follows the southwestward approach to the oasis valley. The list cannot establish the order or exact route of his movements.",
+    L"Personal Names in Cuneiform Texts from Babylonia, Harran stele no. 47", L"https://www.cambridge.org/core/books/personal-names-in-cuneiform-texts-from-babylonia-c-750100-bce/nonbabylonian-names/D3B399720C410687B376CCC62DC683B0",
+    {
+        {{38.55,27.6219}, {38.491,27.557}, {38.467,27.464}, {38.435,27.337}, {38.37,27.214}, {38.258,27.116}, {38.171,27.021}, {38.06,26.965}, {37.988,26.871}, {37.943,26.808}, {37.932,26.733}, {37.94,26.67}, {37.92284,26.61269}},
+    });
+group(L"arabia-dedan", L"Dedan and Hegra", -100, 100, L"Reconstructed corridor",
+    L"The two settlements occupy different parts of the same oasis. Short curves reflect the valley floor and the approaches around sandstone outcrops.",
+    L"Livius, Incense Route, From Shabwa to Gaza", L"https://www.livius.org/articles/place/incense-route/",
+    {
+        {{37.92284,26.61269}, {37.9321,26.6282}, {37.9386,26.649}, {37.937,26.67}, {37.93,26.693}, {37.931,26.715}, {37.937,26.741}, {37.949,26.762}, {37.953,26.779}, {37.9523,26.7982}},
+    });
+group(L"arabia-yathrib", L"Yathrib towards Dedan", -100, 100, L"Reconstructed corridor",
+    L"The northern oasis sequence is clearer than the approaches from Najran. The sketch leaves a gap across the interior and makes no claim that all caravans followed one valley.",
+    L"Livius, Incense Route, From Shabwa to Gaza", L"https://www.livius.org/articles/place/incense-route/",
+    {
+        {{39.6163,24.4655}, {39.538,24.514}, {39.427,24.599}, {39.332,24.65}, {39.26,24.762}, {39.213,24.886}, {39.08,24.974}, {38.896,25.049}, {38.716,25.182}, {38.593,25.279}},
+        {{38.164,25.899}, {38.091,26.004}, {38.048,26.123}, {38.034,26.248}, {37.983,26.371}, {37.96,26.475}, {37.904,26.536}, {37.92284,26.61269}},
+    });
+group(L"arabia-qana", L"Qana and the Hajar valley", 1, 100, L"Reconstructed corridor",
+    L"Caravans could carry aromatics between the port and Shabwa by the watered Hajar valley. The drawing leaves the uncertain connection across the uplands open.",
+    L"Reddy, Arabia and the Indian Ocean, discussion of Qana", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/IndOc-Gulf/IndianOcean-Reddy2013a.pdf#page=168",
+    {
+        {{48.236,13.9922}, {48.252,14.024}, {48.328,14.065}, {48.414,14.109}, {48.512,14.127}, {48.633,14.153}, {48.725,14.199}, {48.806,14.223}, {48.829,14.323}, {48.799,14.397}, {48.754,14.482}, {48.674,14.549}, {48.571,14.581}},
+        {{47.563,15.043}, {47.43,15.084}, {47.314,15.133}, {47.193,15.195}, {47.116,15.237}, {47.04,15.302}, {47.026,15.369}},
+    });
+group(L"arabia-timna", L"Shabwa to Timna", 70, 79, L"Reconstructed corridor",
+    L"Pliny associates collection of incense at Sabota with onward traffic through the territory of the Gebbanites. The western approach bends around the desert margin. The checkpoints remain unlocated.",
+    L"Pliny, Natural History 12.63–65", L"https://penelope.uchicago.edu/Holland/pliny12.html",
+    {
+        {{47.026,15.369}, {46.92,15.356}, {46.794,15.375}, {46.646,15.321}, {46.54,15.287}, {46.391,15.272}, {46.239,15.245}, {46.138,15.193}, {46.066,15.118}, {45.954,15.078}, {45.882,15.056}, {45.80508,15.01998}},
+    });
+group(L"arabia-marib", L"Timna to Marib", 70, 79, L"Reconstructed corridor",
+    L"The proposed commercial sequence links the Qatabanian centre with the oasis of Marib. The short line indicates a possible passage between valley mouths.",
+    L"Livius, Incense Route, From Shabwa to Gaza", L"https://www.livius.org/articles/place/incense-route/",
+    {
+        {{45.80508,15.01998}, {45.777,15.073}, {45.765,15.134}, {45.709,15.194}, {45.614,15.241}, {45.508,15.305}, {45.434,15.368}, {45.4,15.416}, {45.336,15.427}},
+    });
+group(L"arabia-najran", L"Marib to the oasis of Najran", 70, 79, L"Reconstructed corridor",
+    L"The reconstruction turns northwest along the edge of the highlands. It leaves the crossing between the Jawf lowlands and the northern oasis open.",
+    L"Livius, Incense Route, From Shabwa to Gaza", L"https://www.livius.org/articles/place/incense-route/",
+    {
+        {{45.336,15.427}, {45.277,15.533}, {45.149,15.62}, {45.068,15.716}, {44.998,15.838}, {44.891,15.968}, {44.823,16.083}, {44.762,16.192}},
+        {{44.519,16.803}, {44.473,16.931}, {44.405,17.078}, {44.314,17.197}, {44.263,17.288}, {44.212,17.39}, {44.18,17.477}},
+    });
+group(L"arabia-hima", L"Najran and the wells of Hima", -300, -1, L"Reconstructed corridor",
+    L"Access to water made Hima a staging area north of Najran. Inscriptions attest visits over many periods. This comparison concerns the trade of the late first millennium BCE.",
+    L"Al-Faw nomination dossier, pp. 43, 92", L"https://whc.unesco.org/document/199119#page=43",
+    {
+        {{44.18,17.477}, {44.218,17.529}, {44.295,17.582}, {44.361,17.659}, {44.398,17.764}, {44.394,17.869}, {44.426,17.981}, {44.467,18.079}, {44.473,18.166}, {44.45167,18.24861}},
+    });
+group(L"arabia-faw", L"Hima to Qaryat al-Faw", -300, -1, L"Reconstructed corridor",
+    L"The eastern caravan route approaches a narrow gap at the south end of the Tuwaiq ridge. The gap helped concentrate movement along the western edge of the sand sea.",
+    L"Al-Faw nomination dossier, pp. 43, 92", L"https://whc.unesco.org/document/199119#page=43",
+    {
+        {{44.45167,18.24861}, {44.503,18.327}, {44.604,18.441}, {44.678,18.57}, {44.757,18.704}, {44.775,18.816}, {44.819,18.957}, {44.881,19.113}, {44.966,19.233}, {45.035,19.353}, {45.067,19.493}, {45.11,19.592}, {45.132,19.704}, {45.1623,19.79097}},
+    });
+group(L"arabia-layla", L"Qaryat al-Faw through the Aflaj oases", -50, -25, L"Reconstructed corridor",
+    L"A late first-century BCE reconstruction follows the eastern foot of the Tuwaiq towards Layla and the Kharj oasis. The wells used on each journey are unknown.",
+    L"Laursen and al-Otaibi §3 on Potts 1988 and Pliny 6.157–159", L"https://doi.org/10.1111/aae.12221",
+    {
+        {{45.1623,19.79097}, {45.263,19.879}, {45.315,20.046}, {45.438,20.219}, {45.584,20.366}, {45.779,20.536}, {45.958,20.705}, {46.091,20.887}, {46.237,21.08}, {46.368,21.295}, {46.472,21.499}, {46.611,21.732}, {46.692,21.902}, {46.728,22.079}, {46.779,22.284}, {46.826,22.456}, {46.879,22.668}, {46.908,22.884}, {46.981,23.073}, {47.008,23.274}, {47.069,23.47}, {47.127,23.698}, {47.157,23.867}, {47.229,24.009}, {47.312,24.15}},
+    });
+group(L"arabia-hofuf", L"Al-Kharj and the Hofuf oasis", -50, -25, L"Reconstructed corridor",
+    L"A reconstruction based on Pliny links the oases across the sands. Approaches from both ends are shown separately because the actual desert tracks are unknown.",
+    L"Laursen and al-Otaibi §3 on Potts 1988 and Pliny 6.157–159", L"https://doi.org/10.1111/aae.12221",
+    {
+        {{47.312,24.15}, {47.458,24.196}, {47.605,24.26}, {47.738,24.327}, {47.911,24.368}, {48.116,24.454}, {48.271,24.53}},
+        {{48.936,24.88}, {49.073,24.938}, {49.223,25.052}, {49.395,25.173}, {49.524,25.257}, {49.613,25.309}, {49.68538,25.35728}},
+    });
+group(L"arabia-thaj", L"Hofuf towards Thaj", -50, -25, L"Reconstructed corridor",
+    L"This reading of Pliny extends the route north to Thaj. The identification of Gerrha remains disputed. No road is drawn across the marshes to Charax.",
+    L"Laursen and al-Otaibi §3 on Potts 1988 and Pliny 6.157–159", L"https://doi.org/10.1111/aae.12221",
+    {
+        {{49.68538,25.35728}, {49.647,25.433}, {49.567,25.51}, {49.474,25.635}, {49.415,25.779}, {49.287,25.954}, {49.177,26.104}, {49.088,26.258}, {48.989,26.395}, {48.902,26.559}, {48.803,26.712}, {48.7266,26.8778}},
+    });
+group(L"arabia-shisr", L"Shisr and the Dhofar hinterland", -200, -101, L"Reconstructed corridor",
+    L"A fortified oasis supplied water for caravans moving between the inland incense country and the coast. The date refers to the Iron Age fort. The mountain crossing remains open.",
+    L"ICOMOS, The Land of Frankincense, Shisr and Sumhuram", L"https://whc.unesco.org/archive/advisory_body_evaluation/1010.pdf#page=2",
+    {
+        {{53.65,18.253}, {53.694,18.173}, {53.752,18.11}, {53.817,18.009}, {53.863,17.906}, {53.912,17.789}, {53.955,17.686}, {54.007,17.592}, {54.04,17.473}, {54.104,17.389}},
+        {{54.3,17.192}, {54.355,17.14}, {54.386,17.102}, {54.418,17.083}, {54.425,17.06}, {54.43415,17.03892}},
+    });
+}();
+
+[&]() {
+easternSection(L"-egypt", L"Egypt, Sinai and the oases",
+    L"Tracks cross Sinai and the eastern Delta. To the west, oases offer several approaches to the Nile. The coastal march, desert itineraries and later road alignments have different dates.",
+    L"Example · Arrian, Anabasis 3.1–5, tr. Chinnock", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_140");
+group(L"eg-gaza", L"Gaza to Pelusium across northern Sinai", -332, -332, L"Recorded journey",
+    L"Arrian places the arrival at Pelusium on the seventh day from Gaza. This continuous sketch uses a later road inland of the Bardawil lagoon. The [[road-east-lv-pelusium:two-part sketch]] leaves the uncertain sections of the same journey open.",
+    L"Arrian, Anabasis 3.1–5, tr. Chinnock", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_140",
+    {
+        {{34.458,31.511}, {34.42599,31.46506}, {34.37339,31.42392}, {34.36915,31.41819}, {34.35494,31.40558}, {34.34,31.38395}, {34.30423,31.34886}, {34.2951,31.33471}, {34.28149,31.31896}, {34.26394,31.30678}, {34.2542,31.30389}, {34.24272,31.29691}, {34.20041,31.26072}, {34.16538,31.24373}, {34.11151,31.2235}, {34.06761,31.20916}, {34.05131,31.19761}, {34.02092,31.19231}, {34.01528,31.18801}, {33.98346,31.1748}, {33.96351,31.17185}, {33.95737,31.17227}, {33.93961,31.15342}, {33.9221,31.15358}, {33.86241,31.14087}, {33.80913,31.12665}, {33.79414,31.11983}, {33.71803,31.10043}, {33.68305,31.09517}, {33.6641,31.09398}, {33.61846,31.08609}, {33.56217,31.07281}, {33.54691,31.07294}, {33.52823,31.06926}, {33.50456,31.07176}, {33.4939,31.06899}, {33.46589,31.0711}, {33.44589,31.06597}, {33.41988,31.05063}, {33.38781,31.04112}, {33.3481,31.03911}, {33.32591,31.03562}, {33.28151,31.03932}, {33.22993,31.04651}, {33.21225,31.04589}, {33.1508,31.03171}, {33.10826,31.03336}, {33.05031,31.02144}, {33.01229,31.01568}, {32.98249,31.00767}, {32.94097,31.005}, {32.92165,31.00705}, {32.89658,31.01465}, {32.88507,31.01856}, {32.85383,31.01527}, {32.8415,31.00705}, {32.81561,30.99719}, {32.78478,30.98013}, {32.76238,30.9604}, {32.73854,30.94642}, {32.7186,30.94581}, {32.69435,30.97828}, {32.68305,31.00027}, {32.67195,31.00911}, {32.6627,31.01363}, {32.62553,31.01217}, {32.59844,31.01572}, {32.57577,31.02555}, {32.5457,31.04277}},
+    });
+addReading(L"road-east-eg-gaza", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-on", L"Pelusium to Heliopolis", -332, -332, L"Recorded journey",
+    L"Arrian distinguishes the fleet on the Nile from the land force crossing desert towards Heliopolis. The eastern Delta margin is a possible approach. Ancient distributaries and crossings remain uncertain.",
+    L"Arrian, Anabasis 3.1–5, tr. Chinnock", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_141",
+    {
+        {{32.5457,31.04277}, {32.53925,31.01187}, {32.42629,30.96828}, {32.40446,30.95507}, {32.36521,30.9365}, {32.32553,30.91413}, {32.29388,30.87741}, {32.28639,30.85034}, {32.27567,30.83272}, {32.26025,30.82318}, {32.23676,30.82641}, {32.20739,30.84007}, {32.18441,30.8485}, {32.1693,30.84933}, {32.14434,30.84477}, {32.01009,30.8418}, {31.96498,30.83532}, {31.93959,30.83424}, {31.89934,30.821}, {31.86666,30.80642}, {31.8518,30.78859}, {31.82749,30.7713}, {31.80885,30.74726}, {31.80059,30.72407}, {31.78105,30.6866}, {31.72727,30.65146}, {31.70039,30.62637}, {31.68743,30.59451}, {31.68145,30.5655}, {31.68284,30.53399}, {31.66443,30.51501}, {31.63498,30.46683}, {31.629,30.46067}, {31.58622,30.43619}, {31.55413,30.39758}, {31.53601,30.38815}, {31.50138,30.3751}, {31.42379,30.34066}, {31.41147,30.32978}, {31.40005,30.32471}, {31.39261,30.3151}, {31.38609,30.31365}, {31.3734,30.31419}, {31.36053,30.30694}, {31.35038,30.29915}, {31.34603,30.28156}, {31.34748,30.25546}, {31.34947,30.24458}, {31.33805,30.21123}, {31.33261,30.20398}, {31.32844,30.18603}, {31.3143,30.14796}, {31.30552,30.1289}},
+    });
+addReading(L"road-east-eg-on", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-memphis", L"Heliopolis and the Memphis crossing", -332, -332, L"Recorded journey",
+    L"The march continued to Memphis across the Nile. A guide follows the eastern bank to the vicinity of the crossing. The far bank and the water passage are left unconnected because the ford or ferry cannot be placed.",
+    L"Arrian, Anabasis 3.1–5, tr. Chinnock", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_141",
+    {
+        {{31.30552,30.1289}, {31.30442,30.12541}, {31.29745,30.11849}, {31.28398,30.08667}, {31.25786,30.0556}, {31.24096,30.03972}, {31.23706,30.03031}, {31.23069,30.00628}, {31.22914,30.00327}, {31.22964,30.00001}, {31.23302,29.99173}, {31.25152,29.96842}, {31.26267,29.9587}, {31.27745,29.94169}, {31.29361,29.91184}, {31.29399,29.90217}, {31.29172,29.89611}, {31.29172,29.88411}, {31.2935,29.87108}, {31.29727,29.86649}, {31.30057,29.85488}, {31.3001,29.84515}},
+    });
+addReading(L"road-east-eg-memphis", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-paraetonium", L"Alexandria to Paraetonium", -331, -331, L"Recorded journey",
+    L"Aristobulus, quoted by Arrian, places the first part of the journey to Ammon beside the Mediterranean. The coastal track skirts the lagoons before turning inland at Paraetonium. Only the general direction is recorded. Some control points fall on model water near the shore. The land passage there is uncertain.",
+    L"Arrian, Anabasis 3.1–5, tr. Chinnock", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_145",
+    {
+        {{29.8994,31.19829}, {29.89142,31.189}, {29.88676,31.18095}, {29.83597,31.14032}, {29.79237,31.11365}, {29.76338,31.09333}, {29.731,31.07661}, {29.68655,31.04423}, {29.61777,31.00466}, {29.54306,30.95809}, {29.353,30.86815}, {29.30218,30.85024}, {29.20591,30.82455}, {29.17586,30.81839}, {29.11603,30.81146}, {29.07485,30.81045}, {29.04397,30.81287}, {29.0141,30.81994}, {28.9808,30.82397}, {28.95942,30.8332}, {28.94002,30.84456}, {28.88694,30.86717}, {28.82619,30.90329}, {28.80217,30.9154}, {28.78764,30.92994}, {28.74222,30.96627}, {28.69841,30.98138}, {28.58677,31.01449}, {28.53883,31.02932}, {28.50856,31.04035}, {28.47135,31.04982}, {28.45495,31.06022}, {28.42089,31.06432}, {28.38146,31.05865}, {28.34614,31.05108}, {28.30451,31.05802}, {28.21243,31.06243}, {28.14935,31.07063}, {28.09448,31.06716}, {28.05285,31.07063}, {27.93689,31.08737}, {27.91643,31.09379}, {27.90146,31.10502}, {27.88658,31.11876}, {27.88255,31.12507}, {27.85217,31.12651}, {27.7996,31.14138}, {27.78491,31.14106}, {27.77296,31.13735}, {27.73938,31.13928}, {27.72291,31.14865}, {27.69913,31.15147}, {27.69212,31.15378}, {27.68656,31.15814}, {27.6865,31.16271}, {27.68114,31.17025}, {27.66732,31.16959}, {27.57904,31.18369}, {27.47053,31.19321}, {27.44195,31.2029}, {27.41918,31.21533}, {27.40548,31.22915}, {27.38166,31.2559}, {27.35614,31.26615}, {27.34542,31.28143}, {27.33153,31.29062}, {27.31076,31.30085}, {27.2927,31.30562}, {27.27202,31.32098}, {27.25155,31.33619}, {27.23439,31.35394}},
+    });
+addReading(L"road-east-eg-paraetonium", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-ammon", L"From Paraetonium to the oracle at Siwa", -331, -331, L"Recorded journey",
+    L"Turning south, the party crossed a water-poor desert to the oasis of Ammon. This is one of two possible corridors from the coast. Reports of the return journey disagree, so the line does not assert a retraced path.",
+    L"Arrian, Anabasis 3.1–5, tr. Chinnock", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_145",
+    {
+        {{27.23439,31.35394}, {27.22799,31.35272}, {27.21765,31.34335}, {27.16869,31.31339}, {27.1538,31.30033}, {27.14478,31.28721}, {27.13908,31.2819}, {27.13748,31.27522}, {27.11504,31.23477}, {27.09822,31.20784}, {27.00441,31.12304}, {26.98515,31.11629}, {26.95251,31.11267}, {26.94168,31.10222}, {26.93846,31.10145}, {26.8681,31.05111}, {26.83285,31.02938}, {26.81279,31.01332}, {26.80271,31.00777}, {26.80035,31.00004}, {26.78395,30.97526}, {26.77588,30.95614}, {26.76219,30.9322}, {26.75087,30.91616}, {26.74928,30.90191}, {26.74409,30.88611}, {26.73454,30.87481}, {26.72622,30.8596}, {26.70577,30.85236}, {26.69131,30.84225}, {26.68707,30.83418}, {26.67331,30.83004}, {26.666,30.82121}, {26.66351,30.81426}, {26.65361,30.8065}, {26.62874,30.79866}, {26.62131,30.78842}, {26.61537,30.78498}, {26.60864,30.77794}, {26.60137,30.76897}, {26.59594,30.75839}, {26.59075,30.74246}, {26.59009,30.71947}, {26.58257,30.71192}, {26.57883,30.7051}, {26.57473,30.68715}, {26.56299,30.67449}, {26.56071,30.66827}, {26.55502,30.66268}, {26.52739,30.65165}, {26.52152,30.65065}, {26.51996,30.6411}, {26.52306,30.63253}, {26.52206,30.62491}, {26.51823,30.61689}, {26.51713,30.59408}, {26.51494,30.58569}, {26.51421,30.56161}, {26.50673,30.5441}, {26.50528,30.53662}, {26.49652,30.52658}, {26.49251,30.51764}, {26.48612,30.51254}, {26.48357,30.50652}, {26.48046,30.48645}, {26.47473,30.46449}, {26.45255,30.44394}, {26.43525,30.43628}, {26.43386,30.42921}, {26.42912,30.41954}, {26.42029,30.40857}, {26.41407,30.40386}, {26.41055,30.39334}, {26.39499,30.36923}, {26.38448,30.34664}, {26.3766,30.32477}, {26.36258,30.29895}, {26.34535,30.28411}, {26.34323,30.28018}, {26.31434,30.26619}, {26.30104,30.24432}, {26.27145,30.22618}, {26.25998,30.21476}, {26.20304,30.17901}, {26.19363,30.17157}, {26.15473,30.1359}, {26.12108,30.09693}, {26.10367,30.08396}, {26.08199,30.06248}, {26.05838,30.04255}, {26.03806,30.0288}, {26.01832,30.01003}, {25.99568,29.99649}, {25.95194,29.9661}, {25.94497,29.95913}, {25.91807,29.92294}, {25.87491,29.87924}, {25.83392,29.8687}, {25.8198,29.86274}, {25.80942,29.85594}, {25.79327,29.84012}, {25.78459,29.83009}, {25.78136,29.82413}, {25.77337,29.7993}, {25.76197,29.77583}, {25.75159,29.76018}, {25.73186,29.7362}, {25.72676,29.72548}, {25.71077,29.67938}, {25.68849,29.63125}, {25.66892,29.61694}, {25.65005,29.59913}, {25.64075,29.58265}, {25.61683,29.55395}, {25.59875,29.54173}, {25.57829,29.52392}, {25.56978,29.51409}, {25.56341,29.50399}, {25.55596,29.4806}, {25.5456,29.46678}, {25.5254,29.42133}, {25.52225,29.41409}, {25.52138,29.40451}, {25.50779,29.3741}, {25.50819,29.34758}, {25.51258,29.33051}, {25.51155,29.31339}, {25.50873,29.30883}, {25.5094,29.2941}, {25.51689,29.28648}, {25.51903,29.27957}, {25.5246,29.27417}, {25.51867,29.24359}, {25.52048,29.21587}, {25.52177,29.21115}, {25.52483,29.20901}, {25.53481,29.20478}, {25.54069,29.20466}},
+    });
+addReading(L"road-east-eg-ammon", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-return", L"Siwa to Memphis, alternative return", -331, -331, L"Reconstructed corridor",
+    L"Arrian records a return directly to Memphis in Ptolemy’s version, whereas Aristobulus describes retracing the outward journey. A later desert corridor by Qara illustrates one possibility. No intermediate halt is attested here.",
+    L"Arrian, Anabasis 3.1–5, tr. Chinnock", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_148",
+    {
+        {{25.54069,29.20466}, {25.54631,29.2124}, {25.5502,29.22855}, {25.55783,29.23856}, {25.56934,29.24978}, {25.57831,29.25591}, {25.58817,29.258}, {25.61643,29.25964}, {25.63123,29.26443}, {25.64334,29.26607}, {25.6529,29.26532}, {25.65993,29.26293}, {25.68445,29.26413}, {25.71629,29.25112}, {25.7273,29.24987}, {25.75034,29.26658}, {25.76323,29.27272}, {25.78743,29.29941}, {25.80218,29.31071}, {25.83807,29.33344}, {25.88513,29.34753}, {25.89407,29.35155}, {25.91423,29.37215}, {25.96812,29.41319}, {25.98452,29.41968}, {25.99349,29.43054}, {26.01459,29.44347}, {26.02289,29.45205}, {26.03857,29.4577}, {26.08086,29.43242}, {26.12522,29.42435}, {26.20804,29.40553}, {26.25939,29.40956}, {26.29327,29.41467}, {26.36588,29.45234}, {26.41435,29.4858}, {26.42238,29.50148}, {26.46736,29.56572}, {26.48353,29.59815}, {26.49996,29.62391}, {26.5239,29.63157}, {26.53176,29.63851}, {26.53527,29.64446}, {26.56395,29.67609}, {26.6006,29.69451}, {26.63912,29.71753}, {26.66217,29.72701}, {26.74542,29.78473}, {26.82632,29.83552}, {26.84462,29.85484}, {26.88657,29.88713}, {26.9007,29.89248}, {26.90637,29.89697}, {26.91891,29.90228}, {26.93117,29.915}, {26.94005,29.92781}, {26.9428,29.93449}, {26.94524,29.93528}, {26.95157,29.94641}, {26.95783,29.95384}, {26.95836,29.96585}, {26.96411,29.97724}, {26.96339,29.98186}, {26.97264,29.99698}, {26.9844,30.0059}, {26.98517,30.0095}, {26.99078,30.01008}, {26.99991,30.01625}, {27.01169,30.02985}, {27.01388,30.0419}, {27.01348,30.05596}, {27.02702,30.07857}, {27.03144,30.08368}, {27.04369,30.09247}, {27.04982,30.09501}, {27.05776,30.09751}, {27.0657,30.09705}, {27.08046,30.09933}, {27.085,30.10246}, {27.09021,30.11043}, {27.091,30.11833}, {27.09548,30.12183}, {27.1005,30.12966}, {27.09823,30.14922}, {27.10189,30.15437}, {27.10621,30.15694}, {27.10719,30.15972}, {27.12665,30.15961}, {27.13949,30.1681}, {27.14262,30.17274}, {27.14439,30.1799}, {27.14997,30.18468}, {27.1528,30.1862}, {27.16621,30.18745}, {27.17023,30.1944}, {27.18025,30.19381}, {27.2001,30.19972}, {27.21471,30.19523}, {27.2228,30.18566}, {27.2454,30.17856}, {27.24772,30.17352}, {27.24555,30.16517}, {27.24975,30.15982}, {27.25945,30.15587}, {27.26491,30.15575}, {27.27427,30.1583}, {27.27796,30.1635}, {27.28227,30.16459}, {27.28629,30.15902}, {27.29295,30.15971}, {27.30225,30.17494}, {27.30199,30.18308}, {27.30364,30.18791}, {27.31705,30.20761}, {27.3251,30.21307}, {27.3587,30.22896}, {27.36499,30.23031}, {27.37449,30.24026}, {27.38576,30.24479}, {27.39456,30.25334}, {27.40054,30.25429}, {27.40579,30.25859}, {27.4155,30.25887}, {27.4238,30.26652}, {27.43563,30.27062}, {27.4682,30.26733}, {27.47793,30.27062}, {27.49112,30.27247}, {27.5007,30.27288}, {27.51003,30.2703}, {27.52072,30.27062}, {27.52507,30.2736}, {27.534,30.28576}, {27.54646,30.2971}, {27.5562,30.30254}, {27.56828,30.30557}, {27.59713,30.30617}, {27.63213,30.31131}, {27.64248,30.3092}, {27.65211,30.31425}, {27.66374,30.3177}, {27.6746,30.32625}, {27.68747,30.33036}, {27.70956,30.35678}, {27.72124,30.36001}, {27.73689,30.36794}, {27.75068,30.37087}, {27.76697,30.36987}, {27.78978,30.36607}, {27.80179,30.36612}, {27.80999,30.368}, {27.81804,30.37395}, {27.8226,30.37984}, {27.84611,30.38506}, {27.85554,30.38456}, {27.86986,30.37463}, {27.88959,30.37274}, {27.91397,30.36594}, {27.92893,30.36583}, {27.95821,30.38669}, {27.9792,30.39574}, {28.00044,30.40039}, {28.02931,30.40133}, {28.04602,30.39714}, {28.04941,30.39429}, {28.06497,30.38882}, {28.07336,30.38733}, {28.08135,30.38919}, {28.10312,30.39012}, {28.11953,30.38487}, {28.15159,30.36957}, {28.17583,30.36372}, {28.19179,30.36404}, {28.20862,30.36696}, {28.24425,30.37846}, {28.2642,30.38}, {28.28751,30.39473}, {28.29672,30.39626}, {28.31022,30.39288}, {28.32249,30.38583}, {28.33599,30.38613}, {28.35457,30.39294}, {28.36402,30.39267}, {28.38728,30.40009}, {28.39194,30.40018}, {28.40415,30.39316}, {28.4133,30.39272}, {28.41998,30.39065}, {28.42555,30.38986}, {28.43605,30.39463}, {28.44543,30.39113}, {28.45847,30.39002}, {28.47008,30.38159}, {28.49748,30.37274}, {28.50522,30.36805}, {28.52823,30.36267}, {28.53611,30.35864}, {28.551,30.35489}, {28.56063,30.35399}, {28.58379,30.3565}, {28.62947,30.35538}, {28.65513,30.35114}, {28.66012,30.35205}, {28.66448,30.35114}, {28.67675,30.34351}, {28.72626,30.33231}, {28.74933,30.32064}, {28.77261,30.31207}, {28.81129,30.30142}, {28.8465,30.29922}, {28.91155,30.29108}, {28.93317,30.28841}, {28.95191,30.27832}, {28.97188,30.26988}, {29.03039,30.27419}, {29.04989,30.27405}, {29.06375,30.26909}, {29.07843,30.2659}, {29.0911,30.2662}, {29.10768,30.27386}, {29.14754,30.28797}, {29.19258,30.31372}, {29.21945,30.32582}, {29.2453,30.33448}, {29.2612,30.33717}, {29.26719,30.34368}, {29.28581,30.34931}, {29.34449,30.37385}, {29.41271,30.3899}, {29.4893,30.41127}, {29.50827,30.4142}, {29.51961,30.41838}, {29.54104,30.43215}, {29.55502,30.43888}, {29.59177,30.44451}, {29.64363,30.45791}, {29.6705,30.46537}, {29.72975,30.48623}, {29.78013,30.48828}, {29.80922,30.48205}, {29.8287,30.48076}, {29.84618,30.47711}, {29.85177,30.47761}, {29.89373,30.48976}, {29.95052,30.51197}, {29.99876,30.52264}, {30.05384,30.52179}, {30.11404,30.503}, {30.20761,30.46338}, {30.24527,30.45262}, {30.31413,30.42618}, {30.37747,30.37961}, {30.41291,30.3557}, {30.45262,30.33649}, {30.50547,30.31644}, {30.54142,30.24085}, {30.61443,30.20114}, {30.66482,30.17979}, {30.7152,30.14478}, {30.73526,30.13582}, {30.81126,30.126}, {30.85054,30.11788}, {30.89793,30.10605}, {30.92717,30.09266}, {30.97636,30.08501}, {30.9922,30.08064}, {31.04813,30.0566}, {31.08865,30.05279}, {31.11626,30.00905}, {31.14195,29.97981}, {31.15042,29.96423}, {31.16599,29.93882}, {31.18594,29.9186}, {31.20835,29.90084}, {31.22775,29.87952}, {31.22993,29.8645}, {31.2337,29.85256}, {31.25398,29.85139}},
+    });
+addReading(L"road-east-eg-return", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-aila", L"Aila to the Feiran oasis", 300, 500, L"Reconstructed corridor",
+    L"The southern interpretation of a late itinerary takes Pharan to be the Feiran oasis. The mountain passage across Sinai from Aila is a reconstruction. Earlier scholarship put the stations farther north. Some control points fall on model water near the shore. The land passage there is uncertain.",
+    L"Barrington Atlas, map 76 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL076_.pdf",
+    {
+        {{35.003,29.529}, {34.98815,29.53999}, {34.97671,29.54496}, {34.96129,29.55095}, {34.95371,29.5504}, {34.94771,29.54169}, {34.92719,29.51873}, {34.92285,29.51043}, {34.9143,29.49928}, {34.90688,29.49544}, {34.90242,29.49095}, {34.88859,29.49059}, {34.86962,29.48235}, {34.86607,29.47567}, {34.8556,29.47048}, {34.85605,29.46785}, {34.85227,29.45507}, {34.85056,29.45246}, {34.84433,29.45042}, {34.82861,29.45179}, {34.82008,29.45036}, {34.81185,29.45416}, {34.79921,29.45452}, {34.79483,29.45705}, {34.78581,29.46818}, {34.78376,29.46675}, {34.77734,29.46677}, {34.77008,29.45763}, {34.7677,29.45723}, {34.76814,29.45421}, {34.76455,29.4534}, {34.74459,29.45674}, {34.74115,29.45923}, {34.73537,29.4606}, {34.735,29.46252}, {34.73303,29.46306}, {34.72143,29.46355}, {34.71092,29.47159}, {34.70738,29.47213}, {34.70054,29.47027}, {34.69868,29.46613}, {34.69664,29.46565}, {34.69009,29.46541}, {34.68694,29.46695}, {34.67799,29.4653}, {34.67107,29.46737}, {34.66769,29.47221}, {34.65954,29.4758}, {34.64766,29.47339}, {34.64195,29.47471}, {34.60323,29.46786}, {34.59224,29.45657}, {34.58257,29.43078}, {34.57685,29.42433}, {34.56923,29.40631}, {34.56498,29.40089}, {34.56513,29.38945}, {34.56249,29.38374}, {34.55561,29.37949}, {34.54804,29.37165}, {34.54673,29.36931}, {34.54776,29.36293}, {34.53585,29.34905}, {34.53745,29.3438}, {34.54185,29.34173}, {34.54345,29.33751}, {34.53463,29.33311}, {34.53285,29.32963}, {34.52066,29.3302}, {34.51222,29.3271}, {34.50912,29.32326}, {34.505,29.30956}, {34.49449,29.303}, {34.49259,29.29657}, {34.49516,29.28897}, {34.50727,29.28381}, {34.50985,29.27982}, {34.50212,29.27132}, {34.49864,29.26385}, {34.49864,29.25548}, {34.50263,29.25136}, {34.50276,29.24659}, {34.4989,29.23088}, {34.48436,29.21586}, {34.48362,29.21306}, {34.4878,29.20698}, {34.48863,29.1842}, {34.50034,29.18394}, {34.5043,29.18019}, {34.50327,29.16592}, {34.50445,29.16289}, {34.50283,29.1586}, {34.50799,29.15596}, {34.50857,29.15363}, {34.50502,29.14965}, {34.48861,29.15016}, {34.48341,29.14895}, {34.48328,29.14702}, {34.49216,29.1353}, {34.49781,29.1354}, {34.50583,29.12812}, {34.50514,29.12475}, {34.50688,29.12163}, {34.50936,29.12016}, {34.51485,29.12638}, {34.51738,29.12707}, {34.5196,29.12148}, {34.5226,29.11873}, {34.5301,29.11778}, {34.53099,29.11567}, {34.52888,29.11282}, {34.5187,29.10929}, {34.51949,29.10628}, {34.52382,29.1008}, {34.52814,29.09948}, {34.52756,29.08872}, {34.53052,29.0865}, {34.53579,29.08908}, {34.54487,29.08381}, {34.54566,29.07558}, {34.54091,29.07489}, {34.5455,29.06612}, {34.54216,29.06163}, {34.54631,29.0598}, {34.54797,29.06105}, {34.54989,29.05619}, {34.55432,29.05592}, {34.55374,29.0488}, {34.55168,29.045}, {34.54561,29.0435}, {34.54657,29.03959}, {34.54345,29.03371}, {34.53979,29.03437}, {34.53721,29.03119}, {34.52905,29.03383}, {34.53175,29.02843}, {34.53055,29.02693}, {34.52881,29.02573}, {34.52478,29.02933}, {34.51404,29.01871}, {34.51182,29.01907}, {34.50726,29.00832}, {34.50726,29.00394}, {34.48655,28.98515}, {34.47581,28.98076}, {34.4667,28.9798}, {34.46648,28.97234}, {34.46014,28.96108}, {34.45828,28.96084}, {34.44867,28.93755}, {34.43397,28.91708}, {34.4254,28.89889}, {34.4135,28.88235}, {34.40539,28.87565}, {34.37886,28.87423}, {34.35413,28.86225}, {34.3353,28.83143}, {34.31611,28.81424}, {34.28907,28.80857}, {34.26811,28.80151}, {34.25133,28.80262}, {34.24619,28.79489}, {34.24748,28.77338}, {34.25048,28.76845}, {34.24933,28.76482}, {34.24281,28.75444}, {34.23333,28.74479}, {34.22641,28.73136}, {34.2133,28.72386}, {34.19154,28.72633}, {34.18627,28.73045}, {34.17596,28.72989}, {34.17563,28.72567}, {34.17044,28.71611}, {34.16302,28.7157}, {34.15272,28.71248}, {34.15272,28.70951}, {34.14019,28.70993}, {34.1364,28.71405}, {34.12576,28.71751}, {34.12486,28.72081}, {34.12266,28.72116}, {34.12176,28.72348}, {34.11833,28.72333}, {34.11823,28.72475}, {34.11411,28.72686}, {34.10924,28.72662}, {34.10711,28.72294}, {34.10386,28.72355}, {34.10286,28.72057}, {34.09826,28.72187}, {34.0974,28.72075}, {34.09848,28.71973}, {34.09573,28.71794}, {34.09495,28.71355}, {34.09258,28.71243}, {34.09076,28.70927}, {34.0915,28.70826}, {34.08908,28.70689}, {34.08598,28.70052}, {34.08311,28.69968}, {34.08051,28.69387}, {34.07605,28.69174}, {34.07688,28.68536}, {34.06625,28.67036}, {34.05355,28.66088}, {34.04836,28.65453}, {34.04036,28.64884}, {34.0336,28.64736}, {34.02664,28.64841}, {34.01649,28.65273}, {34.01271,28.65261}, {34.00779,28.65039}, {34.00227,28.64355}, {33.9938,28.63689}, {33.99225,28.61421}, {33.99488,28.60146}, {33.99441,28.59527}, {33.987,28.58233}, {33.96449,28.56685}, {33.9598,28.56516}, {33.95093,28.56913}, {33.93725,28.58}, {33.92668,28.59358}, {33.92467,28.59434}, {33.9191,28.58964}, {33.9143,28.59672}, {33.91417,28.5998}, {33.91074,28.60218}, {33.90849,28.60139}, {33.90391,28.60679}, {33.89451,28.61009}, {33.88781,28.61585}, {33.88059,28.62357}, {33.88063,28.62557}, {33.88336,28.62806}, {33.88405,28.63728}, {33.88078,28.64135}, {33.87079,28.64351}, {33.85109,28.63843}, {33.84728,28.63989}, {33.83881,28.63851}, {33.8285,28.63428}, {33.82353,28.63616}, {33.81105,28.62838}, {33.80399,28.62776}, {33.798,28.62945}, {33.7897,28.62541}, {33.77199,28.62545}, {33.76749,28.62384}, {33.75812,28.64308}, {33.75451,28.64408}, {33.74517,28.63997}, {33.74337,28.63759}, {33.73945,28.63794}, {33.72645,28.64545}, {33.72627,28.64798}, {33.73049,28.6537}, {33.72964,28.65586}, {33.72327,28.66008}, {33.72176,28.66561}, {33.7121,28.67621}, {33.70817,28.6748}, {33.70188,28.6808}, {33.70554,28.68437}, {33.70441,28.68653}, {33.69982,28.68728}, {33.68828,28.69834}, {33.67149,28.70069}, {33.66673,28.70802}, {33.66235,28.71018}, {33.65719,28.70796}, {33.65977,28.70129}, {33.65544,28.69835}, {33.64602,28.69949}, {33.64446,28.70142}, {33.64554,28.70436}, {33.64422,28.70634}, {33.63442,28.70441}},
+    });
+addReading(L"road-east-eg-aila", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-clysma", L"Feiran to Clysma by the Gulf of Suez", 350, 500, L"Reconstructed corridor",
+    L"The coastal approach from Clysma meets the wadi system leading inland to Pharan. This reconstruction adopts a southern reading of the route. The coast road and the individual stopping places have different levels of support. Some control points fall on model water near the shore. The land passage there is uncertain.",
+    L"Barrington Atlas, map 76 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL076_.pdf",
+    {
+        {{33.63442,28.70441}, {33.62854,28.70212}, {33.62492,28.7038}, {33.62195,28.70606}, {33.61981,28.71285}, {33.61768,28.71292}, {33.61464,28.7091}, {33.61224,28.71072}, {33.61224,28.71395}, {33.60747,28.72173}, {33.59899,28.71773}, {33.59597,28.72488}, {33.5929,28.72555}, {33.58723,28.71964}, {33.57496,28.7181}, {33.57264,28.7246}, {33.56548,28.73147}, {33.56544,28.74161}, {33.55898,28.74997}, {33.56055,28.75378}, {33.55827,28.75585}, {33.55004,28.75614}, {33.54888,28.75796}, {33.5514,28.76347}, {33.55,28.76678}, {33.53754,28.76897}, {33.52562,28.77576}, {33.52235,28.77373}, {33.52306,28.77669}, {33.50967,28.78568}, {33.49027,28.79596}, {33.48483,28.79745}, {33.47002,28.79776}, {33.46143,28.8021}, {33.45281,28.81508}, {33.45244,28.82158}, {33.44217,28.82365}, {33.43166,28.83752}, {33.42781,28.83963}, {33.42644,28.84203}, {33.42665,28.85043}, {33.4206,28.86325}, {33.40059,28.86808}, {33.37357,28.89025}, {33.36922,28.88816}, {33.36456,28.89015}, {33.36356,28.88778}, {33.35909,28.89148}, {33.35589,28.89103}, {33.35785,28.88499}, {33.35635,28.8829}, {33.33721,28.88775}, {33.33408,28.89087}, {33.32559,28.90494}, {33.32682,28.91304}, {33.32321,28.91832}, {33.32016,28.91932}, {33.31865,28.92482}, {33.29059,28.94238}, {33.28636,28.95841}, {33.28305,28.95951}, {33.27546,28.95649}, {33.26522,28.95486}, {33.26082,28.9504}, {33.25836,28.95046}, {33.22513,28.9674}, {33.19763,28.98646}, {33.17563,29.00654}, {33.16196,29.01367}, {33.15279,29.02373}, {33.12758,29.03708}, {33.11948,29.05148}, {33.10559,29.05687}, {33.09395,29.06416}, {33.0927,29.0689}, {33.09766,29.07406}, {33.09495,29.08174}, {33.10531,29.08898}, {33.09709,29.09669}, {33.10028,29.10075}, {33.09978,29.10256}, {33.09669,29.10491}, {33.09629,29.11131}, {33.09196,29.11446}, {33.09579,29.12502}, {33.08698,29.13759}, {33.08788,29.14668}, {33.09172,29.15422}, {33.09145,29.15726}, {33.08931,29.15957}, {33.07563,29.16239}, {33.04036,29.18067}, {33.03192,29.18758}, {33.02068,29.20095}, {33.017,29.2183}, {33.00103,29.24281}, {32.9885,29.25487}, {32.9839,29.2662}, {32.97575,29.27177}, {32.97826,29.30012}, {32.97747,29.30566}, {32.97401,29.3105}, {32.96206,29.3187}, {32.95356,29.32709}, {32.9422,29.34695}, {32.91938,29.38057}, {32.90842,29.40434}, {32.88006,29.44763}, {32.86889,29.44812}, {32.8597,29.44664}, {32.85009,29.44059}, {32.83579,29.43785}, {32.83688,29.43281}, {32.82887,29.43615}, {32.82462,29.43619}, {32.819,29.43041}, {32.80516,29.43348}, {32.7967,29.4281}, {32.78941,29.43615}, {32.77941,29.45707}, {32.76158,29.58358}, {32.73139,29.66015}, {32.72479,29.72131}, {32.71539,29.75146}, {32.69044,29.78224}, {32.67871,29.80355}, {32.66667,29.82161}, {32.65448,29.86406}, {32.64778,29.87542}, {32.6379,29.88668}, {32.62397,29.89834}, {32.57714,29.9675}, {32.55888,29.97335}},
+    });
+addReading(L"road-east-eg-clysma", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-gypsaria", L"Northwest from Aila towards Gypsaria", -30, 500, L"Reconstructed corridor",
+    L"A second approach leaves the Aila–Pharan corridor and turns towards the interior of Sinai. The identification of Gypsaria remains open. The guide ends in the approach area.",
+    L"Barrington Atlas, map 76 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL076_.pdf",
+    {
+        {{34.95371,29.5504}, {34.9325,29.55455}, {34.92425,29.56131}, {34.91348,29.55551}, {34.90839,29.55657}, {34.89328,29.56662}, {34.89255,29.57572}, {34.88932,29.57928}, {34.88847,29.57758}, {34.88388,29.58689}, {34.8791,29.58802}, {34.87699,29.59153}, {34.85968,29.60535}, {34.84458,29.60729}, {34.82676,29.61248}, {34.77109,29.62431}, {34.75561,29.627}, {34.73611,29.62712}, {34.72441,29.62943}, {34.71342,29.63576}, {34.70959,29.63989}, {34.69922,29.6466}, {34.68506,29.64992}, {34.68184,29.67364}, {34.67615,29.68628}, {34.67615,29.70483}, {34.68128,29.72399}, {34.68248,29.73982}, {34.68097,29.75113}, {34.67116,29.77563}, {34.6649,29.79846}, {34.6579,29.8143}, {34.66159,29.85038}, {34.65643,29.86364}, {34.6579,29.87211}, {34.66306,29.87984}, {34.66048,29.89346}, {34.66954,29.90821}, {34.66553,29.92376}, {34.66671,29.93413}, {34.66129,29.94356}, {34.65322,29.94886}, {34.65066,29.95716}, {34.6576,29.97948}, {34.68307,29.99243}},
+    });
+addReading(L"road-east-eg-gypsaria", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-qara", L"Eastern approach to Siwa by Qara", -500, 300, L"Reconstructed corridor",
+    L"Two tracks linked the Libyan coast and the oasis of Ammon. This eastern alternative approaches by Qara. The broad dates place it in the classical to Roman comparison, without assigning it to Alexander.",
+    L"Barrington Atlas, map 73 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL073_.pdf",
+    {
+        {{25.54069,29.20466}, {25.5423,29.20016}, {25.56141,29.19388}, {25.58967,29.17817}, {25.60252,29.16815}, {25.61859,29.15891}, {25.6848,29.14129}, {25.746,29.12041}, {25.75932,29.11223}, {25.77287,29.1106}, {25.78688,29.13022}, {25.80295,29.13645}, {25.8593,29.13635}, {25.86638,29.13807}, {25.87758,29.13807}, {25.88896,29.14152}, {25.90312,29.13501}, {25.92236,29.12965}, {25.97013,29.12659}, {25.98464,29.12226}, {26.01483,29.12016}, {26.02096,29.11822}, {26.03468,29.12076}, {26.06846,29.12037}, {26.07592,29.11894}, {26.08695,29.11176}, {26.10139,29.09729}, {26.14714,29.09849}, {26.17913,29.09609}, {26.20738,29.10222}, {26.22455,29.10932}, {26.25704,29.11425}, {26.27378,29.11406}, {26.28421,29.11693}, {26.29244,29.12181}, {26.29852,29.1234}, {26.30347,29.12909}, {26.30937,29.13176}, {26.32133,29.13233}, {26.3309,29.13482}, {26.34037,29.13472}, {26.35146,29.13068}, {26.36127,29.12928}, {26.37548,29.12219}, {26.39213,29.12133}, {26.40208,29.12573}, {26.4219,29.14973}, {26.44692,29.16489}, {26.45101,29.17422}, {26.44133,29.16355}, {26.44796,29.17259}, {26.45163,29.18522}, {26.45423,29.18668}, {26.45564,29.19514}, {26.4598,29.1993}, {26.46184,29.20501}, {26.46714,29.20834}, {26.46628,29.21249}, {26.46053,29.21786}, {26.45839,29.22456}, {26.46108,29.23027}, {26.46023,29.23213}, {26.46268,29.23345}, {26.46784,29.24261}, {26.47113,29.26068}, {26.47136,29.27468}, {26.47317,29.27814}, {26.46757,29.30758}, {26.46817,29.32892}, {26.46415,29.34032}, {26.46398,29.34517}, {26.46622,29.36862}, {26.46994,29.38581}, {26.47212,29.41374}, {26.47833,29.43391}, {26.47982,29.47913}, {26.47842,29.49176}, {26.48102,29.50026}, {26.48239,29.51429}, {26.48001,29.52916}, {26.46801,29.54956}, {26.46736,29.56572}, {26.48353,29.59815}, {26.49996,29.62391}, {26.49789,29.63196}, {26.49918,29.64526}, {26.51311,29.65324}, {26.52828,29.68243}, {26.54152,29.71995}, {26.57961,29.77839}, {26.58249,29.78719}, {26.60226,29.82765}, {26.61301,29.83504}, {26.63136,29.85441}, {26.64038,29.86718}, {26.64161,29.87258}, {26.64735,29.88169}, {26.65878,29.89509}, {26.66232,29.90405}, {26.67545,29.92557}, {26.69061,29.94522}, {26.70916,29.96441}, {26.71576,29.97883}, {26.72367,29.98949}, {26.72771,30.00266}, {26.72966,30.01619}, {26.73982,30.04319}, {26.76043,30.06963}, {26.7654,30.07808}, {26.77301,30.08734}, {26.7934,30.09965}, {26.80328,30.11117}, {26.81756,30.11943}, {26.8292,30.12355}, {26.83697,30.13218}, {26.85267,30.14318}, {26.85691,30.1509}, {26.86463,30.15958}, {26.8881,30.16687}, {26.90272,30.17804}, {26.91555,30.193}, {26.9228,30.19914}, {26.92909,30.20246}, {26.93579,30.20257}, {26.93997,30.20607}, {26.94675,30.20849}, {26.966,30.22328}, {26.98413,30.2322}, {26.98996,30.24013}, {27.00318,30.25223}, {27.00856,30.27858}, {27.00542,30.29652}, {27.00648,30.30977}, {27.00425,30.31531}, {26.99897,30.32213}, {26.99856,30.33443}, {26.99163,30.35236}, {26.98792,30.3589}, {26.98072,30.36341}, {26.97901,30.3722}, {26.99233,30.37529}, {27.00221,30.37198}, {27.01223,30.37741}, {27.01698,30.38443}, {27.02862,30.39639}, {27.03272,30.40584}, {27.03685,30.41088}, {27.04689,30.41667}, {27.06072,30.4186}, {27.067,30.42128}, {27.08558,30.42514}, {27.10193,30.44686}, {27.10533,30.44885}, {27.11641,30.46127}, {27.12699,30.50836}, {27.14013,30.52214}, {27.13991,30.52645}, {27.14306,30.52982}, {27.14897,30.54878}, {27.15883,30.56664}, {27.16253,30.57829}, {27.16501,30.5799}, {27.16767,30.58522}, {27.17024,30.59722}, {27.17522,30.60705}, {27.17491,30.61592}, {27.18452,30.62594}, {27.18635,30.64495}, {27.19655,30.65445}, {27.19857,30.66377}, {27.20078,30.66538}, {27.20269,30.67258}, {27.20715,30.67621}, {27.21074,30.68524}, {27.20797,30.69895}, {27.20872,30.70449}, {27.2179,30.71625}, {27.21928,30.72045}, {27.22153,30.73652}, {27.21981,30.74832}, {27.23116,30.77604}, {27.23562,30.79382}, {27.24445,30.81296}, {27.25068,30.81835}, {27.25363,30.82893}, {27.25657,30.83338}, {27.26468,30.83751}, {27.26858,30.84919}, {27.27427,30.85178}, {27.27817,30.8582}, {27.28242,30.8628}, {27.28729,30.86457}, {27.28885,30.86812}, {27.2864,30.88016}, {27.28101,30.88547}, {27.2768,30.89809}, {27.26281,30.91875}, {27.2682,30.93064}, {27.26473,30.94052}, {27.26495,30.95064}, {27.2676,30.95498}, {27.27773,30.9639}, {27.29914,30.98821}, {27.29788,30.99405}, {27.31012,31.02254}, {27.31351,31.05067}, {27.31715,31.06587}, {27.31411,31.10325}, {27.29825,31.1235}, {27.2822,31.14063}, {27.27616,31.16333}, {27.27573,31.19967}, {27.27142,31.21202}, {27.27489,31.23273}, {27.27661,31.25832}, {27.28093,31.27375}, {27.28221,31.28675}, {27.27202,31.32098}},
+    });
+addReading(L"road-east-eg-qara", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-sollum", L"Paraetonium to the escarpment at Sollum", -500, 300, L"Reconstructed corridor",
+    L"A coastal corridor continued west to the marked change in relief at Catabathmus Maior. Routes into the interior diverged near the escarpment. The dates cover several ancient phases of the coast road. Some control points fall on model water near the shore. The land passage there is uncertain.",
+    L"Barrington Atlas, map 73 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL073_.pdf",
+    {
+        {{27.23439,31.35394}, {27.21947,31.35612}, {27.20475,31.35563}, {27.19926,31.35356}, {27.17754,31.35429}, {27.16538,31.36047}, {27.14833,31.36365}, {27.11412,31.3647}, {27.09483,31.36988}, {27.07296,31.37881}, {27.05662,31.39069}, {27.04216,31.39598}, {27.01806,31.40844}, {26.95454,31.42683}, {26.94304,31.4362}, {26.93624,31.4381}, {26.91721,31.43682}, {26.90667,31.43418}, {26.87725,31.43336}, {26.84993,31.43674}, {26.82359,31.4463}, {26.8199,31.44964}, {26.81157,31.45302}, {26.78099,31.46024}, {26.76524,31.46636}, {26.76211,31.47198}, {26.75746,31.47522}, {26.74294,31.48049}, {26.73243,31.4816}, {26.70928,31.4808}, {26.65139,31.48909}, {26.59062,31.48761}, {26.57512,31.48987}, {26.55353,31.49568}, {26.532,31.48861}, {26.52926,31.48336}, {26.51914,31.48326}, {26.50392,31.49}, {26.48625,31.49275}, {26.46068,31.50301}, {26.43212,31.5096}, {26.40717,31.51148}, {26.3999,31.51399}, {26.35492,31.51981}, {26.32872,31.52501}, {26.31754,31.52892}, {26.31278,31.5293}, {26.30661,31.5254}, {26.29338,31.52998}, {26.28164,31.5287}, {26.26403,31.52983}, {26.21392,31.53713}, {26.18496,31.53828}, {26.15814,31.5414}, {26.0988,31.56069}, {26.04809,31.56878}, {26.0198,31.57484}, {25.95227,31.59763}, {25.92985,31.60756}, {25.92443,31.60839}, {25.88439,31.59597}, {25.83654,31.58378}, {25.8175,31.5807}, {25.80576,31.57611}, {25.78666,31.564}, {25.77343,31.5629}, {25.74992,31.55794}, {25.67698,31.52909}, {25.60386,31.51862}, {25.58494,31.51238}, {25.55463,31.50815}, {25.48647,31.4918}, {25.4706,31.48346}, {25.43662,31.46994}, {25.40864,31.4657}, {25.38383,31.46547}, {25.25861,31.48499}, {25.22451,31.50157}, {25.21287,31.51356}, {25.20146,31.52014}, {25.18371,31.52732}, {25.16995,31.53566}, {25.15264,31.55271}, {25.163,31.56326}, {25.16585,31.56195}, {25.16656,31.56302}, {25.1551,31.5718}, {25.09235,31.57077}},
+    });
+addReading(L"road-east-eg-sollum", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-jaghbub", L"Siwa to Jaghbub", -500, 300, L"Reconstructed corridor",
+    L"Adjacent depressions form an east–west chain of water sources. The directory lists two routes between the oases. The branches illustrate alternatives around the low ground, without implying a single maintained road.",
+    L"Barrington Atlas, map 73 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL073_.pdf",
+    {
+        {{25.52048,29.21587}, {25.51073,29.23059}, {25.4989,29.24173}, {25.49155,29.24307}, {25.4788,29.24045}, {25.46839,29.24154}, {25.46198,29.24802}, {25.43891,29.26462}, {25.43566,29.26882}, {25.39748,29.29232}, {25.39209,29.29826}, {25.38426,29.30237}, {25.37798,29.308}, {25.36306,29.31536}, {25.35429,29.32343}, {25.33765,29.34391}, {25.32425,29.34744}, {25.31393,29.35374}, {25.30758,29.36052}, {25.304,29.3676}, {25.29614,29.37165}, {25.29394,29.37547}, {25.2827,29.38275}, {25.27762,29.38825}, {25.26988,29.39193}, {25.26462,29.39958}, {25.25978,29.40178}, {25.25695,29.4054}, {25.25689,29.41176}, {25.25471,29.41512}, {25.23482,29.42091}, {25.22471,29.42857}, {25.21201,29.4312}, {25.2094,29.43502}, {25.20677,29.43531}, {25.20488,29.43758}, {25.20109,29.44545}, {25.18306,29.44854}, {25.18025,29.45161}, {25.17686,29.45166}, {25.17691,29.45446}, {25.163,29.46495}, {25.15899,29.47514}, {25.15105,29.48104}, {25.15344,29.48878}, {25.15175,29.49262}, {25.14578,29.49731}, {25.14266,29.51052}, {25.13632,29.51339}, {25.13042,29.52286}, {25.07339,29.57296}, {25.04278,29.60763}, {25.01945,29.62864}, {25.01271,29.63705}, {25.01283,29.64}, {25.0077,29.65109}, {25.00003,29.66235}, {24.98105,29.68594}, {24.95867,29.70714}, {24.91946,29.72548}, {24.90951,29.7345}, {24.88571,29.76427}, {24.87773,29.77261}, {24.87264,29.77577}, {24.84866,29.77498}, {24.8458,29.77285}, {24.8402,29.7727}, {24.83276,29.77977}, {24.82669,29.78826}, {24.81875,29.79312}, {24.80696,29.79227}, {24.79314,29.78763}, {24.79097,29.77817}, {24.78888,29.77504}, {24.7875,29.76479}, {24.77912,29.75036}, {24.76,29.74198}, {24.74067,29.74191}, {24.73573,29.74392}, {24.72113,29.74468}, {24.70333,29.74819}, {24.67165,29.76021}, {24.65988,29.7615}, {24.64459,29.7596}, {24.6396,29.75708}, {24.62806,29.75501}, {24.60587,29.75244}, {24.58845,29.74592}, {24.56999,29.74763}, {24.56446,29.74498}, {24.52667,29.74381}, {24.52293,29.7469}},
+        {{25.4788,29.24045}, {25.46986,29.23632}, {25.45579,29.23348}, {25.44613,29.23501}, {25.41654,29.2233}, {25.40767,29.22462}, {25.3965,29.22853}, {25.39234,29.23179}, {25.38185,29.23313}, {25.36655,29.23793}, {25.35187,29.24896}, {25.3328,29.25862}, {25.30005,29.28862}, {25.29391,29.2991}, {25.2718,29.30737}, {25.26447,29.31355}, {25.25921,29.31586}, {25.2471,29.31781}, {25.23485,29.32492}, {25.2325,29.32937}, {25.22363,29.33381}, {25.20711,29.33842}, {25.19644,29.34444}, {25.17765,29.35904}, {25.17641,29.36256}, {25.16915,29.36883}, {25.16172,29.37339}, {25.15518,29.3811}, {25.15437,29.38493}, {25.14245,29.39292}, {25.13945,29.40343}, {25.12125,29.4093}, {25.1101,29.417}, {25.10707,29.42081}, {25.10332,29.42104}, {25.10168,29.42317}, {25.09235,29.42698}, {25.08584,29.42729}, {25.07992,29.4309}, {25.07184,29.43763}, {25.07132,29.44037}, {25.06691,29.44201}, {25.06817,29.44532}, {25.06698,29.44802}, {25.05532,29.46116}, {25.0456,29.46591}, {25.04082,29.47153}, {25.03503,29.47475}, {25.03363,29.47744}, {25.02172,29.48719}, {25.00721,29.49427}, {25.00535,29.49651}, {25.01111,29.50796}, {25.01252,29.51775}, {25.02332,29.52843}, {25.02741,29.5427}, {25.02295,29.55335}, {25.02242,29.5891}, {25.01885,29.60941}, {25.01945,29.62864}},
+    });
+addReading(L"road-east-eg-jaghbub", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-escarpment", L"From Jaghbub to the Mediterranean escarpment", -500, 300, L"Reconstructed corridor",
+    L"The inland track climbs north towards the Mediterranean at the Sollum escarpment. The alternative towards Antipyrgos branches off on the plateau. The broad date covers the route tradition, not each bend.",
+    L"Barrington Atlas, map 73 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL073_.pdf",
+    {
+        {{24.52293,29.7469}, {24.51851,29.77432}, {24.51799,29.79099}, {24.52104,29.79837}, {24.52121,29.81206}, {24.53209,29.82386}, {24.55959,29.84486}, {24.57547,29.86412}, {24.57314,29.91009}, {24.5686,29.92557}, {24.56535,29.93141}, {24.56013,29.95418}, {24.56025,29.9679}, {24.55866,29.97444}, {24.56002,29.99615}, {24.55623,30.00659}, {24.55525,30.02062}, {24.57009,30.06011}, {24.56814,30.06587}, {24.57037,30.07558}, {24.56813,30.07928}, {24.56883,30.08177}, {24.56681,30.0895}, {24.57001,30.09648}, {24.56617,30.10587}, {24.56707,30.1048}, {24.56766,30.10754}, {24.57103,30.10905}, {24.57587,30.11829}, {24.58316,30.12457}, {24.58111,30.1324}, {24.58302,30.14144}, {24.58818,30.15126}, {24.58704,30.15955}, {24.59031,30.17123}, {24.59267,30.17359}, {24.59142,30.18418}, {24.59293,30.19919}, {24.60153,30.21872}, {24.61111,30.23456}, {24.61871,30.24585}, {24.62956,30.25571}, {24.64688,30.31209}, {24.65783,30.32275}, {24.67661,30.33371}, {24.69998,30.35462}, {24.70462,30.36329}, {24.71931,30.37282}, {24.72871,30.39185}, {24.72754,30.39563}, {24.73039,30.40329}, {24.72779,30.41215}, {24.73092,30.41746}, {24.76111,30.44209}, {24.77771,30.44064}, {24.78989,30.44393}, {24.81267,30.4668}, {24.82084,30.49201}, {24.82376,30.51807}, {24.82945,30.5325}, {24.84061,30.57106}, {24.84072,30.57803}, {24.84464,30.59244}, {24.85073,30.60342}, {24.85429,30.61535}, {24.8547,30.62737}, {24.85878,30.64078}, {24.86092,30.65581}, {24.86324,30.65907}, {24.8651,30.67343}, {24.8672,30.67736}, {24.86621,30.68919}, {24.86982,30.69341}, {24.8795,30.72812}, {24.88317,30.73634}, {24.89072,30.74659}, {24.89563,30.76054}, {24.90402,30.76745}, {24.90437,30.77154}, {24.91541,30.79395}, {24.91978,30.79876}, {24.92823,30.80395}, {24.94483,30.82149}, {24.94832,30.82763}, {24.9612,30.83892}, {24.96557,30.85498}, {24.97146,30.86242}, {24.97057,30.87387}, {24.97211,30.88017}, {24.98005,30.89604}, {24.97945,30.89928}, {24.97218,30.90837}, {24.92346,30.9628}, {24.8997,31.0164}, {24.8873,31.04013}, {24.86747,31.09031}, {24.85625,31.12445}, {24.84987,31.1352}, {24.84775,31.14169}, {24.83865,31.2167}, {24.84083,31.24517}, {24.83743,31.26965}, {24.8404,31.27516}, {24.84054,31.27899}, {24.8363,31.283}, {24.83301,31.29134}, {24.8332,31.3045}, {24.83534,31.31736}, {24.83665,31.36082}, {24.83911,31.37243}, {24.84694,31.38704}, {24.85326,31.40297}, {24.87395,31.43974}, {24.88909,31.4469}, {24.9129,31.46143}, {24.93369,31.48555}, {24.9687,31.51692}, {24.98185,31.52441}, {25.01837,31.55253}, {25.04362,31.56364}, {25.09235,31.57077}},
+    });
+addReading(L"road-east-eg-escarpment", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-tobruk", L"The plateau approach to Antipyrgos", -500, 300, L"Reconstructed corridor",
+    L"A northwestern branch from the Jaghbub route reaches the vicinity of modern Tobruk. The plateau supports several possible lines. The ancient harbour entrance is outside this reconstruction.",
+    L"Barrington Atlas, map 73 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL073_.pdf",
+    {
+        {{24.58111,30.1324}, {24.57582,30.13419}, {24.56925,30.14124}, {24.56537,30.14225}, {24.55585,30.15243}, {24.55273,30.16261}, {24.54299,30.1803}, {24.53041,30.21881}, {24.5236,30.22536}, {24.51445,30.23943}, {24.50777,30.24321}, {24.50505,30.25354}, {24.49378,30.27156}, {24.48995,30.28057}, {24.49144,30.29018}, {24.48081,30.30966}, {24.46371,30.37735}, {24.4513,30.41249}, {24.44107,30.45086}, {24.4344,30.46888}, {24.43086,30.47391}, {24.41266,30.53192}, {24.3993,30.55271}, {24.38221,30.58818}, {24.37136,30.61097}, {24.36978,30.62325}, {24.34315,30.67669}, {24.34291,30.69038}, {24.34044,30.69843}, {24.30352,30.79251}, {24.29507,30.82657}, {24.27781,30.8737}, {24.22085,30.97733}, {24.21472,31.00026}, {24.21525,31.01463}, {24.18229,31.09378}, {24.1745,31.11682}, {24.1378,31.20773}, {24.11158,31.31321}, {24.03152,31.53651}, {23.99239,31.57664}, {23.98139,31.5818}, {23.97012,31.59153}, {23.94853,31.61483}, {23.9446,31.62723}, {23.94482,31.64204}, {23.95337,31.65837}, {23.95465,31.66389}, {23.95352,31.6738}, {23.95775,31.67962}, {23.96093,31.69927}, {23.96191,31.71765}, {23.96463,31.72558}, {23.96539,31.73624}, {23.95329,31.79086}, {23.9384,31.81472}, {23.93696,31.8343}, {23.93403,31.84727}, {23.92505,31.86133}, {23.92281,31.87515}, {23.91171,31.89688}, {23.91253,31.912}, {23.91986,31.92322}, {23.92956,31.94417}, {23.95943,31.9928}, {23.96544,32.01059}},
+    });
+addReading(L"road-east-eg-tobruk", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-bahariya", L"Siwa and the Bahariya depression", -500, 500, L"Reconstructed corridor",
+    L"The long eastern route to the Small Oasis leaves the Qara branch southeast of Siwa. The comparison spans multiple periods. Tracks can shift with sand and water supplies, and vertices here do not denote wells.",
+    L"Barrington Atlas, map 73 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL073_.pdf",
+    {
+        {{26.10139,29.09729}, {26.11053,29.09143}, {26.11861,29.08861}, {26.12688,29.08269}, {26.1335,29.07133}, {26.14524,29.06546}, {26.15992,29.0612}, {26.18826,29.06061}, {26.22291,29.04755}, {26.24934,29.02919}, {26.25917,29.01994}, {26.26182,29.01202}, {26.27151,28.99601}, {26.28487,28.96635}, {26.31173,28.93993}, {26.33185,28.92481}, {26.35416,28.90117}, {26.36226,28.89583}, {26.38265,28.89005}, {26.39838,28.88822}, {26.42192,28.87694}, {26.43118,28.87418}, {26.44261,28.88199}, {26.45163,28.88073}, {26.48762,28.85962}, {26.51684,28.84567}, {26.53035,28.84082}, {26.55164,28.82688}, {26.56926,28.82476}, {26.60365,28.80898}, {26.634,28.79836}, {26.66933,28.7822}, {26.7011,28.77461}, {26.71871,28.76125}, {26.78165,28.72501}, {26.79891,28.72009}, {26.8208,28.71699}, {26.83162,28.70605}, {26.84512,28.7034}, {26.88792,28.70159}, {27.00294,28.70734}, {27.0266,28.70554}, {27.06853,28.71379}, {27.10725,28.71666}, {27.15958,28.71522}, {27.17141,28.71164}, {27.2051,28.70913}, {27.25277,28.71415}, {27.3465,28.70342}, {27.38825,28.69172}, {27.39926,28.69493}, {27.4401,28.69356}, {27.48108,28.71163}, {27.50589,28.71182}, {27.51218,28.71736}, {27.52506,28.71934}, {27.53492,28.71501}, {27.53934,28.70862}, {27.54592,28.70543}, {27.56189,28.70261}, {27.59874,28.70193}, {27.62737,28.69606}, {27.69755,28.71118}, {27.71297,28.70986}, {27.72251,28.70208}, {27.72809,28.69298}, {27.73455,28.67565}, {27.74908,28.65554}, {27.75657,28.64233}, {27.76335,28.62368}, {27.7735,28.61128}, {27.78468,28.60498}, {27.79565,28.58611}, {27.80498,28.57529}, {27.84651,28.55791}, {27.86408,28.55847}, {27.88682,28.55668}, {27.91989,28.54607}, {27.95457,28.52342}, {27.97477,28.50557}, {27.99318,28.49439}, {28.00568,28.48931}, {28.05563,28.48142}, {28.08326,28.47399}, {28.10904,28.4755}, {28.116,28.47992}, {28.12891,28.49269}, {28.14192,28.50135}, {28.16534,28.51149}, {28.17052,28.51095}, {28.18705,28.51949}, {28.1977,28.52166}, {28.2161,28.51733}, {28.22375,28.52106}, {28.23916,28.52443}, {28.27234,28.53574}, {28.31404,28.54528}, {28.35383,28.54983}, {28.37864,28.54587}, {28.47968,28.51632}, {28.48169,28.51432}, {28.5246,28.49589}, {28.56461,28.4747}, {28.57397,28.46833}, {28.60308,28.45803}, {28.61793,28.44724}, {28.65592,28.42742}, {28.66696,28.42657}, {28.67343,28.4188}, {28.69456,28.41137}, {28.6973,28.40778}, {28.71198,28.40347}, {28.72538,28.39753}, {28.74205,28.39834}, {28.76388,28.40278}, {28.76784,28.40525}, {28.77993,28.40448}, {28.7951,28.40679}, {28.80646,28.40469}, {28.8143,28.38252}, {28.81425,28.37146}, {28.81635,28.36551}, {28.82576,28.35739}, {28.84117,28.35024}, {28.85278,28.35042}, {28.87064,28.34762}},
+    });
+addReading(L"road-east-eg-bahariya", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-fayum", L"Bahariya to the Faiyum margin", -30, 300, L"Reconstructed corridor",
+    L"Caravans approaching the Faiyum from Bahariya could branch towards Dionysias in the west or reach the southern margin. The marks show the approach to cultivated ground. Their dates refer to the Roman evidence for alternative routes.",
+    L"Egypt and the Levant · caravan routes between the Faiyum and Bahariya", L"https://austriaca.at/0xc1aa5572%200x003a440c.pdf#page=3",
+    {
+        {{28.87064,28.34762}, {28.87568,28.35865}, {28.88489,28.37094}, {28.89211,28.37574}, {28.90706,28.39297}, {28.91561,28.40632}, {28.92509,28.4162}, {28.96546,28.44156}, {28.98048,28.44552}, {28.99468,28.458}, {29.00767,28.46441}, {29.01049,28.46791}, {29.01921,28.46868}, {29.02212,28.47159}, {29.03664,28.47143}, {29.04763,28.4777}, {29.06324,28.4967}, {29.06526,28.49753}, {29.06897,28.49578}, {29.07837,28.49968}, {29.08659,28.50129}, {29.09441,28.50524}, {29.10412,28.50597}, {29.10575,28.50869}, {29.10829,28.50753}, {29.11437,28.50843}, {29.1244,28.51242}, {29.13127,28.51783}, {29.14303,28.5214}, {29.15465,28.52276}, {29.16707,28.5292}, {29.19911,28.53552}, {29.20572,28.53931}, {29.21656,28.54201}, {29.22628,28.549}, {29.25883,28.54616}, {29.27353,28.54771}, {29.29599,28.56028}, {29.30876,28.56389}, {29.33898,28.56853}, {29.34778,28.57435}, {29.36434,28.5782}, {29.36717,28.58092}, {29.3998,28.59278}, {29.41389,28.59989}, {29.4247,28.60078}, {29.43373,28.60561}, {29.44479,28.60539}, {29.45988,28.60995}, {29.46258,28.61275}, {29.47097,28.61508}, {29.48413,28.61659}, {29.49959,28.61555}, {29.55588,28.62003}, {29.6021,28.63197}, {29.60631,28.6361}, {29.62119,28.64353}, {29.66456,28.66087}, {29.67753,28.67044}, {29.69146,28.67354}, {29.69341,28.67641}, {29.73711,28.6932}, {29.77049,28.7083}, {29.8135,28.73772}, {29.83243,28.75366}, {29.86799,28.77155}, {29.87996,28.77936}, {29.88259,28.78286}, {29.93429,28.81356}, {29.97644,28.83191}, {29.99837,28.84838}, {30.00345,28.8512}, {30.00772,28.85077}, {30.02961,28.86172}, {30.03485,28.86685}, {30.04406,28.86966}, {30.04879,28.87672}, {30.05396,28.88}, {30.05442,28.88344}, {30.06003,28.89004}, {30.06871,28.89454}, {30.07429,28.90088}, {30.08468,28.90794}, {30.09213,28.9157}, {30.09349,28.92153}, {30.09592,28.92348}, {30.11498,28.93398}, {30.12393,28.94156}, {30.14862,28.94983}, {30.17147,28.96597}, {30.18684,28.97443}, {30.19915,28.98477}, {30.21829,28.99024}, {30.22923,29.00007}, {30.24607,29.01066}, {30.24957,29.01818}, {30.26666,29.0222}, {30.28145,29.03041}, {30.30384,29.0528}, {30.31286,29.05976}, {30.3235,29.06435}, {30.3525,29.0704}, {30.38547,29.07499}, {30.41092,29.07311}, {30.42991,29.08855}, {30.44368,29.09398}, {30.46287,29.09753}, {30.48831,29.09873}, {30.53139,29.09796}, {30.57051,29.10285}, {30.58844,29.11034}, {30.60637,29.11197}, {30.69211,29.10089}, {30.71987,29.10709}, {30.75178,29.10602}, {30.76278,29.10782}},
+        {{30.28145,29.03041}, {30.28253,29.04777}, {30.28813,29.06237}, {30.29214,29.06869}, {30.32547,29.09338}, {30.32614,29.13826}, {30.32941,29.15905}, {30.33119,29.20478}, {30.32405,29.25448}, {30.33143,29.27195}, {30.34951,29.29817}, {30.36065,29.31905}, {30.36505,29.3404}, {30.37782,29.3555}, {30.39121,29.37916}, {30.40162,29.3931}, {30.41842,29.4057}},
+    });
+addReading(L"road-east-eg-fayum", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-farafra", L"From Bahariya to Farafra", -30, 500, L"Reconstructed corridor",
+    L"From the smaller depression the caravan route continues south to Farafra, between the escarpment and sand. Its broad Roman window is a viewing convention for an ancient route with no precise opening date.",
+    L"N. Aravecchia, ʿAin el-Gedida, introduction and pl. 1.3", L"https://dlib.nyu.edu/awdl/isaw/idm-amheida_iv/1_introduction.html",
+    {
+        {{28.87064,28.34762}, {28.84092,28.31872}, {28.83266,28.30541}, {28.81632,28.29271}, {28.801,28.27234}, {28.7754,28.23182}, {28.74818,28.15459}, {28.74455,28.13403}, {28.7387,28.12153}, {28.70422,28.09028}, {28.69192,28.08261}, {28.67257,28.06205}, {28.66107,28.05338}, {28.64535,28.03826}, {28.63103,28.02193}, {28.61519,27.9974}, {28.59998,27.92252}, {28.58909,27.89773}, {28.56571,27.85559}, {28.54655,27.81405}, {28.53647,27.79591}, {28.53423,27.78138}, {28.52717,27.77748}, {28.52202,27.76735}, {28.52263,27.76361}, {28.5181,27.72798}, {28.51965,27.71785}, {28.52598,27.71534}, {28.52703,27.70692}, {28.53059,27.70076}, {28.53332,27.69914}, {28.5332,27.69538}, {28.53526,27.69405}, {28.53747,27.68901}, {28.53982,27.68829}, {28.54384,27.65165}, {28.54667,27.65032}, {28.55255,27.64223}, {28.55214,27.6321}, {28.5552,27.62872}, {28.55536,27.62449}, {28.55954,27.62042}, {28.5625,27.61207}, {28.55966,27.59831}, {28.56275,27.59367}, {28.56275,27.58734}, {28.53798,27.54979}, {28.51927,27.52618}, {28.49449,27.48618}, {28.47578,27.46863}, {28.44312,27.44626}, {28.43829,27.43871}, {28.43538,27.43708}, {28.40135,27.43065}, {28.38647,27.43065}, {28.35887,27.43566}, {28.33546,27.42281}, {28.32046,27.41863}, {28.28908,27.40608}, {28.27587,27.39155}, {28.23425,27.37569}, {28.20617,27.35554}, {28.14968,27.28881}, {28.11268,27.21547}, {28.0628,27.17649}, {27.9945,27.09284}, {27.97134,27.06123}},
+    });
+addReading(L"road-east-eg-farafra", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-qasr", L"Farafra to the northern Dakhla escarpment", -30, 500, L"Reconstructed corridor",
+    L"The route enters Dakhla by the escarpment near El-Qasr. The southern end represents the Bab el-Qasmund approach. The comparison uses the Roman period and does not transfer modern highway geometry to this passage.",
+    L"N. Aravecchia, ʿAin el-Gedida, introduction and pl. 1.3", L"https://dlib.nyu.edu/awdl/isaw/idm-amheida_iv/1_introduction.html",
+    {
+        {{27.97134,27.06123}, {28.13494,27.011}, {28.24996,26.95954}, {28.28023,26.93533}, {28.44538,26.74171}, {28.61008,26.53853}, {28.76451,26.23009}, {28.87449,26.03637}, {28.89251,25.94941}, {28.90012,25.89508}, {28.89572,25.87223}, {28.89623,25.85851}, {28.8891,25.80468}, {28.88621,25.79574}, {28.88416,25.79477}, {28.88147,25.78933}, {28.87872,25.77697}, {28.87856,25.75982}, {28.88167,25.74845}, {28.88861,25.73518}, {28.8901,25.71767}, {28.88723,25.71367}, {28.88212,25.7104}, {28.88102,25.7027}},
+    });
+addReading(L"road-east-eg-qasr", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-kellis", L"Settlements of the Dakhla depression", -30, 500, L"Reconstructed corridor",
+    L"A chain of settlements along the oasis floor connected Mothis, Kellis and the east of Dakhla. The proposed Roman and late antique dates are uncertain. Alternative branches need not have been in use together.",
+    L"Barrington Atlas, map 79 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL079_.pdf",
+    {
+        {{28.88102,25.7027}, {28.87935,25.70165}, {28.88031,25.70034}, {28.87812,25.66893}, {28.8749,25.64676}, {28.89077,25.60083}, {28.91928,25.56694}, {29.0416,25.52727}, {29.10235,25.52107}, {29.14451,25.53016}, {29.17963,25.54008}, {29.2598,25.5562}, {29.297,25.53967}, {29.32303,25.51611}, {29.33667,25.511}},
+        {{28.91928,25.56694}, {28.94087,25.52016}, {28.96774,25.49416}, {28.97864,25.48737}, {29.10235,25.52107}},
+    });
+addReading(L"road-east-eg-kellis", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-amur", L"The high route between Dakhla and Kharga", 300, 500, L"Reconstructed corridor",
+    L"The Darb Ain Amur crosses the Abu Tartur plateau. A small oasis provides a water source between the two basins. Several surviving tracks approach northern Kharga. The late Roman window reflects sites beside the route.",
+    L"C. Rossi and S. Ikram, North Kharga Oasis Survey · desert roads", L"https://www.qattara.it/files/foto/download/it/654_Rossi_Ikram_Desert_Roads.pdf",
+    {
+        {{29.33667,25.511}, {29.36859,25.4895}, {29.39131,25.48151}, {29.40445,25.47974}, {29.42326,25.48204}, {29.46178,25.49145}, {29.48485,25.5037}, {29.53177,25.52391}, {29.5469,25.53413}, {29.55035,25.53928}, {29.5723,25.5489}, {29.57748,25.55685}, {29.60004,25.56426}, {29.60685,25.56279}, {29.609,25.56392}, {29.6163,25.56291}, {29.64948,25.56455}, {29.66028,25.56148}, {29.66509,25.56185}, {29.6777,25.56722}, {29.6858,25.56641}, {29.69583,25.57005}, {29.70901,25.57226}, {29.71876,25.57699}, {29.75314,25.58073}, {29.77801,25.58701}, {29.80627,25.58978}, {29.84167,25.58932}, {29.84879,25.59143}, {29.85766,25.59863}, {29.87533,25.60241}, {29.90688,25.61273}, {29.91823,25.61918}, {29.94559,25.62541}, {29.97225,25.63435}, {29.97863,25.63421}, {29.98779,25.64323}, {29.99128,25.65062}, {30.00158,25.65017}, {30.00751,25.6469}, {30.0151,25.64621}, {30.01664,25.65489}, {30.02446,25.65099}, {30.03242,25.65704}, {30.03672,25.65753}, {30.04484,25.65491}, {30.05102,25.66315}, {30.06335,25.65738}, {30.08305,25.66208}, {30.09748,25.67417}, {30.10085,25.6754}, {30.13185,25.67631}, {30.1788,25.68473}, {30.21202,25.6848}, {30.2465,25.68952}, {30.27522,25.68949}, {30.28867,25.69276}, {30.30528,25.69401}, {30.3129,25.69869}, {30.32663,25.70316}, {30.33929,25.7052}, {30.36107,25.71205}, {30.36665,25.71539}, {30.3773,25.71712}, {30.39212,25.72519}, {30.4087,25.72303}, {30.42266,25.72912}, {30.42666,25.71961}, {30.43035,25.69889}, {30.43405,25.69821}, {30.44662,25.68045}, {30.51069,25.68314}, {30.52351,25.69239}, {30.5358,25.69707}},
+    });
+addReading(L"road-east-eg-amur", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-ghubari", L"The low route between Dakhla and Kharga", -30, 500, L"Reconstructed corridor",
+    L"The Darb el-Ghubari goes south round the plateau, avoiding the more difficult crossing by Ain Amur. The Roman comparison shows the two route choices side by side. Their individual stages are uncertain.",
+    L"N. Aravecchia, ʿAin el-Gedida, introduction and pl. 1.3", L"https://dlib.nyu.edu/awdl/isaw/idm-amheida_iv/1_introduction.html",
+    {
+        {{29.33667,25.511}, {29.33923,25.48861}, {29.34611,25.45819}, {29.37867,25.39849}, {29.48521,25.33004}, {29.52008,25.30938}, {29.6744,25.24998}, {29.73833,25.2235}, {29.7887,25.21446}, {29.83131,25.21059}, {29.89588,25.22802}, {29.93796,25.23221}, {30.00367,25.22601}, {30.04871,25.22559}, {30.07144,25.23221}, {30.1045,25.25948}, {30.12599,25.27353}, {30.248,25.32383}, {30.3083,25.34023}, {30.36305,25.36615}, {30.45165,25.39339}, {30.50277,25.41706}, {30.53629,25.44736}, {30.55423,25.47258}},
+        {{28.97864,25.48737}, {28.9946,25.46902}, {29.05007,25.44779}, {29.17834,25.42006}, {29.26674,25.41182}, {29.31657,25.40272}, {29.37867,25.39849}},
+    });
+addReading(L"road-east-eg-ghubari", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-tawil", L"Dakhla to the Nile near Manfalut", -323, 500, L"Reconstructed corridor",
+    L"Tracks leaving the northern escarpment of Dakhla converge towards the Nile near Manfalut. This is a schematic guide to the Darb el-Tawil system. The directory groups the broad connection from Hellenistic through late Roman times.",
+    L"Barrington Atlas, map 77 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL077_.pdf",
+    {
+        {{29.2598,25.5562}, {29.27228,25.56951}, {29.29489,25.58812}, {29.31195,25.59587}, {29.3484,25.60234}, {29.36469,25.61009}, {29.38531,25.62541}, {29.39351,25.62943}, {29.41071,25.6319}, {29.41982,25.63106}, {29.44011,25.63254}, {29.44994,25.63223}, {29.45525,25.63}, {29.47268,25.63459}, {29.47546,25.63712}, {29.47622,25.64029}, {29.4891,25.64065}, {29.50273,25.64697}, {29.51652,25.64826}, {29.5279,25.65403}, {29.53227,25.65459}, {29.54381,25.66505}, {29.55059,25.66919}, {29.55234,25.67436}, {29.55194,25.67901}, {29.5563,25.68412}, {29.55756,25.68354}, {29.56776,25.69052}, {29.57849,25.69247}, {29.58137,25.69629}, {29.58782,25.69743}, {29.59043,25.70823}, {29.61651,25.71647}, {29.62794,25.72512}, {29.63843,25.72805}, {29.64429,25.73315}, {29.65597,25.73834}, {29.65985,25.7467}, {29.66903,25.75453}, {29.67921,25.76925}, {29.68417,25.77249}, {29.68562,25.77832}, {29.70222,25.80263}, {29.71148,25.81365}, {29.71327,25.81412}, {29.72183,25.82749}, {29.72999,25.83362}, {29.74333,25.85643}, {29.75428,25.8688}, {29.75916,25.87405}, {29.76038,25.87947}, {29.76312,25.88326}, {29.78548,25.91054}, {29.79449,25.92414}, {29.8281,25.95168}, {29.83821,25.95755}, {29.85251,25.96248}, {29.90802,25.97725}, {29.92136,25.98328}, {29.92572,25.98905}, {29.92689,25.99603}, {29.92583,26.00181}, {29.93209,26.02027}, {29.93046,26.02421}, {29.93266,26.03414}, {29.94015,26.0463}, {29.95194,26.05945}, {29.9543,26.06443}, {29.99276,26.09081}, {30.01203,26.10215}, {30.01435,26.11067}, {30.02262,26.11884}, {30.02959,26.12951}, {30.02898,26.13886}, {30.03109,26.14306}, {30.03851,26.1491}, {30.04377,26.16209}, {30.04422,26.17787}, {30.04299,26.18439}, {30.04491,26.18703}, {30.04778,26.19859}, {30.04646,26.23231}, {30.04851,26.23825}, {30.04548,26.25508}, {30.04538,26.26846}, {30.04589,26.29857}, {30.04768,26.3059}, {30.06136,26.32806}, {30.06888,26.34588}, {30.07999,26.35934}, {30.08603,26.37036}, {30.09836,26.38343}, {30.10914,26.39202}, {30.11566,26.40409}, {30.13124,26.41595}, {30.14049,26.42691}, {30.14621,26.43653}, {30.16609,26.45618}, {30.17046,26.4572}, {30.17847,26.4627}, {30.1925,26.48353}, {30.20677,26.49532}, {30.20917,26.49961}, {30.21765,26.50432}, {30.22103,26.50943}, {30.2395,26.52164}, {30.25694,26.53858}, {30.27461,26.5496}, {30.32261,26.58567}, {30.32666,26.59693}, {30.33359,26.60223}, {30.33967,26.61041}, {30.34083,26.61993}, {30.34457,26.63135}, {30.34768,26.63527}, {30.35403,26.65605}, {30.35962,26.66668}, {30.37062,26.67563}, {30.3719,26.67915}, {30.37726,26.68333}, {30.38282,26.69069}, {30.38684,26.6983}, {30.39656,26.70762}, {30.40833,26.72382}, {30.41325,26.72732}, {30.43072,26.74736}, {30.43718,26.75968}, {30.4407,26.76205}, {30.44835,26.77463}, {30.45672,26.78243}, {30.47117,26.80334}, {30.47611,26.80737}, {30.48107,26.81702}, {30.4987,26.84024}, {30.50109,26.84563}, {30.51353,26.86046}, {30.52371,26.86989}, {30.52579,26.87787}, {30.5307,26.88139}, {30.5408,26.89393}, {30.54985,26.9123}, {30.55496,26.91742}, {30.56251,26.91935}, {30.56546,26.92173}, {30.56892,26.9284}, {30.60038,26.96079}, {30.62735,26.9843}, {30.65161,27.00248}, {30.66548,27.01925}, {30.67986,27.03343}, {30.68825,27.0492}, {30.69124,27.0507}, {30.70203,27.06268}, {30.72429,27.09343}, {30.73118,27.09902}, {30.73815,27.10764}, {30.74377,27.11013}, {30.76569,27.12956}, {30.77828,27.1371}, {30.79898,27.15371}, {30.80686,27.16591}, {30.82084,27.1745}, {30.85418,27.21284}, {30.86616,27.22102}, {30.87135,27.22152}, {30.9051,27.24339}, {30.92177,27.25128}, {30.93086,27.26196}},
+        {{28.88102,25.7027}, {28.88837,25.70076}, {28.90444,25.7032}, {28.91235,25.69979}, {28.94359,25.70137}, {28.95613,25.69878}, {28.96288,25.70082}, {28.96492,25.69951}, {28.99261,25.69922}, {29.0074,25.69702}, {29.02357,25.70087}, {29.02849,25.69998}, {29.03425,25.70342}, {29.04043,25.70186}, {29.04768,25.69624}, {29.05359,25.69666}, {29.06286,25.69862}, {29.08699,25.70833}, {29.09037,25.71351}, {29.1053,25.71776}, {29.1061,25.71998}, {29.1095,25.72125}, {29.11539,25.71961}, {29.11784,25.72272}, {29.12561,25.71843}, {29.129,25.71945}, {29.13191,25.71826}, {29.13878,25.72096}, {29.15133,25.71978}, {29.15604,25.7237}, {29.16008,25.72378}, {29.16601,25.72836}, {29.16935,25.73505}, {29.17872,25.74308}, {29.19178,25.74861}, {29.26363,25.74717}, {29.2795,25.74844}, {29.31599,25.76509}, {29.32922,25.7727}, {29.34296,25.77794}, {29.37369,25.78247}, {29.41484,25.78497}, {29.44289,25.78886}, {29.49184,25.80203}, {29.54327,25.81276}, {29.55197,25.81723}, {29.57913,25.82042}, {29.5799,25.8232}, {29.58804,25.8268}, {29.59647,25.83371}, {29.61477,25.84374}, {29.61767,25.84663}, {29.62805,25.84933}, {29.63265,25.85243}, {29.64902,25.85502}, {29.6604,25.85312}, {29.68646,25.85342}, {29.71112,25.84983}, {29.7223,25.85063}, {29.72779,25.85522}, {29.74389,25.86233}, {29.75428,25.8688}},
+    });
+addReading(L"road-east-eg-tawil", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-lycopolis", L"The Asyut approach to Hibis", -323, 500, L"Reconstructed corridor",
+    L"A southbound desert route left the Nile valley near Asyut and entered Kharga from the north. The comparison spans Hellenistic to late Roman evidence. Tightly grouped wells near the oasis do not locate every ancient track.",
+    L"Barrington Atlas, map 77 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL077_.pdf",
+    {
+        {{31.0725,27.20973}, {31.02277,27.17748}, {31.01543,27.16081}, {31.01523,27.14888}, {31.02269,27.14183}, {31.03116,27.1385}, {31.03123,27.13586}, {31.01598,27.12705}, {31.0153,27.12074}, {31.00141,27.09661}, {30.99198,27.05233}, {30.99156,27.04375}, {30.98701,27.02924}, {30.98002,27.01399}, {30.96625,26.99821}, {30.93797,26.9568}, {30.93905,26.92558}, {30.93389,26.92036}, {30.93184,26.91168}, {30.92386,26.89984}, {30.91064,26.89007}, {30.90683,26.88425}, {30.89857,26.86116}, {30.89539,26.844}, {30.88982,26.82983}, {30.88253,26.82532}, {30.87255,26.80931}, {30.83313,26.76888}, {30.82271,26.72668}, {30.80564,26.67615}, {30.80022,26.66625}, {30.79054,26.63948}, {30.78977,26.62537}, {30.78449,26.6153}, {30.78492,26.61153}, {30.78235,26.60638}, {30.78088,26.59439}, {30.78099,26.58311}, {30.78418,26.56214}, {30.78359,26.55393}, {30.78506,26.54526}, {30.78766,26.54117}, {30.78635,26.53779}, {30.78743,26.53366}, {30.78503,26.52591}, {30.78807,26.51849}, {30.7869,26.51571}, {30.78935,26.51161}, {30.78556,26.50046}, {30.78897,26.45456}, {30.78746,26.4344}, {30.77842,26.4153}, {30.77575,26.39789}, {30.76267,26.38512}, {30.74236,26.35642}, {30.73874,26.35564}, {30.73222,26.34763}, {30.72078,26.32753}, {30.71895,26.31995}, {30.71775,26.31356}, {30.71821,26.2932}, {30.71312,26.27201}, {30.71435,26.2491}, {30.70961,26.21121}, {30.71066,26.20867}, {30.70923,26.19974}, {30.71259,26.19029}, {30.71269,26.18444}, {30.70812,26.18003}, {30.71007,26.17189}, {30.70717,26.15954}, {30.70745,26.13686}, {30.71036,26.11316}, {30.70932,26.10286}, {30.71436,26.08175}, {30.72527,26.05178}, {30.72672,26.04144}, {30.73422,26.02587}, {30.73933,26.00808}, {30.75471,25.987}, {30.75777,25.97975}, {30.75748,25.97287}, {30.76245,25.9658}, {30.75762,25.95868}, {30.74909,25.96049}, {30.74755,25.95836}, {30.74041,25.95825}, {30.73652,25.95609}, {30.73205,25.9426}, {30.71745,25.9247}, {30.70791,25.91696}, {30.70475,25.90484}, {30.70361,25.90682}, {30.70136,25.90477}, {30.69942,25.90605}, {30.69387,25.90594}, {30.6791,25.90358}, {30.66557,25.9015}, {30.61811,25.86873}, {30.61057,25.8117}, {30.60591,25.79613}, {30.59295,25.77002}, {30.58885,25.74112}, {30.57777,25.73687}, {30.57347,25.73417}, {30.57243,25.7292}, {30.56744,25.72852}, {30.55659,25.71962}, {30.53831,25.71069}, {30.5358,25.69707}, {30.53646,25.65776}, {30.54421,25.62873}, {30.54989,25.61529}, {30.54958,25.60379}, {30.54508,25.59579}, {30.54224,25.56914}, {30.54343,25.56339}, {30.54443,25.51265}, {30.54855,25.49023}, {30.55423,25.47258}},
+    });
+addReading(L"road-east-eg-lycopolis", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-abydos", L"Hibis to Abydos", -323, 500, L"Reconstructed corridor",
+    L"A route east from Hibis reaches the Nile valley near Abydos. The western stages share the Kharga approaches with other desert tracks. The long date range refers to evidence for the connection, not a maintained road surface.",
+    L"Barrington Atlas, map 77 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL077_.pdf",
+    {
+        {{30.55423,25.47258}, {30.61233,25.49522}, {30.73469,25.60326}, {30.74399,25.63644}, {30.75079,25.64378}, {30.75341,25.65006}, {30.76589,25.65587}, {30.7685,25.65935}, {30.77841,25.66211}, {30.7827,25.66751}, {30.79499,25.67168}, {30.79915,25.67485}, {30.81373,25.67567}, {30.81657,25.67753}, {30.82292,25.67706}, {30.82358,25.67898}, {30.82856,25.6819}, {30.84161,25.68701}, {30.84533,25.69039}, {30.84604,25.69514}, {30.856,25.696}, {30.87169,25.69031}, {30.88536,25.69741}, {30.8978,25.70054}, {30.90897,25.70532}, {30.92536,25.71961}, {30.95176,25.72904}, {30.95633,25.73325}, {30.95912,25.74144}, {30.96565,25.74904}, {30.96962,25.74821}, {30.97086,25.74995}, {30.97697,25.74838}, {30.97937,25.75202}, {30.98408,25.75127}, {30.98458,25.75722}, {30.99044,25.75681}, {30.994,25.75813}, {30.9959,25.76532}, {31.01929,25.76268}, {31.0259,25.76367}, {31.02994,25.76741}, {31.03466,25.77684}, {31.07128,25.78619}, {31.08332,25.78793}, {31.09326,25.78634}, {31.12038,25.78888}, {31.12677,25.78793}, {31.13217,25.79083}, {31.14317,25.80224}, {31.14872,25.79908}, {31.15214,25.79957}, {31.15464,25.80263}, {31.17484,25.81014}, {31.1948,25.8197}, {31.2072,25.8271}, {31.21583,25.83761}, {31.222,25.84175}, {31.23743,25.8433}, {31.26962,25.84976}, {31.29008,25.84305}, {31.29323,25.84361}, {31.30506,25.85728}, {31.31077,25.85792}, {31.31556,25.86119}, {31.32317,25.863}, {31.36386,25.86445}, {31.37815,25.85778}, {31.38315,25.85712}, {31.4382,25.8853}, {31.44312,25.89866}, {31.44556,25.91054}, {31.44877,25.91624}, {31.49374,25.97073}, {31.51722,25.98823}, {31.55577,26.02069}, {31.5742,26.04167}, {31.58186,26.04833}, {31.59045,26.05175}, {31.60543,26.06116}, {31.62138,26.07481}, {31.63286,26.08143}, {31.63911,26.07859}, {31.64317,26.07859}, {31.64851,26.08137}, {31.65037,26.0845}, {31.65728,26.08648}, {31.65891,26.09496}, {31.6657,26.10587}, {31.67163,26.11272}, {31.68225,26.11934}, {31.71314,26.12213}, {31.74282,26.1356}, {31.74828,26.13316}, {31.76712,26.13201}, {31.77933,26.13601}, {31.79188,26.13803}, {31.801,26.14373}, {31.81773,26.14919}, {31.83184,26.15163}, {31.83462,26.15134}, {31.83681,26.14907}, {31.85591,26.16571}, {31.86281,26.16307}, {31.86783,26.16391}, {31.87687,26.16771}, {31.88369,26.17542}, {31.9254,26.18087}},
+    });
+addReading(L"road-east-eg-abydos", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-kharga", L"The north–south axis of Kharga", -30, 500, L"Reconstructed corridor",
+    L"The low ground runs south from Hibis towards Baris and Dush. The directory treats the period assignment of many tracks here as tentative. This line gives a regional axis through the cultivated pockets.",
+    L"Barrington Atlas, map 79 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL079_.pdf",
+    {
+        {{30.55423,25.47258}, {30.5483,25.4142}, {30.55077,25.31088}, {30.55014,25.27649}, {30.54572,25.23389}, {30.53783,25.18624}, {30.53531,25.14491}, {30.54036,25.0919}, {30.55235,25.03352}, {30.55974,24.96282}, {30.56369,24.88492}, {30.57601,24.79174}, {30.59777,24.68033}, {30.63872,24.63421}, {30.6687,24.60326}, {30.68995,24.58616}, {30.69872,24.57703}},
+    });
+addReading(L"road-east-eg-kharga", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-farshut", L"The plateau shortcut west of Thebes", -1000, -945, L"Reconstructed corridor",
+    L"The Farshut Road crosses high ground behind Thebes to shorten the detour around the Nile bend. The comparison takes the part of the Twenty-first Dynasty within the atlas. Earlier use and changing access are outside this date slice.",
+    L"Yale Egyptology, Theban Desert Road Survey · Farshut Road", L"https://egyptology.yale.edu/expeditions/past-and-joint-projects/theban-desert-road-survey-yale-toshka-desert-survey/alamat-tal",
+    {
+        {{32.60876,25.70918}, {32.57671,25.71243}, {32.56784,25.71972}, {32.54912,25.7512}, {32.54901,25.75654}, {32.5459,25.76594}, {32.54045,25.77109}, {32.53435,25.7732}, {32.52885,25.78077}, {32.53145,25.79053}, {32.52795,25.8001}, {32.52196,25.80788}, {32.52231,25.81138}, {32.51388,25.81978}, {32.51253,25.82459}, {32.50244,25.83332}, {32.50241,25.83818}, {32.4983,25.8491}, {32.47223,25.86947}, {32.46771,25.88163}, {32.46369,25.88792}, {32.45569,25.89073}, {32.45315,25.89386}, {32.44954,25.91391}, {32.45008,25.94921}, {32.44753,25.96446}, {32.41254,25.9755}, {32.3397,25.99315}, {32.31105,26.00814}},
+    });
+addReading(L"road-east-eg-farshut", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-kurkur", L"From the Aswan bank to Kurkur", -30, 300, L"Reconstructed corridor",
+    L"West of Aswan the route from Gebel Tingar passed below Gebel Garra towards Kurkur. The oasis has evidence of activity over many periods. Roman-era comparisons here refer to that landscape, with no date for each turn.",
+    L"Yale Egyptology, Kurkur Oasis, Nuq‘ Maneih and the Sinn el-Kiddab", L"https://egyptology.yale.edu/expeditions/past-and-joint-projects/theban-desert-road-survey-yale-toshka-desert-survey/kurkur",
+    {
+        {{32.89243,24.10645}, {32.89122,24.10151}, {32.88472,24.09584}, {32.88241,24.09118}, {32.87668,24.09135}, {32.87499,24.08622}, {32.86995,24.08593}, {32.86255,24.09052}, {32.85488,24.09418}, {32.83083,24.09072}, {32.82566,24.08805}, {32.78185,24.08169}, {32.75577,24.0733}, {32.73466,24.06398}, {32.7088,24.04921}, {32.6886,24.05059}, {32.67694,24.04252}, {32.66835,24.04214}, {32.66493,24.03975}, {32.6583,24.03892}, {32.65197,24.04041}, {32.63866,24.036}, {32.60397,24.03231}, {32.57488,24.02324}, {32.56892,24.01753}, {32.55871,24.01372}, {32.52856,23.99801}, {32.50891,23.99076}, {32.49142,23.97493}, {32.47905,23.96941}, {32.4666,23.96111}, {32.39224,23.92882}, {32.36569,23.91941}, {32.35404,23.91258}, {32.34444,23.90897}, {32.34123,23.9097}, {32.32814,23.90716}, {32.32574,23.90492}, {32.3256,23.90237}},
+    });
+addReading(L"road-east-eg-kurkur", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-gallaba", L"The desert bypass west of Kom Ombo", -30, 300, L"Reconstructed corridor",
+    L"Tracks parallel the Nile in the desert, bypassing the Kom Ombo basin before meeting the Kurkur approach. The Roman window places them in the wider setting of finds in the eastern foreland. The branch towards the floodplain is approximate.",
+    L"Yale Egyptology, Kurkur Oasis, Nuq‘ Maneih and the Sinn el-Kiddab", L"https://egyptology.yale.edu/expeditions/past-and-joint-projects/theban-desert-road-survey-yale-toshka-desert-survey/kurkur",
+    {
+        {{32.57197,25.24745}, {32.57624,25.23246}, {32.59026,25.2042}, {32.60131,25.19025}, {32.60925,25.16345}, {32.60815,25.12831}, {32.62349,25.07783}, {32.63356,25.02117}, {32.63181,24.97556}, {32.63323,24.96072}, {32.63058,24.94412}, {32.63167,24.93516}, {32.64312,24.90455}, {32.65389,24.86145}, {32.68655,24.79133}, {32.69759,24.73171}, {32.74065,24.64725}, {32.74727,24.60751}, {32.73016,24.52029}, {32.72226,24.42763}, {32.71507,24.39522}, {32.71018,24.38011}, {32.70448,24.37121}, {32.70408,24.36407}, {32.70629,24.36028}, {32.7046,24.3573}, {32.70557,24.35305}, {32.70464,24.35012}, {32.69771,24.34357}, {32.69797,24.33785}, {32.69243,24.32902}, {32.69104,24.30982}, {32.69643,24.30055}, {32.69367,24.29316}, {32.69063,24.28202}, {32.69345,24.26617}, {32.68991,24.25452}, {32.69374,24.24295}, {32.68998,24.23036}, {32.68562,24.22552}, {32.68766,24.21931}, {32.68319,24.21466}, {32.67422,24.18995}, {32.67314,24.17485}, {32.67732,24.16395}, {32.67265,24.16003}, {32.67327,24.15826}, {32.67091,24.15307}, {32.67176,24.14855}, {32.66892,24.14207}, {32.66948,24.13558}, {32.66665,24.1288}, {32.66451,24.11394}, {32.6569,24.1001}, {32.65354,24.08497}, {32.6437,24.0697}, {32.63724,24.04707}, {32.63866,24.036}},
+        {{32.89999,24.43156}, {32.88803,24.4058}, {32.88147,24.38215}, {32.85785,24.37198}, {32.85028,24.36298}, {32.84577,24.36119}, {32.83307,24.35958}, {32.82844,24.36179}, {32.82417,24.36081}, {32.81561,24.3526}, {32.8106,24.35388}, {32.80257,24.35227}, {32.78721,24.34441}, {32.7721,24.32891}, {32.76158,24.32704}, {32.75618,24.32364}, {32.72215,24.31356}, {32.70404,24.29874}, {32.69367,24.29316}},
+    });
+addReading(L"road-east-eg-gallaba", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-dunqul", L"Across the plateau to Dunqul", 0, 0, L"Reconstructed corridor",
+    L"The plateau track from Kurkur to Dunqul passes sites well west of the Nile. Finds at the midpoint largely predate the atlas. No secure date for this section within the map period has been established.",
+    L"Yale Egyptology, Kurkur Oasis, Nuq‘ Maneih and the Sinn el-Kiddab", L"https://egyptology.yale.edu/expeditions/past-and-joint-projects/theban-desert-road-survey-yale-toshka-desert-survey/kurkur",
+    {
+        {{32.3256,23.90237}, {32.3227,23.90418}, {32.32007,23.90366}, {32.30589,23.89677}, {32.2952,23.88338}, {32.28781,23.88253}, {32.23622,23.86221}, {32.2101,23.84185}, {32.18888,23.82931}, {32.1735,23.81657}, {32.15127,23.81017}, {32.1381,23.79702}, {32.12291,23.78841}, {32.11751,23.77878}, {32.09556,23.76965}, {32.09437,23.76681}, {32.08679,23.7603}, {32.07617,23.75514}, {32.07196,23.75074}, {32.05187,23.74373}, {32.04506,23.73928}, {32.03442,23.73774}, {32.02561,23.73181}, {32.01467,23.72871}, {32.01109,23.72392}, {32.00819,23.71297}, {31.99913,23.70836}, {31.98739,23.70623}, {31.98672,23.70395}, {31.9816,23.70127}, {31.98467,23.69847}, {31.98388,23.69583}, {31.98709,23.68744}, {31.9907,23.68567}, {31.99212,23.68267}, {31.98668,23.67527}, {31.99022,23.67204}, {31.98794,23.67086}, {31.98755,23.66471}, {31.98522,23.66109}, {31.98041,23.65996}, {31.97983,23.65671}, {31.97562,23.65376}, {31.97184,23.65406}, {31.96826,23.64728}, {31.96115,23.64143}, {31.95953,23.64037}, {31.95626,23.64143}, {31.95346,23.63979}, {31.94705,23.63036}, {31.94063,23.62504}, {31.93858,23.62363}, {31.93168,23.6233}, {31.93006,23.62068}, {31.92726,23.61995}, {31.92578,23.61457}, {31.9231,23.61173}, {31.92511,23.60574}, {31.91893,23.60314}, {31.9122,23.60637}, {31.90092,23.60499}, {31.89683,23.60373}, {31.88872,23.59751}, {31.88666,23.59137}, {31.87986,23.58205}, {31.88161,23.57961}, {31.88032,23.57591}, {31.87788,23.57482}, {31.87325,23.56413}, {31.87367,23.56219}, {31.86856,23.55687}, {31.86694,23.55284}, {31.8576,23.54955}, {31.848,23.5496}, {31.843,23.54459}, {31.83401,23.54177}, {31.81671,23.51661}, {31.81117,23.51277}, {31.80989,23.50901}, {31.80169,23.49935}, {31.80033,23.49161}, {31.78947,23.48625}, {31.78015,23.47942}, {31.7667,23.47386}, {31.763,23.46931}, {31.75491,23.46841}, {31.73943,23.47207}, {31.73764,23.47069}, {31.73022,23.47147}, {31.71787,23.46894}, {31.70974,23.4644}, {31.68413,23.43578}, {31.66978,23.42969}, {31.66441,23.43128}, {31.65326,23.43086}, {31.63996,23.42231}, {31.63763,23.41796}, {31.6386,23.4165}, {31.6345,23.41575}, {31.63362,23.41163}, {31.62065,23.41294}},
+    });
+addReading(L"road-east-eg-dunqul", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-nilebank", L"Right bank of the Nile south of Memphis", -30, 500, L"Reconstructed corridor",
+    L"The eastern valley margin gives a route past Aphroditopolis towards the latitude of Antinoopolis. The broad Roman window refers to the right-bank road. The settlement at Antinoopolis itself belongs to a later part of that span.",
+    L"Barrington Atlas, map 75 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL075_.pdf",
+    {
+        {{31.3001,29.84515}, {31.30202,29.80709}, {31.29793,29.77502}, {31.29936,29.74955}, {31.30548,29.70927}, {31.3087,29.67575}, {31.30709,29.65287}, {31.29581,29.61001}, {31.28295,29.58124}, {31.28058,29.5722}, {31.28647,29.54974}, {31.28453,29.53202}, {31.26455,29.47852}, {31.25682,29.44694}, {31.25389,29.41523}, {31.25189,29.40708}, {31.24876,29.35026}, {31.24196,29.33334}, {31.23417,29.31948}, {31.21981,29.30331}, {31.21813,29.2973}, {31.22008,29.28465}, {31.22417,29.25979}, {31.23057,29.24767}, {31.22938,29.24356}, {31.22754,29.23923}, {31.22132,29.23199}, {31.20294,29.19787}, {31.19537,29.18052}, {31.19153,29.177}, {31.18861,29.17111}, {31.17386,29.15532}, {31.17285,29.15151}, {31.17397,29.13686}, {31.17067,29.12487}, {31.14649,29.09741}, {31.13373,29.07292}, {31.12109,29.05933}, {31.11489,29.05435}, {31.10443,29.05032}, {31.08383,29.0368}, {31.06263,29.01658}, {31.05582,29.00382}, {31.05344,28.99301}, {31.04565,28.98144}, {31.03852,28.97566}, {31.03221,28.96493}, {31.02776,28.94429}, {31.02275,28.93597}, {31.00672,28.92237}, {31.00091,28.91476}, {30.99748,28.9013}, {30.99098,28.89673}, {30.9789,28.89479}, {30.94734,28.87659}, {30.93522,28.86509}, {30.92539,28.85154}, {30.92302,28.84296}, {30.91903,28.80078}, {30.91918,28.78844}, {30.92226,28.77497}, {30.91744,28.76688}, {30.90471,28.73423}, {30.89078,28.69149}, {30.87438,28.66851}, {30.86953,28.62185}, {30.85777,28.60481}, {30.85354,28.5888}, {30.8541,28.57998}, {30.85916,28.56441}, {30.86048,28.55185}, {30.86123,28.53534}, {30.85916,28.52239}, {30.85785,28.48769}, {30.8631,28.4695}, {30.86109,28.46067}, {30.85824,28.45329}, {30.85287,28.44561}, {30.84595,28.4287}, {30.84042,28.4204}, {30.82075,28.40335}, {30.78232,28.37551}, {30.77431,28.36747}, {30.76984,28.358}, {30.76712,28.34173}, {30.74514,28.30799}, {30.74361,28.29086}, {30.74476,28.28517}, {30.75562,28.26184}, {30.75862,28.22957}, {30.76143,28.21888}, {30.771,28.20068}, {30.77401,28.18644}, {30.77644,28.14685}, {30.76931,28.11852}, {30.77013,28.11234}, {30.78646,28.08569}, {30.79486,28.07668}, {30.80855,28.06888}, {30.82235,28.05555}, {30.82847,28.04454}, {30.83795,28.04029}, {30.84396,28.0349}, {30.85153,28.01929}, {30.85417,28.00141}, {30.86602,27.98089}, {30.86897,27.97041}, {30.87418,27.94135}, {30.86989,27.92349}, {30.85429,27.88363}, {30.83927,27.8641}, {30.8375,27.85952}, {30.84704,27.84251}, {30.85486,27.83282}, {30.86494,27.81438}, {30.8704,27.80976}, {30.87844,27.80719}},
+    });
+addReading(L"road-east-eg-nilebank", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-hadriana", L"Via Hadriana from the Nile to the Red Sea", 137, 300, L"Road evidence",
+    L"The Via Hadriana crossed the Eastern Desert from Antinoopolis and turned south by the Red Sea. This section stops near Abu Shaar. The comparison starts with the approximate construction date and uses a Roman horizon, not a closure date.",
+    L"Via Hadriana · Journal of the Faculty of Tourism and Hotels 8 (2024)", L"https://journals.ekb.eg/article_380863_9adb675183a851f960bc431fd479ef60.pdf#page=13",
+    {
+        {{30.87844,27.80719}, {30.88256,27.81105}, {30.90052,27.81378}, {30.90309,27.81562}, {30.90353,27.8202}, {30.90633,27.81769}, {30.90949,27.8298}, {30.91439,27.83317}, {30.93196,27.84021}, {30.93969,27.8459}, {30.94047,27.84864}, {30.94247,27.84814}, {30.94498,27.85048}, {30.94466,27.85446}, {30.94794,27.85173}, {30.95568,27.85879}, {30.96451,27.85634}, {30.97055,27.85899}, {30.97425,27.8617}, {30.99372,27.85572}, {31.00122,27.85115}, {31.00415,27.85095}, {31.01218,27.85215}, {31.01804,27.85588}, {31.02991,27.85259}, {31.03367,27.85488}, {31.05459,27.8553}, {31.06916,27.85801}, {31.08019,27.85634}, {31.08431,27.85185}, {31.10731,27.85678}, {31.12462,27.86591}, {31.15573,27.87793}, {31.16601,27.88134}, {31.19935,27.88714}, {31.22476,27.88309}, {31.23813,27.88639}, {31.24555,27.8857}, {31.25088,27.88872}, {31.25792,27.88742}, {31.26939,27.88838}, {31.27805,27.88795}, {31.2877,27.88432}, {31.30228,27.89021}, {31.30583,27.89522}, {31.30975,27.89832}, {31.36273,27.92255}, {31.40927,27.94849}, {31.42201,27.9532}, {31.42854,27.95627}, {31.43127,27.95943}, {31.45762,27.96772}, {31.46562,27.97371}, {31.46776,27.97606}, {31.4718,27.98867}, {31.47706,27.99668}, {31.50501,28.01715}, {31.51422,28.02738}, {31.51954,28.03015}, {31.51984,28.03803}, {31.53075,28.04234}, {31.53865,28.04923}, {31.53853,28.05149}, {31.55674,28.0555}, {31.56271,28.05381}, {31.56844,28.05485}, {31.57231,28.05694}, {31.57629,28.06195}, {31.5838,28.06196}, {31.58712,28.067}, {31.59764,28.06977}, {31.60758,28.06694}, {31.6217,28.06645}, {31.62868,28.06196}, {31.63775,28.061}, {31.64987,28.06244}, {31.65565,28.06525}, {31.66135,28.06581}, {31.66688,28.06942}, {31.67194,28.06998}, {31.68502,28.08202}, {31.69923,28.08957}, {31.71303,28.09334}, {31.72033,28.09759}, {31.72547,28.10369}, {31.7729,28.1804}, {31.78556,28.19792}, {31.78767,28.2048}, {31.78485,28.21469}, {31.79798,28.23291}, {31.80601,28.25643}, {31.81268,28.26407}, {31.84109,28.2768}, {31.86086,28.27335}, {31.86808,28.2744}, {31.8794,28.28009}, {31.88646,28.28114}, {31.89818,28.28025}, {31.91319,28.27244}, {31.93585,28.26632}, {31.95207,28.26663}, {31.98514,28.28102}, {32.01976,28.28185}, {32.02515,28.29577}, {32.0323,28.29815}, {32.03744,28.29464}, {32.03995,28.28549}, {32.04559,28.28386}, {32.04998,28.28473}, {32.05562,28.28988}, {32.06678,28.29477}, {32.10315,28.31659}, {32.11381,28.3201}, {32.1266,28.3127}, {32.13538,28.31232}, {32.15782,28.32123}, {32.16936,28.32373}, {32.21162,28.31508}, {32.23933,28.29966}, {32.24987,28.289}, {32.27685,28.27014}, {32.32995,28.24251}, {32.35131,28.21841}, {32.36835,28.20999}, {32.3758,28.20274}, {32.41374,28.19446}, {32.4576,28.19329}, {32.4744,28.18995}, {32.49079,28.18276}, {32.50193,28.17542}, {32.51021,28.16782}, {32.52048,28.1622}, {32.52923,28.16067}, {32.53244,28.16276}, {32.56222,28.1634}, {32.58766,28.17311}, {32.60202,28.18042}, {32.60571,28.1817}, {32.61197,28.1809}, {32.62096,28.18427}, {32.63252,28.1988}, {32.6639,28.21236}, {32.67425,28.22151}, {32.68268,28.23202}, {32.71105,28.27896}, {32.72633,28.28719}, {32.74416,28.29209}, {32.77316,28.29209}, {32.84332,28.28645}, {32.92751,28.28836}, {32.98238,28.2813}, {33.00155,28.2401}, {33.01741,28.236}, {33.02648,28.23154}, {33.03848,28.21627}, {33.05244,28.19475}, {33.07759,28.16235}, {33.10837,28.137}, {33.12514,28.1278}, {33.14397,28.11071}, {33.16743,28.07623}, {33.1867,28.05837}, {33.20598,28.05003}, {33.21655,28.0428}, {33.22213,28.04179}, {33.21822,28.03051}, {33.22391,28.02221}, {33.22261,28.00856}, {33.22427,27.99278}, {33.21763,27.97721}, {33.21881,27.97171}, {33.27103,27.92294}, {33.292,27.89766}, {33.33863,27.85809}, {33.36743,27.84319}, {33.39996,27.80342}, {33.41701,27.77834}, {33.44813,27.72512}, {33.45832,27.70246}, {33.46068,27.6797}, {33.46012,27.66598}, {33.46308,27.65197}, {33.47591,27.64093}, {33.47809,27.63115}, {33.48909,27.61429}, {33.4921,27.604}, {33.50026,27.5939}, {33.51642,27.5663}, {33.53574,27.53734}, {33.56004,27.515}, {33.57199,27.49874}, {33.58966,27.46121}, {33.59721,27.4346}, {33.60773,27.41499}, {33.61328,27.39824}, {33.63299,27.369}},
+    });
+addReading(L"road-east-eg-hadriana", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-nubia", L"From the first cataract towards Talmis", 107, 300, L"Reconstructed corridor",
+    L"The west-bank route leads south from opposite Syene towards Talmis in Lower Nubia. The start follows the single date supplied with the linework. The end is a comparison limit. The river valley has since been greatly altered by impoundment.",
+    L"Barrington Atlas, map 81 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL081_.pdf",
+    {
+        {{32.89243,24.10645}, {32.88686,24.1059}, {32.8834,24.10192}, {32.87658,24.09821}, {32.87234,24.09767}, {32.86255,24.09052}, {32.85039,24.08877}, {32.83533,24.08231}, {32.83125,24.08213}, {32.81936,24.07597}, {32.81748,24.07217}, {32.81906,24.05912}, {32.82447,24.04335}, {32.82578,24.02587}, {32.83085,23.99494}, {32.82447,23.95305}, {32.8248,23.93779}, {32.82857,23.93078}, {32.84666,23.91865}, {32.85274,23.90141}, {32.85982,23.89519}, {32.84943,23.88085}, {32.83567,23.86974}, {32.82985,23.85175}, {32.81795,23.82344}, {32.8161,23.80704}, {32.81768,23.78746}, {32.81309,23.77515}, {32.81326,23.76058}, {32.8158,23.74145}, {32.81583,23.7282}, {32.8243,23.67906}, {32.82388,23.66584}, {32.8057,23.64517}, {32.82058,23.59391}, {32.8276,23.58068}, {32.85795,23.57467}, {32.8649,23.55047}},
+    });
+addReading(L"road-east-eg-nubia", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-pselchis", L"West bank south of Talmis", 107, 300, L"Reconstructed corridor",
+    L"A second stretch continues along the west bank towards Pselchis and the approaches to Hierasykaminos. The corridor lies partly in the area of the modern reservoir. The date limit is not a record of abandonment.",
+    L"Barrington Atlas, map 81 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL081_.pdf",
+    {
+        {{32.8649,23.55047}, {32.84915,23.52659}, {32.83561,23.51169}, {32.80513,23.47038}, {32.79057,23.44617}, {32.77483,23.4081}, {32.75207,23.33508}, {32.74176,23.28138}, {32.74414,23.2737}, {32.75578,23.26259}, {32.7616,23.25439}, {32.7623,23.24977}, {32.75993,23.24553}, {32.76348,23.23351}, {32.76077,23.22894}, {32.75688,23.20084}, {32.7457,23.19474}, {32.74486,23.19068}, {32.74672,23.18831}, {32.73961,23.1817}, {32.73267,23.1707}, {32.70948,23.10518}, {32.69308,23.07529}, {32.68938,23.06656}, {32.68832,23.05915}, {32.67826,23.0446}},
+    });
+addReading(L"road-east-eg-pselchis", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-delta", L"Pelusium to Alexandria across the Delta", 200, 300, L"Recorded journey",
+    L"The list passes Tanis and Thmuis before continuing west. The line generalises the two arms of the Delta crossing. It cannot resolve the ancient waterways or the approaches to each ferry. The third century is a comparison window for the itinerary.",
+    L"Antonine Itinerary §§150–155 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{32.5457,31.04277}, {32.21147,30.98199}, {32.16996,30.97945}, {32.15138,30.98197}, {32.13164,30.98014}, {32.07859,30.96191}, {32.0474,30.95331}, {32.01514,30.95295}, {31.88759,30.96957}, {31.86409,30.97442}, {31.78499,30.98306}, {31.73982,30.97123}, {31.69143,30.94399}, {31.60288,30.94865}, {31.58979,30.9518}, {31.5553,30.95274}, {31.54102,30.94936}, {31.52627,30.94203}, {31.51698,30.93959}, {31.26662,30.9085}, {31.23814,30.90952}, {31.1813,30.88806}, {31.09419,30.83429}, {31.06121,30.80382}, {31.01676,30.7902}, {31.00027,30.77944}, {30.96765,30.76941}, {30.93252,30.75542}, {30.84236,30.76153}, {30.75782,30.7725}, {30.68922,30.76998}, {30.6005,30.79506}},
+        {{30.6005,30.79506}, {30.60307,30.84755}, {30.61096,30.87301}, {30.60927,30.89074}, {30.59844,30.89651}, {30.58425,30.90782}, {30.56813,30.93092}, {30.48418,30.9954}, {30.47216,31.01082}, {30.4713,31.03336}, {30.45795,31.04302}, {30.37808,31.0654}, {30.30662,31.08296}, {30.19558,31.13016}, {30.18411,31.1369}, {30.11915,31.15814}, {30.07403,31.17983}, {30.01786,31.20233}, {29.99846,31.21296}, {29.97244,31.21896}, {29.93672,31.2108}, {29.8994,31.19829}},
+    });
+addReading(L"road-east-eg-delta", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-letopolis", L"From the western Delta to Memphis", 200, 300, L"Recorded journey",
+    L"The southbound sequence passes Leto before Memphis. The course here uses a western Delta approach. Levees and crossing places have changed. The third century is a comparison window for the itinerary.",
+    L"Antonine Itinerary §§155 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{30.6005,30.79506}, {30.61275,30.77084}, {30.63928,30.74539}, {30.67419,30.72146}, {30.76259,30.6812}, {30.77273,30.65962}, {30.77916,30.63668}, {30.79453,30.59561}, {30.81495,30.47769}, {30.8167,30.4333}, {30.82354,30.37973}, {30.81959,30.35607}, {30.81422,30.3403}, {30.82103,30.32739}, {30.8454,30.31306}, {30.88862,30.28298}, {30.93789,30.23562}, {30.96693,30.20193}, {30.99202,30.17898}, {31.00923,30.15998}, {31.03863,30.14923}, {31.13398,30.12235}, {31.14847,30.1042}, {31.16302,30.07093}, {31.17075,30.03559}, {31.17372,29.99846}, {31.18649,29.95272}, {31.20312,29.93728}, {31.2144,29.91976}, {31.23876,29.89718}, {31.25183,29.88085}, {31.25595,29.86716}, {31.25398,29.85139}},
+    });
+addReading(L"road-east-eg-letopolis", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-oxy", L"Memphis to Oxyrhynchus", 200, 300, L"Recorded journey",
+    L"Oxyrhynchus lies along the western approach past the entrance to the Faiyum. The connection through the vicinity of Heracleopolis is one possible reconstruction. The intervening names are not all securely identified. The third century is a comparison window for the itinerary.",
+    L"Antonine Itinerary §§155 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{31.25398,29.85139}, {31.24363,29.83509}, {31.24089,29.78903}, {31.23666,29.75493}, {31.24164,29.68995}, {31.23566,29.67925}, {31.23019,29.66107}, {31.23019,29.64116}, {31.2376,29.58678}, {31.23541,29.53162}, {31.23118,29.50548}, {31.22421,29.4898}, {31.18861,29.43254}, {31.17467,29.4064}, {31.17107,29.37371}, {31.15252,29.33993}, {31.12812,29.30831}, {31.10671,29.28417}, {31.05368,29.25081}, {30.99565,29.22522}, {30.97788,29.20752}, {30.95725,29.1779}, {30.9555,29.15989}, {30.94498,29.12803}, {30.94093,29.08711}, {30.92781,29.05565}, {30.88774,28.9868}, {30.84822,28.94117}, {30.82653,28.90798}, {30.80839,28.88895}, {30.79766,28.8801}, {30.79168,28.86107}, {30.78116,28.84004}, {30.75869,28.78511}, {30.75395,28.76104}, {30.75307,28.74334}, {30.74421,28.73626}, {30.73085,28.73198}, {30.70762,28.69119}, {30.69431,28.65465}, {30.67845,28.63284}, {30.6657,28.59658}, {30.6521,28.53838}, {30.64938,28.53746}},
+    });
+addReading(L"road-east-eg-oxy", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-lycus", L"Oxyrhynchus to Asyut by Hermopolis", 200, 300, L"Recorded journey",
+    L"The western series names Hermopolis before Lycus. The valley route meets separate caravan approaches from Dakhla and Kharga. Sharing a junction does not date the caravan traffic. The third century is a comparison window for the itinerary.",
+    L"Antonine Itinerary §§155 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{30.64938,28.53746}, {30.65553,28.52976}, {30.6642,28.52865}, {30.66813,28.51343}, {30.6818,28.48931}, {30.68106,28.46741}, {30.69459,28.43936}, {30.72729,28.39933}, {30.72383,28.38116}, {30.70691,28.34617}, {30.69691,28.3008}, {30.69634,28.24705}, {30.70295,28.14191}, {30.72577,28.06201}, {30.75101,27.95508}, {30.76663,27.88118}, {30.80291,27.78164}, {30.79404,27.76449}, {30.78687,27.7461}, {30.77362,27.67606}, {30.77458,27.6337}, {30.7881,27.537}, {30.78942,27.49163}, {30.81799,27.43818}, {30.83649,27.39125}, {30.8601,27.34327}, {30.93086,27.26196}, {31.05662,27.21746}, {31.0725,27.20973}, {31.13487,27.1792}, {31.1571,27.17684}, {31.1789,27.17847}},
+    });
+addReading(L"road-east-eg-lycus", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-tentira", L"Asyut to Dendera by Abydos", 200, 300, L"Recorded journey",
+    L"The itinerary turns along the Nile bend after Abydos. At Dendera the western approach contrasts with the road through Coptos on the other bank. The third century is a comparison window for the itinerary.",
+    L"Antonine Itinerary §§155 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{31.1789,27.17847}, {31.22397,27.12334}, {31.27103,27.06095}, {31.42836,26.83907}, {31.4907,26.77463}, {31.52888,26.72699}, {31.54569,26.68987}, {31.58106,26.67305}, {31.62099,26.63523}, {31.70855,26.52875}, {31.72432,26.5249}, {31.74638,26.53926}, {31.77939,26.51372}, {31.8028,26.47738}, {31.80205,26.45557}, {31.80667,26.41901}, {31.83486,26.35325}, {31.87139,26.28384}, {31.8954,26.21651}, {31.90595,26.19755}, {31.9254,26.18087}, {31.97995,26.15741}, {32.02888,26.11989}, {32.08841,26.07749}, {32.11777,26.05466}, {32.17566,26.01388}, {32.23438,26.00165}, {32.28347,26.00429}, {32.31105,26.00814}},
+    });
+addReading(L"road-east-eg-tentira", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-hermonthis", L"Dendera to Esna by the western bank", 200, 300, L"Recorded journey",
+    L"The western list names the place opposite Coptos before Hermonthis and Lato. This is the riverside alternative to shorter tracks on the plateau. Individual shifts of the floodplain road are unknown. The third century is a comparison window for the itinerary.",
+    L"Antonine Itinerary §§155–160 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{32.31105,26.00814}, {32.35909,26.02726}, {32.39544,26.04366}, {32.41849,26.06405}, {32.45351,26.08267}, {32.49828,26.0973}, {32.58605,26.11281}, {32.60156,26.12035}, {32.62749,26.13842}, {32.64678,26.14636}, {32.66996,26.14516}, {32.72366,26.12111}, {32.74153,26.10948}, {32.75061,26.09274}, {32.7631,26.03515}, {32.76395,26.01813}, {32.76168,25.996}, {32.74692,25.95515}, {32.73189,25.9333}, {32.72224,25.91514}, {32.71316,25.86266}, {32.71288,25.82635}, {32.71487,25.80535}, {32.70579,25.79259}, {32.6865,25.78095}, {32.66437,25.76337}, {32.63344,25.72819}, {32.60876,25.70918}, {32.58068,25.67712}, {32.54396,25.62288}, {32.50012,25.6108}, {32.47738,25.60681}, {32.46102,25.59604}, {32.44686,25.58187}, {32.44087,25.56252}, {32.44207,25.54756}, {32.44925,25.53021}, {32.47261,25.491}, {32.47913,25.47606}, {32.49254,25.4586}, {32.50271,25.43625}, {32.51408,25.37442}, {32.52106,25.34848}, {32.55,25.3}},
+    });
+addReading(L"road-east-eg-hermonthis", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-syene", L"Esna to the western bank opposite Syene", 200, 300, L"Recorded journey",
+    L"The sequence goes south through Edfu and reaches the bank opposite Syene. The desert tracks towards Kurkur and the cataract route diverge in this vicinity. The third century is a comparison window for the itinerary.",
+    L"Antonine Itinerary §§160 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{32.55,25.3}, {32.55533,25.27277}, {32.57197,25.24745}, {32.58716,25.23443}, {32.60042,25.21706}, {32.60983,25.20886}, {32.63443,25.20235}, {32.67615,25.178}, {32.69447,25.15943}, {32.70991,25.14833}, {32.72703,25.14134}, {32.73547,25.13579}, {32.76863,25.10269}, {32.78962,25.09621}, {32.80691,25.08849}, {32.82188,25.0783}, {32.85023,25.04104}, {32.86492,25.01428}, {32.87158,24.99573}, {32.8726,24.97734}, {32.86834,24.96068}, {32.8576,24.94287}, {32.85053,24.91977}, {32.84862,24.90093}, {32.85304,24.88179}, {32.87277,24.84644}, {32.88657,24.817}, {32.91441,24.76993}, {32.91809,24.76007}, {32.92212,24.7388}, {32.9267,24.66874}, {32.92992,24.65383}, {32.92829,24.64111}, {32.92618,24.63775}, {32.91795,24.63422}, {32.90956,24.6222}, {32.8986,24.59389}, {32.89669,24.55801}, {32.87359,24.52096}, {32.87084,24.4987}, {32.86696,24.48449}, {32.86969,24.46879}, {32.87571,24.45279}, {32.88168,24.44446}, {32.89999,24.43156}, {32.90294,24.42423}, {32.90271,24.4133}, {32.90015,24.40004}, {32.8987,24.36664}, {32.89937,24.35778}, {32.90365,24.34131}, {32.90547,24.31394}, {32.90398,24.2985}, {32.90082,24.28645}, {32.89004,24.28026}, {32.8807,24.26929}, {32.87475,24.25223}, {32.86177,24.23339}, {32.85889,24.22198}, {32.86377,24.18377}, {32.87092,24.15536}, {32.88931,24.11623}, {32.89243,24.10645}},
+    });
+addReading(L"road-east-eg-syene", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-thebes", L"Syene to Thebes on the eastern side", 200, 300, L"Recorded journey",
+    L"Ombos and the places opposite Edfu and Esna occur in the east-bank list before Thebes. A stage name on the far bank does not indicate a river crossing. The third century is a comparison window for the itinerary.",
+    L"Antonine Itinerary §§164 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{32.89406,24.0818}, {32.89784,24.09017}, {32.90224,24.11008}, {32.90174,24.11923}, {32.89318,24.13754}, {32.88955,24.15852}, {32.8835,24.16846}, {32.87774,24.18257}, {32.87443,24.20216}, {32.87457,24.22124}, {32.87254,24.23073}, {32.88613,24.24949}, {32.8907,24.26962}, {32.90397,24.27823}, {32.90616,24.2836}, {32.91093,24.30105}, {32.91066,24.31297}, {32.91512,24.32659}, {32.91864,24.34503}, {32.92239,24.35252}, {32.92872,24.37354}, {32.92844,24.38867}, {32.94337,24.42565}, {32.94533,24.43607}, {32.94499,24.45886}, {32.9471,24.47715}, {32.95086,24.57674}, {32.9506,24.62078}, {32.94774,24.64054}, {32.94554,24.6805}, {32.94114,24.6977}, {32.94166,24.70598}, {32.93778,24.74552}, {32.92749,24.7869}, {32.91654,24.80715}, {32.90135,24.83059}, {32.89221,24.84848}, {32.89023,24.87256}, {32.88634,24.87934}, {32.8769,24.91261}, {32.87749,24.9214}, {32.88231,24.93493}, {32.88812,24.95005}, {32.89613,24.96288}, {32.89942,24.98095}, {32.89641,24.9936}, {32.88265,25.0198}, {32.87902,25.0362}, {32.87908,25.0553}, {32.87048,25.06564}, {32.85576,25.07128}, {32.84437,25.08521}, {32.83695,25.09795}, {32.82176,25.10284}, {32.80978,25.11658}, {32.80059,25.11813}, {32.79374,25.12296}, {32.78198,25.12778}, {32.76846,25.13717}, {32.73949,25.15997}, {32.72507,25.17361}, {32.71387,25.1892}, {32.70382,25.19718}, {32.68849,25.20298}, {32.66377,25.22492}, {32.65677,25.22838}, {32.64175,25.22851}, {32.63348,25.23266}, {32.62471,25.24016}, {32.61136,25.25623}, {32.59181,25.27201}, {32.56604,25.30202}, {32.5654,25.3347}, {32.57107,25.392}, {32.55945,25.41747}, {32.54675,25.43828}, {32.50167,25.50158}, {32.48779,25.5396}, {32.49141,25.55368}, {32.5065,25.56555}, {32.53587,25.58125}, {32.55237,25.59493}, {32.57893,25.60901}, {32.59623,25.62149}, {32.60549,25.63295}, {32.61354,25.63436}, {32.64009,25.66675}, {32.6436,25.68858}, {32.64728,25.69478}},
+    });
+addReading(L"road-east-eg-thebes", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-coptos", L"Thebes to Panopolis by Coptos", 200, 300, L"Recorded journey",
+    L"The eastern itinerary follows the great bend of the Nile. At Coptos the river road meets routes leading to Red Sea ports. The record does not specify which port travellers used. The third century is a comparison window for the itinerary.",
+    L"Antonine Itinerary §§164 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{32.64728,25.69478}, {32.65164,25.70329}, {32.66782,25.71713}, {32.69259,25.73173}, {32.75031,25.77058}, {32.76727,25.78374}, {32.78262,25.81044}, {32.77045,25.83943}, {32.75864,25.91745}, {32.78942,25.95073}, {32.81579,25.9964}, {32.80957,26.03137}, {32.78126,26.10688}, {32.75617,26.13978}, {32.72728,26.16822}, {32.69845,26.17228}, {32.68665,26.17612}, {32.66753,26.1864}, {32.63748,26.18985}, {32.58654,26.18035}, {32.47688,26.14927}, {32.36809,26.11344}, {32.3094,26.08412}, {32.30592,26.05878}, {32.29959,26.05912}, {32.2791,26.06614}, {32.25093,26.09208}, {32.24183,26.09557}, {32.23526,26.10132}, {32.21156,26.11406}, {32.18281,26.13349}, {32.16423,26.15075}, {32.15446,26.17295}, {32.14668,26.18661}, {32.13833,26.19628}, {32.13492,26.2034}, {32.0742,26.24515}, {32.01904,26.29484}, {31.92924,26.33941}, {31.88538,26.37029}, {31.87417,26.38038}, {31.82791,26.43032}, {31.82382,26.47548}, {31.82911,26.50804}, {31.81912,26.54266}, {31.81223,26.55771}, {31.80481,26.56438}, {31.79589,26.56897}, {31.78397,26.57322}, {31.76996,26.57489}, {31.74626,26.56518}},
+    });
+addReading(L"road-east-eg-coptos", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-antinoopolis", L"Panopolis to Antinoopolis", 200, 300, L"Recorded journey",
+    L"The eastern course continues north from Panopolis past Antaiopolis towards Antinoopolis. The Via Hadriana offers a separate eastward corridor. Several smaller stations are not securely located. The third century is a comparison window for the itinerary.",
+    L"Antonine Itinerary §§164–170 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{31.74626,26.56518}, {31.74135,26.56728}, {31.73613,26.57259}, {31.73019,26.6251}, {31.71535,26.64718}, {31.69545,26.66961}, {31.6437,26.71665}, {31.61234,26.7496}, {31.59754,26.75652}, {31.58559,26.7547}, {31.56975,26.75721}, {31.56023,26.76355}, {31.54205,26.78337}, {31.53332,26.80177}, {31.52548,26.82469}, {31.52478,26.85595}, {31.51934,26.89741}, {31.49268,26.91843}, {31.48215,26.93364}, {31.4638,26.95199}, {31.45283,26.96631}, {31.44052,26.99183}, {31.42329,27.01331}, {31.41066,27.03432}, {31.38723,27.0588}, {31.368,27.08258}, {31.33116,27.10232}, {31.32777,27.11827}, {31.32356,27.12743}, {31.32337,27.13587}, {31.30826,27.15834}, {31.29214,27.16639}, {31.25902,27.17333}, {31.24947,27.18764}, {31.24729,27.21113}, {31.23964,27.24282}, {31.22161,27.27124}, {31.19374,27.29528}, {31.1624,27.31059}, {31.13738,27.32049}, {31.09314,27.32386}, {31.05747,27.32246}, {31.03544,27.32911}, {31.01411,27.35044}, {30.99281,27.36474}, {30.94761,27.38307}, {30.91253,27.40683}, {30.87882,27.42243}, {30.87315,27.42712}, {30.86361,27.4418}, {30.86003,27.45269}, {30.8592,27.47594}, {30.86964,27.49589}, {30.87052,27.50651}, {30.86389,27.52323}, {30.85474,27.53713}, {30.85298,27.54588}, {30.85298,27.55984}, {30.85751,27.58035}, {30.85677,27.58926}, {30.85935,27.59862}, {30.87252,27.6131}, {30.87704,27.62125}, {30.89482,27.64279}, {30.89768,27.6533}, {30.90472,27.66415}, {30.9046,27.67466}, {30.9028,27.67906}, {30.88885,27.69382}, {30.88727,27.70306}, {30.88637,27.73093}, {30.90098,27.75325}, {30.9112,27.76514}, {30.91099,27.77536}, {30.90807,27.78454}, {30.90202,27.79435}, {30.89074,27.80559}, {30.88634,27.80742}, {30.87844,27.80719}},
+    });
+addReading(L"road-east-eg-antinoopolis", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-hero", L"Heliopolis through the Wadi Tumilat corridor", 200, 300, L"Recorded journey",
+    L"The sequence names Heliopolis, Hero, Serapium and Clysma. The lines follow an overland corridor through the eastern Delta to the head of the gulf. They do not trace the canal bed. The third century is a comparison window for the itinerary. Some control points fall on model water near the shore. The land passage there is uncertain.",
+    L"Antonine Itinerary §§164–170 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{31.30552,30.1289}, {31.3143,30.14796}, {31.32844,30.18603}, {31.33261,30.20398}, {31.33805,30.21123}, {31.34947,30.24458}, {31.34748,30.25546}, {31.34603,30.28156}, {31.35038,30.29915}, {31.36053,30.30694}, {31.3734,30.31419}, {31.38609,30.31365}, {31.39261,30.3151}, {31.40005,30.32471}, {31.41147,30.32978}, {31.42379,30.34066}, {31.50138,30.3751}, {31.53601,30.38815}, {31.55413,30.39758}, {31.58622,30.43619}, {31.629,30.46067}, {31.63498,30.46683}, {31.66443,30.51501}, {31.68284,30.53399}, {31.70465,30.54221}, {31.73552,30.55042}, {31.80464,30.53994}, {31.84033,30.53682}, {31.8848,30.53569}, {31.993,30.54476}, {32.03038,30.54107}, {32.06239,30.54107}, {32.08109,30.53711}, {32.11139,30.53767}, {32.18213,30.5424}, {32.22152,30.52558}, {32.25826,30.50655}, {32.29189,30.48133}, {32.30714,30.47301}, {32.32124,30.47146}, {32.33774,30.44954}, {32.37711,30.43345}, {32.40457,30.40381}, {32.46778,30.32535}, {32.49219,30.30268}, {32.53709,30.28481}, {32.56281,30.27042}, {32.58286,30.25081}, {32.59201,30.22814}, {32.60029,30.18281}, {32.5955,30.14445}, {32.59463,30.10914}, {32.59114,30.07819}, {32.59027,30.0455}, {32.59419,29.98448}, {32.57694,29.97517}, {32.55888,29.97335}},
+    });
+addReading(L"road-east-eg-hero", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-sile", L"Serapium to Pelusium by Sile", 200, 300, L"Recorded journey",
+    L"The branch passes Sile on the way north towards the coast. The ancient lagoon margins are uncertain. The last leg represents an approach to Pelusium without specifying its harbour. The third century is a comparison window for the itinerary.",
+    L"Antonine Itinerary §§170 · ToposText", L"https://topostext.org/work/687",
+    {
+        {{32.32124,30.47146}, {32.35107,30.52095}, {32.35314,30.56465}, {32.35903,30.61823}, {32.37047,30.69579}, {32.36182,30.71392}, {32.34843,30.75577}, {32.35094,30.79789}, {32.36266,30.83081}, {32.36848,30.8526}, {32.37131,30.86317}, {32.38526,30.89302}, {32.41232,30.9159}, {32.44245,30.92399}, {32.49406,30.93375}, {32.51833,30.96305}, {32.53172,30.99931}, {32.53925,31.01187}, {32.5457,31.04277}},
+    });
+addReading(L"road-east-eg-sile", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"eg-sikait", L"Mining paths from Sikait towards Nugrus", 0, 0, L"Road evidence",
+    L"Two paths crossed the hills west of the mining settlement at Sikait. The longer northern trail approached Nugrus past small camps. A southern path reached hill workings on foot. The sketch shows how the paths meet. Occupation dates at the mines cannot date each trail.",
+    L"Oller et al. · Wadi Sikait, 2022 survey, plate X", L"https://www.academia.edu/figures/5754361/figure-17-trails-connecting-wadi-sikait-with-zone-and-wadi",
+    {
+        {{34.7955,24.6325}, {34.7937,24.6334}, {34.7896,24.6323}, {34.7853,24.6297}, {34.7813,24.6294}, {34.7771,24.6267}, {34.77317,24.61983}},
+        {{34.7955,24.6325}, {34.7951,24.6278}, {34.7923,24.6274}, {34.7908,24.625}, {34.7849,24.6261}, {34.7813,24.6294}},
+    });
+addReading(L"road-east-eg-sikait", L"", L"Wadi El Gemal management plan, appendix 14", L"https://www.abughosoun.org/wp-content/uploads/2019/04/7-Management-Plan-for-Wadi-El-Gemal%E2%80%93Hamata.pdf#page=160");
+group(L"sinai-horus", L"Ways of Horus, the Saite approach to Tell Qedua", -630, -550, L"Reconstructed corridor",
+    L"The Saite fortress at Tell Qedua overlooked the eastern Delta corridor. Only the approaches near Hebua and the fortress are outlined. The position of a lagoon crossing and the alignment of the earlier New Kingdom road remain open.",
+    L"Oxford, Saite military sites, ch. 5, Tell Qedwa, pp. 122–125", L"https://ora.ox.ac.uk/objects/uuid%3A32da5f27-00f7-4cb7-a853-f783f8cec075/files/m149d958f8c26a300bbf4c43e81e5b99f#page=135",
+    {
+        {{32.3669,30.9352}, {32.373,30.927}, {32.382,30.918}, {32.392,30.909}},
+        {{32.462,30.951}, {32.467,30.959}, {32.471,30.971}, {32.4755,30.9833}},
+    });
+group(L"sinai-ajrud", L"A side track to Kuntillet ʿAjrud", -800, -751, L"Reconstructed corridor",
+    L"Avner places Kuntillet ʿAjrud on a branch west of the main Gaza road. This sketch follows that reading. Finds at the site alone cannot establish that every caravan stopped there.",
+    L"U. Avner, The Desert’s Role in the Formation of Early Israel and the Origin of Yhwh, fig. 9", L"https://vilnay.kinneret.ac.il/wp-content/uploads/2023/03/Avner-Desert-Israel-21-1.pdf#page=24",
+    {
+        {{34.423,30.301}, {34.414,30.286}, {34.409,30.267}, {34.408,30.247}, {34.411,30.227}, {34.416,30.207}, {34.421,30.193}},
+    });
+group(L"sinai-qudeirat", L"The Kadesh Barnea oasis and the Gaza road", -800, -751, L"Reconstructed corridor",
+    L"The proposed caravan corridor ran towards the oasis of Tell el-Qudeirat and the Mediterranean. The approach leaves the highland track near Quseima. The longer run towards Gaza has no securely placed junction here.",
+    L"Religion at Kuntillet ʿAjrud, Religions 10 (2019), 211, on the Darb el-Ghazza", L"https://www.mdpi.com/2077-1444/10/3/211",
+    {
+        {{34.369,30.665}, {34.385,30.661}, {34.399,30.651}, {34.414,30.643}},
+    });
+group(L"sinai-shaharut", L"From Yotvata up the Shaharut ascent", 1, 100, L"Reconstructed corridor",
+    L"From the oasis a caravan could climb west to the Uvda valley instead of continuing north along the Arabah. The surveyed cairns indicate one of several ascents. The guide omits the precise switchbacks.",
+    L"U. Avner, Nabataeans in the Eilat Region, the Hinterland of Aila, figs. 1, 40–41", L"https://www.researchgate.net/publication/334720751_NABATAEANS_IN_THE_EILAT_REGION_THE_HINTERLAND_OF_AILA",
+    {
+        {{35.064,29.892}, {35.052,29.892}, {35.042,29.89}, {35.031,29.889}, {35.021,29.89}, {35.012,29.894}, {35.0,29.897}, {34.988,29.899}, {34.972,29.9}, {34.956,29.903}, {34.939,29.908}},
+    });
+group(L"sinai-uvda", L"The Uvda trails towards the Gaza road", 1, 100, L"Reconstructed corridor",
+    L"Avner identifies bands of trails northwest of the Uvda valley and a connection with Darb Ghazza. The bundle is represented by one direction of travel. The precise merge with the main route is unknown.",
+    L"U. Avner, Nabataeans in the Eilat Region, the Hinterland of Aila, figs. 1, 40–41", L"https://www.researchgate.net/publication/334720751_NABATAEANS_IN_THE_EILAT_REGION_THE_HINTERLAND_OF_AILA",
+    {
+        {{34.939,29.908}, {34.914,29.922}, {34.895,29.941}, {34.87,29.962}, {34.851,29.982}, {34.83,30.001}, {34.802,30.019}, {34.777,30.03}, {34.748,30.041}},
+    });
+group(L"sinai-nasb", L"The Wadi Nasb copper approach", 1, 100, L"Reconstructed corridor",
+    L"Transport from Pharan used Wadi Mukattab to reach the mining district near Bir Nasb. Only the last wadi approach is added here. The exact working face and the origin of individual copper loads are unknown.",
+    L"W. D. Ward, Mirage of the Saracen, pp. 64–65, Wadi Mukattab and the mines", L"https://almuslih.org/wp-content/uploads/2024/12/Ward-W-%E2%80%93-Mirage-of-the-Saracen.pdf#page=94",
+    {
+        {{33.338,29.012}, {33.332,29.02}, {33.329,29.028}, {33.326,29.037}, {33.325,29.046}, {33.325,29.057}},
+    });
+group(L"sinai-horeb", L"A late antique descent from Jebel Musa", 381, 384, L"Reconstructed corridor",
+    L"Egeria describes descending from the summit towards Horeb. This short comparison uses the traditional Jebel Musa identification. It leaves the precise path and the later monastery buildings out of the fourth-century scene.",
+    L"Egeria, Pilgrimage 4, descent from the summit and Horeb", L"https://katholikon.org/egeria/pilgrimage-of-etheria/4",
+    {
+        {{33.9749,28.5394}, {33.9742,28.541}, {33.974,28.543}, {33.9744,28.545}, {33.9749,28.5467}, {33.9752,28.5481}},
+    });
+group(L"wd-oxy", L"Oxyrhynchos to Bahariya", 70, 365, L"Reconstructed corridor",
+    L"A customs receipt in 70 CE records a donkey load of barley and garlic. An Oxyrhynchos list of 359–365 records wine from the Small Oasis. These separated observations support exchange across the desert. The alignment follows the proposed Darb al-Bahnasawi corridor.",
+    L"Caputo & De Troia, Ceramics trade networks, §9.1.2, nn. 13–15 · Itiner-e", L"https://re.public.polimi.it/retrieve/70a8fc6f-f0f8-4718-b506-2d4baa45ac31/Rossi_Remote_investigation_2025_compresso.pdf#page=162",
+    {
+        {{30.64938,28.53746}, {30.57495,28.54141}, {30.4884,28.55111}, {30.44618,28.56846}, {30.43339,28.57031}, {30.42928,28.56941}, {30.41308,28.57355}, {30.40317,28.56837}, {30.39565,28.56049}, {30.39056,28.55986}, {30.38296,28.563}, {30.36976,28.55352}, {30.35847,28.55322}, {30.35013,28.54571}, {30.33389,28.5398}, {30.32832,28.53534}, {30.31825,28.53107}, {30.31469,28.53203}, {30.3095,28.54025}, {30.30229,28.54481}, {30.29767,28.54597}, {30.28036,28.54052}, {30.27129,28.53927}, {30.26849,28.54024}, {30.26766,28.53726}, {30.23097,28.52534}, {30.20351,28.51067}, {30.18321,28.50869}, {30.04573,28.48478}, {29.83609,28.45105}, {29.74937,28.44344}, {29.70096,28.43547}, {29.66028,28.43236}, {29.59962,28.43604}, {29.58099,28.43306}, {29.56316,28.42807}, {29.5398,28.42504}, {29.51264,28.42499}, {29.46925,28.41924}, {29.44575,28.42724}, {29.44135,28.42779}, {29.42902,28.42472}, {29.40665,28.43344}, {29.39354,28.42765}, {29.37933,28.42371}, {29.35652,28.42576}, {29.33878,28.42211}, {29.33642,28.42086}, {29.33435,28.41614}, {29.32963,28.4138}, {29.32301,28.41546}, {29.3178,28.41414}, {29.31491,28.41581}, {29.30776,28.41542}, {29.30502,28.41143}, {29.29835,28.40788}, {29.27634,28.40707}, {29.26107,28.40893}, {29.23984,28.4031}, {29.23923,28.40187}, {29.22769,28.40125}, {29.21938,28.39753}, {29.19465,28.398}, {29.18757,28.39523}, {29.17077,28.3959}, {29.15046,28.38532}, {29.14434,28.38471}, {29.12301,28.37584}, {29.09476,28.35271}, {29.07681,28.34485}, {29.06109,28.34494}, {29.04801,28.351}, {29.03554,28.35389}, {28.99745,28.35157}, {28.98045,28.34302}, {28.95244,28.33518}, {28.91725,28.33218}, {28.87064,28.34762}},
+    });
+addReading(L"road-east-wd-oxy", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+addReading(L"road-east-wd-oxy", L"", L"Sidestone Press · The Late Roman Settlement of Umm al-Dabadib, ch. 9", L"https://www.sidestone.com/books/the-late-roman-settlement-of-umm-al-dabadib");
+group(L"wd-panopolis", L"Panopolis toward the Kharga escarpment", 201, 300, L"Reconstructed corridor",
+    L"A third-century guard list from Panopolis names supervisors of an oasis road. The identification with this corridor is provisional. The line ends on the desert approach shared with the Abydos route. Which pass led down to al-Dayr remains open.",
+    L"Caputo & De Troia, Ceramics trade networks, §9.2.1, n. 21 · Itiner-e", L"https://re.public.polimi.it/retrieve/70a8fc6f-f0f8-4718-b506-2d4baa45ac31/Rossi_Remote_investigation_2025_compresso.pdf#page=166",
+    {
+        {{31.72432,26.5249}, {31.67878,26.48238}, {31.67453,26.43499}, {31.66837,26.41551}, {31.66041,26.40246}, {31.66054,26.39602}, {31.65347,26.38855}, {31.64549,26.37301}, {31.64569,26.36323}, {31.64197,26.35827}, {31.6419,26.33306}, {31.6407,26.32897}, {31.63869,26.32542}, {31.63305,26.32256}, {31.62932,26.31393}, {31.62565,26.31257}, {31.62646,26.31001}, {31.62364,26.30373}, {31.62331,26.29168}, {31.61601,26.28963}, {31.61355,26.2767}, {31.612,26.27516}, {31.5954,26.27511}, {31.5865,26.25886}, {31.57349,26.25142}, {31.56582,26.24541}, {31.56139,26.23961}, {31.54871,26.23546}, {31.54447,26.22847}, {31.53779,26.22523}, {31.53432,26.21679}, {31.51552,26.20848}, {31.50006,26.2059}, {31.49401,26.20957}, {31.48963,26.20924}, {31.48617,26.21207}, {31.48062,26.21291}, {31.47236,26.21182}, {31.46693,26.20356}, {31.45563,26.20577}, {31.45293,26.20537}, {31.45077,26.20289}, {31.44337,26.20469}, {31.44141,26.20328}, {31.42712,26.20701}, {31.42254,26.20542}, {31.42068,26.20272}, {31.41711,26.2026}, {31.41328,26.19195}, {31.40547,26.18852}, {31.4041,26.17665}, {31.39259,26.16836}, {31.38818,26.16759}, {31.38502,26.1582}, {31.38014,26.15265}, {31.37943,26.14944}, {31.38098,26.14337}, {31.37973,26.14076}, {31.37837,26.13867}, {31.37261,26.13847}, {31.36663,26.12698}, {31.3642,26.12202}, {31.36074,26.09393}, {31.35638,26.0921}, {31.35481,26.09308}, {31.34347,26.08695}, {31.3335,26.07326}, {31.30924,26.04666}, {31.29653,26.0378}, {31.2758,26.01818}, {31.25748,25.99595}, {31.24132,25.98506}, {31.22847,25.9732}, {31.17619,25.9378}, {31.16511,25.92737}, {31.15742,25.91681}, {31.15186,25.91326}, {31.14318,25.91422}, {31.13529,25.91122}, {31.12917,25.91215}, {31.12926,25.90733}, {31.12419,25.90363}, {31.12269,25.89378}, {31.11842,25.88898}, {31.11334,25.88687}, {31.10987,25.88191}, {31.10506,25.8806}, {31.10234,25.87253}, {31.09831,25.87208}, {31.08923,25.86583}, {31.05924,25.85435}, {31.04307,25.84555}, {31.03845,25.84119}, {31.03851,25.8393}, {31.0303,25.83643}, {31.01987,25.82345}, {31.01061,25.80794}, {30.98264,25.78512}, {30.97775,25.77834}, {30.96582,25.76752}, {30.95663,25.7597}, {30.94151,25.7552}, {30.9288,25.7464}, {30.91256,25.73134}, {30.90533,25.7271}, {30.89777,25.71446}, {30.89316,25.71243}, {30.88489,25.70444}, {30.88536,25.69741}},
+    });
+addReading(L"road-east-wd-panopolis", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+addReading(L"road-east-wd-panopolis", L"", L"Sidestone Press · The Late Roman Settlement of Umm al-Dabadib, ch. 9", L"https://www.sidestone.com/books/the-late-roman-settlement-of-umm-al-dabadib");
+group(L"wd-kysis", L"Kysis and the eastern desert fork", 301, 400, L"Reconstructed corridor",
+    L"Fourth-century texts from Kysis and nearby Munesis connect the oasis with several Nile towns. The common approach shown here follows a proposed convergence of desert trails. Separate direct tracks have also been suggested. The exact junction is uncertain.",
+    L"Caputo & De Troia, Ceramics trade networks, §9.2.1, figs. 9.2–3 · Itiner-e", L"https://re.public.polimi.it/retrieve/70a8fc6f-f0f8-4718-b506-2d4baa45ac31/Rossi_Remote_investigation_2025_compresso.pdf#page=166",
+    {
+        {{30.69872,24.57703}, {30.70301,24.58222}, {30.70763,24.58438}, {30.72044,24.58796}, {30.7419,24.59112}, {30.77165,24.60126}, {30.77808,24.60679}, {30.79007,24.60531}, {30.79796,24.60816}, {30.82454,24.61324}, {30.83657,24.61825}, {30.8608,24.62214}, {30.86716,24.62184}, {30.87756,24.61835}, {30.89544,24.61515}, {30.90977,24.61484}, {30.92102,24.6126}, {30.97521,24.62191}, {30.98968,24.62801}, {31.00733,24.63061}, {31.01771,24.63492}, {31.03311,24.63866}, {31.03861,24.6376}, {31.05115,24.63983}, {31.09114,24.6332}, {31.13525,24.63106}, {31.14479,24.63464}, {31.1534,24.63452}, {31.17006,24.63798}, {31.21291,24.63592}, {31.22087,24.63755}, {31.22843,24.64193}, {31.24938,24.6393}, {31.30037,24.64552}, {31.39414,24.67}, {31.41857,24.68185}, {31.43192,24.6829}, {31.48755,24.67966}, {31.54344,24.68813}, {31.58887,24.70244}, {31.63388,24.71351}, {31.64758,24.71862}, {31.67005,24.7228}, {31.67477,24.72609}, {31.74346,24.7438}, {31.77026,24.75441}},
+    });
+addReading(L"road-east-wd-kysis", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+addReading(L"road-east-wd-kysis", L"", L"Sidestone Press · The Late Roman Settlement of Umm al-Dabadib, ch. 9", L"https://www.sidestone.com/books/the-late-roman-settlement-of-umm-al-dabadib");
+group(L"wd-edfu", L"Edfu branch of the Kysis tracks", 301, 400, L"Reconstructed corridor",
+    L"The southern branch crosses the desert toward the Nile at Edfu, ancient Apollonopolis Magna. Soldiers from that town appear in the fourth-century southern Kharga evidence. Their origins support the connection but leave individual journeys and the fork uncertain.",
+    L"Caputo & De Troia, Ceramics trade networks, §9.2.1, figs. 9.2–3 · Itiner-e", L"https://re.public.polimi.it/retrieve/70a8fc6f-f0f8-4718-b506-2d4baa45ac31/Rossi_Remote_investigation_2025_compresso.pdf#page=166",
+    {
+        {{31.77026,24.75441}, {31.79654,24.75408}, {31.80613,24.75601}, {31.81194,24.75489}, {31.8296,24.75605}, {31.83469,24.75797}, {31.85493,24.7572}, {31.88145,24.76256}, {31.88659,24.76169}, {31.94543,24.77056}, {31.96154,24.77435}, {32.02023,24.78243}, {32.07686,24.78267}, {32.08356,24.78916}, {32.08761,24.79742}, {32.09272,24.80283}, {32.09865,24.80651}, {32.10624,24.80809}, {32.12359,24.80501}, {32.13223,24.7996}, {32.15221,24.7954}, {32.15964,24.79562}, {32.17316,24.79126}, {32.17834,24.79074}, {32.18392,24.79395}, {32.19572,24.79518}, {32.20846,24.79854}, {32.21704,24.79679}, {32.22108,24.8057}, {32.22429,24.80643}, {32.22782,24.80491}, {32.22899,24.80698}, {32.23187,24.80781}, {32.23001,24.81869}, {32.23471,24.82}, {32.23886,24.82769}, {32.2538,24.82644}, {32.26221,24.83026}, {32.26356,24.83218}, {32.2724,24.82983}, {32.28178,24.83088}, {32.28998,24.84035}, {32.29053,24.84407}, {32.29438,24.84515}, {32.29592,24.84746}, {32.30259,24.84646}, {32.30687,24.8478}, {32.31091,24.85194}, {32.31014,24.85747}, {32.31324,24.86342}, {32.31945,24.86921}, {32.33231,24.87561}, {32.33656,24.88133}, {32.37283,24.89757}, {32.40675,24.92034}, {32.43585,24.92985}, {32.48444,24.93015}, {32.50906,24.93292}, {32.53514,24.94237}, {32.57038,24.94581}, {32.5983,24.93975}, {32.63167,24.93516}, {32.64093,24.93509}, {32.64845,24.93733}, {32.664,24.94757}, {32.74023,24.97881}, {32.76476,24.98624}, {32.8206,24.99827}, {32.83901,24.99308}, {32.86026,24.98204}, {32.8726,24.97734}},
+    });
+addReading(L"road-east-wd-edfu", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+addReading(L"road-east-wd-edfu", L"", L"Sidestone Press · The Late Roman Settlement of Umm al-Dabadib, ch. 9", L"https://www.sidestone.com/books/the-late-roman-settlement-of-umm-al-dabadib");
+group(L"wd-esna", L"Esna branch of the Kysis tracks", 301, 400, L"Reconstructed corridor",
+    L"The northern branch turns toward Latopolis, now Esna. Fourth-century evidence for men from Latopolis in southern Kharga is consistent with this link. The line models one possible approach to the Nile and does not specify their marching route.",
+    L"Caputo & De Troia, Ceramics trade networks, §9.2.1, figs. 9.2–3 · Itiner-e", L"https://re.public.polimi.it/retrieve/70a8fc6f-f0f8-4718-b506-2d4baa45ac31/Rossi_Remote_investigation_2025_compresso.pdf#page=166",
+    {
+        {{31.77026,24.75441}, {31.78387,24.75882}, {31.84258,24.78796}, {31.88744,24.80761}, {31.93051,24.83428}, {31.93445,24.83846}, {31.95743,24.85359}, {31.99111,24.87239}, {32.00548,24.88465}, {32.03915,24.90561}, {32.05903,24.92374}, {32.06299,24.92574}, {32.07296,24.92717}, {32.0793,24.93295}, {32.11073,24.94908}, {32.13664,24.96011}, {32.15375,24.96926}, {32.17229,24.97642}, {32.18511,24.98499}, {32.21063,24.99869}, {32.22427,25.00983}, {32.24326,25.01714}, {32.24772,25.0208}, {32.25764,25.02499}, {32.27241,25.02988}, {32.27648,25.04134}, {32.28581,25.04924}, {32.29282,25.05126}, {32.29275,25.05482}, {32.30132,25.05913}, {32.30644,25.06615}, {32.31281,25.06538}, {32.32761,25.06792}, {32.32849,25.07202}, {32.33055,25.07364}, {32.33436,25.07476}, {32.34261,25.07374}, {32.34861,25.07663}, {32.35535,25.07515}, {32.36104,25.07177}, {32.36705,25.07329}, {32.41537,25.14175}, {32.44196,25.15845}, {32.45335,25.17076}, {32.46148,25.18385}, {32.47984,25.19866}, {32.49315,25.21747}, {32.50042,25.23799}, {32.52048,25.27}, {32.55,25.3}},
+    });
+addReading(L"road-east-wd-esna", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+addReading(L"road-east-wd-esna", L"", L"Sidestone Press · The Late Roman Settlement of Umm al-Dabadib, ch. 9", L"https://www.sidestone.com/books/the-late-roman-settlement-of-umm-al-dabadib");
+group(L"wd-amur", L"Ayn Amur to Hibis", 301, 400, L"Reconstructed corridor",
+    L"From the spring on the northern Kharga–Dakhla crossing, travellers could turn southeast toward Hibis instead of following the northern settlements. The fourth century gives context for exchange between the oases. The spring branch lacks an independent date for each stretch.",
+    L"Caputo & De Troia, Ceramics trade networks, §9.2.2, figs. 9.3–4 · Itiner-e", L"https://re.public.polimi.it/retrieve/70a8fc6f-f0f8-4718-b506-2d4baa45ac31/Rossi_Remote_investigation_2025_compresso.pdf#page=166",
+    {
+        {{30.06335,25.65738}, {30.11644,25.63891}, {30.13392,25.63073}, {30.16552,25.62319}, {30.19335,25.62262}, {30.20823,25.62512}, {30.2155,25.6241}, {30.26173,25.60629}, {30.29688,25.58588}, {30.32634,25.57274}, {30.34178,25.56174}, {30.4213,25.51985}, {30.45822,25.49411}, {30.47526,25.48488}, {30.50206,25.47778}, {30.55423,25.47258}},
+    });
+addReading(L"road-east-wd-amur", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+addReading(L"road-east-wd-amur", L"", L"Sidestone Press · The Late Roman Settlement of Umm al-Dabadib, ch. 9", L"https://www.sidestone.com/books/the-late-roman-settlement-of-umm-al-dabadib");
+group(L"wd-corridor", L"The northern descent into Kharga", 175, 300, L"Reconstructed corridor",
+    L"Several descents from the scarp converge on a hard playa and a sandy passage. Late second- and third-century pottery gives a broad horizon for the approach. The central track is shown schematically. The visible animal trails accumulated over many centuries.",
+    L"Rossi & Ikram, Desert routes across northern Kharga, §4.1, figs. 5–6, 9", L"https://www.qattara.it/files/foto/download/it/654_Rossi_Ikram_Desert_Roads.pdf#page=18",
+    {
+        {{30.675,26.015}, {30.663,25.995}, {30.645,25.951}, {30.628,25.913}, {30.619,25.888}, {30.608,25.85}},
+    });
+group(L"wd-gib", L"North Gib and the northwestern cairns", 300, 425, L"Reconstructed corridor",
+    L"Successive cairns lead northwest from North Gib, then west and through two narrow openings. The survey could not date the cairns directly. Late Roman use is a hypothesis based on the nearby outpost. The reconstruction stops before the uncertain onward crossing.",
+    L"Rossi & Ikram, Desert routes across northern Kharga, §4.3, 5.2, fig. 9", L"https://www.qattara.it/files/foto/download/it/654_Rossi_Ikram_Desert_Roads.pdf#page=21",
+    {
+        {{30.608,25.85}, {30.591,25.877}, {30.548,25.915}, {30.513,25.925}, {30.458,25.94}, {30.421,25.961}, {30.398,25.99}, {30.359,26.029}},
+    });
+group(L"wd-sumayra", L"Gib and Sumayra to the plain", 300, 425, L"Reconstructed corridor",
+    L"A compressed wadi and cairns mark the western side of the late Roman settlement complex. Beyond an isolated cairn the survey followed the plain for about six kilometres to a westward turn. A gap of nearly thirteen kilometres precedes the next evidence near Gebel el-Teir.",
+    L"Rossi & Ikram, Desert routes across northern Kharga, §4.1, 5.2, fig. 9", L"https://www.qattara.it/files/foto/download/it/654_Rossi_Ikram_Desert_Roads.pdf#page=19",
+    {
+        {{30.608,25.85}, {30.612,25.824}, {30.603,25.792}, {30.596,25.764}, {30.589,25.728}, {30.582,25.688}, {30.576,25.658}, {30.57,25.634}, {30.558,25.629}},
+    });
+group(L"wd-labakha", L"Ayn al-Labakha and the plain junction", 300, 425, L"Reconstructed corridor",
+    L"An isolated rock shelter aligns with a cairn on the north–south track. Its function remains disputed. The late Roman date is inferred from the neighbouring settlements. The short transverse track stops at the cairn because ancient traces farther east remain unclear.",
+    L"Rossi & Ikram, Desert routes across northern Kharga, §4.2, 5.2, fig. 9", L"https://www.qattara.it/files/foto/download/it/654_Rossi_Ikram_Desert_Roads.pdf#page=20",
+    {
+        {{30.553,25.698}, {30.562,25.694}, {30.573,25.69}, {30.582,25.688}},
+    });
+}();
+
+[&]() {
+easternSection(L"-caucasus", L"Caucasus and Armenian highlands",
+    L"Mountain passes, river valleys and the Caspian shore offer different ways through the highlands. Compare the evidence for each pass separately from the approaches to it.",
+    L"Example · Barrington Atlas, Map 67 Syria, road directory, p. 10 of PDF", L"https://assets.press.princeton.edu/B_ATLAS/BATL067_.pdf#page=10");
+group(L"ca-edessa", L"Edessa to Samosata", 1, 500, L"Recorded journey",
+    L"A road led north from Edessa towards the Euphrates crossing at Samosata. The ancient town lies inside a modern reservoir. The bank approaches are shown separately.",
+    L"Barrington Atlas, Map 67 Syria, road directory, p. 10 of PDF", L"https://assets.press.princeton.edu/B_ATLAS/BATL067_.pdf#page=10",
+    {
+        {{38.795,37.15}, {38.759,37.191}, {38.712,37.239}, {38.692,37.297}, {38.68,37.345}, {38.658,37.386}, {38.637,37.43}, {38.615,37.467}},
+        {{38.501,37.59}, {38.471,37.645}, {38.436,37.679}},
+    });
+group(L"ca-zeugma", L"Zeugma to Samosata via Apamea", 1, 500, L"Recorded journey",
+    L"The road directory places Apamea first on the approach to Samosata. Only the uplands east of the river and the southern approach to the flooded valley are traced.",
+    L"Barrington Atlas, Map 67 Syria, road directory, p. 10 of PDF", L"https://assets.press.princeton.edu/B_ATLAS/BATL067_.pdf#page=10",
+    {
+        {{37.87,37.055}, {37.887,37.078}, {37.946,37.112}, {37.998,37.177}, {38.043,37.232}, {38.097,37.28}, {38.181,37.345}, {38.276,37.384}, {38.353,37.407}, {38.426,37.421}, {38.499,37.418}, {38.559,37.424}, {38.615,37.467}},
+    });
+group(L"ca-melitene", L"Samosata to Melitene by the Taurus approaches", 69, 138, L"Reconstructed corridor",
+    L"The army road linking the legionary bases had to negotiate the Taurus. The Perre approach and the pass below Melitene are guides. Its middle ridge crossing is uncertain.",
+    L"T. B. Mitford, Some Inscriptions from the Cappadocian Limes, Journal of Roman Studies 64", L"https://www.cambridge.org/core/journals/journal-of-roman-studies/article/abs/some-inscriptions-from-the-cappadocian-limes/7C5A6D7FEABCAAA55E1391B2598F0B23",
+    {
+        {{38.501,37.59}, {38.471,37.645}, {38.436,37.679}, {38.411,37.681}, {38.361,37.724}, {38.313,37.768}, {38.285,37.791}, {38.233,37.847}, {38.172,37.891}, {38.134,37.951}, {38.101,38.001}},
+        {{38.184,38.127}, {38.218,38.184}, {38.241,38.224}, {38.271,38.268}, {38.32,38.301}, {38.341,38.339}, {38.361,38.382}},
+    });
+group(L"ca-dascusa", L"The Euphrates road north of Melitene", 69, 138, L"Road evidence",
+    L"Mitford followed substantial stretches of a military road on the right bank. The Dascusa approach is generalised. Breaks avoid carrying the line across modern impoundments.",
+    L"T. B. Mitford, Some Inscriptions from the Cappadocian Limes, Journal of Roman Studies 64", L"https://www.cambridge.org/core/journals/journal-of-roman-studies/article/abs/some-inscriptions-from-the-cappadocian-limes/7C5A6D7FEABCAAA55E1391B2598F0B23",
+    {
+        {{38.361,38.382}, {38.397,38.441}, {38.373,38.492}},
+        {{38.248,38.634}, {38.31,38.7}, {38.386,38.76}, {38.446,38.785}, {38.512,38.796}, {38.569,38.786}, {38.633,38.828}, {38.616,38.873}, {38.598,38.934}, {38.638,38.973}, {38.708,39.006}, {38.677,39.07}, {38.613,39.134}, {38.527,39.194}, {38.443,39.241}, {38.342,39.294}},
+    });
+group(L"ca-eriza", L"Satala via Eriza to Ani on the Euphrates", 1, 500, L"Recorded journey",
+    L"The road list connects Satala with the Erzincan plain and Ani on the Euphrates. This Ani lies far west of the medieval city with the same name on the Akhurian.",
+    L"Barrington Atlas, Map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{39.598,40.028}, {39.571,39.992}, {39.545,39.949}, {39.525,39.897}, {39.53,39.84}, {39.511,39.796}, {39.5,39.75}, {39.412,39.745}, {39.304,39.751}, {39.233,39.743}, {39.165,39.727}, {39.099,39.675}, {39.084,39.635}, {39.036,39.603}},
+    });
+group(L"ca-zigana", L"Satala to Trapezus over Zigana", 1, 500, L"Recorded journey",
+    L"One itinerary from the inland fortress reached the Black Sea through Zigana. The route north of the crest follows the descending valley. The directory also lists a different approach through Bylae.",
+    L"Barrington Atlas, Map 87, roads of Pontus, p. 13 of PDF", L"https://assets.press.princeton.edu/B_ATLAS/BATL087_.pdf#page=13",
+    {
+        {{39.598,40.028}, {39.561,40.069}, {39.495,40.103}, {39.421,40.136}, {39.353,40.177}, {39.309,40.237}, {39.321,40.295}, {39.381,40.354}, {39.443,40.423}, {39.482,40.45}, {39.438,40.496}, {39.399,40.543}, {39.369,40.598}, {39.412,40.638}, {39.446,40.674}, {39.553,40.742}, {39.61,40.809}, {39.667,40.87}, {39.708,40.94}, {39.723,41.004}},
+    });
+group(L"ca-apsaros", L"Trapezus to Apsaros along the Black Sea", 1, 500, L"Reconstructed corridor",
+    L"The coastal itinerary continues east to Apsaros. River mouths and projecting ridges complicate the route. The line stays on the inland side of the coastal strip without locating bridges.",
+    L"Barrington Atlas, Map 87, roads of Pontus, p. 13 of PDF", L"https://assets.press.princeton.edu/B_ATLAS/BATL087_.pdf#page=13",
+    {
+        {{39.723,41.004}, {39.784,40.984}, {39.86,40.946}, {39.956,40.943}, {40.039,40.921}, {40.112,40.899}, {40.187,40.906}, {40.264,40.908}, {40.327,40.925}, {40.411,40.977}, {40.503,41.028}, {40.576,41.014}, {40.661,41.041}, {40.734,41.083}, {40.803,41.117}, {40.874,41.172}, {40.937,41.166}, {41.009,41.144}, {41.09,41.181}, {41.154,41.238}, {41.229,41.291}, {41.329,41.313}, {41.405,41.353}, {41.48,41.407}, {41.552,41.477}, {41.57,41.524}, {41.574,41.573}},
+    });
+group(L"ca-basaro", L"Satala to Lucus Basaro", 1, 500, L"Recorded journey",
+    L"The western sequence of stations on the Artaxata road includes Salmalasso, Darucinte and Aegea. Their plotted positions follow one reading of a problematic distance table.",
+    L"Barrington Atlas, Map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{39.598,40.028}, {39.672,40.006}, {39.748,39.977}, {39.809,39.946}, {39.865,39.929}, {39.959,39.945}, {40.047,39.947}, {40.125,39.915}, {40.194,39.866}, {40.244,39.816}, {40.316,39.797}, {40.385,39.779}},
+    });
+group(L"ca-karin", L"Lucus Basaro to the upper Araxes", 1, 500, L"Reconstructed corridor",
+    L"A northern route reached the plain of Karin before following the upper Araxes eastward. The itinerary distances cannot settle all the station identifications near Erzurum.",
+    L"Encyclopaedia Iranica, Bagayarīč, the northern route to Ecbatana", L"https://www.iranicaonline.org/articles/bagayaic-also-bagaic-or-bagainc-gk/",
+    {
+        {{40.385,39.779}, {40.468,39.813}, {40.542,39.872}, {40.602,39.91}, {40.692,39.92}, {40.786,39.941}, {40.889,39.955}, {40.988,39.934}, {41.081,39.906}, {41.169,39.907}, {41.276,39.908}, {41.374,39.939}, {41.488,39.988}, {41.58,39.998}, {41.666,39.985}, {41.773,39.981}, {41.858,39.982}},
+    });
+group(L"ca-bagauna", L"From the Araxes confluence towards Bagauna", 1, 500, L"Reconstructed corridor",
+    L"The station list turns towards the uplands around Chadas and Colchion. Alternative distances yield different alignments. A stretch east of the confluence remains open.",
+    L"Roads of Armenia, Artaxata–Satala, pp. 67–84, route alternatives in the Peutinger Table", L"https://zoraweb.com/files/zw/content/Roads_of_Armenia.pdf#page=67",
+    {
+        {{41.858,39.982}, {41.947,39.992}, {42.045,40.023}, {42.135,40.041}},
+        {{42.357,39.919}, {42.439,39.866}, {42.52,39.86}, {42.608,39.836}, {42.7,39.823}, {42.794,39.798}, {42.91,39.759}, {42.99,39.731}, {43.057,39.722}, {43.157,39.697}, {43.262,39.666}, {43.326,39.649}, {43.414,39.62}, {43.52,39.604}},
+    });
+group(L"ca-arat", L"Bagauna towards Artaxata", 1, 500, L"Reconstructed corridor",
+    L"Here the western itinerary meets the approach from Lake Van. The descent to the Araxes plain follows the proposed Hariza and Coloceia identifications. The ford remains uncertain.",
+    L"Barrington Atlas, Map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{43.52,39.604}, {43.614,39.633}, {43.712,39.664}, {43.8,39.697}, {43.877,39.749}, {43.957,39.804}, {44.02,39.884}, {44.108,39.938}, {44.227,39.969}, {44.322,39.968}, {44.418,39.967}, {44.504,39.93}, {44.58,39.88}},
+    });
+group(L"ca-sardebar", L"Nisibis across the uplands to Amida", 1, 500, L"Recorded journey",
+    L"The directory connects Nisibis to the Tigris at Amida by way of Sardebar. The guide skirts the high plateau on the west and approaches the river at the city.",
+    L"Barrington Atlas, Map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{41.22,37.07}, {41.121,37.091}, {41.037,37.133}, {40.948,37.18}, {40.859,37.237}, {40.779,37.276}, {40.694,37.315}, {40.609,37.377}, {40.55,37.459}, {40.519,37.544}, {40.499,37.609}, {40.439,37.672}, {40.363,37.736}, {40.308,37.805}, {40.25,37.859}, {40.233,37.912}},
+    });
+group(L"ca-upper-tigris", L"Amida and the western headwaters", 1, 500, L"Reconstructed corridor",
+    L"The approach via Arsinia leads towards a station called Colchis west of the headwaters. This usage is local to the road list. The Black Sea region of the same name lies far to the north.",
+    L"Barrington Atlas, Map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{40.233,37.912}, {40.141,37.94}, {40.044,37.984}, {39.971,38.048}, {39.894,38.112}, {39.841,38.188}, {39.767,38.267}, {39.682,38.305}, {39.608,38.34}, {39.516,38.379}, {39.442,38.439}, {39.346,38.477}, {39.229,38.526}},
+    });
+group(L"ca-charcha", L"Amida via Charcha to the Arzanene plain", 1, 500, L"Reconstructed corridor",
+    L"Several roads served the upper Tigris plain. This branch takes the Erzen identification of Tigranocerta for comparison. Other proposed locations of that city give different approaches.",
+    L"Barrington Atlas, Map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{40.233,37.912}, {40.325,37.869}, {40.439,37.848}, {40.54,37.826}, {40.65,37.823}, {40.77,37.809}, {40.902,37.839}, {41.006,37.878}, {41.131,37.907}, {41.231,37.932}, {41.313,37.947}, {41.382,37.977}},
+    });
+group(L"ca-bitlis", L"The Bitlis valley to Dauduana", 1, 500, L"Reconstructed corridor",
+    L"The approach from the southern plain reaches Lake Van by the Bitlis corridor. The pass is a natural bottleneck. The stations on the plain depend on the debated site of Tigranocerta.",
+    L"Barrington Atlas, Map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{41.382,37.977}, {41.49,38.006}, {41.586,38.034}, {41.679,38.076}, {41.766,38.115}, {41.852,38.145}, {41.938,38.172}, {42.018,38.194}, {42.063,38.242}, {42.09,38.288}, {42.117,38.341}, {42.166,38.402}, {42.226,38.455}, {42.298,38.477}},
+    });
+group(L"ca-van-south", L"Southern shore of Lake Van towards Artemita", 1, 500, L"Reconstructed corridor",
+    L"The road list places Artemita beyond Dauduana. The shore is steep and deeply indented. The two approaches leave the course around the central headlands unresolved.",
+    L"Barrington Atlas, Map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{42.298,38.477}, {42.33,38.427}, {42.395,38.375}, {42.468,38.347}, {42.528,38.329}, {42.604,38.322}},
+        {{42.915,38.279}, {43.003,38.271}, {43.083,38.277}, {43.146,38.294}, {43.213,38.335}, {43.27,38.374}, {43.295,38.419}},
+    });
+group(L"ca-van-east", L"From Artemita past Isumbo towards Bagauna", 1, 500, L"Reconstructed corridor",
+    L"The itinerary turns north beside the lake. The line passes the Van plain and the eastern bays. The northern climb uses one possible location for Isumbo. The approach from Lake Van joins the route across the eastern highlands at Bagauna. A gap preserves the uncertain choice of pass between the two basins.",
+    L"Barrington Atlas, Map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{43.295,38.419}, {43.344,38.453}, {43.365,38.512}, {43.385,38.592}, {43.355,38.661}, {43.348,38.733}, {43.408,38.805}, {43.565,38.865}, {43.648,38.898}, {43.703,38.959}, {43.647,39.023}, {43.581,39.04}, {43.493,39.041}, {43.398,39.024}, {43.298,39.049}, {43.19,39.059}, {43.096,39.082}, {42.994,39.129}, {42.917,39.183}, {42.863,39.233}, {42.903,39.306}, {42.988,39.372}, {43.086,39.438}},
+        {{43.27,39.51}, {43.344,39.553}, {43.426,39.587}, {43.52,39.604}},
+    });
+group(L"ca-ad-tigrim", L"Nisibis to the eastern Tigris crossing", 1, 500, L"Recorded journey",
+    L"From Nisibis one itinerary follows the edge of the uplands to Ad flumen Tigrim. The Cizre approach here is distinct from Ad Tygrem at Amida.",
+    L"Barrington Atlas, Map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{41.22,37.07}, {41.336,37.095}, {41.452,37.113}, {41.551,37.116}, {41.628,37.132}, {41.755,37.157}, {41.835,37.189}, {41.909,37.225}, {41.982,37.264}, {42.069,37.288}, {42.136,37.302}, {42.191,37.325}},
+    });
+group(L"ca-mespila", L"From Mespila towards the northern foothills", -401, -401, L"Reconstructed corridor",
+    L"The retreat passed the ruins usually identified with Nineveh before approaching the mountains. The stage distances do not establish which tributaries were crossed at which points. The northern gap is deliberate.",
+    L"Xenophon, Anabasis 3.4–5 and 4.1–3, trans. H. G. Dakyns", L"https://www.gutenberg.org/files/1170/1170-h/1170-h.htm",
+    {
+        {{43.16,36.36}, {43.129,36.434}, {43.093,36.509}, {43.059,36.587}, {42.998,36.654}, {42.956,36.728}, {42.912,36.805}, {42.864,36.891}},
+        {{42.532,37.106}, {42.462,37.141}, {42.384,37.175}, {42.313,37.227}, {42.246,37.287}, {42.191,37.325}},
+    });
+group(L"ca-kentrites", L"Gordyene towards the Kentrites", -401, -401, L"Reconstructed corridor",
+    L"Xenophon describes a difficult passage across the mountains north of Cizre towards the river often identified with the Bohtan. The central ridges and the exact crossing are left open.",
+    L"Encyclopaedia Iranica, Gordyene, on Xenophon 4.1–3", L"https://www.iranicaonline.org/articles/gordyene/",
+    {
+        {{42.191,37.325}, {42.213,37.377}, {42.238,37.431}, {42.265,37.493}},
+        {{42.326,37.745}, {42.283,37.786}, {42.216,37.838}, {42.147,37.853}},
+    });
+group(L"ca-trapezus", L"Xenophon’s final approach to Trapezus", -400, -400, L"Reconstructed corridor",
+    L"The sighting of the sea precedes the descent through the coastal mountains. This guide stops at Trapezus. It does not equate Mount Theches with any one modern summit or with the later Zigana road.",
+    L"Xenophon, Anabasis 4.7–8, trans. H. G. Dakyns", L"https://www.gutenberg.org/files/1170/1170-h/1170-h.htm",
+    {
+        {{39.848,40.757}, {39.832,40.811}, {39.81,40.882}, {39.779,40.936}, {39.723,41.004}},
+    });
+group(L"ca-naxouana", L"Artaxata via Naxouana to the Julfa reach", -36, -36, L"Reconstructed corridor",
+    L"One reconstruction of Antony’s outbound march takes the Araxes valley from Artaxata. Another starts in the Karin district. This line shows the valley option without fixing a muster site.",
+    L"Encyclopaedia Iranica, Antony, Mark, reconstruction of the 36 BCE campaign", L"https://www.iranicaonline.org/articles/antony-mark-roman-gencral-ca/",
+    {
+        {{44.58,39.88}, {44.636,39.848}, {44.705,39.795}, {44.784,39.754}, {44.836,39.678}, {44.905,39.604}, {44.98,39.553}, {45.041,39.478}, {45.101,39.417}, {45.181,39.369}, {45.271,39.296}, {45.367,39.212}, {45.418,39.16}, {45.492,39.092}, {45.561,39.039}, {45.613,38.977}},
+    });
+group(L"ca-marand", L"Across the Araxes towards Marand and Lake Urmia", -36, -36, L"Reconstructed corridor",
+    L"The proposed caravan approach to Atropatene passes Marand and skirts the salt lake. The guide ends at the northern lowlands. Neither the final siege site nor a specific river crossing is asserted.",
+    L"Encyclopaedia Iranica, Antony, Mark, reconstruction of the 36 BCE campaign", L"https://www.iranicaonline.org/articles/antony-mark-roman-gencral-ca/",
+    {
+        {{45.613,38.977}, {45.632,38.949}},
+        {{45.661,38.871}, {45.616,38.783}, {45.676,38.692}, {45.73,38.63}, {45.757,38.538}, {45.774,38.429}, {45.76,38.342}, {45.708,38.279}, {45.612,38.237}, {45.512,38.221}, {45.438,38.243}},
+    });
+group(L"ca-tabriz", L"Marand to the Tabriz basin", 301, 400, L"Reconstructed corridor",
+    L"A proposed reading of the Artaxata to Media route uses the Tabriz basin. The shared trunk south of Marand is for comparison. The guide does not put Antony in the later city.",
+    L"The Route from Iran to the Caucasus and the Black Sea, CA&C, 2012, no. 4", L"https://ca-c.org.ru/c-g-online/2012/journal_eng/c-g-4/15.shtml",
+    {
+        {{45.757,38.538}, {45.774,38.429}, {45.76,38.342}, {45.825,38.293}, {45.892,38.25}, {45.981,38.195}, {46.059,38.138}, {46.154,38.107}, {46.224,38.085}, {46.29,38.08}},
+    });
+group(L"ca-media", L"The Tabriz basin towards Ecbatana", 301, 400, L"Reconstructed corridor",
+    L"The road between Artaxata and Ecbatana is attested in broad terms. These approaches test one option via the high valleys east of Lake Urmia. The central mountain link and intermediate stations remain unresolved.",
+    L"Encyclopaedia Iranica, Bagayarīč, the northern route to Ecbatana", L"https://www.iranicaonline.org/articles/bagayaic-also-bagaic-or-bagainc-gk/",
+    {
+        {{46.29,38.08}, {46.393,38.068}, {46.512,38.038}, {46.629,38.011}, {46.736,37.96}, {46.843,37.914}, {46.987,37.879}, {47.066,37.836}, {47.156,37.805}, {47.244,37.749}, {47.362,37.704}, {47.49,37.632}, {47.597,37.554}, {47.707,37.472}, {47.759,37.407}},
+        {{48.574,36.485}, {48.593,36.388}, {48.637,36.279}, {48.674,36.165}, {48.717,36.061}, {48.733,35.947}, {48.718,35.821}, {48.698,35.712}, {48.702,35.593}, {48.674,35.484}, {48.646,35.36}, {48.578,35.207}, {48.535,35.084}, {48.487,34.971}, {48.498,34.876}, {48.52,34.8}},
+    });
+group(L"ca-dvin", L"Artaxata and Dvin towards Mtskheta", 301, 400, L"Reconstructed corridor",
+    L"Exchange linked the Araxes and Kura basins. This guide uses the Dvin district and a northern approach through the Debed drainage. The intervening pass and sequence of halts remain uncertain.",
+    L"Iberia and Rome, Kartli in Hellenistic and Roman Times, pp. 24–25", L"https://iverieli.nplg.gov.ge/bitstream/1234/31283/1/Iberia_And_Rome.pdf#page=35",
+    {
+        {{44.58,39.88}, {44.589,39.944}, {44.581,40.012}, {44.549,40.083}, {44.538,40.141}, {44.502,40.222}, {44.437,40.316}, {44.39,40.412}, {44.362,40.513}},
+        {{44.443,40.811}, {44.528,40.824}, {44.603,40.912}, {44.653,40.988}, {44.645,41.084}, {44.745,41.152}, {44.831,41.224}, {44.856,41.303}, {44.8,41.385}, {44.785,41.492}, {44.824,41.583}, {44.818,41.662}, {44.781,41.718}, {44.743,41.777}, {44.675,41.839}},
+    });
+group(L"ca-sarapana", L"Sarapana via Surami and Urbnisi to Mtskheta", -30, 23, L"Reconstructed corridor",
+    L"Strabo describes a narrow passage out of Colchis. Four days of land travel have suggested Urbnisi as a point of arrival on the Kura. The topography admits alternatives. The Kura valley linked the western approaches to a junction near the Aragvi confluence. The trace uses valley terraces. The location of any ferry is unknown.",
+    L"Iberia and Rome, Kartli in Hellenistic and Roman Times, pp. 24–25", L"https://iverieli.nplg.gov.ge/bitstream/1234/31283/1/Iberia_And_Rome.pdf#page=35",
+    {
+        {{43.066,42.101}, {43.119,42.07}, {43.159,42.027}, {43.198,41.991}, {43.251,41.974}, {43.299,41.995}, {43.359,42.014}, {43.415,42.034}, {43.5,42.027}, {43.545,41.997}, {43.594,41.981}, {43.67,42.001}, {43.748,42.014}, {43.812,42.018}, {43.894,42.023}, {43.981,42.013}, {44.058,41.995}, {44.128,41.981}, {44.211,41.954}, {44.289,41.942}, {44.377,41.919}, {44.447,41.906}, {44.506,41.915}, {44.543,41.86}, {44.606,41.847}, {44.675,41.839}},
+    });
+group(L"ca-phasis", L"Colchian approaches to the Phasis", -65, -65, L"Reconstructed corridor",
+    L"Plutarch places Pompey’s meeting with the fleet at the Phasis. The eastern upland and lowland approaches illustrate the setting. The meeting place and the route through wetlands remain open.",
+    L"Plutarch, Life of Pompey 34, expedition to the Phasis", L"https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Lives/Pompey%2A.html#34",
+    {
+        {{43.066,42.101}, {42.987,42.127}, {42.897,42.148}, {42.818,42.163}, {42.742,42.185}, {42.66,42.165}, {42.572,42.153}, {42.491,42.14}, {42.394,42.157}, {42.317,42.148}, {42.215,42.187}, {42.095,42.177}},
+        {{41.856,42.17}, {41.784,42.163}, {41.72,42.15}},
+    });
+group(L"ca-goderdzi", L"From Apsaros towards the Goderdzi Pass", 1, 500, L"Reconstructed corridor",
+    L"The Adcharistsqali valley offers an inland route from the Black Sea towards southwestern Iberia. The mountain section shows an approach to the pass. A constructed Roman road has not been demonstrated.",
+    L"Barrington Atlas, Map 88 Caucasia, discussion of passes, p. 1257", L"https://assets.press.princeton.edu/B_ATLAS/BATL088_.pdf#page=3",
+    {
+        {{41.574,41.573}, {41.635,41.549}, {41.706,41.535}, {41.781,41.531}, {41.847,41.57}, {41.921,41.597}, {41.989,41.627}, {42.068,41.638}, {42.131,41.646}, {42.199,41.639}, {42.263,41.637}, {42.322,41.653}, {42.397,41.646}, {42.466,41.635}, {42.519,41.647}},
+    });
+group(L"ca-darial", L"The Aragvi valley towards the Darial Gates", -30, 23, L"Reconstructed corridor",
+    L"Strabo describes the narrow northern approach. The high saddle south of Kazbegi and the Darial gorge to the north pose different obstacles. No individual ancient bridge is located.",
+    L"Strabo, Geography 11.3.4–5, approaches to Iberia", L"https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/11C%2A.html#3.4",
+    {
+        {{44.675,41.839}, {44.7,41.893}, {44.72,41.971}, {44.731,42.051}, {44.754,42.129}, {44.697,42.171}, {44.628,42.226}, {44.574,42.279}, {44.529,42.333}, {44.514,42.398}, {44.479,42.46}, {44.45,42.506}, {44.478,42.546}, {44.542,42.585}, {44.602,42.612}, {44.643,42.657}, {44.64,42.701}, {44.623,42.745}, {44.632,42.788}, {44.635,42.846}, {44.633,42.905}},
+    });
+group(L"ca-chabala", L"Mtskheta towards Chabala", -30, 23, L"Reconstructed corridor",
+    L"The trade connection between Iberia and Caucasian Albania led towards Chabala. Strabo describes a marsh on the Alazani approach. Its precise crossing and the ancient shoreline of the wetland are unresolved.",
+    L"Iberia and Rome, Kartli in Hellenistic and Roman Times, pp. 24–25", L"https://iverieli.nplg.gov.ge/bitstream/1234/31283/1/Iberia_And_Rome.pdf#page=35",
+    {
+        {{44.675,41.839}, {44.743,41.777}, {44.781,41.718}, {44.882,41.687}, {44.992,41.693}, {45.105,41.713}, {45.209,41.731}, {45.333,41.733}, {45.45,41.718}, {45.539,41.699}, {45.677,41.681}, {45.8,41.637}, {45.931,41.596}, {46.027,41.57}},
+        {{46.306,41.552}, {46.422,41.531}, {46.538,41.493}, {46.656,41.432}, {46.778,41.381}, {46.91,41.349}, {47.038,41.27}, {47.178,41.237}, {47.301,41.126}, {47.44,41.055}, {47.57,41.022}, {47.707,41.029}, {47.846,40.981}},
+    });
+group(L"ca-derbent", L"The Caspian passage at Darband", 450, 484, L"Reconstructed corridor",
+    L"The coastal strip narrows between the sea and the eastern Caucasus. Fifth-century events attest passage and fortifications. The later stone walls and the exact ancient shoreline are excluded.",
+    L"Encyclopaedia Iranica, Darband, ancient evidence for the coastal passage", L"https://www.iranicaonline.org/articles/darband-i-ancient-city/",
+    {
+        {{48.796,41.562}, {48.697,41.623}, {48.617,41.672}, {48.541,41.747}, {48.462,41.822}, {48.382,41.89}, {48.333,41.962}, {48.309,42.022}, {48.297,42.058}, {48.235,42.096}, {48.155,42.144}, {48.062,42.204}, {47.961,42.264}, {47.879,42.329}, {47.786,42.396}},
+    });
+}();
+
+[&]() {
+easternSection(L"-levant", L"Anatolia to Egypt and Mesopotamia",
+    L"Follow the march of Alexander through passes, along the Levantine coast and back towards the Tigris. Separate lines show alternatives where the ancient itinerary does not fix the road.",
+    L"Example · Arrian, Anabasis of Alexander 1.11–12, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_36");
+group(L"lv-troad", L"From Ilium to the army at Arisbe", -334, -334, L"Recorded journey",
+    L"After visiting Ilium, Alexander rejoined the army at Arisbe. The next step to Percote lay on the Asian side of the Hellespont. The two separate sea crossings are omitted.",
+    L"Arrian, Anabasis of Alexander 1.11–12, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_36",
+    {
+        {{26.239,39.958}, {26.286,39.974}, {26.324,40.002}, {26.36,40.034}, {26.408,40.062}, {26.45,40.096}, {26.474,40.128}, {26.495,40.159}, {26.536,40.194}, {26.561,40.227}, {26.589,40.274}},
+    });
+group(L"lv-granicus", L"Percote to the Granicus valley", -334, -334, L"Recorded journey",
+    L"The army passed Lampsacus and reached Hermotus before approaching the Granicus. Lampsacus serves as a landmark. The end of the line marks a possible battlefield area, with the actual river crossing unresolved.",
+    L"Arrian, Anabasis of Alexander 1.12–13, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_38",
+    {
+        {{26.589,40.274}, {26.605,40.274}, {26.63,40.292}, {26.684,40.311}, {26.75,40.32}, {26.811,40.329}, {26.878,40.326}, {26.949,40.316}, {27.005,40.322}, {27.057,40.326}, {27.108,40.315}, {27.17,40.304}, {27.237,40.293}},
+    });
+group(L"lv-dascylium", L"Parmenion’s detachment to Dascylium", -334, -334, L"Reconstructed corridor",
+    L"After the Granicus, Parmenion received the order to occupy Dascylium. The approach across the lowlands ends near the lake. Alexander himself headed towards Sardis.",
+    L"Arrian, Anabasis of Alexander 1.17, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_50",
+    {
+        {{27.237,40.293}, {27.304,40.269}, {27.396,40.239}, {27.48,40.222}, {27.574,40.206}, {27.639,40.174}, {27.74,40.164}, {27.838,40.148}, {27.912,40.132}, {27.991,40.124}, {28.051,40.132}},
+    });
+group(L"lv-hermus", L"From the Granicus sector towards Sardis", -334, -334, L"Reconstructed corridor",
+    L"Arrian records the departure for Sardis and a camp beside the Hermus. The valley approaches are reconstructed separately. No continuous pass through the intervening hills can be identified from the account.",
+    L"Arrian, Anabasis of Alexander 1.17, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_50",
+    {
+        {{27.237,40.293}, {27.242,40.228}, {27.273,40.154}, {27.33,40.09}, {27.423,40.043}, {27.506,39.988}, {27.577,39.912}, {27.648,39.825}, {27.746,39.739}, {27.856,39.654}},
+        {{27.847,39.122}, {27.85,39.049}, {27.851,38.993}, {27.854,38.916}, {27.879,38.844}, {27.894,38.77}, {27.926,38.676}, {27.968,38.606}, {28.005,38.551}, {28.028,38.518}, {28.04,38.488}},
+    });
+group(L"lv-ephesus", L"From Sardis across the valleys to Ephesus", -334, -334, L"Recorded journey",
+    L"Arrian counts four days to Ephesus. A possible western approach follows the Hermus plain before turning south into the Cayster valley. The daily camps and the saddle used are unknown.",
+    L"Arrian, Anabasis of Alexander 1.17, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_50",
+    {
+        {{28.04,38.488}, {27.955,38.499}, {27.876,38.502}, {27.776,38.502}, {27.682,38.478}, {27.61,38.449}, {27.549,38.411}},
+        {{27.514,38.361}, {27.48,38.308}, {27.444,38.241}, {27.396,38.19}, {27.353,38.132}, {27.338,38.073}, {27.346,38.014}, {27.342,37.94}},
+    });
+group(L"lv-miletus", L"Ephesus towards the old Gulf of Miletus", -334, -334, L"Reconstructed corridor",
+    L"Alexander left Ephesus for Miletus. The present lower Maeander plain includes former sea. Only the inland approach and the final stretch on the Milesian side are shown. The gulf crossing or detour remains open.",
+    L"Arrian, Anabasis of Alexander 1.17–18, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_50",
+    {
+        {{27.342,37.94}, {27.372,37.929}, {27.415,37.91}, {27.461,37.885}, {27.506,37.86}, {27.556,37.841}, {27.625,37.843}},
+        {{27.373,37.481}, {27.336,37.487}, {27.302,37.502}, {27.279,37.53}},
+    });
+group(L"lv-carian", L"Miletus towards Halicarnassus", -334, -334, L"Reconstructed corridor",
+    L"Arrian refers to towns taken between Miletus and Halicarnassus without naming the whole chain. The guide avoids the ancient Latmian Gulf. A break leaves the Carian peninsula approaches unresolved.",
+    L"Arrian, Anabasis of Alexander 1.20, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_58",
+    {
+        {{27.279,37.53}, {27.302,37.502}, {27.336,37.487}, {27.373,37.481}, {27.426,37.457}, {27.493,37.437}},
+        {{27.563,37.422}, {27.62,37.382}, {27.675,37.354}, {27.718,37.316}, {27.761,37.286}},
+        {{27.55,37.121}, {27.53,37.098}, {27.504,37.08}, {27.465,37.066}, {27.422,37.04}},
+    });
+group(L"lv-myndus", L"The night expedition to Myndus", -334, -334, L"Recorded journey",
+    L"During the siege of Halicarnassus, Alexander tried to enter Myndus by night. The expedition returned to camp after the attempt failed. The coastal hills leave several possible routes.",
+    L"Arrian, Anabasis of Alexander 1.20, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_58",
+    {
+        {{27.422,37.04}, {27.392,37.049}, {27.356,37.052}, {27.328,37.053}, {27.301,37.051}, {27.266,37.047}, {27.234,37.056}},
+    });
+group(L"lv-lycia", L"Telmessus and the Xanthus valley", -334, -333, L"Reconstructed corridor",
+    L"Arrian names Telmessus, Pinara, Xanthus and Patara among the places that submitted in winter. The branches illustrate their relation to the valley. His list cannot establish a personal visit to every town.",
+    L"Arrian, Anabasis of Alexander 1.24, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_66",
+    {
+        {{29.106,36.621}, {29.134,36.621}, {29.164,36.635}, {29.23,36.654}, {29.293,36.661}, {29.35,36.64}, {29.39,36.604}, {29.395,36.561}, {29.366,36.519}, {29.335,36.49}, {29.335,36.445}, {29.336,36.393}, {29.32,36.357}},
+        {{29.335,36.49}, {29.303,36.494}, {29.274,36.493}, {29.252,36.494}},
+        {{29.325,36.329}, {29.337,36.303}, {29.328,36.279}, {29.315,36.262}},
+    });
+group(L"lv-phaselis", L"The shore north of Phaselis towards Perge", -334, -333, L"Recorded journey",
+    L"Arrian distinguishes a beach passage used by Alexander from a mountain road prepared for another party. The narrowest shoreline and the inland alternative are left untraced. The far stretch shows the approach to Perge.",
+    L"Arrian, Anabasis of Alexander 1.26, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_70",
+    {
+        {{30.553,36.53}, {30.553,36.551}, {30.554,36.586}},
+        {{30.687,36.901}, {30.731,36.918}, {30.783,36.945}, {30.853,36.964}},
+    });
+group(L"lv-side", L"Perge to the coast at Side", -334, -333, L"Recorded journey",
+    L"The delegation from Aspendus met Alexander after he left Perge. He pressed on to Side. The route through the coastal plain leaves the Eurymedon crossing open.",
+    L"Arrian, Anabasis of Alexander 1.26, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_70",
+    {
+        {{30.853,36.964}, {30.899,36.953}, {30.948,36.945}, {31.005,36.925}, {31.068,36.913}, {31.119,36.891}},
+        {{31.191,36.87}, {31.251,36.851}, {31.294,36.841}, {31.336,36.818}, {31.375,36.798}, {31.392,36.768}},
+    });
+group(L"lv-aspendus", L"Sillyon, Aspendus and the return to Perge", -334, -333, L"Recorded journey",
+    L"After leaving Side, Alexander turned from his unsuccessful attack at Sillyon towards Aspendus and then returned to Perge. These inland approaches explain the turn back east. The intervening camps are unknown.",
+    L"Arrian, Anabasis of Alexander 1.26–27, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_70",
+    {
+        {{31.392,36.768}, {31.398,36.815}, {31.365,36.844}, {31.32,36.874}, {31.251,36.905}, {31.207,36.918}},
+        {{31.136,36.929}, {31.076,36.96}, {31.029,36.978}, {30.988,36.992}, {31.044,36.991}, {31.099,36.981}, {31.145,36.962}, {31.17,36.94}},
+        {{31.136,36.929}, {31.067,36.941}, {31.007,36.953}, {30.937,36.959}, {30.853,36.964}},
+    });
+group(L"lv-termessus", L"The pass below Termessus", -333, -333, L"Recorded journey",
+    L"The army moved inland from Perge. Alexander secured the passage near Termessus but left the city untaken. The guide follows the lower approach to the upland road rather than climbing to the citadel.",
+    L"Arrian, Anabasis of Alexander 1.27–28, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_72",
+    {
+        {{30.853,36.964}, {30.794,36.982}, {30.738,36.99}, {30.681,37.001}, {30.62,37.012}, {30.56,37.014}, {30.51,37.02}, {30.483,37.03}, {30.446,37.047}, {30.408,37.069}, {30.364,37.085}},
+    });
+group(L"lv-sagalassus", L"Into Pisidia towards Sagalassus", -333, -333, L"Reconstructed corridor",
+    L"Arrian next names Sagalassus, where the defenders took a hill before the city. The upland valley approach is indicative. Neither the hill nor the route between high passes has been identified here.",
+    L"Arrian, Anabasis of Alexander 1.27–28, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_72",
+    {
+        {{30.364,37.085}, {30.333,37.119}, {30.309,37.154}, {30.289,37.209}, {30.286,37.254}, {30.3,37.303}, {30.326,37.365}, {30.338,37.423}, {30.332,37.469}},
+        {{30.405,37.574}, {30.447,37.594}, {30.489,37.626}, {30.514,37.673}},
+    });
+group(L"lv-ascania", L"From Sagalassus past Lake Ascania", -333, -333, L"Recorded journey",
+    L"On the way into Phrygia the army passed a saline lake and reached Celaenae on the fifth day. The guide uses Lake Burdur as the Ascania candidate. Its ancient shoreline is uncertain.",
+    L"Arrian, Anabasis of Alexander 1.28–29, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_74",
+    {
+        {{30.514,37.673}, {30.482,37.651}, {30.434,37.647}, {30.38,37.65}, {30.327,37.679}, {30.293,37.72}, {30.307,37.76}, {30.32,37.802}, {30.325,37.855}, {30.32,37.909}, {30.304,37.947}, {30.283,37.991}, {30.232,38.032}, {30.172,38.07}},
+    });
+group(L"lv-gordion", L"Celaenae and the approach to Gordion", -333, -333, L"Reconstructed corridor",
+    L"The march led from Celaenae to Gordion on the Sangarius, where Parmenion joined the army. The plains at either end suggest possible approaches. The intervening upland route is missing from the narrative.",
+    L"Arrian, Anabasis of Alexander 1.29, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_76",
+    {
+        {{30.172,38.07}, {30.203,38.126}, {30.253,38.192}, {30.293,38.26}, {30.29,38.341}, {30.297,38.427}, {30.3,38.519}, {30.365,38.599}, {30.451,38.673}, {30.551,38.734}, {30.636,38.8}},
+        {{31.316,39.292}, {31.388,39.354}, {31.456,39.396}, {31.564,39.434}, {31.681,39.453}, {31.756,39.491}, {31.831,39.544}, {31.909,39.602}, {31.978,39.65}},
+    });
+group(L"lv-ancyra", L"Gordion to Ancyra", -333, -333, L"Recorded journey",
+    L"After the episode of the knot at Gordion, Alexander went to Ancyra. A Paphlagonian embassy met him there. The line uses the rolling plain between the two sites.",
+    L"Arrian, Anabasis of Alexander 2.3–4, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_84",
+    {
+        {{31.978,39.65}, {32.048,39.634}, {32.137,39.613}, {32.222,39.631}, {32.299,39.673}, {32.392,39.71}, {32.452,39.761}, {32.527,39.799}, {32.606,39.846}, {32.671,39.89}, {32.754,39.914}, {32.817,39.934}, {32.858,39.944}},
+    });
+group(L"lv-halys", L"Ancyra and the Halys approaches", -333, -333, L"Reconstructed corridor",
+    L"Arrian places operations on both sides of the Halys. He supplies neither the ford nor a station list across Cappadocia. The line breaks at the river and resumes in the uplands east of the salt basin.",
+    L"Arrian, Anabasis of Alexander 2.4, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_84",
+    {
+        {{32.858,39.944}, {32.944,39.908}, {33.025,39.854}, {33.127,39.811}, {33.201,39.753}, {33.277,39.69}, {33.325,39.605}, {33.407,39.539}},
+        {{33.664,39.29}, {33.725,39.181}, {33.775,39.101}, {33.831,39.018}, {33.911,38.916}, {33.991,38.814}, {34.074,38.665}, {34.117,38.494}, {34.218,38.34}, {34.331,38.266}, {34.44,38.178}},
+        {{34.583,38.059}, {34.613,37.903}, {34.601,37.772}},
+    });
+group(L"lv-gates", L"Cappadocia to Tarsus through the Cilician Gates", -333, -333, L"Recorded journey",
+    L"Alexander advanced with lightly equipped troops by night at the Cilician Gates. The pass connects the plateau to the southern plain. The exact path of the advance party is unknown.",
+    L"Arrian, Anabasis of Alexander 2.4, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_84",
+    {
+        {{34.601,37.772}, {34.586,37.703}, {34.589,37.648}, {34.62,37.598}, {34.679,37.555}, {34.737,37.518}, {34.804,37.468}},
+        {{34.872,37.433}, {34.891,37.426}, {34.863,37.392}, {34.817,37.358}, {34.802,37.323}, {34.786,37.285}, {34.798,37.249}, {34.797,37.213}, {34.797,37.164}, {34.79,37.116}, {34.794,37.061}, {34.829,37.008}, {34.864,36.96}, {34.896,36.914}},
+    });
+group(L"lv-soli", L"Tarsus to Soli by way of Anchialus", -333, -333, L"Recorded journey",
+    L"Alexander visited Anchialus on the first day out of Tarsus and held competitions at Soli before returning to Tarsus. The guide ends inland of Soli. The monument he saw has no assigned pin.",
+    L"Arrian, Anabasis of Alexander 2.5, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_87",
+    {
+        {{34.896,36.914}, {34.841,36.892}, {34.776,36.866}, {34.715,36.848}, {34.666,36.823}, {34.603,36.808}, {34.559,36.786}, {34.539,36.775}},
+    });
+group(L"lv-mallus", L"Tarsus via Magarsus to Mallus", -333, -333, L"Recorded journey",
+    L"Alexander visited the sanctuary at Magarsus and then went to Mallus. Philotas led cavalry separately towards the Pyramus. The changing delta makes a precise route across its channels uncertain.",
+    L"Arrian, Anabasis of Alexander 2.5, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_87",
+    {
+        {{34.896,36.914}, {34.979,36.92}, {35.058,36.908}, {35.151,36.892}, {35.23,36.866}, {35.283,36.827}, {35.288,36.778}, {35.295,36.73}, {35.3,36.679}, {35.326,36.613}, {35.346,36.545}, {35.382,36.585}, {35.415,36.622}},
+        {{35.439,36.672}, {35.469,36.715}, {35.485,36.756}},
+    });
+group(L"lv-issus", L"The gulf road from Mallus to Myriandrus", -333, -333, L"Recorded journey",
+    L"The army rounded the gulf and camped near Myriandrus. When Darius appeared at Issus behind it, Alexander reversed direction through the coastal narrows. The two movements share one line. The disputed Pinarus is left unmarked.",
+    L"Arrian, Anabasis of Alexander 2.5–7, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_87",
+    {
+        {{35.485,36.756}, {35.521,36.812}, {35.581,36.866}, {35.655,36.913}, {35.737,36.966}, {35.818,36.998}, {35.887,37.016}, {35.973,37.035}, {36.044,37.028}, {36.113,37.013}, {36.157,36.969}, {36.18,36.917}, {36.157,36.854}, {36.185,36.827}, {36.21,36.796}, {36.228,36.749}, {36.23,36.707}, {36.229,36.658}},
+        {{36.205,36.615}, {36.173,36.584}, {36.11,36.566}},
+    });
+group(L"lv-marathus", L"South from the Gulf of Issus to Marathus", -333, -332, L"Reconstructed corridor",
+    L"After Issus, Alexander headed towards Phoenicia and met the son of the ruler of Aradus, who offered to surrender. The guide shows approaches on the mainland. The mountain crossing and the offshore island remain separate.",
+    L"Arrian, Anabasis of Alexander 2.13–15, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_106",
+    {
+        {{36.11,36.566}, {36.152,36.543}, {36.19,36.504}, {36.209,36.47}, {36.237,36.433}, {36.254,36.39}, {36.261,36.329}, {36.226,36.262}, {36.16,36.202}, {36.106,36.166}, {36.043,36.137}, {36.007,36.092}},
+        {{35.843,35.602}, {35.846,35.53}, {35.873,35.48}, {35.918,35.451}, {35.943,35.41}, {35.944,35.378}, {35.967,35.331}, {35.984,35.271}, {35.978,35.212}, {35.97,35.148}, {35.971,35.089}, {35.953,35.031}, {35.934,34.963}, {35.915,34.91}, {35.907,34.839}},
+    });
+group(L"lv-sidon", L"Marathus by way of Byblus and Sidon to Tyre", -333, -332, L"Recorded journey",
+    L"Arrian places Byblus and Sidon in sequence on the march to Tyre. The coastal guide leaves the headland passage and the final approach to island Tyre open. No siege causeway is inferred from the line.",
+    L"Arrian, Anabasis of Alexander 2.15, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_114",
+    {
+        {{35.907,34.839}, {35.934,34.819}, {35.932,34.786}, {35.949,34.75}, {36.011,34.657}, {36.035,34.584}, {36.023,34.55}, {35.99,34.517}, {35.953,34.487}, {35.921,34.465}, {35.858,34.429}, {35.823,34.396}, {35.777,34.358}, {35.75,34.318}},
+        {{35.676,34.251}, {35.684,34.195}, {35.666,34.149}, {35.646,34.119}, {35.662,34.068}, {35.663,33.994}, {35.618,33.935}, {35.57,33.888}, {35.512,33.886}, {35.507,33.838}, {35.501,33.782}, {35.466,33.728}, {35.463,33.689}, {35.446,33.641}, {35.41,33.604}, {35.392,33.563}, {35.371,33.518}, {35.337,33.477}, {35.302,33.429}, {35.281,33.393}, {35.265,33.349}, {35.243,33.311}, {35.229,33.274}},
+    });
+group(L"lv-gaza", L"The coastal plains between Tyre and Gaza", -332, -332, L"Reconstructed corridor",
+    L"After the fall of Tyre the advance towards Egypt met resistance at Gaza. The guide shows the mainland plains on either side of Carmel. The passage around or through the ridge is uncertain.",
+    L"Arrian, Anabasis of Alexander 2.25–26, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_134",
+    {
+        {{35.229,33.274}, {35.218,33.227}, {35.197,33.167}, {35.154,33.104}, {35.131,33.042}, {35.113,32.984}, {35.102,32.923}, {35.098,32.865}, {35.082,32.813}, {35.082,32.767}},
+        {{34.993,32.621}, {34.958,32.551}, {34.94,32.491}, {34.919,32.415}, {34.893,32.346}, {34.865,32.274}, {34.854,32.188}, {34.836,32.106}, {34.813,32.041}, {34.771,31.963}, {34.74,31.898}, {34.694,31.823}, {34.648,31.746}, {34.598,31.674}, {34.544,31.602}, {34.503,31.551}, {34.458,31.511}},
+    });
+group(L"lv-pelusium", L"Gaza and the approaches to Pelusium", -332, -332, L"Recorded journey",
+    L"Arrian places the arrival at Pelusium on the seventh day after leaving Gaza. The two strokes stop short of uncertain passages beside the lagoon and across the delta channels. The [[road-east-eg-gaza:continuous alternative]] uses a later road to interpret this same account.",
+    L"Arrian, Anabasis of Alexander 3.1, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_140",
+    {
+        {{34.458,31.511}, {34.41,31.464}, {34.363,31.413}, {34.314,31.36}, {34.269,31.315}, {34.218,31.272}, {34.138,31.23}, {34.059,31.188}, {33.968,31.152}, {33.875,31.118}, {33.808,31.098}, {33.736,31.09}, {33.661,31.08}, {33.579,31.071}, {33.503,31.05}},
+        {{32.854,30.999}, {32.787,30.994}, {32.718,31.001}, {32.65,31.025}, {32.591,31.039}, {32.547,31.043}},
+    });
+group(L"lv-return", L"Spring return from Egypt towards Tyre", -331, -331, L"Reconstructed corridor",
+    L"Arrian records the crossing of Nile channels near Memphis and a reunion with the fleet at Tyre. The northern plains are a possible return corridor. The start of the march, intermediate stops and exact shore track remain unresolved.",
+    L"Arrian, Anabasis of Alexander 3.6, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_150",
+    {
+        {{34.458,31.511}, {34.503,31.551}, {34.544,31.602}, {34.598,31.674}, {34.648,31.746}, {34.694,31.823}, {34.74,31.898}, {34.771,31.963}, {34.813,32.041}, {34.836,32.106}, {34.854,32.188}, {34.865,32.274}, {34.893,32.346}, {34.919,32.415}, {34.94,32.491}, {34.958,32.551}, {34.993,32.621}},
+        {{35.082,32.767}, {35.082,32.813}, {35.098,32.865}, {35.102,32.923}, {35.113,32.984}, {35.131,33.042}, {35.154,33.104}, {35.197,33.167}, {35.218,33.227}, {35.229,33.274}},
+    });
+group(L"lv-thapsacus", L"Towards Thapsacus via inland Syria, one proposal", -331, -331, L"Reconstructed corridor",
+    L"Arrian names Tyre and Thapsacus. Parpas discusses an inland option via Damascus, Homs, Hama and Aleppo but favours a coastal alternative. Only the inland option beyond Damascus is compared here. The Euphrates bridge site is open.",
+    L"Parpas, The Road to Gaugamela and Arbela, ch. V §5.1, pp. 95–96, alternative reconstructions", L"https://www.academia.edu/35498220/The_Road_to_Gaugamela_and_Arbela",
+    {
+        {{36.306,33.51}, {36.374,33.598}, {36.462,33.679}, {36.55,33.777}, {36.644,33.855}, {36.696,33.94}, {36.737,34.023}, {36.749,34.118}, {36.771,34.227}, {36.771,34.341}, {36.76,34.459}, {36.747,34.574}, {36.733,34.652}, {36.719,34.738}, {36.726,34.824}, {36.74,34.929}, {36.747,35.037}, {36.749,35.133}, {36.742,35.234}, {36.687,35.334}, {36.657,35.445}, {36.681,35.534}, {36.711,35.643}, {36.778,35.74}, {36.871,35.823}, {36.954,35.938}, {37.055,36.04}, {37.101,36.121}, {37.163,36.199}, {37.278,36.233}, {37.368,36.281}, {37.452,36.325}, {37.538,36.384}, {37.661,36.413}, {37.78,36.452}, {37.881,36.49}, {37.956,36.526}, {38.01,36.567}, {38.006,36.641}, {38.004,36.722}},
+    });
+group(L"lv-nisibis", L"Across northern Mesopotamia by Nisibis", -331, -331, L"Reconstructed corridor",
+    L"One modern reconstruction takes the army past Nisibis and towards a Tigris ford near Cizre or Basorin. Both river crossings are left open. The Nisibis corridor is a topographic proposal, with competing southern alternatives.",
+    L"M. Marciak, M. Sobiech & T. Pirowski, Alexander the Great in Mesopotamia in 331 BCE, Antichthon 56, 77–104", L"https://www.cambridge.org/core/journals/antichthon/article/abs/alexander-the-great-in-mesopotamia-in-331-bce/8BCEBE84B2450518744CF340ED21AFC7",
+    {
+        {{38.229,36.711}, {38.335,36.732}, {38.454,36.755}, {38.571,36.789}, {38.68,36.818}, {38.792,36.837}, {38.9,36.853}, {39.031,36.864}, {39.154,36.888}, {39.272,36.903}, {39.406,36.927}, {39.543,36.946}, {39.687,36.96}, {39.821,36.975}, {39.955,36.989}, {40.088,37.001}, {40.225,37.01}, {40.372,37.025}, {40.505,37.037}, {40.631,37.051}, {40.754,37.058}, {40.877,37.065}, {41.004,37.067}, {41.119,37.071}, {41.22,37.07}, {41.336,37.095}, {41.452,37.113}, {41.551,37.116}, {41.628,37.132}, {41.755,37.157}, {41.835,37.189}, {41.909,37.225}, {41.982,37.264}, {42.069,37.288}, {42.136,37.302}},
+    });
+group(L"lv-navkur", L"Gaugamela, the northern plain hypothesis", -331, -331, L"Reconstructed corridor",
+    L"The northern interpretation places the encounter on the Navkur Plain. The approach from the Tigris is a terrain sketch. A competing location near Karamleis would alter it. The line locates neither a camp nor a battle front.",
+    L"B. Szypuła, P. Głogowski & M. Marciak, In Search of the Plains of Gaugamela, Iranica Antiqua 59 (2024), 63–82", L"https://poj.peeters-leuven.be/content.php?id=3293982&url=article",
+    {
+        {{42.313,37.227}, {42.384,37.175}, {42.462,37.141}, {42.532,37.106}},
+        {{42.864,36.891}, {42.943,36.838}, {43.021,36.794}, {43.102,36.746}, {43.178,36.693}, {43.251,36.659}, {43.353,36.627}, {43.437,36.599}, {43.494,36.573}},
+    });
+}();
+
+[&]() {
+easternSection(L"-upper", L"From Media to the Indus",
+    L"Compare the routes east across the Iranian plateau with the passes towards Bactria and the descent towards the Indus. The narratives do not establish a continuous engineered road.",
+    L"Example · A. D. H. Bivar, Gorgān v · Arrian 3.23–25", L"https://www.iranicaonline.org/articles/gorgan-v/");
+group(L"up-neka", L"The Alborz towards Hyrcania", -330, -330, L"Reconstructed corridor",
+    L"Bivar places the riverside halt in the Neka catchment. Beyond the first ridge this sketch follows the upper valley and the separate approach to the Gorgan plain. Neither the camp nor the crossing of the northern ridge is fixed.",
+    L"A. D. H. Bivar, Gorgān v · Arrian 3.23–25", L"https://www.iranicaonline.org/articles/gorgan-v/",
+    {
+        {{54.218,36.412}, {54.196,36.455}, {54.157,36.478}},
+        {{54.094,36.543}, {54.15,36.555}, {54.217,36.563}, {54.29,36.59}},
+        {{54.368,36.724}, {54.394,36.764}, {54.43,36.81}},
+    });
+group(L"up-kashaf", L"Northern alternative through the Kashaf Rud valley", -330, -330, L"Reconstructed corridor",
+    L"Tarn takes the army east along the Gorgan and into this valley from the northwest. The Tus vicinity marks one proposed location of Susia. The line ends in the Mashhad basin before the disputed turn toward Aria.",
+    L"W. W. Tarn, Alexander the Great I · Arrian 3.25", L"https://avys.omu.edu.tr/storage/app/public/seden.dogan/129950/1948%20Alexander%20the%20Great.pdf#page=69",
+    {
+        {{58.45,37.08}, {58.55,37.0}, {58.68,36.9}, {58.85,36.82}, {59.0,36.72}, {59.17,36.62}, {59.36,36.55}, {59.51,36.48}, {59.57,36.388}, {59.67,36.322}},
+    });
+group(L"up-sabzevar", L"Southern alternative to the Sabzevar plain", -330, -330, L"Reconstructed corridor",
+    L"The southern reconstruction follows the desert margin east of Shahrud. Matthew compares this corridor with the distance preserved by Strabo. The named plains orient a possible march and do not establish a sequence of camps.",
+    L"C. A. Matthew, Eratosthenes (2022), §5.1.2, fig. 68 · Strabo", L"https://researchers-admin.westernsydney.edu.au/ws/portalfiles/portal/94906355/uws_71622.pdf#page=301",
+    {
+        {{55.0,36.47}, {55.18,36.395}, {55.4,36.385}, {55.66,36.397}, {55.7125,36.4091}, {55.7646,36.4111}, {55.8165,36.406}, {55.8681,36.3947}, {55.92,36.39}, {56.18,36.349}, {56.46,36.34}, {56.75,36.3}, {56.98,36.27}, {57.14,36.27}, {57.38,36.25}, {57.68,36.21}},
+    });
+group(L"up-neyshabur", L"Southern alternative along the foot of Binalud", -330, -330, L"Reconstructed corridor",
+    L"In the southern reconstruction the route continues east below the mountains to the Neyshabur basin. The approach to Fariman resumes beyond a gap at the upland divide. The competing northern reconstruction runs by Tus.",
+    L"C. A. Matthew, Eratosthenes (2022), §5.1.2, fig. 68 · Strabo", L"https://researchers-admin.westernsydney.edu.au/ws/portalfiles/portal/94906355/uws_71622.pdf#page=301",
+    {
+        {{57.68,36.21}, {57.9,36.2}, {58.12,36.19}, {58.28,36.16}, {58.48,36.185}, {58.65,36.195}, {58.8,36.19}, {58.94,36.13}, {59.08,36.075}, {59.24,35.986}},
+        {{59.6,35.902}, {59.74,35.811}, {59.85,35.71}},
+    });
+group(L"up-jam", L"Southern alternative from Jam towards Aria", -330, -330, L"Reconstructed corridor",
+    L"The Jam and lower Hari plains offer a southeastern approach to the Herat oasis. The line follows Matthew’s comparison through Taybad and Ghurian. Arrian records a forced march to Artacoana but gives no local track or certain site for the palace.",
+    L"C. A. Matthew, Eratosthenes (2022), §5.1.2, fig. 68 · Strabo", L"https://researchers-admin.westernsydney.edu.au/ws/portalfiles/portal/94906355/uws_71622.pdf#page=301",
+    {
+        {{59.85,35.71}, {60.04,35.58}, {60.23,35.47}, {60.43,35.36}, {60.62,35.26}, {60.72,35.17}, {60.78,34.984}, {60.81,34.77}, {60.92,34.674}, {61.09,34.533}, {61.205,34.381}, {61.39,34.341}, {61.55,34.342}, {61.77,34.32}, {61.98,34.325}, {62.188384,34.345833}},
+    });
+group(L"up-panjshir", L"From Kapisa up the Panjshir valley", -329, -329, L"Reconstructed corridor",
+    L"The lower and middle Panjshir form the southern approach in Tarn’s reconstruction of the snowy crossing. The sketch stops well below the watershed. Arrian gives no pass name and the army need not have followed the same course in 327 BCE.",
+    L"W. W. Tarn, Alexander the Great I · Arrian 3.28–29", L"https://avys.omu.edu.tr/storage/app/public/seden.dogan/129950/1948%20Alexander%20the%20Great.pdf#page=74",
+    {
+        {{69.310488,34.992542}, {69.31,35.07}, {69.308,35.147}, {69.407,35.217}, {69.44,35.236}, {69.513,35.307}, {69.592,35.356}, {69.661,35.388}, {69.738,35.439}, {69.81,35.487}, {69.89,35.54}, {69.96,35.59}},
+    });
+group(L"up-andarab", L"Andarab and the northern mountain exit", -329, -329, L"Reconstructed corridor",
+    L"On a northern approach through Andarab the valley bends west towards the Kunduz drainage. This is the far side of a proposed crossing. No line spans the snowbound crest and no camp is located in the pass.",
+    L"W. W. Tarn, Alexander the Great I · Arrian 3.28–29", L"https://avys.omu.edu.tr/storage/app/public/seden.dogan/129950/1948%20Alexander%20the%20Great.pdf#page=74",
+    {
+        {{69.45,35.64}, {69.35,35.657}, {69.254,35.63}, {69.14,35.612}, {69.03,35.608}, {68.927,35.594}, {68.826,35.595}, {68.734,35.62}, {68.702,35.704}, {68.763,35.792}, {68.745,35.844}, {68.79,35.9}},
+    });
+group(L"up-kunduz", L"The Kunduz valley towards Drapsaca", -329, -329, L"Reconstructed corridor",
+    L"Arrian records a rest at Drapsaca before the advance on Bactra. The sketch uses the valley towards Kunduz. Grenet also considers upstream sites around Aliabad and Ghowri, so the northern end indicates the basin rather than a fixed halt.",
+    L"F. Grenet, Drápsaka · Arrian 3.29.1", L"https://www.iranicaonline.org/articles/drpsaka/",
+    {
+        {{68.79,35.9}, {68.733,35.957}, {68.701,36.034}, {68.738,36.13}, {68.714,36.245}, {68.748,36.35}, {68.793,36.454}, {68.834,36.56}, {68.794,36.615}, {68.68,36.64}},
+    });
+group(L"up-sherabad", L"North of the Oxus towards the Sherabad oasis", -329, -329, L"Reconstructed corridor",
+    L"After crossing the Oxus the army headed into Sogdiana. One reconstruction runs north through the Sherabad oasis towards the narrow approaches to Darband. The river landing and the exact gorge passage are left open.",
+    L"J. Velázquez Muñoz, The Achaemenid Royal Road in Central Asia · Arrian 3.29–30", L"https://iranologia.es/en/2021/02/03/the-aquemenid-royal-road-in-central-asia/",
+    {
+        {{66.985,37.352}, {67.013,37.432}, {67.016,37.53}, {67.008,37.601}, {67.05,37.688}, {67.106,37.744}, {67.116,37.83}, {67.089,37.923}, {67.053,37.982}},
+    });
+group(L"up-qarshi", L"The southern Sogdian approach via Qarshi", -329, -329, L"Reconstructed corridor",
+    L"A proposed western route emerges from the foothills towards the Kashka Darya plain near Qarshi. Occupied sites make this a plausible passage. They cannot fix the capture of Bessus or prove which way Alexander came.",
+    L"J. Velázquez Muñoz, The Achaemenid Royal Road in Central Asia · Arrian 3.29–30", L"https://iranologia.es/en/2021/02/03/the-aquemenid-royal-road-in-central-asia/",
+    {
+        {{66.683,38.428}, {66.52,38.53}, {66.386,38.616}, {66.249,38.664}, {66.15,38.74}, {66.03,38.802}, {65.937,38.838}, {65.8,38.87}},
+    });
+group(L"up-maracanda", L"The western approach to Maracanda", -329, -329, L"Reconstructed corridor",
+    L"The route by Qarshi would reach the Zeravshan valley from the southwest. A gap marks the uncertain divide between the two river systems. Maracanda itself is securely identified at Samarkand.",
+    L"J. Velázquez Muñoz, The Achaemenid Royal Road in Central Asia · Arrian 3.29–30", L"https://iranologia.es/en/2021/02/03/the-aquemenid-royal-road-in-central-asia/",
+    {
+        {{65.8,38.87}, {65.864,38.966}, {65.99,39.049}, {66.115,39.166}, {66.214,39.275}},
+        {{66.41,39.486}, {66.54,39.548}, {66.673,39.615}, {66.799,39.637}, {66.947223,39.656498}},
+    });
+group(L"up-jaxartes", L"Maracanda towards the Jaxartes", -329, -329, L"Recorded journey",
+    L"After Maracanda the army approached the river Arrian calls the Tanais, here the Syr Darya. The northern foothills near Jizzakh offer a possible passage. The approach to the Khujand plain resumes separately beyond the uncertain mountain fighting.",
+    L"Arrian, Anabasis 3.30–4.1", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_202",
+    {
+        {{66.947223,39.656498}, {67.081,39.722}, {67.238,39.789}, {67.399,39.846}, {67.578,39.92}, {67.698,39.99}, {67.858,40.113}, {68.015,40.147}, {68.205,40.149}, {68.378,40.175}, {68.556,40.172}},
+        {{69.013,40.169}, {69.156,40.173}, {69.324,40.173}, {69.471,40.193}, {69.568,40.228}, {69.640562,40.264798}},
+    });
+group(L"up-polytimetus", L"Westward along the Polytimetus", -329, -329, L"Recorded journey",
+    L"After the relief of Maracanda, Arrian describes a pursuit through the irrigated country along the Polytimetus, now the Zeravshan. The line follows the valley floor towards the desert. Its end locates neither the ancient river terminus nor the ambush.",
+    L"Arrian, Anabasis 4.5–6", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_215",
+    {
+        {{66.947223,39.656498}, {66.839,39.716}, {66.668,39.779}, {66.491,39.837}, {66.321,39.89}, {66.127,39.936}, {65.941,39.975}, {65.786,40.006}, {65.603,40.056}, {65.427,40.092}, {65.22,40.133}, {65.065,40.14}, {64.949,40.106}},
+    });
+group(L"up-cophen", L"The Kabul basin towards the lower Cophen", -327, -327, L"Reconstructed corridor",
+    L"After crossing the Hindu Kush the army approached the Cophen and divided. A possible descent along the Kabul river system is sketched at the two broad valley entrances. The intervening gorges, Nicaea and the point of division remain uncertain.",
+    L"Arrian, Anabasis 4.22–23", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_247",
+    {
+        {{69.17,34.534}, {69.278,34.537}, {69.352,34.539}},
+        {{70.085,34.505}, {70.19,34.507}, {70.276,34.513}, {70.338,34.456}, {70.45,34.43}},
+    });
+group(L"up-kunar", L"The lower Kunar and Bajaur approaches", -327, -327, L"Reconstructed corridor",
+    L"The Choes in the account of Alexander’s mountain column is usually identified with the Kunar. The valley floor and the entrance to Bajaur are shown separately. Several passes could connect them and the first besieged settlement is uncertain.",
+    L"O. Coloru, E. Iori and L. M. Olivieri, ch. 8, fig. 2 · Arrian 4.22–27", L"https://edizionicafoscari.it/media/pdf/books/978-88-6969-816-3/978-88-6969-816-3-ch-08_iEFq8yF.pdf#page=4",
+    {
+        {{70.45,34.43}, {70.551,34.437}, {70.645,34.473}, {70.6897,34.4966}, {70.719,34.533}, {70.764,34.606}, {70.815,34.625}, {70.883,34.659}, {70.964,34.71}, {71.04,34.754}},
+        {{71.321,34.793}, {71.387,34.795}, {71.469,34.805}, {71.55,34.811}},
+    });
+group(L"up-swat", L"Through the Panjkora and Swat valleys", -327, -327, L"Reconstructed corridor",
+    L"The army crossed a difficult river identified as the Panjkora before the fighting in Swat. Short sections show the open valley approaches and a possible advance towards Bazira at Barikot. The ford and the order of the sieges are uncertain.",
+    L"O. Coloru, E. Iori and L. M. Olivieri, ch. 8, fig. 2 · Arrian 4.22–27", L"https://edizionicafoscari.it/media/pdf/books/978-88-6969-816-3/978-88-6969-816-3-ch-08_iEFq8yF.pdf#page=4",
+    {
+        {{71.65,34.824}, {71.736,34.809}, {71.801,34.785}, {71.862,34.755}},
+        {{71.969,34.663}, {72.033,34.668}, {72.102,34.679}, {72.171,34.67}, {72.217,34.684}},
+    });
+group(L"up-peucelaotis", L"The detached column towards the Indus", -327, -326, L"Recorded journey",
+    L"Hephaestion and Perdiccas were sent towards the Indus through Peucelaotis to prepare the crossing. The sketch follows the Peshawar plain via the Charsadda area. Neither the disputed hill passage into the plain nor the bridge is drawn.",
+    L"Arrian, Anabasis 4.22, 4.28", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_248",
+    {
+        {{71.387,34.028}, {71.5,34.052}, {71.606,34.093}, {71.735,34.15}, {71.869,34.136}, {72.012,34.129}, {72.175,34.119}, {72.32,34.086}, {72.407,34.063}},
+    });
+group(L"up-taxila", L"The Indus plain to Taxila", -326, -326, L"Recorded journey",
+    L"Arrian places sacrifices after the crossing and the reception at Taxila farther east. This approach skirts the foothills by Hasan Abdal and ends at the ancient settlement. It stops short of the river on the west because the bridge site is debated.",
+    L"Arrian, Anabasis 5.7–8", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_279",
+    {
+        {{72.464,33.962}, {72.527,33.906}, {72.609,33.85}, {72.692,33.813}, {72.757,33.796}, {72.815207,33.745685}},
+    });
+group(L"up-hab", L"The Hab river and Las Bela", -325, -325, L"Reconstructed corridor",
+    L"After leaving the Indus delta Alexander crossed the Arabis. Stein identifies it with the Hab. The sketch turns north from the coast into the cultivated Porali plain. The precise crossing, water stop and site of Rambacia are unresolved.",
+    L"A. Stein, On Alexander’s Route into Gedrosia · Arrian 6.21–29", L"https://library-sindhi-sp-2020.s3.us-east-2.amazonaws.com/files/Sindhological_Studies_%282009_Vol_25%29-Muhammad_Qasim_Maka-2009-cs.pdf#page=151",
+    {
+        {{66.845,25.052}, {66.777,25.14}, {66.741,25.234}, {66.709,25.334}, {66.674,25.45}, {66.635,25.575}, {66.56,25.705}, {66.47,25.88}, {66.388,26.026}, {66.326,26.166}},
+    });
+group(L"up-kolwa", L"The inland alternative through Kolwa", -325, -325, L"Reconstructed corridor",
+    L"Stein reconstructs the early march across Gedrosia through the inland tracts around Jhau, Awaran and Kolwa. Short strokes indicate the valleys where supplies may have been available. The defile from Las Bela remains open.",
+    L"A. Stein, On Alexander’s Route into Gedrosia · Arrian 6.21–29", L"https://library-sindhi-sp-2020.s3.us-east-2.amazonaws.com/files/Sindhological_Studies_%282009_Vol_25%29-Muhammad_Qasim_Maka-2009-cs.pdf#page=159",
+    {
+        {{65.61,26.203}, {65.554,26.229}, {65.488,26.303}},
+        {{65.278,26.412}, {65.194,26.429}, {65.045,26.365}, {64.857,26.298}, {64.664,26.215}, {64.49,26.118}, {64.31,26.04}},
+    });
+group(L"up-kech", L"The Kech valley towards the Turbat oasis", -325, -325, L"Reconstructed corridor",
+    L"One reading of the inland march leads down the Kech to the oasis near Turbat. The army’s turn towards the sea is recorded but its position is disputed. This inland section ends before the coastal ranges.",
+    L"A. Stein, On Alexander’s Route into Gedrosia · Arrian 6.21–29", L"https://library-sindhi-sp-2020.s3.us-east-2.amazonaws.com/files/Sindhological_Studies_%282009_Vol_25%29-Muhammad_Qasim_Maka-2009-cs.pdf#page=160",
+    {
+        {{64.31,26.04}, {64.17,26.032}, {64.019,26.028}, {63.844,26.001}, {63.68,25.988}, {63.528,26.025}, {63.404,26.034}, {63.251,26.008}, {63.078,26.002}},
+    });
+group(L"up-makran", L"The seven coastal marches in Gedrosia", -325, -325, L"Reconstructed corridor",
+    L"Arrian reports seven days near the sea before the army returned inland. Stein places the passage on the coastal plain west of Pasni. The map shows only part of that hypothesis and leaves the descent to the shore and the subsequent inland turn open.",
+    L"A. Stein, On Alexander’s Route into Gedrosia · Arrian 6.21–29", L"https://library-sindhi-sp-2020.s3.us-east-2.amazonaws.com/files/Sindhological_Studies_%282009_Vol_25%29-Muhammad_Qasim_Maka-2009-cs.pdf#page=162",
+    {
+        {{63.43,25.283}, {63.325,25.302}, {63.18,25.335}, {63.06,25.342}, {62.954,25.329}, {62.831,25.328}, {62.713,25.339}, {62.6,25.334}, {62.481,25.332}, {62.389,25.292}},
+    });
+group(L"up-bampur", L"The Bampur basin towards Carmania", -325, -325, L"Reconstructed corridor",
+    L"The Bampur valley is one candidate for the district of Pura, where the army rested. Stein suggests a westward passage through the basin shared with the Halil Rud. Unknown desert stages and the location of the ancient capital remain open.",
+    L"A. Stein, On Alexander’s Route into Gedrosia · Arrian 6.21–29", L"https://library-sindhi-sp-2020.s3.us-east-2.amazonaws.com/files/Sindhological_Studies_%282009_Vol_25%29-Muhammad_Qasim_Maka-2009-cs.pdf#page=165",
+    {
+        {{60.681,27.198}, {60.499,27.192}, {60.345,27.169}, {60.178,27.138}, {59.978,27.129}, {59.798,27.192}, {59.612,27.245}, {59.473,27.267}},
+    });
+group(L"up-halil", L"The Halil Rud and the Jiroft plain", -325, -324, L"Reconstructed corridor",
+    L"Stein suggests that supplies improved as the army reached cultivated land on the lower Halil Rud. This approach follows the irrigated lowlands north towards Jiroft. The meeting with Nearchus and the high road to Pasargadae cannot be located from it.",
+    L"A. Stein, On Alexander’s Route into Gedrosia · Arrian 6.21–29", L"https://library-sindhi-sp-2020.s3.us-east-2.amazonaws.com/files/Sindhological_Studies_%282009_Vol_25%29-Muhammad_Qasim_Maka-2009-cs.pdf#page=165",
+    {
+        {{58.571,27.556}, {58.412,27.602}, {58.241,27.715}, {58.088,27.809}, {57.977,27.91}, {57.888,28.064}, {57.837,28.195}, {57.833,28.341}, {57.784,28.499}, {57.75,28.65}},
+    });
+}();
+
+[&]() {
+easternSection(L"-caspian", L"Caspian coast and highland approaches",
+    L"A narrow strip of coast leads south from Darband. Other routes approach the Kura, the central passes and the uplands around Van and Urmia. These comparisons span widely separated periods.",
+    L"Example · Ełišē, History of Vardan and the Armenian War, trans. R. W. Thomson, pp. 127–131", L"https://www.cristoraul.org/BYZANTIUM/History-of-Vardan-and-the-Armenian-War.pdf#page=133");
+group(L"cas-lowland", L"From the Darband corridor towards Barmak", 450, 450, L"Reconstructed corridor",
+    L"Ełišē relates movement from the district of Chor towards the Kura. This sketch continues the Darband reading south across the coastal lowland. It stops below the mountain front. The turn inland and the river crossing cannot be fixed.",
+    L"Ełišē, History of Vardan and the Armenian War, trans. R. W. Thomson, pp. 127–131", L"https://www.cristoraul.org/BYZANTIUM/History-of-Vardan-and-the-Armenian-War.pdf#page=133",
+    {
+        {{48.796,41.562}, {48.839,41.51}, {48.877,41.454}, {48.923,41.399}, {48.968,41.348}, {49.018,41.289}, {49.058,41.238}, {49.112,41.188}, {49.155,41.132}},
+    });
+group(L"cas-kura", L"The Kura approach opposite Khalkhal", 450, 450, L"Reconstructed corridor",
+    L"The account puts a crossing near the Iberian frontier opposite the winter residence of Khalkhal. The guide picks up the plain beside the Kura well away from the Caspian. The city, ford and battlefield are left unlocated.",
+    L"Ełišē, History of Vardan and the Armenian War, trans. R. W. Thomson, pp. 127–131", L"https://www.cristoraul.org/BYZANTIUM/History-of-Vardan-and-the-Armenian-War.pdf#page=133",
+    {
+        {{46.534,41.072}, {46.458,41.092}, {46.369,41.112}, {46.288,41.125}, {46.201,41.143}, {46.111,41.17}, {46.019,41.192}, {45.934,41.205}, {45.85,41.223}, {45.767,41.237}, {45.683,41.247}, {45.602,41.267}},
+    });
+group(L"cas-cambysene", L"The dry approach through Cambysene", -30, 23, L"Reconstructed corridor",
+    L"Strabo also describes difficult dry ground on the connection between Iberia and Caucasian Albania. This reading explores the land between the Kura and Alazani by the Iori. Its relation to the marsh passage remains open.",
+    L"M. L. Chaumont, Cambysene, on Strabo 11.3.5 and 11.4.5", L"https://www.iranicaonline.org/articles/cambysene/",
+    {
+        {{44.882,41.687}, {44.949,41.63}, {45.027,41.59}, {45.107,41.551}, {45.195,41.523}, {45.285,41.506}, {45.378,41.48}, {45.476,41.449}, {45.585,41.412}, {45.674,41.385}, {45.766,41.361}, {45.868,41.353}, {45.96,41.332}, {46.071,41.301}, {46.171,41.27}, {46.26,41.236}, {46.356,41.201}, {46.456,41.163}, {46.54,41.137}},
+    });
+group(L"cas-terek", L"The northern outlet of the Darial gorge", 77, 77, L"Reconstructed corridor",
+    L"Pliny describes the Caucasian Gates beside a stream. The Terek gorge opens northwards below Darial. The year marks the literary witness. The fort identification and the bank used by travellers remain uncertain.",
+    L"Pliny, Natural History 6.30, Gates of the Caucasus, trans. Bostock and Riley", L"https://plinys.org/book-6/chapter-12/",
+    {
+        {{44.633,42.905}, {44.634,42.915}, {44.633,42.925}, {44.632,42.938}, {44.63,42.953}, {44.638,42.969}, {44.643,42.984}, {44.65,42.999}, {44.657,43.017}, {44.665,43.034}},
+    });
+group(L"cas-artaz", L"From Artaxata towards the plain of Artaz", 451, 451, L"Recorded journey",
+    L"Ełišē describes orders to assemble at Artashat and a concentration on the Artaz plain. Only the approaches to the Araxes and the valley southeast of Maku are shown. The crossing and a precise battle site are unresolved.",
+    L"Ełišē, History of Vardan and the Armenian War, trans. R. W. Thomson, pp. 150–152", L"https://www.cristoraul.org/BYZANTIUM/History-of-Vardan-and-the-Armenian-War.pdf#page=157",
+    {
+        {{44.58,39.88}, {44.634,39.848}, {44.691,39.801}, {44.744,39.763}, {44.802,39.718}, {44.861,39.681}},
+        {{44.626,39.299}, {44.676,39.282}, {44.733,39.267}, {44.79,39.255}, {44.853,39.24}, {44.913,39.226}},
+    });
+group(L"cas-urmia", L"From the Tabriz lowlands around eastern Urmia", -36, -36, L"Reconstructed corridor",
+    L"One reconstruction of Antony’s advance follows the eastern margin of Lake Urmia towards the Maragha area. The edge of the salt flats and the besieged city are uncertain. The guide ends before a choice of siege site is required.",
+    L"Encyclopaedia Iranica, Antony, Mark, reconstruction of the 36 BCE campaign", L"https://www.iranicaonline.org/articles/antony-mark-roman-gencral-ca/",
+    {
+        {{46.29,38.08}, {46.211,38.056}, {46.148,38.03}, {46.082,37.996}, {46.037,37.958}, {45.998,37.919}, {45.973,37.867}, {45.974,37.819}, {45.984,37.77}, {45.989,37.719}, {45.984,37.66}, {45.997,37.61}, {46.025,37.554}, {46.068,37.494}, {46.097,37.448}, {46.145,37.404}},
+    });
+group(L"cas-anzaf", L"Tushpa and the eastern road by Anzaf", -800, -601, L"Reconstructed corridor",
+    L"The Van survey places the two fortresses at Anzaf on the eastern route. Travellers skirted Lake Erçek on its southern side towards the Özalp plain. The forts guide the direction of travel without fixing a gate or a roadbed.",
+    L"B. Gökce, R. Kuvanç and B. Genç, Tuşpa road survey, Eastern Road Route, pp. 146–147", L"https://dergipark.org.tr/en/download/article-file/1892450",
+    {
+        {{43.339,38.501}, {43.374,38.511}, {43.407,38.524}, {43.442,38.545}, {43.464,38.568}, {43.47,38.56}, {43.507,38.558}, {43.545,38.567}, {43.59,38.563}, {43.643,38.556}, {43.698,38.562}, {43.743,38.577}, {43.801,38.595}, {43.863,38.618}, {43.926,38.642}, {43.991,38.656}},
+    });
+group(L"cas-kotur", L"From Özalp down the Qotur valley towards Khoy", -800, -601, L"Reconstructed corridor",
+    L"The survey proposes two approaches to Qotur from the Özalp plain. The branches are left open across the high ground. The valley offers an eastern exit towards the Khoy plain.",
+    L"B. Gökce, R. Kuvanç and B. Genç, Tuşpa road survey, Eastern Road Route, pp. 146–147", L"https://dergipark.org.tr/en/download/article-file/1892450",
+    {
+        {{43.991,38.656}, {44.054,38.658}, {44.118,38.651}, {44.179,38.633}, {44.229,38.607}},
+        {{44.415,38.464}, {44.465,38.481}, {44.508,38.489}, {44.561,38.497}},
+        {{44.614,38.501}, {44.662,38.511}, {44.711,38.511}, {44.756,38.506}, {44.8,38.533}, {44.851,38.556}, {44.905,38.582}, {44.955,38.603}, {44.991,38.635}, {45.027,38.665}},
+    });
+group(L"cas-pagan", L"The Yeşilalıç approach to Qotur", -820, -810, L"Reconstructed corridor",
+    L"Dan associates the eastern campaign with a route via Yeşilalıç and Qotur. A gap beyond the rock inscription preserves the absence of a known intermediate station. The years indicate the proposed period of joint rule.",
+    L"R. Dan, The archaeological and geographical landscape of Urartu, p. 333 n. 15, CTU A 3-8", L"https://www.researchgate.net/publication/359932263_The_archaeological_and_geographical_landscape_of_Urartu",
+    {
+        {{43.339,38.501}, {43.387,38.495}, {43.443,38.496}, {43.507,38.501}, {43.563,38.516}, {43.61,38.511}, {43.661,38.506}, {43.721,38.496}, {43.784,38.478}, {43.849,38.463}, {43.91,38.456}, {43.966,38.443}, {44.02,38.439}},
+        {{44.415,38.464}, {44.465,38.481}},
+    });
+group(L"cas-salmas", L"The Salmas exit towards Lake Urmia", -800, -601, L"Reconstructed corridor",
+    L"Salmas forms the southern plain accessible from the eastern route. The guide separates its valley approach from the Khoy branch. The passage over the intervening spur is unresolved.",
+    L"B. Gökce, R. Kuvanç and B. Genç, Tuşpa road survey, Eastern Road Route, pp. 146–147", L"https://dergipark.org.tr/en/download/article-file/1892450",
+    {
+        {{44.8,38.533}, {44.823,38.501}, {44.838,38.459}, {44.841,38.396}},
+        {{44.804,38.307}, {44.791,38.269}, {44.782,38.232}, {44.767,38.2}},
+    });
+group(L"cas-bastam", L"Khoy towards the staging post at Bastam", -685, -645, L"Reconstructed corridor",
+    L"Bastam occupies the mouth of the Aq Chay valley above the irrigated plain. The guide tests the lower approach from Khoy. The interval follows the major fortress phase under Rusa II, later than the first use of the staging post.",
+    L"W. Kleiss, Besṭām, Encyclopaedia Iranica, road and staging post", L"https://www.iranicaonline.org/articles/bestam-2/",
+    {
+        {{45.027,38.665}, {45.089,38.7}, {45.157,38.726}, {45.212,38.758}, {45.229,38.795}, {45.203,38.834}, {45.155,38.866}, {45.102,38.889}, {45.055,38.897}, {45.009,38.899}, {44.946,38.886}},
+    });
+group(L"cas-aqchay", L"Two possible exits from the Bastam plain", -685, -645, L"Reconstructed corridor",
+    L"Fortress locations suggest a track upstream along the Aq Chay. A separate approach may have run north towards the Araxes. The sketch stops before the river and makes no choice of bridge or ford.",
+    L"P. Zimansky, Ecology and Empire, pp. 22–24, Qareh Zia od Din and the upper Aq Chay", L"https://oi.uchicago.edu/sites/default/files/uploads/shared/docs/saoc41.pdf#page=39",
+    {
+        {{44.946,38.886}, {44.895,38.89}, {44.837,38.9}, {44.781,38.907}, {44.716,38.92}, {44.663,38.938}, {44.609,38.959}, {44.554,38.991}, {44.509,39.03}},
+        {{45.009,38.899}, {45.048,38.93}, {45.069,38.971}, {45.087,39.021}, {45.104,39.076}, {45.114,39.122}},
+    });
+group(L"cas-korzut", L"From Tushpa through Kalecik to Körzüt", -800, -601, L"Reconstructed corridor",
+    L"The northern road survey identifies Kalecik and Aliler as possible control points on the approach to Körzüt. The corridor links plains on the eastern side of Lake Van. The exact control points on the road remain unknown.",
+    L"B. Gökce, R. Kuvanç and B. Genç, Tuşpa road survey, northern routes and conclusions, pp. 142–147", L"https://dergipark.org.tr/en/download/article-file/1892450",
+    {
+        {{43.339,38.501}, {43.34,38.522}, {43.338,38.546}, {43.337,38.586}, {43.355,38.626}, {43.381,38.661}, {43.416,38.685}, {43.432,38.725}, {43.451,38.765}, {43.469,38.805}, {43.487,38.855}, {43.532,38.873}, {43.589,38.884}, {43.646,38.901}, {43.692,38.911}, {43.745,38.913}},
+    });
+group(L"cas-ayanis", L"The branch to Ayanis on Lake Van", -685, -645, L"Reconstructed corridor",
+    L"The survey favours a connection through the Alaköy area for access to Ayanis. The branch turns towards the shore from the inland corridor. The steep shore farther north is excluded.",
+    L"B. Gökce, R. Kuvanç and B. Genç, Tuşpa road survey, northern routes and conclusions, pp. 142–147", L"https://dergipark.org.tr/en/download/article-file/1892450",
+    {
+        {{43.355,38.626}, {43.328,38.642}, {43.299,38.652}, {43.269,38.667}, {43.248,38.684}, {43.229,38.698}, {43.211,38.708}},
+    });
+}();
+
+[&]() {
+easternSection(L"-gates", L"Approaches to the Persian Gates",
+    L"Compare two proposed locations for the pass on the approach to Persepolis. A separate route took the baggage train. The open ends mark uncertain crossings.",
+    L"Example · J. Lendering, Persian Gate · Arrian 3.17–18", L"https://www.livius.org/articles/battle/persian-gate-330-bce");
+group(L"gt-haftgel", L"The foothills from Haftgel to Ram Hormoz", -331, -330, L"Reconstructed corridor",
+    L"After the Uxian encounter, one reconstruction places the division of the army near Haftgel. A southbound column could regain the lowland road in the Ram Hormoz plain. The point of separation is disputed.",
+    L"J. Lendering, Persian Gate · Arrian 3.17–18", L"https://www.livius.org/articles/battle/persian-gate-330-bce",
+    {
+        {{49.64,31.69}, {49.574,31.657}, {49.527,31.617}, {49.512,31.545}, {49.522,31.465}, {49.557,31.415}, {49.574,31.35}, {49.604,31.272}},
+    });
+group(L"gt-meyran", L"Persian Gates alternative near Yasuj", -330, -330, L"Reconstructed corridor",
+    L"Lendering places the Persian Gates in the Meyran valley northeast of Yasuj. From the plain below the Dena massif the line turns into its western entrance. The approach from the Marun, the defensive wall and the night detour remain unlocated.",
+    L"J. Lendering, Persian Gate · Arrian 3.17–18", L"https://www.livius.org/articles/battle/persian-gate-330-bce",
+    {
+        {{51.36,30.83}, {51.408,30.792}, {51.456,30.762}, {51.488,30.737}, {51.527,30.702}, {51.551,30.698}, {51.583,30.71}, {51.609,30.709}, {51.637,30.719}},
+    });
+group(L"gt-layleh", L"Persian Gates alternative above Fahlian", -330, -330, L"Reconstructed corridor",
+    L"In another reconstruction the army remained together to Fahlian. The lighter column then followed the river and its eastern valley towards Molla Susan. Competing identifications of the gorge leave the ridge and the night march open.",
+    L"Yu Taishan, Sino-Platonic Papers 381, note 11 after Bosworth", L"https://sino-platonic.org/complete/spp381_greece_central_asia.pdf#page=41",
+    {
+        {{51.508,30.17}, {51.558,30.181}, {51.614,30.176}, {51.672,30.164}, {51.733,30.18}, {51.774,30.176}, {51.809,30.202}, {51.834,30.216}},
+    });
+group(L"gt-beyza", L"Across the Beyza plain from the west", -330, -330, L"Reconstructed corridor",
+    L"In the southern identification of the Persian Gates, the mountain track descended from the Ardakan uplands into the Beyza plain. The sketch resumes below the hills and converges with the carriage route near the Kor.",
+    L"A. Sh. Shahbazi, Ariobarzanes · Arrian 3.18", L"https://www.iranicaonline.org/articles/ariobarzanes/",
+    {
+        {{52.266,30.016}, {52.316,30.012}, {52.352,30.002}, {52.394,29.981}, {52.46,29.966}, {52.528,29.948}, {52.595,29.937}, {52.65,29.909}, {52.713,29.879}, {52.766,29.844}},
+    });
+group(L"gt-shapur", L"The baggage column towards Kazerun", -330, -330, L"Reconstructed corridor",
+    L"Arrian puts Parmenion and the baggage on a road suitable for vehicles. One reconstruction leads south from Fahlian into the Shapur valley and the Kazerun plain. The army may have separated earlier, farther west.",
+    L"Yu Taishan, Sino-Platonic Papers 381, note 11 after Bosworth", L"https://sino-platonic.org/complete/spp381_greece_central_asia.pdf#page=41",
+    {
+        {{51.508,30.17}, {51.522,30.113}, {51.538,30.058}, {51.553,29.996}, {51.578,29.9697}, {51.584,29.936}, {51.592,29.878}, {51.56,29.81}, {51.566,29.743}, {51.586,29.686}, {51.645,29.608}},
+    });
+group(L"gt-arzan", L"The mountain basins west of Shiraz", -330, -330, L"Reconstructed corridor",
+    L"One proposed carriage road climbed from the Shapur valley towards Shiraz. The Arzan basin offers an intermediate approach. Gaps leave the steeper passes open. A longer southern detour by Firuzabad has also been proposed.",
+    L"A. Sh. Shahbazi, Ariobarzanes · Arrian 3.18", L"https://www.iranicaonline.org/articles/ariobarzanes/",
+    {
+        {{51.645,29.608}, {51.689,29.6}, {51.734,29.582}, {51.781,29.571}},
+        {{51.952,29.653}, {52.003,29.679}, {52.074,29.684}, {52.143,29.657}},
+        {{52.317,29.628}, {52.383,29.61}, {52.45,29.616}, {52.494,29.613}, {52.54,29.615}},
+    });
+group(L"gt-zarqan", L"Shiraz to the Kor by Zarqan", -330, -330, L"Reconstructed corridor",
+    L"The longer branch turns northeast from the Shiraz basin and approaches the Kor by Zarqan. Travel records and a Greek milestone inform this reconstruction. The proposed station at Zarqan and the exact line used by the army are uncertain.",
+    L"G. G. Aperghis, Managing an Empire, pp. 138–140 · Arrian 3.18", L"https://helios-eie.ekt.gr/EIE/bitstream/10442/16840/2/DARBANDI%20%26%20ZOURNATZI_Ancient%20Greece%20%26%20Ancient%20Iran_2008.pdf#page=172",
+    {
+        {{52.54,29.615}, {52.558,29.646}, {52.556,29.696}, {52.58,29.743}, {52.634,29.76}, {52.704,29.784}, {52.748,29.821}, {52.766,29.844}},
+    });
+group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Recorded journey",
+    L"Arrian says that troops sent ahead had a bridge ready for the advance to Persepolis. One proposal places the crossing near the Kor and Pulvar junction. The line resumes on the Marvdasht plain beyond the uncertain bridge site.",
+    L"Arrian, Anabasis 3.18", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_177",
+    {
+        {{52.803,29.872}, {52.821,29.891}, {52.843,29.904}, {52.864,29.923}, {52.88841,29.935945}},
+    });
+}();
+
+// Common route anchors are navigational links, not claims of simultaneous use.
+[&]() {
+    static constexpr pair<const wchar_t*, const wchar_t*> junctions[] = {
+        {L"road-east-arabia-adraha",L"road-east-arabia-dumat"},
+        {L"road-east-arabia-adraha",L"road-east-arabia-gerasa"},
+        {L"road-east-arabia-adraha",L"road-east-arabia-hauran-east"},
+        {L"road-east-arabia-adraha",L"road-east-arabia-hauran-west"},
+        {L"road-east-arabia-adraha",L"road-east-arabia-thantia"},
+        {L"road-east-arabia-aila",L"road-east-arabia-auara"},
+        {L"road-east-arabia-aila",L"road-east-eg-aila"},
+        {L"road-east-arabia-araba",L"road-east-arabia-auara"},
+        {L"road-east-arabia-araba",L"road-east-arabia-hasa"},
+        {L"road-east-arabia-araba",L"road-east-arabia-ramon"},
+        {L"road-east-arabia-auara",L"road-east-arabia-hasa"},
+        {L"road-east-arabia-auara",L"road-east-arabia-udruh"},
+        {L"road-east-arabia-bostra-gerasa",L"road-east-arabia-gerasa"},
+        {L"road-east-arabia-bostra-gerasa",L"road-east-arabia-thantia"},
+        {L"road-east-arabia-dedan",L"road-east-arabia-hijaz"},
+        {L"road-east-arabia-dedan",L"road-east-arabia-tayma-dedan"},
+        {L"road-east-arabia-dedan",L"road-east-arabia-yathrib"},
+        {L"road-east-arabia-dumat",L"road-east-arabia-hauran-east"},
+        {L"road-east-arabia-dumat",L"road-east-arabia-tayma-north"},
+        {L"road-east-arabia-dumat",L"road-east-arabia-thantia"},
+        {L"road-east-arabia-faw",L"road-east-arabia-hima"},
+        {L"road-east-arabia-faw",L"road-east-arabia-layla"},
+        {L"road-east-arabia-gaza",L"road-east-arabia-ramon"},
+        {L"road-east-arabia-gaza",L"road-east-eg-gaza"},
+        {L"road-east-arabia-gaza",L"road-east-lv-gaza"},
+        {L"road-east-arabia-gaza",L"road-east-lv-pelusium"},
+        {L"road-east-arabia-gaza",L"road-east-lv-return"},
+        {L"road-east-arabia-gerasa",L"road-east-arabia-hauran-west"},
+        {L"road-east-arabia-gerasa",L"road-east-arabia-madaba"},
+        {L"road-east-arabia-gerasa",L"road-east-arabia-thantia"},
+        {L"road-east-arabia-hasa",L"road-east-arabia-mujib"},
+        {L"road-east-arabia-hauran-east",L"road-east-arabia-hauran-west"},
+        {L"road-east-arabia-hauran-east",L"road-east-arabia-phaena"},
+        {L"road-east-arabia-hauran-east",L"road-east-arabia-thantia"},
+        {L"road-east-arabia-hauran-east",L"road-east-lv-thapsacus"},
+        {L"road-east-arabia-hauran-east",L"road-east-mes-dumeir"},
+        {L"road-east-arabia-hauran-west",L"road-east-arabia-phaena"},
+        {L"road-east-arabia-hauran-west",L"road-east-lv-thapsacus"},
+        {L"road-east-arabia-hauran-west",L"road-east-mes-dumeir"},
+        {L"road-east-arabia-hijaz",L"road-east-arabia-mudawwara"},
+        {L"road-east-arabia-hima",L"road-east-arabia-najran"},
+        {L"road-east-arabia-hofuf",L"road-east-arabia-layla"},
+        {L"road-east-arabia-hofuf",L"road-east-arabia-thaj"},
+        {L"road-east-arabia-madaba",L"road-east-arabia-mujib"},
+        {L"road-east-arabia-madaba",L"road-east-arabia-thantia"},
+        {L"road-east-arabia-marib",L"road-east-arabia-najran"},
+        {L"road-east-arabia-marib",L"road-east-arabia-timna"},
+        {L"road-east-arabia-mudawwara",L"road-east-arabia-udruh"},
+        {L"road-east-arabia-qana",L"road-east-arabia-timna"},
+        {L"road-east-arabia-tayma-dedan",L"road-east-arabia-tayma-north"},
+        {L"road-east-arabia-tayma-dedan",L"road-east-arabia-yathrib"},
+        {L"road-east-ca-ad-tigrim",L"road-east-ca-kentrites"},
+        {L"road-east-ca-ad-tigrim",L"road-east-ca-mespila"},
+        {L"road-east-ca-ad-tigrim",L"road-east-ca-sardebar"},
+        {L"road-east-ca-ad-tigrim",L"road-east-lv-nisibis"},
+        {L"road-east-ca-ad-tigrim",L"road-east-mes-edessa"},
+        {L"road-east-ca-apsaros",L"road-east-ca-goderdzi"},
+        {L"road-east-ca-apsaros",L"road-east-ca-trapezus"},
+        {L"road-east-ca-apsaros",L"road-east-ca-zigana"},
+        {L"road-east-ca-arat",L"road-east-ca-bagauna"},
+        {L"road-east-ca-arat",L"road-east-ca-dvin"},
+        {L"road-east-ca-arat",L"road-east-ca-naxouana"},
+        {L"road-east-ca-arat",L"road-east-ca-van-east"},
+        {L"road-east-ca-arat",L"road-east-cas-artaz"},
+        {L"road-east-ca-bagauna",L"road-east-ca-karin"},
+        {L"road-east-ca-bagauna",L"road-east-ca-van-east"},
+        {L"road-east-ca-basaro",L"road-east-ca-eriza"},
+        {L"road-east-ca-basaro",L"road-east-ca-karin"},
+        {L"road-east-ca-basaro",L"road-east-ca-zigana"},
+        {L"road-east-ca-bitlis",L"road-east-ca-charcha"},
+        {L"road-east-ca-bitlis",L"road-east-ca-van-south"},
+        {L"road-east-ca-chabala",L"road-east-ca-darial"},
+        {L"road-east-ca-chabala",L"road-east-ca-dvin"},
+        {L"road-east-ca-chabala",L"road-east-ca-sarapana"},
+        {L"road-east-ca-chabala",L"road-east-cas-cambysene"},
+        {L"road-east-ca-charcha",L"road-east-ca-sardebar"},
+        {L"road-east-ca-charcha",L"road-east-ca-upper-tigris"},
+        {L"road-east-ca-darial",L"road-east-ca-dvin"},
+        {L"road-east-ca-darial",L"road-east-ca-sarapana"},
+        {L"road-east-ca-darial",L"road-east-cas-terek"},
+        {L"road-east-ca-dascusa",L"road-east-ca-melitene"},
+        {L"road-east-ca-derbent",L"road-east-cas-lowland"},
+        {L"road-east-ca-dvin",L"road-east-ca-naxouana"},
+        {L"road-east-ca-dvin",L"road-east-ca-sarapana"},
+        {L"road-east-ca-dvin",L"road-east-cas-artaz"},
+        {L"road-east-ca-edessa",L"road-east-ca-melitene"},
+        {L"road-east-ca-edessa",L"road-east-ca-zeugma"},
+        {L"road-east-ca-edessa",L"road-east-mes-edessa"},
+        {L"road-east-ca-eriza",L"road-east-ca-zigana"},
+        {L"road-east-ca-kentrites",L"road-east-ca-mespila"},
+        {L"road-east-ca-marand",L"road-east-ca-naxouana"},
+        {L"road-east-ca-marand",L"road-east-ca-tabriz"},
+        {L"road-east-ca-media",L"road-east-ca-tabriz"},
+        {L"road-east-ca-media",L"road-east-cas-urmia"},
+        {L"road-east-ca-media",L"road-east-ir-alvand"},
+        {L"road-east-ca-media",L"road-east-ir-asadabad"},
+        {L"road-east-ca-media",L"road-east-ir-media"},
+        {L"road-east-ca-media",L"road-east-ir-zagros"},
+        {L"road-east-ca-mespila",L"road-east-lv-navkur"},
+        {L"road-east-ca-mespila",L"road-east-mes-khorsabad"},
+        {L"road-east-ca-mespila",L"road-east-mes-larissa"},
+        {L"road-east-ca-naxouana",L"road-east-cas-artaz"},
+        {L"road-east-ca-phasis",L"road-east-ca-sarapana"},
+        {L"road-east-ca-sardebar",L"road-east-ca-upper-tigris"},
+        {L"road-east-ca-sardebar",L"road-east-lv-nisibis"},
+        {L"road-east-ca-sardebar",L"road-east-mes-edessa"},
+        {L"road-east-ca-tabriz",L"road-east-cas-urmia"},
+        {L"road-east-ca-trapezus",L"road-east-ca-zigana"},
+        {L"road-east-ca-van-east",L"road-east-ca-van-south"},
+        {L"road-east-ca-zeugma",L"road-east-mes-ant-zeugma"},
+        {L"road-east-ca-zeugma",L"road-east-mes-balikh"},
+        {L"road-east-cas-anzaf",L"road-east-cas-korzut"},
+        {L"road-east-cas-anzaf",L"road-east-cas-kotur"},
+        {L"road-east-cas-anzaf",L"road-east-cas-pagan"},
+        {L"road-east-cas-aqchay",L"road-east-cas-bastam"},
+        {L"road-east-cas-ayanis",L"road-east-cas-korzut"},
+        {L"road-east-cas-bastam",L"road-east-cas-kotur"},
+        {L"road-east-cas-korzut",L"road-east-cas-pagan"},
+        {L"road-east-cas-kotur",L"road-east-cas-pagan"},
+        {L"road-east-cas-kotur",L"road-east-cas-salmas"},
+        {L"road-east-eg-abydos",L"road-east-eg-ghubari"},
+        {L"road-east-eg-abydos",L"road-east-eg-kharga"},
+        {L"road-east-eg-abydos",L"road-east-eg-lycopolis"},
+        {L"road-east-eg-abydos",L"road-east-eg-tentira"},
+        {L"road-east-eg-abydos",L"road-east-wd-amur"},
+        {L"road-east-eg-abydos",L"road-east-wd-panopolis"},
+        {L"road-east-eg-aila",L"road-east-eg-clysma"},
+        {L"road-east-eg-aila",L"road-east-eg-gypsaria"},
+        {L"road-east-eg-ammon",L"road-east-eg-jaghbub"},
+        {L"road-east-eg-ammon",L"road-east-eg-paraetonium"},
+        {L"road-east-eg-ammon",L"road-east-eg-qara"},
+        {L"road-east-eg-ammon",L"road-east-eg-return"},
+        {L"road-east-eg-ammon",L"road-east-eg-sollum"},
+        {L"road-east-eg-amur",L"road-east-eg-ghubari"},
+        {L"road-east-eg-amur",L"road-east-eg-kellis"},
+        {L"road-east-eg-amur",L"road-east-eg-lycopolis"},
+        {L"road-east-eg-amur",L"road-east-wd-amur"},
+        {L"road-east-eg-antinoopolis",L"road-east-eg-coptos"},
+        {L"road-east-eg-antinoopolis",L"road-east-eg-hadriana"},
+        {L"road-east-eg-antinoopolis",L"road-east-eg-nilebank"},
+        {L"road-east-eg-bahariya",L"road-east-eg-farafra"},
+        {L"road-east-eg-bahariya",L"road-east-eg-fayum"},
+        {L"road-east-eg-bahariya",L"road-east-eg-qara"},
+        {L"road-east-eg-bahariya",L"road-east-wd-oxy"},
+        {L"road-east-eg-clysma",L"road-east-eg-hero"},
+        {L"road-east-eg-coptos",L"road-east-eg-thebes"},
+        {L"road-east-eg-delta",L"road-east-eg-gaza"},
+        {L"road-east-eg-delta",L"road-east-eg-letopolis"},
+        {L"road-east-eg-delta",L"road-east-eg-on"},
+        {L"road-east-eg-delta",L"road-east-eg-paraetonium"},
+        {L"road-east-eg-delta",L"road-east-eg-sile"},
+        {L"road-east-eg-dunqul",L"road-east-eg-kurkur"},
+        {L"road-east-eg-escarpment",L"road-east-eg-jaghbub"},
+        {L"road-east-eg-escarpment",L"road-east-eg-sollum"},
+        {L"road-east-eg-escarpment",L"road-east-eg-tobruk"},
+        {L"road-east-eg-farafra",L"road-east-eg-fayum"},
+        {L"road-east-eg-farafra",L"road-east-eg-qasr"},
+        {L"road-east-eg-farafra",L"road-east-wd-oxy"},
+        {L"road-east-eg-farshut",L"road-east-eg-hermonthis"},
+        {L"road-east-eg-farshut",L"road-east-eg-tentira"},
+        {L"road-east-eg-fayum",L"road-east-wd-oxy"},
+        {L"road-east-eg-gallaba",L"road-east-eg-kurkur"},
+        {L"road-east-eg-gallaba",L"road-east-eg-syene"},
+        {L"road-east-eg-gallaba",L"road-east-wd-edfu"},
+        {L"road-east-eg-gaza",L"road-east-eg-on"},
+        {L"road-east-eg-gaza",L"road-east-eg-sile"},
+        {L"road-east-eg-gaza",L"road-east-lv-gaza"},
+        {L"road-east-eg-gaza",L"road-east-lv-pelusium"},
+        {L"road-east-eg-gaza",L"road-east-lv-return"},
+        {L"road-east-eg-ghubari",L"road-east-eg-kellis"},
+        {L"road-east-eg-ghubari",L"road-east-eg-kharga"},
+        {L"road-east-eg-ghubari",L"road-east-eg-lycopolis"},
+        {L"road-east-eg-ghubari",L"road-east-wd-amur"},
+        {L"road-east-eg-hadriana",L"road-east-eg-nilebank"},
+        {L"road-east-eg-hermonthis",L"road-east-eg-syene"},
+        {L"road-east-eg-hermonthis",L"road-east-eg-tentira"},
+        {L"road-east-eg-hermonthis",L"road-east-wd-esna"},
+        {L"road-east-eg-hero",L"road-east-eg-memphis"},
+        {L"road-east-eg-hero",L"road-east-eg-on"},
+        {L"road-east-eg-hero",L"road-east-eg-sile"},
+        {L"road-east-eg-kellis",L"road-east-eg-qasr"},
+        {L"road-east-eg-kellis",L"road-east-eg-tawil"},
+        {L"road-east-eg-kharga",L"road-east-eg-lycopolis"},
+        {L"road-east-eg-kharga",L"road-east-wd-amur"},
+        {L"road-east-eg-kharga",L"road-east-wd-kysis"},
+        {L"road-east-eg-kurkur",L"road-east-eg-nubia"},
+        {L"road-east-eg-kurkur",L"road-east-eg-syene"},
+        {L"road-east-eg-letopolis",L"road-east-eg-oxy"},
+        {L"road-east-eg-letopolis",L"road-east-eg-return"},
+        {L"road-east-eg-lycopolis",L"road-east-eg-lycus"},
+        {L"road-east-eg-lycopolis",L"road-east-wd-amur"},
+        {L"road-east-eg-lycus",L"road-east-eg-oxy"},
+        {L"road-east-eg-lycus",L"road-east-eg-tawil"},
+        {L"road-east-eg-lycus",L"road-east-eg-tentira"},
+        {L"road-east-eg-lycus",L"road-east-wd-oxy"},
+        {L"road-east-eg-memphis",L"road-east-eg-nilebank"},
+        {L"road-east-eg-memphis",L"road-east-eg-on"},
+        {L"road-east-eg-nubia",L"road-east-eg-pselchis"},
+        {L"road-east-eg-nubia",L"road-east-eg-syene"},
+        {L"road-east-eg-on",L"road-east-eg-sile"},
+        {L"road-east-eg-oxy",L"road-east-eg-return"},
+        {L"road-east-eg-oxy",L"road-east-wd-oxy"},
+        {L"road-east-eg-paraetonium",L"road-east-eg-qara"},
+        {L"road-east-eg-paraetonium",L"road-east-eg-sollum"},
+        {L"road-east-eg-qara",L"road-east-eg-return"},
+        {L"road-east-eg-qasr",L"road-east-eg-tawil"},
+        {L"road-east-eg-syene",L"road-east-wd-edfu"},
+        {L"road-east-eg-syene",L"road-east-wd-esna"},
+        {L"road-east-eg-tentira",L"road-east-wd-panopolis"},
+        {L"road-east-gt-arzan",L"road-east-gt-shapur"},
+        {L"road-east-gt-arzan",L"road-east-gt-zarqan"},
+        {L"road-east-gt-beyza",L"road-east-gt-zarqan"},
+        {L"road-east-gt-haftgel",L"road-east-ir-hidali"},
+        {L"road-east-gt-haftgel",L"road-east-ir-susiana"},
+        {L"road-east-gt-haftgel",L"road-east-ir-uxian"},
+        {L"road-east-gt-layleh",L"road-east-gt-shapur"},
+        {L"road-east-gt-layleh",L"road-east-ir-kur"},
+        {L"road-east-gt-layleh",L"road-east-ir-mamasani"},
+        {L"road-east-gt-marvdasht",L"road-east-ir-borida"},
+        {L"road-east-gt-marvdasht",L"road-east-ir-cyrus"},
+        {L"road-east-gt-marvdasht",L"road-east-ir-paraetacene"},
+        {L"road-east-gt-shapur",L"road-east-ir-kur"},
+        {L"road-east-gt-shapur",L"road-east-ir-mamasani"},
+        {L"road-east-ir-abivard",L"road-east-ir-margiana"},
+        {L"road-east-ir-abivard",L"road-east-ir-nisa"},
+        {L"road-east-ir-alvand",L"road-east-ir-asadabad"},
+        {L"road-east-ir-alvand",L"road-east-ir-bisotun"},
+        {L"road-east-ir-alvand",L"road-east-ir-media"},
+        {L"road-east-ir-alvand",L"road-east-ir-median-uplands"},
+        {L"road-east-ir-alvand",L"road-east-ir-zagros"},
+        {L"road-east-ir-arachotus",L"road-east-ir-ghazni"},
+        {L"road-east-ir-arachotus",L"road-east-ir-helmand"},
+        {L"road-east-ir-ardalan",L"road-east-ir-asadabad"},
+        {L"road-east-ir-ariana",L"road-east-ir-badghis"},
+        {L"road-east-ir-ariana",L"road-east-ir-hari"},
+        {L"road-east-ir-ariana",L"road-east-ir-zarang"},
+        {L"road-east-ir-ariana",L"road-east-up-jam"},
+        {L"road-east-ir-asadabad",L"road-east-ir-bisotun"},
+        {L"road-east-ir-asadabad",L"road-east-ir-media"},
+        {L"road-east-ir-asadabad",L"road-east-ir-zagros"},
+        {L"road-east-ir-astauene",L"road-east-ir-comisena"},
+        {L"road-east-ir-astauene",L"road-east-ir-hyrkania"},
+        {L"road-east-ir-astauene",L"road-east-ir-nisa"},
+        {L"road-east-ir-astauene",L"road-east-up-neka"},
+        {L"road-east-ir-astauene",L"road-east-up-sabzevar"},
+        {L"road-east-ir-bactra",L"road-east-ir-badghis"},
+        {L"road-east-ir-bactra",L"road-east-ir-drapsaca"},
+        {L"road-east-ir-bactra",L"road-east-ir-oxus"},
+        {L"road-east-ir-badghis",L"road-east-ir-hari"},
+        {L"road-east-ir-badghis",L"road-east-up-jam"},
+        {L"road-east-ir-bisotun",L"road-east-mes-zagros"},
+        {L"road-east-ir-borida",L"road-east-ir-cyrus"},
+        {L"road-east-ir-borida",L"road-east-ir-kur"},
+        {L"road-east-ir-borida",L"road-east-ir-paraetacene"},
+        {L"road-east-ir-charax",L"road-east-ir-comisena"},
+        {L"road-east-ir-charax",L"road-east-ir-media"},
+        {L"road-east-ir-cyrus",L"road-east-ir-paraetacene"},
+        {L"road-east-ir-drapsaca",L"road-east-ir-oxus"},
+        {L"road-east-ir-drapsaca",L"road-east-up-kunduz"},
+        {L"road-east-ir-ghazni",L"road-east-ir-kapisa"},
+        {L"road-east-ir-gur-north",L"road-east-ir-gur-west"},
+        {L"road-east-ir-hari",L"road-east-ir-margiana"},
+        {L"road-east-ir-hari",L"road-east-up-jam"},
+        {L"road-east-ir-helmand",L"road-east-ir-zarang"},
+        {L"road-east-ir-hidali",L"road-east-ir-mamasani"},
+        {L"road-east-ir-hidali",L"road-east-ir-susiana"},
+        {L"road-east-ir-hyrkania",L"road-east-up-neka"},
+        {L"road-east-ir-kapisa",L"road-east-up-panjshir"},
+        {L"road-east-ir-karun",L"road-east-ir-susiana"},
+        {L"road-east-ir-karun",L"road-east-ir-uxian"},
+        {L"road-east-ir-kur",L"road-east-ir-mamasani"},
+        {L"road-east-ir-media",L"road-east-ir-zagros"},
+        {L"road-east-ir-median-uplands",L"road-east-ir-paraetacene"},
+        {L"road-east-ir-median-uplands",L"road-east-ir-zagros"},
+        {L"road-east-ir-nisa",L"road-east-up-kashaf"},
+        {L"road-east-ir-susiana",L"road-east-ir-uxian"},
+        {L"road-east-ir-susiana",L"road-east-ir-zagros"},
+        {L"road-east-ir-susiana",L"road-east-mes-babylon-susa"},
+        {L"road-east-ir-susiana",L"road-east-mes-susa-opis"},
+        {L"road-east-ir-susiana",L"road-east-mes-susa-royal"},
+        {L"road-east-ir-zagros",L"road-east-mes-babylon-susa"},
+        {L"road-east-ir-zagros",L"road-east-mes-susa-opis"},
+        {L"road-east-ir-zagros",L"road-east-mes-susa-royal"},
+        {L"road-east-lv-ancyra",L"road-east-lv-gordion"},
+        {L"road-east-lv-ancyra",L"road-east-lv-halys"},
+        {L"road-east-lv-ascania",L"road-east-lv-gordion"},
+        {L"road-east-lv-ascania",L"road-east-lv-sagalassus"},
+        {L"road-east-lv-aspendus",L"road-east-lv-phaselis"},
+        {L"road-east-lv-aspendus",L"road-east-lv-side"},
+        {L"road-east-lv-aspendus",L"road-east-lv-termessus"},
+        {L"road-east-lv-carian",L"road-east-lv-miletus"},
+        {L"road-east-lv-carian",L"road-east-lv-myndus"},
+        {L"road-east-lv-dascylium",L"road-east-lv-granicus"},
+        {L"road-east-lv-dascylium",L"road-east-lv-hermus"},
+        {L"road-east-lv-ephesus",L"road-east-lv-hermus"},
+        {L"road-east-lv-ephesus",L"road-east-lv-miletus"},
+        {L"road-east-lv-gates",L"road-east-lv-halys"},
+        {L"road-east-lv-gates",L"road-east-lv-mallus"},
+        {L"road-east-lv-gates",L"road-east-lv-soli"},
+        {L"road-east-lv-gaza",L"road-east-lv-pelusium"},
+        {L"road-east-lv-gaza",L"road-east-lv-return"},
+        {L"road-east-lv-gaza",L"road-east-lv-sidon"},
+        {L"road-east-lv-granicus",L"road-east-lv-hermus"},
+        {L"road-east-lv-granicus",L"road-east-lv-troad"},
+        {L"road-east-lv-issus",L"road-east-lv-mallus"},
+        {L"road-east-lv-issus",L"road-east-lv-marathus"},
+        {L"road-east-lv-mallus",L"road-east-lv-soli"},
+        {L"road-east-lv-marathus",L"road-east-lv-sidon"},
+        {L"road-east-lv-marathus",L"road-east-mes-ant-zeugma"},
+        {L"road-east-lv-marathus",L"road-east-mes-antioch-beroea"},
+        {L"road-east-lv-navkur",L"road-east-mes-royal-zab"},
+        {L"road-east-lv-nisibis",L"road-east-mes-balikh"},
+        {L"road-east-lv-nisibis",L"road-east-mes-edessa"},
+        {L"road-east-lv-nisibis",L"road-east-mes-hierapolis"},
+        {L"road-east-lv-nisibis",L"road-east-mes-singara"},
+        {L"road-east-lv-pelusium",L"road-east-lv-return"},
+        {L"road-east-lv-phaselis",L"road-east-lv-side"},
+        {L"road-east-lv-phaselis",L"road-east-lv-termessus"},
+        {L"road-east-lv-return",L"road-east-lv-sidon"},
+        {L"road-east-lv-sagalassus",L"road-east-lv-termessus"},
+        {L"road-east-lv-side",L"road-east-lv-termessus"},
+        {L"road-east-lv-thapsacus",L"road-east-mes-antioch-beroea"},
+        {L"road-east-lv-thapsacus",L"road-east-mes-apamea"},
+        {L"road-east-lv-thapsacus",L"road-east-mes-dumeir"},
+        {L"road-east-lv-thapsacus",L"road-east-mes-emesa"},
+        {L"road-east-lv-thapsacus",L"road-east-mes-hierapolis"},
+        {L"road-east-lv-thapsacus",L"road-east-mes-seriane"},
+        {L"road-east-mes-anatho",L"road-east-mes-desert-dura"},
+        {L"road-east-mes-anatho",L"road-east-mes-dura"},
+        {L"road-east-mes-anatho",L"road-east-mes-hit"},
+        {L"road-east-mes-ant-zeugma",L"road-east-mes-antioch-beroea"},
+        {L"road-east-mes-ant-zeugma",L"road-east-mes-balikh"},
+        {L"road-east-mes-antioch-beroea",L"road-east-mes-hierapolis"},
+        {L"road-east-mes-antioch-beroea",L"road-east-mes-seriane"},
+        {L"road-east-mes-apamea",L"road-east-mes-desert-dura"},
+        {L"road-east-mes-apamea",L"road-east-mes-dumeir"},
+        {L"road-east-mes-apamea",L"road-east-mes-emesa"},
+        {L"road-east-mes-apamea",L"road-east-mes-qaara"},
+        {L"road-east-mes-apamea",L"road-east-mes-seriane"},
+        {L"road-east-mes-apamea",L"road-east-mes-sura"},
+        {L"road-east-mes-arbela-babylon",L"road-east-mes-arbela-plain"},
+        {L"road-east-mes-arbela-babylon",L"road-east-mes-babylon-susa"},
+        {L"road-east-mes-arbela-babylon",L"road-east-mes-royal-arbela"},
+        {L"road-east-mes-arbela-babylon",L"road-east-mes-royal-zab"},
+        {L"road-east-mes-arbela-babylon",L"road-east-mes-sippar"},
+        {L"road-east-mes-arbela-babylon",L"road-east-mes-tigris-royal"},
+        {L"road-east-mes-arbela-plain",L"road-east-mes-royal-arbela"},
+        {L"road-east-mes-arbela-plain",L"road-east-mes-royal-zab"},
+        {L"road-east-mes-babylon-susa",L"road-east-mes-sippar"},
+        {L"road-east-mes-babylon-susa",L"road-east-mes-susa-opis"},
+        {L"road-east-mes-babylon-susa",L"road-east-mes-susa-royal"},
+        {L"road-east-mes-balikh",L"road-east-mes-callinicum"},
+        {L"road-east-mes-balikh",L"road-east-mes-edessa"},
+        {L"road-east-mes-balikh",L"road-east-mes-hierapolis"},
+        {L"road-east-mes-balikh",L"road-east-mes-singara"},
+        {L"road-east-mes-callinicum",L"road-east-mes-dura"},
+        {L"road-east-mes-desert-dura",L"road-east-mes-dumeir"},
+        {L"road-east-mes-desert-dura",L"road-east-mes-dura"},
+        {L"road-east-mes-desert-dura",L"road-east-mes-emesa"},
+        {L"road-east-mes-desert-dura",L"road-east-mes-qaara"},
+        {L"road-east-mes-desert-dura",L"road-east-mes-seriane"},
+        {L"road-east-mes-desert-dura",L"road-east-mes-sura"},
+        {L"road-east-mes-diyala",L"road-east-mes-narmalcha"},
+        {L"road-east-mes-diyala",L"road-east-mes-opis"},
+        {L"road-east-mes-diyala",L"road-east-mes-royal-arbela"},
+        {L"road-east-mes-diyala",L"road-east-mes-susa-royal"},
+        {L"road-east-mes-diyala",L"road-east-mes-tigris-royal"},
+        {L"road-east-mes-diyala",L"road-east-mes-zagros"},
+        {L"road-east-mes-dumeir",L"road-east-mes-emesa"},
+        {L"road-east-mes-dumeir",L"road-east-mes-qaara"},
+        {L"road-east-mes-dumeir",L"road-east-mes-seriane"},
+        {L"road-east-mes-dumeir",L"road-east-mes-sura"},
+        {L"road-east-mes-edessa",L"road-east-mes-hierapolis"},
+        {L"road-east-mes-edessa",L"road-east-mes-singara"},
+        {L"road-east-mes-emesa",L"road-east-mes-qaara"},
+        {L"road-east-mes-emesa",L"road-east-mes-seriane"},
+        {L"road-east-mes-emesa",L"road-east-mes-sura"},
+        {L"road-east-mes-hierapolis",L"road-east-mes-seriane"},
+        {L"road-east-mes-hierapolis",L"road-east-mes-singara"},
+        {L"road-east-mes-hit",L"road-east-mes-narmalcha"},
+        {L"road-east-mes-hit",L"road-east-mes-qaara"},
+        {L"road-east-mes-khorsabad",L"road-east-mes-larissa"},
+        {L"road-east-mes-larissa",L"road-east-mes-tigris-royal"},
+        {L"road-east-mes-narmalcha",L"road-east-mes-qaara"},
+        {L"road-east-mes-opis",L"road-east-mes-royal-arbela"},
+        {L"road-east-mes-opis",L"road-east-mes-sippar"},
+        {L"road-east-mes-opis",L"road-east-mes-susa-opis"},
+        {L"road-east-mes-opis",L"road-east-mes-susa-royal"},
+        {L"road-east-mes-opis",L"road-east-mes-tigris-royal"},
+        {L"road-east-mes-qaara",L"road-east-mes-seriane"},
+        {L"road-east-mes-qaara",L"road-east-mes-sura"},
+        {L"road-east-mes-royal-arbela",L"road-east-mes-royal-zab"},
+        {L"road-east-mes-royal-arbela",L"road-east-mes-susa-royal"},
+        {L"road-east-mes-seriane",L"road-east-mes-sura"},
+        {L"road-east-mes-sippar",L"road-east-mes-susa-opis"},
+        {L"road-east-mes-susa-opis",L"road-east-mes-susa-royal"},
+        {L"road-east-sinai-shaharut",L"road-east-sinai-uvda"},
+        {L"road-east-up-andarab",L"road-east-up-kunduz"},
+        {L"road-east-up-cophen",L"road-east-up-kunar"},
+        {L"road-east-up-jam",L"road-east-up-neyshabur"},
+        {L"road-east-up-jaxartes",L"road-east-up-maracanda"},
+        {L"road-east-up-jaxartes",L"road-east-up-polytimetus"},
+        {L"road-east-up-kech",L"road-east-up-kolwa"},
+        {L"road-east-up-maracanda",L"road-east-up-polytimetus"},
+        {L"road-east-up-maracanda",L"road-east-up-qarshi"},
+        {L"road-east-up-neyshabur",L"road-east-up-sabzevar"},
+        {L"road-east-wd-corridor",L"road-east-wd-gib"},
+        {L"road-east-wd-corridor",L"road-east-wd-sumayra"},
+        {L"road-east-wd-edfu",L"road-east-wd-esna"},
+        {L"road-east-wd-edfu",L"road-east-wd-kysis"},
+        {L"road-east-wd-esna",L"road-east-wd-kysis"},
+        {L"road-east-wd-gib",L"road-east-wd-sumayra"},
+        {L"road-east-wd-labakha",L"road-east-wd-sumayra"},
+    };
+    for (auto [a,b] : junctions) connect(find(a),find(b));
+}();
+[&]() {
+    static constexpr pair<const wchar_t*, const wchar_t*> terms[] = {
+        {L"road-east-arabia-adraha",L"Adraha|Bostra"},
+        {L"road-east-arabia-aila",L"Aila|Auara"},
+        {L"road-east-arabia-araba",L"Moa|Petra"},
+        {L"road-east-arabia-auara",L"Auara|Petra"},
+        {L"road-east-arabia-bayir",L"Bayir"},
+        {L"road-east-arabia-bostra-gerasa",L"Gerasa junction"},
+        {L"road-east-arabia-dedan",L"Dedan|Hegra"},
+        {L"road-east-arabia-dumat",L"Azraq|Bostra|Dumata"},
+        {L"road-east-arabia-faw",L"Hima|Qaryat al-Faw"},
+        {L"road-east-arabia-gaza",L"Gaza|Oboda"},
+        {L"road-east-arabia-gerasa",L"Adraha|Philadelphia"},
+        {L"road-east-arabia-hasa",L"Characmoba approach|Petra"},
+        {L"road-east-arabia-hauran-east",L"Bostra|Damascus"},
+        {L"road-east-arabia-hauran-west",L"Adraha|Damascus"},
+        {L"road-east-arabia-hijaz",L"Hegra|Tabuk"},
+        {L"road-east-arabia-hima",L"Hima|Najran"},
+        {L"road-east-arabia-hofuf",L"Al-Kharj|Hofuf"},
+        {L"road-east-arabia-layla",L"Al-Kharj|Layla|Qaryat al-Faw"},
+        {L"road-east-arabia-madaba",L"Dibon|Philadelphia"},
+        {L"road-east-arabia-marib",L"Marib|Timna"},
+        {L"road-east-arabia-mudawwara",L"Tabuk|Udruh"},
+        {L"road-east-arabia-mujib",L"Characmoba approach|Dibon"},
+        {L"road-east-arabia-najran",L"Marib|Najran"},
+        {L"road-east-arabia-phaena",L"Dionysias|Kisweh"},
+        {L"road-east-arabia-qana",L"Qana|Shabwa"},
+        {L"road-east-arabia-ramon",L"Moa|Oboda"},
+        {L"road-east-arabia-shisr",L"Shisr|Sumhuram"},
+        {L"road-east-arabia-tayma-dedan",L"Dedan|Tayma"},
+        {L"road-east-arabia-tayma-north",L"Dumata|Tayma"},
+        {L"road-east-arabia-thaj",L"Hofuf|Thaj"},
+        {L"road-east-arabia-thantia",L"Bostra|Philadelphia"},
+        {L"road-east-arabia-timna",L"Shabwa|Timna"},
+        {L"road-east-arabia-udruh",L"Udruh"},
+        {L"road-east-arabia-yathrib",L"Dedan|Yathrib"},
+        {L"road-east-ca-ad-tigrim",L"Cizre area|Nisibis"},
+        {L"road-east-ca-apsaros",L"Apsaros|Trapezus"},
+        {L"road-east-ca-arat",L"Artaxata"},
+        {L"road-east-ca-basaro",L"Satala"},
+        {L"road-east-ca-chabala",L"Chabala|Mtskheta area"},
+        {L"road-east-ca-charcha",L"Amida"},
+        {L"road-east-ca-darial",L"Darial gorge|Mtskheta area"},
+        {L"road-east-ca-dascusa",L"Melitene"},
+        {L"road-east-ca-derbent",L"Darband"},
+        {L"road-east-ca-dvin",L"Artaxata|Dvin|Mtskheta area"},
+        {L"road-east-ca-edessa",L"Edessa"},
+        {L"road-east-ca-eriza",L"Satala"},
+        {L"road-east-ca-goderdzi",L"Apsaros"},
+        {L"road-east-ca-karin",L"Karin plain"},
+        {L"road-east-ca-kentrites",L"Cizre area"},
+        {L"road-east-ca-marand",L"Marand"},
+        {L"road-east-ca-media",L"Ecbatana|Tabriz basin"},
+        {L"road-east-ca-melitene",L"Melitene"},
+        {L"road-east-ca-mespila",L"Cizre area|Nineveh"},
+        {L"road-east-ca-naxouana",L"Artaxata|Naxouana"},
+        {L"road-east-ca-phasis",L"Sarapana"},
+        {L"road-east-ca-sarapana",L"Mtskheta area|Sarapana|Surami Pass|Urbnisi"},
+        {L"road-east-ca-sardebar",L"Amida|Nisibis"},
+        {L"road-east-ca-tabriz",L"Marand|Tabriz basin"},
+        {L"road-east-ca-trapezus",L"Trapezus"},
+        {L"road-east-ca-upper-tigris",L"Amida"},
+        {L"road-east-ca-zeugma",L"Zeugma"},
+        {L"road-east-ca-zigana",L"Satala|Trapezus|Zigana"},
+        {L"road-east-cas-anzaf",L"Lower Anzaf|Tushpa|Upper Anzaf"},
+        {L"road-east-cas-aqchay",L"Bastam|Qara Zia Eddin plain"},
+        {L"road-east-cas-artaz",L"Artaxata"},
+        {L"road-east-cas-ayanis",L"Ayanis"},
+        {L"road-east-cas-bastam",L"Bastam|Khoy plain|Qara Zia Eddin plain"},
+        {L"road-east-cas-korzut",L"Aliler|Kalecik|Körzüt|Tushpa"},
+        {L"road-east-cas-kotur",L"Khoy plain|Qotur"},
+        {L"road-east-cas-lowland",L"Caspian lowland"},
+        {L"road-east-cas-pagan",L"Qotur|Tushpa|Yeşilalıç"},
+        {L"road-east-cas-salmas",L"Salmas plain"},
+        {L"road-east-cas-terek",L"Terek gorge"},
+        {L"road-east-cas-urmia",L"Tabriz basin"},
+        {L"road-east-eg-sikait",L"Nugrus|Sikait"},
+        {L"road-east-gt-marvdasht",L"Persepolis"},
+        {L"road-east-ir-abivard",L"Nisa"},
+        {L"road-east-ir-alvand",L"Ecbatana|Kangavar"},
+        {L"road-east-ir-arachotus",L"Old Kandahar"},
+        {L"road-east-ir-ariana",L"Farah|Herat"},
+        {L"road-east-ir-asadabad",L"Ecbatana|Kangavar"},
+        {L"road-east-ir-bactra",L"Bactra"},
+        {L"road-east-ir-badghis",L"Herat"},
+        {L"road-east-ir-bisotun",L"Behistun|Kangavar"},
+        {L"road-east-ir-borida",L"Persepolis"},
+        {L"road-east-ir-charax",L"Rhagae"},
+        {L"road-east-ir-cyrus",L"Pasargadae|Persepolis"},
+        {L"road-east-ir-drapsaca",L"Bactra"},
+        {L"road-east-ir-ghazni",L"Old Kandahar"},
+        {L"road-east-ir-gur-north",L"Gor"},
+        {L"road-east-ir-gur-west",L"Gor"},
+        {L"road-east-ir-hari",L"Herat|Merv"},
+        {L"road-east-ir-karun",L"Shushtar"},
+        {L"road-east-ir-margiana",L"Merv"},
+        {L"road-east-ir-media",L"Ecbatana|Rhagae"},
+        {L"road-east-ir-nisa",L"Nisa"},
+        {L"road-east-ir-oxus",L"Bactra"},
+        {L"road-east-ir-paraetacene",L"Persepolis"},
+        {L"road-east-ir-susiana",L"Shushtar|Susa"},
+        {L"road-east-ir-uxian",L"Shushtar"},
+        {L"road-east-ir-zagros",L"Ecbatana|Susa"},
+        {L"road-east-ir-zarang",L"Farah"},
+        {L"road-east-lv-ancyra",L"Ancyra|Gordion"},
+        {L"road-east-lv-ascania",L"Celaenae|Sagalassus"},
+        {L"road-east-lv-aspendus",L"Aspendus|Perge|Side|Sillyon"},
+        {L"road-east-lv-carian",L"Halicarnassus|Miletus"},
+        {L"road-east-lv-dascylium",L"Dascylium|Granicus area"},
+        {L"road-east-lv-ephesus",L"Ephesus|Sardis"},
+        {L"road-east-lv-gates",L"Cilician Gates|Tarsus"},
+        {L"road-east-lv-gaza",L"Gaza|Mainland opposite Tyre"},
+        {L"road-east-lv-gordion",L"Celaenae|Gordion"},
+        {L"road-east-lv-granicus",L"Granicus area|Hermotus|Percote"},
+        {L"road-east-lv-halys",L"Ancyra"},
+        {L"road-east-lv-hermus",L"Granicus area|Sardis"},
+        {L"road-east-lv-issus",L"Issus|Mallus|Myriandrus"},
+        {L"road-east-lv-lycia",L"Patara|Pinara|Telmessus|Xanthus"},
+        {L"road-east-lv-mallus",L"Magarsus|Mallus|Tarsus"},
+        {L"road-east-lv-marathus",L"Lower Orontes|Marathus|Myriandrus"},
+        {L"road-east-lv-miletus",L"Ephesus|Miletus"},
+        {L"road-east-lv-myndus",L"Halicarnassus|Myndus"},
+        {L"road-east-lv-navkur",L"Gaugamela candidate"},
+        {L"road-east-lv-nisibis",L"Harran plain|Nisibis"},
+        {L"road-east-lv-pelusium",L"Gaza|Pelusium"},
+        {L"road-east-lv-phaselis",L"Perge"},
+        {L"road-east-lv-return",L"Gaza|Mainland opposite Tyre"},
+        {L"road-east-lv-sagalassus",L"Sagalassus"},
+        {L"road-east-lv-side",L"Perge|Side"},
+        {L"road-east-lv-sidon",L"Byblus|Mainland opposite Tyre|Marathus|Sidon hinterland"},
+        {L"road-east-lv-soli",L"Tarsus"},
+        {L"road-east-lv-termessus",L"Perge"},
+        {L"road-east-lv-thapsacus",L"Aleppo area|Damascus|Hama area|Homs area"},
+        {L"road-east-lv-troad",L"Arisbe|Ilium|Percote"},
+        {L"road-east-sinai-ajrud",L"Kuntillet ʿAjrud"},
+        {L"road-east-sinai-horeb",L"Jebel Musa"},
+        {L"road-east-sinai-horus",L"Hebua area|Tell Qedua"},
+        {L"road-east-sinai-nasb",L"Wadi Nasb"},
+        {L"road-east-sinai-qudeirat",L"Tell el-Qudeirat"},
+        {L"road-east-sinai-shaharut",L"Yotvata area"},
+        {L"road-east-up-jam",L"Herat"},
+        {L"road-east-up-jaxartes",L"Alexandria Eschate|Maracanda"},
+        {L"road-east-up-maracanda",L"Maracanda"},
+        {L"road-east-up-polytimetus",L"Maracanda"},
+        {L"road-east-up-taxila",L"Taxila"},
+    };
+    for (auto [id,words] : terms) all.at(find(id)).words += fold(words) + L"|";
+}();
+connect(find(L"settlement-pleiades-814739"), find(L"road-east-arabia-tayma-north"));
+connect(find(L"settlement-pleiades-814739"), find(L"road-east-arabia-tayma-dedan"));
+connect(find(L"settlement-pleiades-687917"), find(L"person-paula"));
+connect(find(L"settlement-pleiades-687917"), find(L"settlement-pleiades-687981"));
