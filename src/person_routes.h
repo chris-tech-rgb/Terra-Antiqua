@@ -29,7 +29,7 @@ void loadPersonPaths() {
                 source = &it->second.points;
             }
             vector<SeaPoint> points = *source;
-            if (id == 14090) {
+            if (id == 14090 && (poem || record.account == Gazetteer::PersonRecord::Acts)) {
                 // This file runs from Tarracina towards Rome. Cut at the
                 // nearest point on the source line, never at the town pin.
                 const auto& place = record.stops[poem ? record.trips[record.primary].start + (resume ? 3 : 2) : int(record.stops.size()) - 3];
@@ -100,6 +100,11 @@ void loadPersonPaths() {
                          {10.116,43.898}, {10.043,43.964}, {9.997,44.003}});
             continue;
         }
+        auto corcyraCrossing = [&](int trip) {
+            offshore(trip, {{19.852,39.85}, {19.531,39.921}, {19.166,39.997},
+                         {18.801,40.065}, {18.566,40.148}});
+            offshore(trip, {{18.561,40.197}, {18.49,40.346}, {18.348,40.514}, {18.145,40.64}, {18.056,40.675}});
+        };
         if (record.account == Gazetteer::PersonRecord::Correspondence) {
             // The letters constrain the order of the stops, not the surface
             // underfoot. Preserve separate series of Itiner-e lines.
@@ -121,9 +126,7 @@ void loadPersonPaths() {
             offshore(1, {{24.736,37.579}, {24.81,37.544}, {24.892,37.516},
                          {24.996,37.483}, {25.062,37.432}, {25.176,37.392}});
             offshore(1, {{25.327,37.352}, {25.626,37.441}, {25.956,37.694}, {26.196,37.77}, {26.506,37.796}});
-            offshore(4, {{19.852,39.85}, {19.531,39.921}, {19.166,39.997},
-                         {18.801,40.065}, {18.566,40.148}});
-            offshore(4, {{18.561,40.197}, {18.49,40.346}, {18.348,40.514}, {18.145,40.64}, {18.056,40.675}});
+            corcyraCrossing(4);
             continue;
         }
         if (record.account == Gazetteer::PersonRecord::Inspection) {
@@ -152,6 +155,41 @@ void loadPersonPaths() {
             // vertex. No Italian landfall is specified for the voyage of 383.
             for (int id : {1208, 1209})
                 road(id, false, false, 0);
+            continue;
+        }
+        if (record.account == Gazetteer::PersonRecord::NileVisit) {
+            offshore(0, {{24.25,38.68}, {24.595,38.680}, {24.878,38.742},
+                         {25.185,38.984}, {25.408,39.108}, {25.663,39.150}});
+            offshore(1, {{27.995,40.928}, {28.21,40.892}, {28.42,40.903},
+                         {28.682,40.892}, {28.814,40.913}, {28.940,40.951}});
+            // No channel is reconstructed from the Nile observations.
+            continue;
+        }
+        if (record.account == Gazetteer::PersonRecord::Procession) {
+            corcyraCrossing(1);
+            // The Appian corridor towards Rome, not a claim about every intervening stop.
+            for (int id : {14090, 14091, 14093, 14092, 14485})
+                road(id, true, false, 2);
+            continue;
+        }
+        if (record.account == Gazetteer::PersonRecord::Tristia) {
+            // The poet separates from his ship at Samothrace.
+            offshore(1, {{26.132,40.005}, {26.045,40.023}, {25.960,40.042}, {25.871,40.049}});
+            offshore(1, {{25.749,40.253}, {25.711,40.280}, {25.667,40.323}, {25.637,40.364}});
+            continue;
+        }
+        if (record.account == Gazetteer::PersonRecord::YoungerLetters) {
+            // Letters 10.17a specifies overland travel to Pergamum. No inferred road at Misenum.
+            for (int id : {-6662, 6666, 6667, 6703, 6704, 6702, 6876, 6878, 6877, 6879, 6911,
+                           6913, 6912, 6914, 6917, 6918, 6923, 6922, 6919, 6921, 6920})
+                road(id, false, false, 1);
+            continue;
+        }
+        if (record.account == Gazetteer::PersonRecord::MoralLetters) {
+            road(14553, false, false, 0);
+            // Separate land axis from Pleiades 2160179, west to east. The network
+            // line bypasses the tunnel, so do not bridge the gap. Credit in the key.
+            traces.push_back({-2160179, false, {{14.2095822,40.8272848}, {14.2174679,40.8296033}}, 0});
             continue;
         }
         // Textual observations with no surveyed route must never inherit a different traveller's lines.

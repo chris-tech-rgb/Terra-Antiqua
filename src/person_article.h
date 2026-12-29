@@ -131,6 +131,10 @@ void placePassages(int row) {
                 bookTag(tr(L"Accounts at this place"));
                 if (hasAccount(Gazetteer::PersonRecord::Confessions) && hasAccount(Gazetteer::PersonRecord::Companion))
                     articleParagraph(tr(L"One account, two travellers. Both sets of passages come from Augustine."), muted, 13);
+                if (hasAccount(Gazetteer::PersonRecord::NileVisit) && hasAccount(Gazetteer::PersonRecord::Procession))
+                    articleParagraph(tr(L"Shared source · Tacitus, Annals 2.54"), muted, 13);
+                if (hasAccount(Gazetteer::PersonRecord::Pliny) && hasAccount(Gazetteer::PersonRecord::YoungerLetters))
+                    articleParagraph(tr(L"These accounts come from letters by Pliny the Younger."), muted, 13);
                 heading = true;
             }
             const auto title = internal(record.row, entryTitle(record.row));

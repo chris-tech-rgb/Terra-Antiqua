@@ -1,6 +1,6 @@
 # Journeys and lifetime footprints
 
-In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace**, **Pliny the Elder**, **Strabo**, **Cicero**, **Rutilius Namatianus**, **Arrian**, **Paula of Rome**, **Augustine of Hippo** or **Monica**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
+In the research edition, go to **Directory → Human geography → People**. Choose **Paul**, **Horace**, **Pliny the Elder**, **Strabo**, **Cicero**, **Rutilius Namatianus**, **Arrian**, **Paula of Rome**, **Augustine of Hippo**, **Monica**, **Germanicus**, **Agrippina the Elder**, **Ovid**, **Pliny the Younger** or **Seneca the Younger**. Opening an article keeps the map in place. Each account is a reading of a text with editorial place identifications. **Lifetime footprints** brings together the material collected so far. Unrecorded years remain open.
 
 ## Try the map
 
@@ -87,3 +87,12 @@ Read [the Latin poem](https://beta.perseus.tufts.edu/urn:cts:latinLit:phi0893.ph
 [Emily Gowers, p. xi](https://assets.cambridge.org/97805214/52205/frontmatter/9780521452205_frontmatter.pdf#page=11) shows alternative routes. [Leendert Weeda, p. 130 n. 184](https://www.degruyterbrill.com/document/doi/10.1515/9783110642636/pdf?licenseType=open-access#page=138) discusses proposed dates and [pp. 138–139](https://www.degruyterbrill.com/document/doi/10.1515/9783110642636/pdf?licenseType=open-access#page=146) discuss the literary character of the account. See also [Ashby and Gardner on the unidentified town](https://www.cambridge.org/core/journals/papers-of-the-british-school-at-rome/article/abs/via-traiana/26937617BA432B80DCD7D832451534E8).
 
 The points reuse existing settlement positions where available or representative coordinates from [Pleiades contributors](https://pleiades.stoa.org/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Each identification links to its place record where available. The choice to locate a passage, the symbol and the sequence are editorial. For example, the [Trivicum record](https://pleiades.stoa.org/places/442832) provides context without establishing the location of the lodging.
+
+## Germanicus, Agrippina the Elder, Ovid, Pliny the Younger and Seneca
+
+The [source guide](five-travellers.md) covers fifteen groups with 55 geographical observations. Try two comparisons.
+
+* Select **Across the Aegean** for Germanicus and **Lesbos and Antioch** for Agrippina the Elder. Choose **Fit journeys**. The same island occurs in both readings. The subsequent eastern itinerary belongs to Germanicus alone.
+* Select the elder Pliny’s crossing and **At Misenum** for Pliny the Younger. Both start at Misenum. The younger writer’s retreat beyond the houses is in the text. The bay crossing belongs to his uncle.
+
+A group can contain a single place with several activities. Open Tomis to read Ovid’s winter and spring descriptions or Liternum for Seneca’s visit to the estate. Undated letters keep the working year. The cross-period view includes those groups without assigning them a year.

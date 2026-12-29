@@ -11,10 +11,12 @@ struct PersonStop {
     pair<Str, Str> parallel; // Optional second account of the same stop.
     // Contact and geographic precision are independent. A known island
     // seen from the ship need not be a location the traveller visited.
-    enum class Contact { NoneRecorded, Ashore, Departure, Moored, Harbour, Passing, Sighted, Approach };
+    enum class Contact { NoneRecorded, Ashore, Departure, Moored, Harbour, Passing, Sighted, Approach,
+                         Bearing, ApproachLand, Reference };
     Contact contact = Contact::NoneRecorded;
     bool offshoreLandmark() const {
-        return contact == Contact::Sighted || contact == Contact::Passing || contact == Contact::Approach;
+        return contact == Contact::Sighted || contact == Contact::Passing ||
+               contact == Contact::Approach || contact == Contact::Bearing;
     }
 };
 struct Trip {
@@ -29,12 +31,14 @@ struct PersonRecord {
     int row;
     vector<PersonStop> stops;
     enum Account { Satire, Acts, Pliny, Geography, Correspondence, ReturnPoem,
-                   Inspection, Pilgrimage, Confessions, Companion } account = Satire;
+                   Inspection, Pilgrimage, Confessions, Companion,
+                   NileVisit, Procession, Tristia, YoungerLetters, MoralLetters } account = Satire;
     vector<Trip> trips;
     int primary = 0;
     bool usesRoads() const {
         return account == Satire || account == Acts || account == Correspondence ||
-               account == Pilgrimage || account == Confessions;
+               account == Pilgrimage || account == Confessions || account == Procession ||
+               account == YoungerLetters || account == MoralLetters;
     }
     bool horace() const { return account == Satire; }
     int number(int k) const { return k - trips[stops[k].trip].start + 1; }

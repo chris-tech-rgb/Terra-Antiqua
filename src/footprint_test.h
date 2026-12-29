@@ -13,7 +13,7 @@ void verifyFootprints(fs::path root) {
     const int paul = directory.find(L"person-paul");
     test(paul >= 0 && directory.people.at(1).row == paul && directory.people[1].trips.size() == 6,
          "Paul has six groups including the journey to Rome");
-    test(row >= 0 && directory.people.size() == 10 && directory.people.front().row == row,
+    test(row >= 0 && directory.people.size() == 15 && directory.people.front().row == row,
          "Each reviewed person is in the directory");
     auto& person = directory.people.front();
     int h = person.trips[person.primary].start;
@@ -77,6 +77,7 @@ void verifyFootprints(fs::path root) {
         ui.action(UI::PeoplePicker);
         shot(L"people");
         test(ui.currentBranch() == UI::Human && ui.bookRows.size() == directory.people.size() && elder >= 0, "Human geography and People");
+        scrollTo(UI::BookEntry + row);
         click(UI::BookEntry + row);
         shot(L"reading");
         test(ui.footprints.empty() && !ui.footprintCount && state.year == 57, "Reading has no map side effects");
@@ -240,7 +241,7 @@ void verifyFootprints(fs::path root) {
              "Paul keeps his own colour after removing Horace");
         click(UI::PeopleClear);
         click(UI::VoyageClear);
-        for (int n : {6, 7, 8, 9, 5, 4, 1, 0, 2, 3}) {
+        for (int n : {10, 11, 12, 13, 14, 6, 7, 8, 9, 5, 4, 1, 0, 2, 3}) {
             const auto& rec = directory.people[n];
             ui.bookArticle(rec.row);
             ui.pageState.scroll = 0;
@@ -284,6 +285,19 @@ void verifyFootprints(fs::path root) {
                     ensure(a.person == n && a.trip == t, "An arrow from another itinerary survived");
                     for (auto& m : ui.personMarks)
                         ensure(hypotf(m.x - a.x, m.y - a.y) >= 12.99f, "Direction obscures a place");
+                }
+                if (n >= 10) {
+                    const bool line = (n == 10 && t < 2) || (n == 11 && t > 0) ||
+                                      ((n == 12 || n == 13) && t == 1) || (n == 14 && t == 0);
+                    test(line == ui.routesInComparison(), "Guides limited to the documented travel groups");
+                    if (!line) test(ui.visibleBearings.empty(), "No invented direction between observations");
+                    else test(!ui.visibleBearings.empty(), "Directional cue for each mapped passage");
+                    if (expected.size() == 1)
+                        test(ui.endpointLabels == 1 && state.camera.dist >= 89000.,
+                             "One named locality in its regional setting, without a circuit");
+                    if (n == 14 && t == 0)
+                        test(ui.personPaths[n].size() == 2 && ui.personPaths[n].back().points.front().first <
+                             ui.personPaths[n].back().points.back().first, "Separate eastbound tunnel axis");
                 }
                 if (n == 6 || n == 7)
                     test(!ui.visibleBearings.empty(), "Directions on the plotted inspection and pilgrimage stages");
@@ -371,11 +385,19 @@ void verifyFootprints(fs::path root) {
                     click(UI::BookLocate);
                     shot(L"agilkia");
                     test(ui.locatorDrawn && state.year == year, "Separate modern reference, no time change");
-                } else
+                } else if (n == 10)
+                    test(ui.footprintCount == 17, "Separate locations on the eastern tour and Nile");
+                else
                     test(any_of(ui.personMarks.begin(), ui.personMarks.end(), [](auto& m){return m.visits > 1;}),
                          "Repeated visits share their pin");
                 if (n >= 6) {
-                    constexpr int groups[] = {2, 3, 4, 3}, counts[] = {13, 22, 12, 7}, missing[] = {1, 0, 1, 2};
+                    constexpr int groups[] = {2, 3, 4, 3, 3, 3, 3, 3, 3};
+                    constexpr int counts[] = {13, 22, 12, 7, 18, 9, 11, 10, 7};
+                    constexpr int missing[] = {1, 0, 1, 2, 1, 2, 1, 1, 1};
+                    if (n >= 10) {
+                        constexpr int pinned[] = {17, 6, 8, 6, 5};
+                        test(ui.footprintCount == pinned[n - 10], "Unique mapped places by account");
+                    }
                     int i = n - 6;
                     test(int(rec.trips.size()) == groups[i] && int(rec.stops.size()) == counts[i] &&
                          count_if(rec.stops.begin(), rec.stops.end(), [](auto& p){ return p.kind == 3; }) == missing[i],
@@ -534,6 +556,23 @@ void verifyFootprints(fs::path root) {
         test(ui.footprints.size() == 1 && ui.footprintIndex(9) >= 0 &&
              ui.tripColour(9, 2) == UI::personColours[9], "Removing one account preserves the other");
         click(UI::PeopleClear);
+        state.changeYear(79);
+        ui.viewTrip(2, 0);
+        ui.viewTrip(13, 0);
+        ui.focusPerson(-1);
+        ui.move(1, 1);
+        shot(L"two-plinys");
+        test(directory.people[2].stops[0].row == directory.people[13].stops[0].row &&
+             ui.footprints.size() == 2, "Both accounts open on the same Misenum entry");
+        click(UI::PeopleClear);
+        state.changeYear(18);
+        ui.viewTrip(10, 0);
+        ui.viewTrip(11, 0);
+        ui.focusPerson(-1);
+        shot(L"lesbos");
+        test(directory.people[10].stops[4].row == directory.people[11].stops[0].row &&
+             ui.footprints.size() == 2, "Common island, independent accounts");
+        click(UI::PeopleClear);
         // The legend and one sea passage stay reachable on a small screen.
         ensure(SetWindowPos(gfx.hwnd, nullptr, 0, 0, 1190, 730, SWP_NOACTIVATE | SWP_NOMOVE | SWP_NOZORDER) != FALSE, "Resize");
         ui.selectVoyage(directory.voyage, true);
@@ -543,8 +582,8 @@ void verifyFootprints(fs::path root) {
         test(ui.peoplePage == 1, "New member visible on the second page");
         click(UI::PeoplePrev);
         click(UI::PeopleNext);
-        click(UI::PersonRemove + 9);
-        test(ui.footprints.size() == 9 && ui.voyages.size() == 1, "Remove from a later page");
+        click(UI::PersonRemove + 14);
+        test(ui.footprints.size() == 14 && ui.voyages.size() == 1, "Remove from a later page");
         click(UI::PeopleClear);
         click(UI::VoyageClear);
     }

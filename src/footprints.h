@@ -15,7 +15,8 @@ bool compareByPerson = false;
 bool showPeople = false, peopleFolded = false, peopleCrossTime = true;
 int footprintCount = 0;
 static constexpr unsigned personColours[] = {0x64efff, 0xff96cf, 0xb7f579, 0xbfadff, 0xff858a,
-                                               0x58baff, 0x55e8b5, 0xf5adef, 0x8edaff, 0xffd37c};
+                                               0x58baff, 0x55e8b5, 0xf5adef, 0x8edaff, 0xffd37c,
+                                               0x8bff83, 0xff778f, 0xce93ff, 0xffad76, 0x7dfae6};
 bool showPersonRoutes = true;
 int personIndex(int row) const {
     for (int i = 0; i < int(directory.people.size()); ++i)
@@ -67,6 +68,9 @@ Str contactLabel(const Gazetteer::PersonStop& p) const {
     case Role::Passing: return tr(L"Passed by sea");
     case Role::Sighted: return tr(L"Seen from the boat");
     case Role::Approach: return tr(L"Approached by sea");
+    case Role::Bearing: return tr(L"Direction at sea");
+    case Role::ApproachLand: return tr(L"Destination named");
+    case Role::Reference: return tr(L"Landmark in the text");
     default: return {};
     }
 }
@@ -88,6 +92,8 @@ Str shortPersonName(const Gazetteer::PersonRecord& record) const {
     case Gazetteer::PersonRecord::ReturnPoem: return tr(L"Rutilius");
     case Gazetteer::PersonRecord::Confessions: return tr(L"Augustine");
     case Gazetteer::PersonRecord::Pilgrimage: return tr(L"Paula");
+    case Gazetteer::PersonRecord::MoralLetters: return tr(L"Seneca");
+    case Gazetteer::PersonRecord::Procession: return tr(L"Agrippina");
     default: return entryTitle(record.row);
     }
 }
@@ -140,7 +146,10 @@ void focusPerson(int n, int stop = -1) {
                 include(f.person);
     if (extent.w > extent.e)
         return;
-    state.camera = fitJourney(extent, stop < 0 ? 16000. : 42000.);
+    // A single site is a town-scale reference. Show enough of the surrounding
+    // coast or valley to orient it even when several passages share the pin.
+    const bool oneSite = extent.w == extent.e && extent.s == extent.n;
+    state.camera = fitJourney(extent, stop >= 0 ? 42000. : oneSite ? 90000. : 16000.);
     state.camera.bound();
 }
 void viewTrip(int n, int trip) {
@@ -389,18 +398,25 @@ void labelJourneyEnds(const vector<pair<float, float>>& used) {
     using Account = Gazetteer::PersonRecord;
     if (t < 0 || rec.account == Account::Geography || (rec.horace() && t != rec.primary) ||
         (rec.account == Account::Acts && t == 0) ||
+        (rec.account == Account::YoungerLetters && t == 2) ||
         count_if(footprints.begin(), footprints.end(), [&](auto& f) { return visiblePerson(f); }) != 1)
         return;
     const auto& trip = rec.trips[t];
-    if (trip.end <= trip.start + 1) return;
+    // Test against the full group, since zooming can leave one of many pins in view.
     int first = rec.stops[trip.start].row, last = rec.stops[trip.end - 1].row;
+    const auto& anchor = markStop(personMarks.front());
+    const bool oneSite = personMarks.size() == 1 &&
+        none_of(rec.stops.begin() + trip.start, rec.stops.begin() + trip.end,
+                [&](auto& p) { return p.kind < 3 && p.row != anchor.row; });
+    if (!oneSite && (trip.end <= trip.start + 1 || personMarks.size() < 2)) return;
     float lastX = 0, lastY = 0, lastWidth = 0;
     for (const auto& m : personMarks) {
         const auto& p = markStop(m);
-        if (p.row != first && p.row != last) continue;
-        Str tag = tr(first == last ? L"Round trip" : p.row == first
+        if (!oneSite && p.row != first && p.row != last) continue;
+        Str tag = oneSite ? contactLabel(p) : tr(first == last ? L"Round trip" : p.row == first
                      ? (p.kind || p.offshoreLandmark() ? L"First mention" : L"First stop")
                      : (p.kind || p.offshoreLandmark() ? L"Last mention" : L"Last stop"));
+        if (tag.empty()) tag = tr(L"Location");
         float titleW = cueWidth(tag), w = titleW + 23 + cueWidth(tr(p.name));
         float right = bookOpen ? bookX() - 112.f : W - 115.f;
         // Put the tags outside clusters. They carry no new hit area.
@@ -644,7 +660,7 @@ void personList() {
         dot(bx + 16.5f, v + 16, 5, accent, !f.shown);
         hit(bx, v + 2, 33, 28, PersonHide + f.person, tr(f.shown ? L"Hide footprints" : L"Show footprints"));
         const auto name = shortPersonName(record);
-        text(name, x + 45, v, 111, 31, 13, ink, 600);
+        text(name, x + 45, v, 107, 31, cueWidth(name, 13) > 105 ? 11 : 13, ink, 600);
         int c = chosenTrip(f.person);
         Str status = !visiblePerson(f) ? tr(L"Hidden") : c < 0 ?
             tr(peopleCrossTime ? L"Lifetime footprints" : L"Period filter") : tr(record.trips[c].label);
@@ -734,6 +750,8 @@ void personKey() {
                 if (tripOnMap(f.person, i))
                     para(tr(record.trips[i].citation), muted, 12);
             para(L"Pleiades · CC BY 3.0", muted, 12);
+            if (showPersonRoutes && record.account == Gazetteer::PersonRecord::MoralLetters && tripOnMap(f.person, 0))
+                para(L"Crypta Neapolitana · Pleiades 2160179 · © OpenStreetMap contributors", muted, 12);
             if (showPersonRoutes && record.usesRoads())
                 para(tr(L"Itiner-e · de Soto et al. · CC BY 4.0"), muted, 12);
         }

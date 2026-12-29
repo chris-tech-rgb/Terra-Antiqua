@@ -19,7 +19,7 @@ visit(L"", L"Stabiae", L"Pliny the Younger, Letters 6.16.12–16", 0, 433128, 14
 visit(L"place-text-shore-near-stabiae", L"Shore near Stabiae", L"Pliny the Younger, Letters 6.16.17–22", 3, 0, 0, 0,
       L"His nephew recounts a visit to the shore to check the sea, where Pliny collapsed and died.",
       L"The writer remained at Misenum. He gives no precise location on the beach.");
-addReading(L"person-pliny-elder", L"In a letter to Tacitus, Pliny the Younger recounts how his uncle sailed from Misenum across the Bay of Naples to Stabiae during the eruption of [[feature-vesuvius:Mount Vesuvius]].", L"Pliny the Younger · Letters 6.16", L"https://dcc.dickinson.edu/pliny-letters/6-16");
+addReading(L"person-pliny-elder", L"In a letter to Tacitus, [[person-pliny-younger:Pliny the Younger]] recounts how his uncle sailed from Misenum across the Bay of Naples to Stabiae during the eruption of [[feature-vesuvius:Mount Vesuvius]].", L"Pliny the Younger · Letters 6.16", L"https://dcc.dickinson.edu/pliny-letters/6-16");
 addReading(L"person-pliny-elder", L"", L"English translation · Letter LXV", L"https://www.gutenberg.org/files/2811/2811-h/2811-h.htm");
 addReading(L"person-pliny-elder", L"", L"Dickinson College · Bay of Naples", L"https://dcc.dickinson.edu/images/sketch-bay-naples-79ad-showing-approximate-route-taken-pliny-elder");
 people.push_back(std::move(journey));
