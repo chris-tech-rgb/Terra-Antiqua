@@ -759,6 +759,26 @@ void verifyTransport(fs::path root) {
                     L"ir-kharabeh-causeways"}) {
                 if (key == Str(L"road-east-")+tail) shot(tail);
             }
+            for (const wchar_t* branch : {
+                    L"mes-karsi-gorge",L"mes-afar-abu-marya",L"mes-afar-foothills",L"mes-gaulat-singara",
+                    L"mes-gaulat-afar",L"mes-abrat-forks",L"mes-sinu-vicat",L"mes-merkes-upper",
+                    L"mes-merkes-flanks",L"mes-merkes-south",L"mes-merkes-east-block",L"ir-qom-kashan",
+                    L"ir-qom-khorheh",L"ir-delijan",L"ir-median-north",L"ir-qazvin-ray",L"ir-abhar-zanjan",
+                    L"ir-gamarga",L"ir-gabiene-desert",L"ir-gangush-south",L"ir-gangush-west",L"ir-gangush-east",
+                    L"ir-gangush-northwest",L"ir-gangush-southwest",L"ir-taq-shahrud",L"ir-taq-west",
+                    L"ir-choga-kal",L"ir-shami",L"ir-tisiyun",L"ir-iveh",L"ir-dalgan",L"ir-jaz-north"}) {
+                if (key != Str(L"road-east-")+branch) continue;
+                shot(branch);
+                if (key.starts_with(L"road-east-mes-merkes-") || key.starts_with(L"road-east-ir-gangush-")) {
+                    const float back = ui.pageState.scroll;
+                    ui.pageState.scroll = clamp(ui.branchPlanOffset-4.f,0.f,ui.bookMax);
+                    shot(Str(branch)+L"-plan");
+                    test(ui.branchPlanOffset >= ui.pageState.scroll && ui.branchPlanOffset <
+                         ui.pageState.scroll+ui.bookView-100, "Neighbourhood inset in view");
+                    ui.pageState.scroll = back;
+                    shot();
+                }
+            }
             if (key == L"road-east-mes-huwaish") shot(L"huwaish");
             if (key == L"road-east-ir-rumeshkan") shot(L"zaqeh");
             if (key == L"road-east-ir-fars-mashhad") shot(L"fars");
@@ -988,6 +1008,10 @@ void verifyTransport(fs::path root) {
                 {L"mes-kalhu-gates",L"mes-kalhu-quwair",Dates::Incomplete},
                 {L"ir-gorgan-axis",L"ir-gorgan-lane",Dates::Incomplete},
                 {L"ir-malamir",L"ir-karun-uplands",Dates::Overlap},
+                {L"ir-gachin-qom",L"ir-qom-khorheh",Dates::Incomplete},
+                {L"ir-jaz-north",L"up-halil",Dates::Incomplete},
+                {L"mes-merkes-upper",L"mes-merkes-east",Dates::Overlap},
+                {L"ir-taq-shahrud",L"ir-shamshir",Dates::Overlap},
                 {L"ir-kabas",L"ir-izadkhast",Dates::Separate},
                 {L"mes-hatra-saadya",L"mes-hatra-ashur-foietta",Dates::Incomplete},
                 {L"ir-shamshir",L"ir-tagae",Dates::Separate},

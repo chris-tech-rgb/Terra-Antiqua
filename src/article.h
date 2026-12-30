@@ -364,7 +364,15 @@ void lakeFigure(int index, bool showSketch) {
 
 // Small remnants get lost at globe scale. Use the route vertices themselves
 // for a north-up comparison. Never draw between separately authored strokes.
+float branchPlanOffset = 0;
 void branchPlan(const Str& key) {
+    static constexpr const wchar_t* merkes[] = {
+        L"road-east-mes-merkes-temple", L"road-east-mes-merkes-east",
+        L"road-east-mes-merkes-upper", L"road-east-mes-merkes-flanks",
+        L"road-east-mes-merkes-south", L"road-east-mes-merkes-east-block"};
+    static constexpr const wchar_t* gangush[] = {
+        L"road-east-ir-gangush-south", L"road-east-ir-gangush-west", L"road-east-ir-gangush-east",
+        L"road-east-ir-gangush-northwest", L"road-east-ir-gangush-southwest"};
     static constexpr const wchar_t* babylon[] = {
         L"road-east-mes-babylon-bridge", L"road-east-mes-babylon-procession",
         L"road-east-mes-babylon-crossing", L"road-east-mes-babylon-east",
@@ -375,26 +383,45 @@ void branchPlan(const Str& key) {
     static constexpr const wchar_t* camp[] = {L"road-east-ir-kharabeh-causeways"};
     static constexpr const wchar_t* hatra[] = {
         L"road-east-mes-hatra-ashur", L"road-east-mes-hatra-ashur-foietta", L"road-east-mes-hatra-saadya"};
-    const bool fort = key.starts_with(L"road-east-ir-gorgan-");
-    const bool columns = key == dasht[0], ash = key.starts_with(L"road-east-mes-hatra-");
-    const bool banks = key == camp[0];
-    if (!fort && !columns && !ash && !banks && !key.starts_with(L"road-east-mes-babylon-") && !key.starts_with(L"road-east-mes-merkes-"))
-        return;
-    const auto* ids = banks ? camp : columns ? dasht : ash ? hatra : fort ? gorgan : babylon;
-    const int count = int(banks ? size(camp) : columns ? size(dasht) : ash ? size(hatra) : fort ? size(gorgan) : size(babylon));
-    if (find(ids,ids+count,key)==ids+count) return;
-    articleParagraph(tr(banks ? L"Qal‘eh Kharabeh · bank axes" :
-                        columns ? L"Dasht Qal‘eh · possible street axes" : ash ? L"East of Hatra · two readings" :
-                        fort ? L"Fort 4 · undated traces" : L"Babylon · street plan"), mint, 13, 600);
+    struct Plan {
+        const wchar_t* const* ids;
+        size_t count;
+        double latitude;
+        int metres;
+        const wchar_t *title, *note;
+    };
+    // A neighbourhood takes precedence over the wider plan for its own pages.
+    static constexpr Plan plans[] = {
+        {merkes, size(merkes), 32.54, 50, L"Merkes · excavated streets",
+         L"Gold marks this entry. The street names come from the excavation plan."},
+        {gangush, size(gangush), 37.49, 1000, L"Gangush · hollow ways",
+         L"Gold marks this entry. Pottery dates the settlements, not the tracks."},
+        {camp, size(camp), 37.103, 100, L"Qal‘eh Kharabeh · bank axes",
+         L"Paths may have run alongside the canal."},
+        {dasht, size(dasht), 37.177, 25, L"Dasht Qal‘eh · possible street axes",
+         L"Dashed axes follow the pillar rows. The street widths are unknown."},
+        {hatra, size(hatra), 35.59, 10000, L"East of Hatra · two readings",
+         L"Gold marks this entry. The two surveys may trace the same road."},
+        {gorgan, size(gorgan), 37.456, 200, L"Fort 4 · undated traces",
+         L"Gold marks this entry. No track aligns with a gate."},
+        {babylon, size(babylon), 32.54, 250, L"Babylon · street plan",
+         L"Gold marks this entry. Dashes indicate proposed links."}
+    };
+    auto plan = find_if(begin(plans),end(plans),[&](const Plan& p) {
+        return find(p.ids,p.ids+p.count,key)!=p.ids+p.count;
+    });
+    if (plan == end(plans)) return;
+    branchPlanOffset = articleTop + pageState.scroll - clipTop;
+    articleParagraph(tr(plan->title), mint, 13, 600);
     const float x = bookX()+20, y = articleTop, w = panelW-40;
     const float height = min(211.f, w*.71f);
     articleTop += height+6;
     if (!inspectParagraph && y < clipBottom && y+height > clipTop) {
-        const double sx = 111320. * cos((banks ? 37.103 : columns ? 37.177 : ash ? 35.59 : fort ? 37.456 : 32.54)*Rad);
+        const double sx = 111320. * cos(plan->latitude*Rad);
         double x0=1e9, x1=-1e9, y0=1e9, y1=-1e9;
         auto visit = [&](auto fn) {
-            for (int i=0;i<count;++i) {
-                const int id = directory.find(ids[i]);
+            for (size_t i=0;i<plan->count;++i) {
+                const int id = directory.find(plan->ids[i]);
                 if (id < 0) continue;
                 const auto& group = directory.hellenicGroups.at(id);
                 for (int j=0;j<group.count;++j)
@@ -428,20 +455,16 @@ void branchPlan(const Str& key) {
                 u=r; v=s; first=false;
             }
         });
-        const int metres = banks ? 100 : columns ? 25 : ash ? 10000 : fort ? 200 : 250;
+        const int metres = plan->metres;
         const float left=x+12, right=left+float(metres*px), bottom=y+height-12;
         line(left,bottom,right,bottom,white,1.3f);
         for (float q : {left,right}) line(q,bottom,q,bottom-5,white,1.3f);
-        text(ash ? L"10 km" : to_wstring(metres)+L" m",right+6,bottom-11,54,18,11,white);
+        text(metres >= 1000 ? to_wstring(metres/1000)+L" km" : to_wstring(metres)+L" m",right+6,bottom-11,54,18,11,white);
         text(L"N",x+w-25,y+14,20,18,11,white,600,true);
         line(x+w-15,y+6,x+w-15,y+17,white,1.3f);
         for (float t : {-4.f,4.f}) line(x+w-15,y+6,x+w-15+t,y+11,white,1.3f);
     }
-    articleParagraph(tr(banks ? L"Paths may have run alongside the canal." :
-                        columns ? L"Dashed axes follow the pillar rows. The street widths are unknown." :
-                        ash ? L"Gold marks this entry. The two surveys may trace the same road." :
-                        fort ? L"Gold marks this entry. No track aligns with a gate." :
-                              L"Gold marks this entry. Dashes indicate proposed links."), muted,12);
+    articleParagraph(tr(plan->note), muted,12);
 }
 
 // North-up detail uses the same block rings as the globe. Local equirectangular

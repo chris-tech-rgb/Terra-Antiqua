@@ -229,6 +229,26 @@ def contact_totals(routes):
             check(not set(left).intersection(right), f"Check unresolved crossing at {key}")
         check(not routes["ir-ray-gachin"].start and not routes["ir-gachin-qom"].start,
               "A disputed age of the inn cannot date the road")
+    if "ir-jaz-north" in routes:
+        for old, leg, branch in (
+            ("up-bampur", 0, "ir-dalgan"),
+            ("up-halil", 0, "ir-jaz-north"),
+            ("ir-gachin-qom", 1, "ir-qom-kashan"),
+            ("ir-gachin-qom", 1, "ir-qom-khorheh"),
+            ("mes-merkes-east", 0, "mes-merkes-upper"),
+        ):
+            check((branch, 0) in graph[old, leg], f"Missing branch at {old} / {branch}")
+        for key, old in (("ir-dalgan", "up-bampur"), ("ir-jaz-north", "up-halil")):
+            study = routes[key]
+            check(not study.start and not study.stop, f"Undated well route dated at {key}")
+            check(set(study.legs[0]) & set(routes[old].legs[0][1:-1]),
+                  f"Do not extend the dry-basin tip of {old}")
+        check(("ir-jaz-north", 0) in graph["ir-dalgan", 0], "Missing well-route contact")
+        for (key, _), nearby in graph.items():
+            if key.startswith("ir-gangush-"):
+                check(not routes[key].start, f"Pottery cannot date a hollow way at {key}")
+                check(not any(k.startswith("ir-gorgan-") for k, _ in nearby),
+                      "No access through the Gorgan wall has been documented here")
     return f"Contacts {len(pairs)} overlap {overlap} different {separate} incomplete {incomplete}"
 
 
