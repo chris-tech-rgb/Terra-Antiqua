@@ -94,6 +94,7 @@ fs::path transportPreference;
 bool roadDisplay = false, seaTravel = false;
 bool showItiner = true, showHellenistic = true, showEastern = true;
 bool networkReference = false, networkHypotheses = false, singleDateRoads = false;
+bool modelledRoads = false;
 void readTransport(const fs::path& file) {
     ifstream in(file);
     string tag, extra;
@@ -101,19 +102,23 @@ void readTransport(const fs::path& file) {
     // enabling the whole regional network or changing any other preference.
     bool land, sea, oldAppia;
     roadDisplay = seaTravel = false;
-    networkReference = networkHypotheses = false;
+    networkReference = networkHypotheses = modelledRoads = false;
     showItiner = showHellenistic = showEastern = true;
     singleDateRoads = false;
     bool full = false, speculative = false, single = false;
     if (!(in >> tag >> land >> sea >> oldAppia))
         return;
     bool itiner = true, hellenic = true, eastern = true;
-    if (tag == "v2" || tag == "v3" || tag == "v4") {
+    bool models = false;
+    const bool separateEast = tag == "v4" || tag == "v5";
+    if (tag == "v2" || tag == "v3" || separateEast) {
         if (!(in >> full >> speculative >> single))
             return;
         if (tag != "v2" && !(in >> itiner >> hellenic))
             return;
-        if (tag == "v4" && !(in >> eastern))
+        if (separateEast && !(in >> eastern))
+            return;
+        if (tag == "v5" && !(in >> models))
             return;
     } else if (tag != "v1")
         return;
@@ -121,7 +126,8 @@ void readTransport(const fs::path& file) {
         return;
     showItiner = itiner;
     showHellenistic = hellenic;
-    showEastern = tag == "v4" ? eastern : (itiner || hellenic);
+    showEastern = separateEast ? eastern : (itiner || hellenic);
+    modelledRoads = models;
     roadDisplay = land;
     seaTravel = sea;
     networkReference = full;
@@ -129,12 +135,12 @@ void readTransport(const fs::path& file) {
     singleDateRoads = single;
 }
 bool saveTransport() {
-    // The original Appian flag stays retired. v4 adds the eastern collection.
+    // The original Appian flag stays retired. v5 adds opt-in modelled links.
     return saveDisplaySetting(transportPreference,
-                              "v4 " + to_string(roadDisplay) + " " + to_string(seaTravel) + " 0 " +
+                              "v5 " + to_string(roadDisplay) + " " + to_string(seaTravel) + " 0 " +
                                   to_string(networkReference) + " " + to_string(networkHypotheses) + " " +
                                   to_string(singleDateRoads) + " " + to_string(showItiner) + " " + to_string(showHellenistic) +
-                                  " " + to_string(showEastern));
+                                  " " + to_string(showEastern) + " " + to_string(modelledRoads));
 }
 fs::path settlementPreference;
 unsigned settlementMask = 15;

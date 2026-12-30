@@ -234,6 +234,14 @@ void overlayControls() {
                 networkReference);
         else if (showHellenistic || showEastern)
             row(ReferenceGrid, tr(L"Cross-period roads"), networkReference);
+        if (directory.modelIndex >= 0) {
+            const float modelY = top;
+            row(ModelLayer, tr(L"Modelled roads"), modelledRoads, OverlaySpacing);
+            button(BookEntry + directory.modelIndex, left() + half + 6, modelY, half, 29,
+                   tr(L"Browse models") + L"  ›", false, 12, 600, tr(L"Modelled roads"), true);
+            if (modelledRoads && state.material == State::Roads && state.documentedRoadsOnly())
+                para(tr(L"Choose All evidence to see modelled roads."), gold, 13);
+        }
         if (showItiner && !directory.network.empty())
             row(SpeculativeGrid, tr(L"Hypothetical alignments"), networkHypotheses);
         para(tr(L"Reference lines do not establish travel in the selected year."), muted, 13);

@@ -239,7 +239,7 @@ void sharedRoutePoints(const Gazetteer::HellenicGroup& h, int choice) {
             const bool overlap = window == Dates::Overlap;
             int a = overlap ? max(h.first,other.first) : other.first;
             int b = overlap ? min(h.last,other.last) : other.last;
-            Str dates = a ? labelYear(a) : tr(L"No secure date");
+            Str dates = other.modelled() ? tr(L"Modelled road") : a ? labelYear(a) : tr(L"No secure date");
             if (a != b) dates += L" – " + labelYear(b);
             const bool current = overlap && a <= state.year && state.year <= b;
             articleProse(internal(id,entryTitle(id)) + via + L"  ·  " + dates,
@@ -407,8 +407,13 @@ void branchPlan(const Str& key) {
         {babylon, size(babylon), 32.54, 250, L"Babylon · street plan",
          L"Gold marks this entry. Dashes indicate proposed links."}
     };
+    auto inPlan = [](const Plan& p, const Str& name) {
+        return find(p.ids,p.ids+p.count,name)!=p.ids+p.count ||
+               (p.ids == gangush && name.starts_with(L"road-east-geo-irn-gangush-")) ||
+               (p.ids == hatra && name.starts_with(L"road-east-geo-mes-ashur-"));
+    };
     auto plan = find_if(begin(plans),end(plans),[&](const Plan& p) {
-        return find(p.ids,p.ids+p.count,key)!=p.ids+p.count;
+        return inPlan(p,key);
     });
     if (plan == end(plans)) return;
     branchPlanOffset = articleTop + pageState.scroll - clipTop;
@@ -420,32 +425,56 @@ void branchPlan(const Str& key) {
         const double sx = 111320. * cos(plan->latitude*Rad);
         double x0=1e9, x1=-1e9, y0=1e9, y1=-1e9;
         auto visit = [&](auto fn) {
-            for (size_t i=0;i<plan->count;++i) {
-                const int id = directory.find(plan->ids[i]);
-                if (id < 0) continue;
+            auto draw = [&](int id) {
+                if (id < 0) return;
                 const auto& group = directory.hellenicGroups.at(id);
                 for (int j=0;j<group.count;++j)
-                    fn(id==pageState.id, group.kind==L"Reconstructed corridor",
+                    fn(id==pageState.id, group.kind==L"Reconstructed corridor", group.modelled(),
                        directory.hellenicNetwork.at(group.firstId+j).points);
-            }
+            };
+            for (size_t i=0;i<plan->count;++i) draw(directory.find(plan->ids[i]));
+            if (modelledRoads && directory.modelIndex >= 0 &&
+                !(state.material == State::Roads && state.documentedRoadsOnly()))
+                for (int id : directory.all[directory.modelIndex].related)
+                    if (inPlan(*plan,directory.all[id].key)) draw(id);
         };
-        visit([&](bool,bool,const auto& path) {
+        visit([&](bool,bool,bool,const auto& path) {
             for (const auto& [a,b]:path) {
                 x0=min(x0,a); x1=max(x1,a); y0=min(y0,b); y1=max(y1,b);
             }
         });
+        // At the scale of the survey a short gap can disappear under a single
+        // pixel. Centre its own inset on the two ends and clip the context.
+        const bool local = key.starts_with(L"road-east-geo-irn-gangush-");
+        if (local) {
+            const auto& b = directory.hellenicGroups.at(pageState.id).bounds;
+            const double half = max(350., max((b.e-b.w)*sx, (b.n-b.s)*110900.) * 1.5);
+            x0 = (b.w+b.e)*.5 - half/sx;
+            x1 = (b.w+b.e)*.5 + half/sx;
+            y0 = (b.n+b.s)*.5 - half/110900.;
+            y1 = (b.n+b.s)*.5 + half/110900.;
+        }
         const double px=min((w-38.)/max(1.,(x1-x0)*sx),(height-39.)/max(1.,(y1-y0)*110900.));
         box(x,y,w,height,8,0x091722,1);
-        for (bool top : {false,true}) visit([&](bool active,bool inferred,const auto& path) {
+        if (local)
+            gfx.canvas->PushAxisAlignedClip(RectF(x+6,y+6,x+w-28,y+height-26),D2D1_ANTIALIAS_MODE_ALIASED);
+        for (bool top : {false,true}) visit([&](bool active,bool inferred,bool model,const auto& path) {
             if (active!=top) return;
-            float u=0,v=0;
+            float u=0,v=0,spacing=0;
             bool first=true;
             for (const auto& [a,b]:path) {
                 float r=x+w*.5f+float((a-(x0+x1)*.5)*sx*px);
                 float s=y+(height-19)*.5f-float((b-(y0+y1)*.5)*110900.*px);
                 if (!first) {
                     float len=hypotf(r-u,s-v);
-                    const int n=inferred ? max(2,int(round(len/6))) : 1;
+                    if (model && len > 0) {
+                        while (spacing < len) {
+                            dot(lerp(u,r,spacing/len),lerp(v,s,spacing/len),active ? 1.6f : 1.f,active ? gold : ModelColour);
+                            spacing += 4.f;
+                        }
+                        spacing -= len;
+                    }
+                    const int n=model ? 0 : inferred ? max(2,int(round(len/6))) : 1;
                     for (int k=0;k<n;++k) {
                         const float lo=float(k)/n, hi=(k+1==n ? 1.f : (k+.61f)/n);
                         line(lerp(u,r,lo),lerp(v,s,lo),lerp(u,r,hi),lerp(v,s,hi),
@@ -455,7 +484,8 @@ void branchPlan(const Str& key) {
                 u=r; v=s; first=false;
             }
         });
-        const int metres = plan->metres;
+        if (local) gfx.canvas->PopAxisAlignedClip();
+        const int metres = local ? 100 : plan->metres;
         const float left=x+12, right=left+float(metres*px), bottom=y+height-12;
         line(left,bottom,right,bottom,white,1.3f);
         for (float q : {left,right}) line(q,bottom,q,bottom-5,white,1.3f);
@@ -648,6 +678,7 @@ void renderArticle(int row) {
         } else if (auto it = directory.hellenicGroups.find(row); it != directory.hellenicGroups.end()) {
             const auto& h = it->second;
             const bool overview = h.kind.empty();
+            const bool model = h.modelled() || row == directory.modelIndex;
             const bool undated = !overview && !h.first;
             if (undated)
                 articleParagraph(tr(h.kind) + L" · " + tr(L"No secure date"), gold, 14, 600);
@@ -670,11 +701,12 @@ void renderArticle(int row) {
                                  tr(L"One journey · alternative routes") + L" · " + to_wstring(h.alternatives.size()), gold, 13, 600);
             if (articleTop + 34 > clipTop && articleTop < clipBottom) {
                 float width = panelW - 40, half = (width - 6) * .5f;
-                button(BookTravel, bookX() + 20, articleTop, h.first ? half : width, 33,
-                    overview ? tr(L"View all periods") : undated ? tr(L"Show as reference") :
+                button(BookTravel, bookX() + 20, articleTop, h.first || model ? half : width, 33,
+                    model ? tr(L"View model") : overview ? tr(L"View all periods") : undated ? tr(L"Show as reference") :
                     tr(L"View") + L" · " + labelYear(h.first), true, 12, 600);
-                if (h.first)
-                    button(BookTravelLater, bookX() + 26 + half, articleTop, half, 33, tr(L"Keep map year"), false, 12, 600);
+                if (h.first || model)
+                    button(BookTravelLater, bookX() + 26 + half, articleTop, half, 33,
+                           tr(model ? L"With approaches" : L"Keep map year"), false, 12, 600);
             }
             articleTop += 41;
             if (!h.detailLabel.empty()) {
@@ -731,7 +763,9 @@ void renderArticle(int row) {
                 articleProse(tr(h.kind) + L"  ·  " + internal(h.sourceItinerary, entryTitle(h.sourceItinerary)) +
                              L"  ·  §" + h.sourceSection, mint, 14, 600);
             }
-            if (inText)
+            if (model)
+                articleParagraph(tr(L"Blue dots show possible links without dates."), ModelColour, 13);
+            else if (inText)
                 articleParagraph(tr(L"The dating is approximate. It describes the text, not the years of traffic. Dashed lines are possible approaches."), muted, 13);
             else
                 articleParagraph(tr(h.eastern ? L"Dates describe the evidence. Dashes show possible routes. Pale lines are undated or outside the source period." :
@@ -753,17 +787,20 @@ void renderArticle(int row) {
                 bookTag(tr(row == directory.easternIndex ? L"Browse by region" : L"Routes and source dates"));
                 for (int id : e.related) {
                     auto item = directory.hellenicGroups.find(id);
-                    if (item == directory.hellenicGroups.end() || item->second.parent != row ||
-                        item->second.isItinerary()) continue;
+                    if (item == directory.hellenicGroups.end() || item->second.isItinerary()) continue;
                     const auto& sub = item->second;
-                    Str dates = sub.first ? labelYear(sub.first) : sub.kind.empty() ?
+                    if (row == directory.modelIndex ? !sub.modelled() : sub.parent != row) continue;
+                    Str dates = sub.modelled() ? tr(L"Modelled road") : sub.first ? labelYear(sub.first) : sub.kind.empty() ?
                         to_wstring(sub.count) + L" " + tr(L"segments") : tr(L"No secure date");
                     if (sub.first != sub.last) dates += L" – " + labelYear(sub.last);
                     articleProse(internal(id,entryTitle(id)) + L"  ·  " + dates, muted,13);
                 }
             } else if (overview) bookTag(tr(L"Hellenistic routes"));
-            else if (h.eastern && h.parent >= 0)
+            else if (h.eastern && h.parent >= 0) {
                 articleProse(internal(h.parent, entryTitle(h.parent)), mint, 13);
+                if (model && directory.modelIndex >= 0)
+                    articleProse(internal(directory.modelIndex, entryTitle(directory.modelIndex)), mint, 13);
+            }
             if (neighbours) sharedRoutePoints(h, choice);
         } else if (directory.seaRecords.contains(row))
             seaArticle(row);

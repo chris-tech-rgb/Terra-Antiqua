@@ -226,6 +226,7 @@ void loadHellenistic() {
         b.w = min(b.w, x); b.e = max(b.e, x);
         b.n = max(b.n, y); b.s = min(b.s, y);
     };
+    vector<int> models;
     // Match only authored controls, at the precision of the route inventory.
     // Interpolated drawing vertices and nearby endpoints cannot create links.
     map<pair<int,int>,set<pair<int,int>>> anchorOwners;
@@ -241,6 +242,11 @@ void loadHellenistic() {
         auto& study = hellenicGroups[index];
         study.eastern = eastern; study.parent = section;
         study.first = a; study.last = b; study.kind = kind;
+        if (study.modelled()) {
+            ensure(eastern && !a && !b && legs.size() == 1 && alternatives.empty(), "Invalid terrain link");
+            models.push_back(index);
+            all[index].words += fold(L"Modelled roads") + L"|" + fold(translatedKey(L"Modelled roads")) + L"|";
+        }
         // Stroke IDs within a study are contiguous, even if it has only one approach.
         study.firstId = (eastern ? easternBase : hellenicBase) + int(hellenicNetwork.size());
         if (!alternatives.empty()) {
@@ -259,7 +265,7 @@ void loadHellenistic() {
             r.id = (eastern ? easternBase : hellenicBase) + int(hellenicNetwork.size());
             ensure(r.id < (eastern ? 32000 : easternBase), "Route pick range");
             r.article = index; r.first = a; r.last = b;
-            r.grade = 1; r.mainRoad = true; r.name = title; r.credit = citation;
+            r.grade = study.modelled() ? 3 : 1; r.mainRoad = true; r.name = title; r.credit = citation;
             for (auto [x,y] : path) {
                 ensure(isfinite(x) && isfinite(y) && abs(x) <= 180 && abs(y) <= 90, "Guide coordinate");
                 if (!r.points.empty()) {
@@ -350,6 +356,21 @@ void loadHellenistic() {
         item.comparisonNote = note;
     };
     #include "eastern_routes.inc"
+    // A second way into the same regional records. No duplicate geometry or dates.
+    if (!models.empty()) {
+        easternSection(L"-models", L"Modelled roads",
+            L"These dotted links test possible ways across gaps in Mesopotamia and Iran. Terrain and nearby tracks constrain the sketches. Neither continuous travel nor a date is established.",
+            L"Terrain reference · NOAA NCEI, ETOPO 2022", L"https://doi.org/10.25921/fd45-gt74");
+        modelIndex = parent;
+        auto& index = hellenicGroups.at(parent);
+        for (int child : models) {
+            const auto& h = hellenicGroups.at(child);
+            grow(index.bounds, h.bounds.w, h.bounds.s);
+            grow(index.bounds, h.bounds.e, h.bounds.n);
+            index.count += h.count;
+            connect(parent, child);
+        }
+    }
     for (const auto& [point, owners] : anchorOwners)
         for (const auto& [a, local] : owners)
             for (const auto& [b, remote] : owners)

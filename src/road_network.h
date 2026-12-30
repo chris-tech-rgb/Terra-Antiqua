@@ -66,6 +66,7 @@ struct HellenicGroup {
     int count = 0;
     Str kind;
     bool eastern = false;
+    bool modelled() const { return kind == L"Modelled road"; }
     int parent = -1;
     // Alternatives share one article, one source window and one map extent.
     // Each may span several strokes with deliberate gaps at unknown crossings.
@@ -114,7 +115,7 @@ struct HellenicGroup {
         return !alternatives.empty() && choiceFor(pick) && choiceFor(pick) == choiceFor(id);
     }
 };
-int hellenicIndex = -1, easternIndex = -1;
+int hellenicIndex = -1, easternIndex = -1, modelIndex = -1;
 map<int, HellenicGroup> hellenicGroups;
 #include "hellenistic.h"
 int networkIndex = -1;

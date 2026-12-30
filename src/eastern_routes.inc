@@ -666,6 +666,110 @@ group(L"mes-merkes-east-block", L"Merkes · Eastern residential crossroads", -62
         {{44.426032,32.539485}, {44.425634,32.539371}, {44.425319,32.53929}},
     });
 addReading(L"road-east-mes-merkes-east-block", L"", L"O. Pedersén, fig. 6.10 · Reuther’s Neo-Babylonian plan", L"https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=247");
+group(L"geo-mes-ashur-west", L"Western break on the approach from Hatra to Ashur", 0, 0, L"Modelled road",
+    L"The first two hollows east of Hatra face one another across a low rise. A route following the gentler ground could span the break. The published traces stop at its edges, and the separate northern reading stays independent. Compare [[road-east-mes-hatra-ashur:Hatra to Ashur across the steppe]].",
+    L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4",
+    {
+        {{42.978,35.512}, {42.98833,35.51056}, {43.01333,35.51056}, {43.018,35.509}},
+    });
+addReading(L"road-east-geo-mes-ashur-west", L"", L"Foietta (2020), fig. 6 after Altaweel and Hauser (2004), Hatra hollow ways", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=8");
+addReading(L"road-east-geo-mes-ashur-west", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-ashur-east", L"Eastern break on the steppe road to Ashur", 0, 0, L"Modelled road",
+    L"Across the second gap towards Ashur a shallow bend to the south fits the relief between the middle and eastern traces. The bend is calculated. The image does not establish continuous rutting or a station here. Compare [[road-east-mes-hatra-ashur:Hatra to Ashur across the steppe]].",
+    L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4",
+    {
+        {{43.113,35.484}, {43.12444,35.47611}, {43.12917,35.47556}, {43.13444,35.4725}, {43.167,35.471}},
+    });
+addReading(L"road-east-geo-mes-ashur-east", L"", L"Foietta (2020), fig. 6 after Altaweel and Hauser (2004), Hatra hollow ways", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=8");
+addReading(L"road-east-geo-mes-ashur-east", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-makhul", L"Gap before Tell Jedaydah at the foot of Jebel Makhul", 0, 0, L"Modelled road",
+    L"The southeast trace and the stretch towards Tell Jedaydah point along the same side of the ridge. The inferred path stays on its western apron. A separate junction with tracks from Ashur farther south remains unknown. Compare [[road-east-mes-hatra-makhul:Hatra to Tell Jedaydah beside Jebel Makhul]].",
+    L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4",
+    {
+        {{43.15,35.296}, {43.1775,35.26528}, {43.18222,35.24972}, {43.18917,35.23917}, {43.19,35.233}},
+    });
+addReading(L"road-east-geo-mes-makhul", L"", L"Foietta (2020), fig. 6 after Altaweel and Hauser (2004), Hatra hollow ways", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=8");
+addReading(L"road-east-geo-mes-makhul", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-dera", L"Interruption in the northern track towards Tell Dera", 0, 0, L"Modelled road",
+    L"The ground north of Hatra rises gently between the trace near Tell Turkmaniah and the section towards Tell Dera. The model follows that axis through the interruption. Small seasonal channels and the age of a possible link remain uncertain. Compare [[road-east-mes-hatra-dera:Northern approaches from Hatra towards Tell Dera]].",
+    L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4",
+    {
+        {{42.626,35.816}, {42.62139,35.83028}, {42.62111,35.84028}, {42.61861,35.84972}, {42.61389,35.85972}, {42.61361,35.87389}, {42.61056,35.88417}, {42.61,35.896}},
+    });
+addReading(L"road-east-geo-mes-dera", L"", L"Foietta (2020), fig. 6 after Altaweel and Hauser (2004), Hatra hollow ways", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=8");
+addReading(L"road-east-geo-mes-dera", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-afar-west", L"Break west of Tell Afar near Ober Mella Yasim", 0, 0, L"Modelled road",
+    L"The two foothill traces point along nearly the same contour between Tell Abrat al-Saghira and Tell Afar. A short gap could be crossed on gentle ground. The separate station itinerary cannot supply the missing road surface. Compare [[road-east-mes-afar-foothills:The piedmont tracks on either side of Tell Afar]].",
+    L"E. Foietta, Thiasos 9.1 (2020), pp. 166–167, fig. 17, sites 149–129", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=17",
+    {
+        {{42.379,36.368}, {42.38389,36.36833}, {42.389,36.369}},
+    });
+addReading(L"road-east-geo-mes-afar-west", L"", L"Foietta (2020), survey table, site 144 and water sources", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=11");
+addReading(L"road-east-geo-mes-afar-west", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-afar-spring", L"Approach to Tell Afar from the western hollows", 0, 0, L"Modelled road",
+    L"Water sources near Tell Afar offer a possible destination for the western track. The line climbs towards the settlement reference point. The approach within the built-up area and the ancient entrances remain uncertain. Compare [[road-east-mes-afar-foothills:The piedmont tracks on either side of Tell Afar]] and [[road-east-mes-afar-abu-marya:Tell Afar to Eski Mosul by Tell Abu Marya]].",
+    L"E. Foietta, Thiasos 9.1 (2020), pp. 166–167, fig. 17, sites 149–129", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=17",
+    {
+        {{42.429,36.372}, {42.43611,36.37306}, {42.44348,36.37404}},
+    });
+addReading(L"road-east-geo-mes-afar-spring", L"", L"D. Oates, Studies in the Ancient History of Northern Iraq (1968), p. 80, alternative via Tell Abu Marya", L"https://www.bisi.ac.uk/wp-content/uploads/northern_iraq.pdf#page=96");
+addReading(L"road-east-geo-mes-afar-spring", L"", L"Foietta (2020), survey table, site 144 and water sources", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=11");
+addReading(L"road-east-geo-mes-afar-spring", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-afar-east", L"From Tell Afar to the Sheikh Ibrahim foothill track", 0, 0, L"Modelled road",
+    L"The southeastern hollow way points back towards the water sources at Tell Afar. Extending it to the settlement across the intervening slope gives one possible approach. No passage through the town or dated gate is implied. Compare [[road-east-mes-afar-abu-marya:Tell Afar to Eski Mosul by Tell Abu Marya]] and [[road-east-mes-afar-foothills:The piedmont tracks on either side of Tell Afar]].",
+    L"D. Oates, Studies in the Ancient History of Northern Iraq (1968), p. 80, alternative via Tell Abu Marya", L"https://www.bisi.ac.uk/wp-content/uploads/northern_iraq.pdf#page=96",
+    {
+        {{42.44348,36.37404}, {42.45111,36.3675}, {42.459,36.361}},
+    });
+addReading(L"road-east-geo-mes-afar-east", L"", L"E. Foietta, Thiasos 9.1 (2020), pp. 166–167, fig. 17, sites 149–129", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=17");
+addReading(L"road-east-geo-mes-afar-east", L"", L"Foietta (2020), survey table, site 144 and water sources", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=11");
+addReading(L"road-east-geo-mes-afar-east", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-kalhu-east", L"A terrace approach east of Kalhu", 0, 0, L"Modelled road",
+    L"The middle trace outside the eastern wall turns towards open ground. A southeast turn across the terrace could meet the approach towards Quwair. The meeting point is a model choice. The channels by Fort Shalmaneser and the Greater Zab crossing are excluded. Compare [[road-east-mes-kalhu-gates:Kalhu · tracks beyond the north and east gates]] and [[road-east-mes-kalhu-quwair:Kalhu and Arbela by the Quwair crossing]].",
+    L"Scardozzi (2011), Kalhu, figs. 8–9", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=9",
+    {
+        {{43.38,36.104}, {43.38528,36.10361}, {43.411,36.082}},
+    });
+addReading(L"road-east-geo-mes-kalhu-east", L"", L"J. and D. Oates, Nimrud (2001), p. 28, The defences of the city and the citadel", L"https://www.bisi.ac.uk/wp-content/uploads/publications/nimrud_oates.pdf#page=38");
+addReading(L"road-east-geo-mes-kalhu-east", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-hanu", L"Southern ascent towards Singara from Tell Hanu", 0, 0, L"Modelled road",
+    L"North of Tell Hanu the western hollow becomes indistinct before reaching the Sinjar foothills. The line follows the broad ascent towards Singara. It provides one alternative to the approach by Narinjuk, with no identified city gate. Compare [[road-east-mes-hanu-sinjar:Tell Hanu and the approaches to Singara]] and [[road-east-mes-singara:The southern branch to Singara and Mosul]].",
+    L"Altaweel and Hauser (2004), Sinjar approaches, pp. 66–69, figs. 4–6", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=6",
+    {
+        {{41.849,36.247}, {41.85222,36.26667}, {41.85222,36.2775}, {41.85722,36.29833}, {41.8575,36.31167}, {41.862,36.322}},
+    });
+addReading(L"road-east-geo-mes-hanu", L"", L"G. Widengren, Arbāyistān, Encyclopaedia Iranica", L"https://www.iranicaonline.org/articles/arbayistan-name-of-a-mesopotamian-province-in-the-sasanian-empire/");
+addReading(L"road-east-geo-mes-hanu", L"", L"Foietta (2020), fig. 6 after Altaweel and Hauser (2004), Hatra hollow ways", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=8");
+addReading(L"road-east-geo-mes-hanu", L"", L"Roman roads from Singara in the context of the frontier landscape, Economies of the Edge, PDF p. 208", L"https://iris.unive.it/retrieve/dba47b06-84c4-4081-848f-b29310ca6149/heiUP-1582-978-3-96822-326-1.pdf#page=208");
+addReading(L"road-east-geo-mes-hanu", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-narinjuk", L"The approach to Singara from the direction of Narinjuk", 0, 0, L"Modelled road",
+    L"The eastern branch north of Tell al-Hadhail fades on the approach to the hills. A short climb could bring it to Singara independently of the Tell Hanu branch. Neither the final line nor the simultaneous use of both branches can be established. Compare [[road-east-mes-hanu-sinjar:Tell Hanu and the approaches to Singara]] and [[road-east-mes-singara:The southern branch to Singara and Mosul]].",
+    L"Altaweel and Hauser (2004), Sinjar approaches, pp. 66–69, figs. 4–6", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=6",
+    {
+        {{41.869,36.28}, {41.86583,36.29167}, {41.86333,36.32}, {41.862,36.322}},
+    });
+addReading(L"road-east-geo-mes-narinjuk", L"", L"G. Widengren, Arbāyistān, Encyclopaedia Iranica", L"https://www.iranicaonline.org/articles/arbayistan-name-of-a-mesopotamian-province-in-the-sasanian-empire/");
+addReading(L"road-east-geo-mes-narinjuk", L"", L"Foietta (2020), fig. 6 after Altaweel and Hauser (2004), Hatra hollow ways", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=8");
+addReading(L"road-east-geo-mes-narinjuk", L"", L"Roman roads from Singara in the context of the frontier landscape, Economies of the Edge, PDF p. 208", L"https://iris.unive.it/retrieve/dba47b06-84c4-4081-848f-b29310ca6149/heiUP-1582-978-3-96822-326-1.pdf#page=208");
+addReading(L"road-east-geo-mes-narinjuk", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-ashur-westbank", L"Western approach to the Tabira tracks at Ashur", 0, 0, L"Modelled road",
+    L"Foietta’s eastbound trace fades west of Ashur. A gentle descent could meet the northwest arm of the Tabira tracks on the same bank. The join and the relative ages of the two traces are unknown. Compare the other reading of the Hatra road separately. Compare [[road-east-mes-hatra-ashur-foietta:The Ashur approach east of Hatra in Foietta’s survey]] and [[road-east-mes-ashur-tabira:Ashur · the Tabira and western approaches]].",
+    L"Foietta, The kingdom of Hatra, West & East, Monografie 3, p. 307, fig. 4, hollow ways", L"https://www.openstarts.units.it/server/api/core/bitstreams/7b798b3d-a181-48a9-80d2-aef1d4a2ae0d/content#page=9",
+    {
+        {{43.195,35.476}, {43.20611,35.47556}, {43.21583,35.47306}, {43.22972,35.47194}, {43.234,35.47}},
+    });
+addReading(L"road-east-geo-mes-ashur-westbank", L"", L"Scardozzi (2011), Ashur, figs. 2–4", L"https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=5");
+addReading(L"road-east-geo-mes-ashur-westbank", L"", L"Foietta (2020), fig. 6 after Altaweel and Hauser (2004), Hatra hollow ways", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=8");
+addReading(L"road-east-geo-mes-ashur-westbank", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-dera-steppe", L"Steppe link northwest of Hatra near Tell Turkmaniah", 0, 0, L"Modelled road",
+    L"The northern end of the northwest fork lies near a separately mapped trace towards Tell Dera. The relief allows a short approach across the steppe. The two surveys may show parts of one corridor, so this line cannot establish an additional branch. Compare [[road-east-mes-hatra-northwest-forks:The forks northwest of Hatra]] and [[road-east-mes-hatra-dera:Northern approaches from Hatra towards Tell Dera]].",
+    L"Foietta, The kingdom of Hatra, West & East, Monografie 3, p. 307, fig. 4, hollow ways", L"https://www.openstarts.units.it/server/api/core/bitstreams/7b798b3d-a181-48a9-80d2-aef1d4a2ae0d/content#page=9",
+    {
+        {{42.608,35.794}, {42.60806,35.79639}, {42.626,35.816}},
+    });
+addReading(L"road-east-geo-mes-dera-steppe", L"", L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4");
+addReading(L"road-east-geo-mes-dera-steppe", L"", L"Foietta (2020), fig. 6 after Altaweel and Hauser (2004), Hatra hollow ways", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=8");
+addReading(L"road-east-geo-mes-dera-steppe", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
 }();
 
 [&]() {
@@ -1660,6 +1764,227 @@ addReading(L"road-east-ir-jaz-north", L"", L"Stein on the proposed return throug
 addReading(L"road-east-ir-jaz-north", L"", L"M. H. Ganji, Encyclopaedia Iranica · Halil Rud", L"https://www.iranicaonline.org/articles/halil-rud/");
 addReading(L"road-east-ir-jaz-north", L"", L"ETOPO 2022 · 15 arc-second relief", L"https://doi.org/10.25921/fd45-gt74");
 addReading(L"road-east-ir-jaz-north", L"", L"JRC Global Surface Water · modern comparison", L"https://doi.org/10.1038/nature20584");
+group(L"geo-irn-northern-media", L"The upland divide before the Qazvin plain", 0, 0, L"Modelled road",
+    L"The proposed northern road from Ecbatana leaves a gap before the Qazvin plain. The relief model turns east along gentler ground, then climbs northeast. The higher part reaches roughly 2,500 m. The ancient pass and the season of travel are unknown. Compare [[road-east-ir-median-north:The northern approach from Ecbatana to the Qazvin plain]].",
+    L"P. Pınarcık, Darius’ Sagartia and Sargon’s Zikirtu (2025), p. 1020 nn. 31, 34 · competing routes through Media", L"https://dergipark.org.tr/tr/download/article-file/4826366#page=10",
+    {
+        {{49.3021,35.3687}, {49.31458,35.36875}, {49.34375,35.39375}, {49.41458,35.39375}, {49.44375,35.40208}, {49.45208,35.41042}, {49.46875,35.41042}, {49.68958,35.62708}, {49.7062,35.6271}},
+    });
+addReading(L"road-east-geo-irn-northern-media", L"", L"W. F. M. Henkelman and B. Jacobs, Roads and Communication (2021), p. 721, fig. 53.1", L"https://doi.org/10.1002/9781119071860.ch53");
+addReading(L"road-east-geo-irn-northern-media", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds, terrain comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irn-northern-media", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irn-neka", L"A ridge above the upper Neka valley", 0, 0, L"Modelled road",
+    L"Bivar places a halt in the Neka catchment. A possible approach to the upper valley turns northwest and then north. Part of it runs close to the separate Tagae sketch. No camps or road remains locate the crossing. Compare [[road-east-up-neka:The Alborz towards Hyrcania]].",
+    L"A. D. H. Bivar, Gorgān v · Arrian 3.23–25", L"https://www.iranicaonline.org/articles/gorgan-v/",
+    {
+        {{54.157,36.478}, {54.09792,36.51875}, {54.094,36.543}},
+    });
+addReading(L"road-east-geo-irn-neka", L"", L"Arrian, Anabasis 3.23, trans. E. J. Chinnock", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_188");
+addReading(L"road-east-geo-irn-neka", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds, terrain comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irn-neka", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irn-gorgan", L"The northern ridge above the Gorgan plain", 0, 0, L"Modelled road",
+    L"Between the upper Neka and the plain the terrain rises to about 2,050 m on this modelled approach before a steep descent. A greater penalty for climbing shifts the line by several kilometres. The narrative supplies a destination but no precise pass. Compare [[road-east-up-neka:The Alborz towards Hyrcania]].",
+    L"A. D. H. Bivar, Gorgān v · Arrian 3.23–25", L"https://www.iranicaonline.org/articles/gorgan-v/",
+    {
+        {{54.29,36.59}, {54.28958,36.60625}, {54.26875,36.63542}, {54.29375,36.65625}, {54.29375,36.66458}, {54.32292,36.69375}, {54.35625,36.69792}, {54.36042,36.71042}, {54.36875,36.71458}, {54.368,36.724}},
+    });
+addReading(L"road-east-geo-irn-gorgan", L"", L"Arrian, Anabasis 3.23, trans. E. J. Chinnock", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_188");
+addReading(L"road-east-geo-irn-gorgan", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds, terrain comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irn-gorgan", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irn-shahrud", L"An Alborz crossing northwest of Shahrud", 0, 0, L"Modelled road",
+    L"Several later caravan routes crossed between Shahrud and Gorgan. The model uses a western approach, climbing to about 2,700 m. Altering the cost of steep slopes moves the route by over 20 km. The ancient station list does not identify any of the later passes. Compare [[road-east-ir-astauene:From Comisena towards Astauene]].",
+    L"Isidore of Charax, Parthian Stations 9–11, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
+    {
+        {{55.0,36.47}, {54.97292,36.48958}, {54.71875,36.51042}, {54.66042,36.57292}, {54.66042,36.62708}, {54.63958,36.67292}, {54.62708,36.66458}, {54.63542,36.68958}, {54.59792,36.70625}, {54.56875,36.73958}, {54.58125,36.78125}, {54.49375,36.79375}, {54.47708,36.81042}, {54.43,36.81}},
+    });
+addReading(L"road-east-geo-irn-shahrud", L"", L"M. Nadim and G. Zahedi (2018), Qozloq Route, PDF p. 4 · alternative routes in later records", L"https://www.ccsenet.org/journal/index.php/jpl/article/download/74452/41030#page=4");
+addReading(L"road-east-geo-irn-shahrud", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds, terrain comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irn-shahrud", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irn-nisa", L"A possible Kopet Dagh passage towards Nisa", 0, 0, L"Modelled road",
+    L"The itinerary puts Parthaunisa after Astauene. The relief model climbs north through the valleys and then descends towards the piedmont. The location of Asaac and the pass are both debated. The later road to Ashgabat cannot date this line. Compare [[road-east-ir-nisa:Kopet Dag approaches to Nisa]].",
+    L"Isidore of Charax, Parthian Stations 11–12, trans. W. H. Schoff", L"https://www.parthia.com/doc/parthian_stations.htm",
+    {
+        {{58.45,37.08}, {58.46458,37.09792}, {58.46875,37.14375}, {58.47708,37.15208}, {58.47708,37.28542}, {58.48958,37.30625}, {58.48958,37.32292}, {58.50208,37.33958}, {58.50208,37.36042}, {58.49375,37.36875}, {58.49375,37.41458}, {58.46458,37.44792}, {58.46875,37.49375}, {58.47708,37.50208}, {58.48125,37.52708}, {58.47708,37.54375}, {58.48125,37.58125}, {58.48958,37.59375}, {58.48542,37.60625}, {58.48958,37.61042}, {58.47708,37.62292}, {58.49375,37.63958}, {58.49,37.66}},
+    });
+addReading(L"road-east-geo-irn-nisa", L"", L"Mark Luce, Khorasan iii, the northern piedmont and the Neyshabur–Herat link, Encyclopaedia Iranica", L"https://www.iranicaonline.org/articles/khorasan-iii-historical-geography-in-the-late-sasanid-early-islamic-periods/");
+addReading(L"road-east-geo-irn-nisa", L"", L"Encyclopaedia Iranica · Economic geography, 1888 route to Quchan", L"https://www.iranicaonline.org/articles/economy-i/");
+addReading(L"road-east-geo-irn-nisa", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds, terrain comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irn-nisa", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irn-fariman", L"A low divide towards Fariman", 0, 0, L"Modelled road",
+    L"The southern approach towards Herat has a gap east of the Neyshabur basin. A low divide around 1,400 m permits one modelled passage towards Fariman. The ancient text does not specify this path. The northern alternative via Tus remains separate. Compare [[road-east-up-neyshabur:Southern alternative along the foot of Binalud]].",
+    L"C. A. Matthew, Eratosthenes (2022), §5.1.2, fig. 68 · Strabo", L"https://researchers-admin.westernsydney.edu.au/ws/portalfiles/portal/94906355/uws_71622.pdf#page=301",
+    {
+        {{59.24,35.986}, {59.26458,35.96875}, {59.28542,35.96875}, {59.29792,35.95625}, {59.41875,35.95625}, {59.45625,35.91875}, {59.57292,35.91875}, {59.6,35.902}},
+    });
+addReading(L"road-east-geo-irn-fariman", L"", L"Mark Luce, Khorasan iii, the northern piedmont and the Neyshabur–Herat link, Encyclopaedia Iranica", L"https://www.iranicaonline.org/articles/khorasan-iii-historical-geography-in-the-late-sasanid-early-islamic-periods/");
+addReading(L"road-east-geo-irn-fariman", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds, terrain comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irn-fariman", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irn-salt", L"Dry-season hypothesis across the low ground north of Qom", 0, 0, L"Modelled road",
+    L"The inn and the southern approach bracket an uncertain stretch of salt ground near 805 m. Even rare modern surface water changes the modelled route. With a stricter water exclusion it shifts east. This comparison assumes firm, dry ground. The ancient drainage and the season of passage are unknown. Compare [[road-east-ir-gachin-qom:The desert approaches between Dayr-e Gachin and Qom]].",
+    L"M. Shokoohy, Encyclopaedia Iranica, Dayr-e Gačīn, paragraphs 1–4 · alternative dates and architectural evidence", L"https://www.iranicaonline.org/articles/dayr-e-gacin/",
+    {
+        {{51.3646,35.0187}, {51.35625,35.01458}, {51.31875,34.97708}, {51.31875,34.96875}, {51.2354,34.8896}},
+    });
+addReading(L"road-east-geo-irn-salt", L"", L"M. Shokoohy, Studies in the Early Mediaeval Architecture of Iran and Afghanistan (1978), pp. 3–5, figs. 2–4 · later stages and desert drainage", L"https://era.ed.ac.uk/server/api/core/bitstreams/1c4a2c39-ade6-4ae4-9f43-84af0bb6848c/content#page=19");
+addReading(L"road-east-geo-irn-salt", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds, terrain comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irn-salt", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irn-gangush-first", L"Gangush 1 · possible approach on the north", 0, 0, L"Modelled road",
+    L"A long trace swings north and a shorter branch turns northeast. A short link along the outside of the mound would connect their inner ends. The plotted gap comes from the plan. No gate or continuous track is visible here. Compare [[road-east-ir-gangush-east:Gangūsh Tappeh 1 · northern and eastern approaches]].",
+    L"K. Hopper (2017), Connectivity on a Sasanian Frontier, fig. 6, map and CORONA image of 6 October 1969", L"https://www.academia.edu/figures/6853171/figure-6-earlier-hollow-ways-cut-by-the-gorgan-wall",
+    {
+        {{55.47552,37.51137}, {55.47793,37.5116}},
+    });
+addReading(L"road-east-geo-irn-gangush-first", L"", L"K. Hopper · Gorgan Plain, thesis pp. 146–147, settlement group and relative dating", L"https://www.academia.edu/161242989/The_Gorgan_Plain_of_northeast_Iran_a_diachronic_analysis_of_settlement_and_land_use_patterns_relating_to_urban_rural_and_mobile_populations_on_a_Sasanian_frontier");
+addReading(L"road-east-geo-irn-gangush-first", L"", L"Hopper et al., Ancient Arms Race, ch. 2, table 2.1, GWS-25 coordinates (UTM 40N) and surface finds", L"https://api.pageplace.de/preview/DT0400.9781789254655_A47729624/preview-9781789254655_A47729624.pdf#page=32");
+addReading(L"road-east-geo-irn-gangush-first", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irn-gangush-second", L"Gangush 2 · possible northern fork", 0, 0, L"Modelled road",
+    L"The northwestern trace and a fork towards the northeast approach one another at the edge of the second mound. The separation is close to the scale of the strokes on the survey plan. A common approach is possible, but its position is unresolved. Compare [[road-east-ir-gangush-northwest:Gangūsh Tappeh 2 · branches north of the settlement]].",
+    L"K. Hopper (2017), Connectivity on a Sasanian Frontier, fig. 6, map and CORONA image of 6 October 1969", L"https://www.academia.edu/figures/6853171/figure-6-earlier-hollow-ways-cut-by-the-gorgan-wall",
+    {
+        {{55.45208,37.51438}, {55.45258,37.51419}},
+    });
+addReading(L"road-east-geo-irn-gangush-second", L"", L"K. Hopper · Gorgan Plain, thesis pp. 146–147, settlement group and relative dating", L"https://www.academia.edu/161242989/The_Gorgan_Plain_of_northeast_Iran_a_diachronic_analysis_of_settlement_and_land_use_patterns_relating_to_urban_rural_and_mobile_populations_on_a_Sasanian_frontier");
+addReading(L"road-east-geo-irn-gangush-second", L"", L"Hopper et al., Ancient Arms Race, ch. 2, table 2.1, GWS-25 coordinates (UTM 40N) and surface finds", L"https://api.pageplace.de/preview/DT0400.9781789254655_A47729624/preview-9781789254655_A47729624.pdf#page=32");
+addReading(L"road-east-geo-irn-gangush-second", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irn-gangush-second-west", L"Gangush 2 · western approach", 0, 0, L"Modelled road",
+    L"A short trace heads northwest from the second mound. A local path around the outer edge could join its foot to the track leading west. Neither the exact junction nor use in the same period is established. Compare [[road-east-ir-gangush-northwest:Gangūsh Tappeh 2 · branches north of the settlement]].",
+    L"K. Hopper (2017), Connectivity on a Sasanian Frontier, fig. 6, map and CORONA image of 6 October 1969", L"https://www.academia.edu/figures/6853171/figure-6-earlier-hollow-ways-cut-by-the-gorgan-wall",
+    {
+        {{55.44813,37.51234}, {55.45011,37.51303}},
+    });
+addReading(L"road-east-geo-irn-gangush-second-west", L"", L"K. Hopper · Gorgan Plain, thesis pp. 146–147, settlement group and relative dating", L"https://www.academia.edu/161242989/The_Gorgan_Plain_of_northeast_Iran_a_diachronic_analysis_of_settlement_and_land_use_patterns_relating_to_urban_rural_and_mobile_populations_on_a_Sasanian_frontier");
+addReading(L"road-east-geo-irn-gangush-second-west", L"", L"Hopper et al., Ancient Arms Race, ch. 2, table 2.1, GWS-25 coordinates (UTM 40N) and surface finds", L"https://api.pageplace.de/preview/DT0400.9781789254655_A47729624/preview-9781789254655_A47729624.pdf#page=32");
+addReading(L"road-east-geo-irn-gangush-second-west", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irn-gangush-second-rim", L"Gangush 2 · northwest rim", 0, 0, L"Modelled road",
+    L"Two hollows leave the northwest edge in nearly parallel directions. A path along the outside could have served both. They may also have provided independent access to fields. The plan supplies no evidence of an entrance through the settlement defences. Compare [[road-east-ir-gangush-northwest:Gangūsh Tappeh 2 · branches north of the settlement]].",
+    L"K. Hopper (2017), Connectivity on a Sasanian Frontier, fig. 6, map and CORONA image of 6 October 1969", L"https://www.academia.edu/figures/6853171/figure-6-earlier-hollow-ways-cut-by-the-gorgan-wall",
+    {
+        {{55.45011,37.51303}, {55.45208,37.51438}},
+    });
+addReading(L"road-east-geo-irn-gangush-second-rim", L"", L"K. Hopper · Gorgan Plain, thesis pp. 146–147, settlement group and relative dating", L"https://www.academia.edu/161242989/The_Gorgan_Plain_of_northeast_Iran_a_diachronic_analysis_of_settlement_and_land_use_patterns_relating_to_urban_rural_and_mobile_populations_on_a_Sasanian_frontier");
+addReading(L"road-east-geo-irn-gangush-second-rim", L"", L"Hopper et al., Ancient Arms Race, ch. 2, table 2.1, GWS-25 coordinates (UTM 40N) and surface finds", L"https://api.pageplace.de/preview/DT0400.9781789254655_A47729624/preview-9781789254655_A47729624.pdf#page=32");
+addReading(L"road-east-geo-irn-gangush-second-rim", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irn-gangush-third", L"Gangush 3 · possible southern fork", 0, 0, L"Modelled road",
+    L"At the foot of the third mound the southbound hollow approaches the branch running southwest. Their inner ends could join outside the mound. This local comparison does not extend either trace through the wall or its ditch. Compare [[road-east-ir-gangush-southwest:Gangūsh Tappeh 3 · paths along the southern margin]].",
+    L"K. Hopper (2017), Connectivity on a Sasanian Frontier, fig. 6, map and CORONA image of 6 October 1969", L"https://www.academia.edu/figures/6853171/figure-6-earlier-hollow-ways-cut-by-the-gorgan-wall",
+    {
+        {{55.44386,37.49373}, {55.44428,37.49334}},
+    });
+addReading(L"road-east-geo-irn-gangush-third", L"", L"K. Hopper · Gorgan Plain, thesis pp. 146–147, settlement group and relative dating", L"https://www.academia.edu/161242989/The_Gorgan_Plain_of_northeast_Iran_a_diachronic_analysis_of_settlement_and_land_use_patterns_relating_to_urban_rural_and_mobile_populations_on_a_Sasanian_frontier");
+addReading(L"road-east-geo-irn-gangush-third", L"", L"Hopper et al., Ancient Arms Race, ch. 2, table 2.1, GWS-25 coordinates (UTM 40N) and surface finds", L"https://api.pageplace.de/preview/DT0400.9781789254655_A47729624/preview-9781789254655_A47729624.pdf#page=32");
+addReading(L"road-east-geo-irn-gangush-third", L"", L"JRC Global Surface Water v1.4, 1984–2021, present-day comparison", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irs-gabiene", L"The descent from Faridan towards the Isfahan basin", 0, 0, L"Modelled road",
+    L"The western approach to Gabiene descends roughly a thousand metres. The terrain model follows the less steep slopes between the two separate parts of the sketch. The account of Eumenes describes a move to winter quarters but identifies no pass here. Compare [[road-east-ir-gabiene:From the Paraetacene uplands to winter quarters in Gabiene]].",
+    L"Encyclopaedia Iranica · Isfahan iv, Paraetacene and Gabiene", L"https://www.iranicaonline.org/articles/isfahan-iv-pre-islamic-period/",
+    {
+        {{50.679,32.892}, {50.69375,32.877083}, {50.739583,32.86875}, {50.75625,32.852083}, {50.777083,32.852083}, {50.822917,32.822917}, {50.84375,32.81875}, {50.860417,32.802083}, {50.972917,32.797917}, {51.01875,32.789583}, {51.047917,32.777083}, {51.10625,32.722917}, {51.122,32.722}},
+    });
+addReading(L"road-east-geo-irs-gabiene", L"", L"Encyclopaedia Iranica · Faridan, landscape and historical name", L"https://www.iranicaonline.org/articles/faridan/");
+addReading(L"road-east-geo-irs-gabiene", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-gabiene", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irs-verge", L"The northern side of the Zayandeh at Isfahan", 0, 0, L"Modelled road",
+    L"The western approach ends on nearly level ground north of the Zayandeh. This short modelled continuation reaches the Isfahan reference point on the same side. It locates neither a camp nor the disputed city of Gabae. Compare [[road-east-ir-gabiene:From the Paraetacene uplands to winter quarters in Gabiene]] and [[road-east-ir-paraetacene:Persepolis towards Paraetacene]].",
+    L"Encyclopaedia Iranica · Isfahan iv, Paraetacene and Gabiene", L"https://www.iranicaonline.org/articles/isfahan-iv-pre-islamic-period/",
+    {
+        {{51.582,32.661}, {51.627083,32.660417}, {51.669,32.656}},
+    });
+addReading(L"road-east-geo-irs-verge", L"", L"Encyclopaedia Iranica · Gabae and the disputed location of Gabiene", L"https://www.iranicaonline.org/articles/gabae/");
+addReading(L"road-east-geo-irs-verge", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-verge", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+addReading(L"road-east-geo-irs-verge", L"", L"Encyclopaedia Iranica, Achaemenid satrapies · Paraetacene", L"https://www.iranicaonline.org/articles/achaemenid-satrapies/");
+group(L"geo-irs-kabas", L"The uplands south of the Dehbid plain", 0, 0, L"Modelled road",
+    L"From the country north of Pasargadae the model follows a gentler rise towards the high plain at Dehbid. Travel accounts place a stage here much later. Neither that station nor the Kabaš ration record identifies an ancient path over the ridge. Compare [[road-east-ir-kabas:Pasargadae and the proposed district of Kabaš]].",
+    L"Encyclopaedia Iranica, Dehbid · position on the later road", L"https://www.iranicaonline.org/articles/dehbid/",
+    {
+        {{53.1896,30.3313}, {53.202083,30.34375}, {53.197917,30.372917}, {53.21875,30.397917}, {53.197917,30.422917}, {53.2,30.617}},
+    });
+addReading(L"road-east-geo-irs-kabas", L"", L"W. F. M. Henkelman, From Gabae to Taoce, pp. 309–311 · NN 2261, lines 4–34", L"https://research.vu.nl/ws/portalfiles/portal/2523527/Henkelman.Gabae-Taoce.pdf#page=11");
+addReading(L"road-east-geo-irs-kabas", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-kabas", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irs-paraetacene", L"A western approach through the highlands of northern Fars", 0, 0, L"Modelled road",
+    L"West of Dehbid a strip of gentler ground offers another way into the northern uplands. Its endpoints follow the Paraetacene sketch. Arrian places the district on the march to Ecbatana but does not choose between these approaches. Compare [[road-east-ir-paraetacene:Persepolis towards Paraetacene]].",
+    L"Encyclopaedia Iranica, Achaemenid satrapies · Paraetacene", L"https://www.iranicaonline.org/articles/achaemenid-satrapies/",
+    {
+        {{53.134,30.34}, {53.114583,30.36875}, {53.127083,30.389583}, {53.13125,30.422917}, {53.13125,30.502083}, {53.139583,30.510417}, {53.139583,30.614583}, {53.160417,30.639583}, {53.164583,30.685417}, {53.19,30.72}},
+    });
+addReading(L"road-east-geo-irs-paraetacene", L"", L"Arrian, Anabasis 3.19", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_179");
+addReading(L"road-east-geo-irs-paraetacene", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-paraetacene", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irs-fars-dalaki", L"Ridge passage on the Tang-e Eram approach to Dalaki", 0, 0, L"Modelled road",
+    L"The surveyed sequence places Tang-e Eram between Bozpar and Dalaki. The line uses a lower way through the intervening ridges. Its bends come from relief and do not trace excavated paving. Compare [[road-east-ir-fars-dalaki:Bozpar to Borazjan by Tang-e Eram and Dalaki]].",
+    L"Ghasemi (2009), Sassanid road between Bishapur and Borazjan, survey and figs. 2–7", L"https://www.antiquity.ac.uk/projgall/ghasemi321/",
+    {
+        {{51.45,29.23}, {51.447917,29.247917}, {51.377083,29.31875}, {51.372917,29.347917}, {51.352083,29.364583}, {51.359,29.38}},
+    });
+addReading(L"road-east-geo-irs-fars-dalaki", L"", L"Encyclopaedia Iranica · Bozpar valley and its mountain approach", L"https://www.iranicaonline.org/articles/bozpar/");
+addReading(L"road-east-geo-irs-fars-dalaki", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-fars-dalaki", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irs-kur", L"The high divide towards the upper Kor", 0, 0, L"Modelled road",
+    L"The northern option from Mamasani climbs into terrain approaching 3,000 metres. The line tests a crossing by comparing gradients. Steep ground and seasonal snow could restrict travel. The tablets give no pass name that fixes this choice. Compare [[road-east-ir-kur:Mamasani and the upper Kor basin]].",
+    L"C. Petrie, Routes and plains · Mamasani and the Kur basin", L"https://www.archatlas.org/journal/cpetrie/routesandplains/",
+    {
+        {{51.83,30.28}, {51.85625,30.285417}, {51.877083,30.310417}, {51.935417,30.310417}, {51.947917,30.33125}, {51.95625,30.322917}, {51.96875,30.34375}, {51.997917,30.322917}, {52.02,30.32}},
+    });
+addReading(L"road-east-geo-irs-kur", L"", L"D. Salaris, Antiquity 100 (2026), e8 · movement corridors, figs. 4–6", L"https://doi.org/10.15184/aqy.2025.10227");
+addReading(L"road-east-geo-irs-kur", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-kur", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irs-beyza", L"Across the Ardakan uplands towards Beyza", 0, 0, L"Modelled road",
+    L"One reading of the shorter road places the descent on the Beyza side. The model follows a gentler approach from the eastern valley above Fahlian. This tests the southern hypothesis alone. No point on the line marks the battle or the night detour. Compare [[road-east-gt-layleh:Persian Gates alternative above Fahlian]] and [[road-east-gt-beyza:Across the Beyza plain from the west]].",
+    L"A. Sh. Shahbazi, Ariobarzanes · Arrian 3.18", L"https://www.iranicaonline.org/articles/ariobarzanes/",
+    {
+        {{51.834,30.216}, {51.85625,30.202083}, {51.952083,30.20625}, {52.10625,30.060417}, {52.11875,30.060417}, {52.15625,30.022917}, {52.18125,30.022917}, {52.189583,30.014583}, {52.227083,30.010417}, {52.239583,30.014583}, {52.264583,30.010417}, {52.266,30.016}},
+    });
+addReading(L"road-east-geo-irs-beyza", L"", L"Yu Taishan, Sino-Platonic Papers 381, note 11 after Bosworth", L"https://sino-platonic.org/complete/spp381_greece_central_asia.pdf#page=41");
+addReading(L"road-east-geo-irs-beyza", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-beyza", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irs-northern", L"From the Yasuj plain towards the upper Kor via Komehr", 0, 0, L"Modelled road",
+    L"The Yasuj plain offers a departure towards Komehr on the Ardakan road. The model branches south of the Meyran gorge and tests a steep continuation east into the upper Kor country. It does not attempt to reconstruct Alexander’s passage through the gorge. Compare [[road-east-gt-meyran:Persian Gates alternative near Yasuj]] and [[road-east-ir-kur:Mamasani and the upper Kor basin]].",
+    L"The Persepolis Fortification Texts and the Royal Road (2008) · Yasuj and Zard Khun", L"https://www.scribd.com/document/244075858/The-Persepolis-Fortification-Texts-and-the-Royal-Road-Potts-2008",
+    {
+        {{51.551,30.698}, {51.564583,30.69375}, {51.59375,30.664583}, {51.60625,30.664583}, {51.635417,30.635417}, {51.64375,30.635417}, {51.70625,30.56875}, {51.71875,30.572917}, {51.73125,30.560417}, {51.76875,30.560417}, {51.777083,30.572917}, {51.797917,30.552083}, {51.822917,30.54375}, {51.84375,30.522917}, {51.860417,30.49375}, {51.860417,30.460417}, {51.877083,30.44375}, {51.89375,30.464583}, {51.91875,30.464583}, {51.95625,30.45625}, {51.972917,30.439583}, {52.010417,30.427083}, {52.039583,30.402083}, {52.064583,30.372917}, {52.064583,30.364583}, {52.08125,30.352083}, {52.08125,30.33125}, {52.097917,30.310417}, {52.122917,30.297917}, {52.14,30.28}},
+    });
+addReading(L"road-east-geo-irs-northern", L"", L"Problemas en torno al camino real aqueménida · Komehr and the approach from Yasuj", L"https://www.researchgate.net/publication/272647406_Problemas_en_torno_al_camino_real_aquemenida_entre_Susa_y_Persepolis_rutas_y_estaciones");
+addReading(L"road-east-geo-irs-northern", L"", L"GeoNames · Komehr (CC BY 4.0), modern terrain reference", L"https://www.geonames.org/126719/");
+addReading(L"road-east-geo-irs-northern", L"", L"C. Petrie, Routes and plains · Mamasani and the Kur basin", L"https://www.archatlas.org/journal/cpetrie/routesandplains/");
+addReading(L"road-east-geo-irs-northern", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-northern", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+addReading(L"road-east-geo-irs-northern", L"", L"J. Lendering, Persian Gate · Arrian 3.17–18", L"https://www.livius.org/articles/battle/persian-gate-330-bce");
+group(L"geo-irs-marvdasht", L"A possible crossing towards the Marvdasht plain", 0, 0, L"Modelled road",
+    L"Arrian records the construction of a bridge on the way to Persepolis. A proposed crossing near the Kor and Pulvar would connect the Zarqan approach with the plain. This line represents the passage between banks. Neither the bridge position nor the ancient channels can be recovered from the modern river. Compare [[road-east-gt-zarqan:Shiraz to the Kor by Zarqan]] and [[road-east-gt-marvdasht:The plain approach to Persepolis]].",
+    L"Arrian, Anabasis 3.18", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_177",
+    {
+        {{52.766,29.844}, {52.789583,29.86875}, {52.803,29.872}},
+    });
+addReading(L"road-east-geo-irs-marvdasht", L"", L"G. G. Aperghis, Managing an Empire, pp. 138–140 · Arrian 3.18", L"https://helios-eie.ekt.gr/EIE/bitstream/10442/16840/2/DARBANDI%20%26%20ZOURNATZI_Ancient%20Greece%20%26%20Ancient%20Iran_2008.pdf#page=172");
+addReading(L"road-east-geo-irs-marvdasht", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-marvdasht", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irs-arzan", L"Western climb into the Arzan basin", 0, 0, L"Modelled road",
+    L"Between the Kazerun lowlands and the rim of the Arzan basin the model follows a steep climb. The later road by Mian Kotal gives a separate comparison. Neither route establishes which slopes ancient carts could manage. Compare [[road-east-gt-arzan:The mountain basins west of Shiraz]].",
+    L"A. Sh. Shahbazi, Ariobarzanes · Arrian 3.18", L"https://www.iranicaonline.org/articles/ariobarzanes/",
+    {
+        {{51.781,29.571}, {51.789583,29.577083}, {51.80625,29.560417}, {51.81875,29.560417}, {51.852083,29.589583}, {51.852083,29.61875}, {51.85625,29.63125}, {51.889583,29.63125}, {51.897917,29.639583}, {51.910417,29.63125}, {51.927083,29.63125}, {51.939583,29.635417}, {51.952,29.653}},
+    });
+addReading(L"road-east-geo-irs-arzan", L"", L"Encyclopaedia Iranica · Dašt-e Aržan, basin and escarpments", L"https://www.iranicaonline.org/articles/dast-e-arzan/");
+addReading(L"road-east-geo-irs-arzan", L"", L"D. T. Potts (2022), They Went to Tamukkan, fig. 1, tables 1–2 and discussion of the northern route", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/IndOc-Gulf/Bushehr-Potts2022.pdf#page=2");
+addReading(L"road-east-geo-irs-arzan", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-arzan", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irs-fars-moshir", L"The Moshir bridge approach towards the Borazjan plain", 0, 0, L"Modelled road",
+    L"The survey places the Moshir crossing on the route from Khesht. The model follows lower ground southwest from that reference towards the open plain. The bridge preserves evidence of more than one period. It cannot date the entire descent. Compare [[road-east-ir-fars-moshir:Khesht and the Moshir bridge approach to Borazjan]].",
+    L"Ghasemi (2009), Sassanid road between Bishapur and Borazjan, survey and figs. 2–7", L"https://www.antiquity.ac.uk/projgall/ghasemi321/",
+    {
+        {{51.3391,29.471}, {51.33125,29.460417}, {51.297917,29.45625}, {51.297917,29.435417}, {51.289583,29.41875}, {51.235417,29.360417}, {51.226,29.357}},
+    });
+addReading(L"road-east-geo-irs-fars-moshir", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-fars-moshir", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-irs-arzan2", L"Eastern descent towards Shiraz from the Arzan road", 0, 0, L"Modelled road",
+    L"East of the basin the model descends towards the Shiraz plain. It approaches the corridor indicated for journeys from Tamukkan. The two sketches may represent the same passage. No separate road or dated stage is implied. Compare [[road-east-gt-arzan:The mountain basins west of Shiraz]].",
+    L"A. Sh. Shahbazi, Ariobarzanes · Arrian 3.18", L"https://www.iranicaonline.org/articles/ariobarzanes/",
+    {
+        {{52.143,29.657}, {52.185417,29.660417}, {52.222917,29.622917}, {52.314583,29.622917}, {52.317,29.628}},
+    });
+addReading(L"road-east-geo-irs-arzan2", L"", L"D. T. Potts (2022), They Went to Tamukkan, fig. 1, tables 1–2 and discussion of the northern route", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/IndOc-Gulf/Bushehr-Potts2022.pdf#page=2");
+addReading(L"road-east-geo-irs-arzan2", L"", L"NOAA NCEI · ETOPO 2022, 15 arc seconds · slope comparison", L"https://doi.org/10.25921/fd45-gt74");
+addReading(L"road-east-geo-irs-arzan2", L"", L"EC Joint Research Centre and Google · surface water occurrence 1984–2021, comparison only", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
 }();
 
 [&]() {
@@ -3342,6 +3667,80 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-eg-syene",L"road-east-wd-edfu"},
         {L"road-east-eg-syene",L"road-east-wd-esna"},
         {L"road-east-eg-tentira",L"road-east-wd-panopolis"},
+        {L"road-east-geo-irn-fariman",L"road-east-up-neyshabur"},
+        {L"road-east-geo-irn-gangush-first",L"road-east-ir-gangush-east"},
+        {L"road-east-geo-irn-gangush-second",L"road-east-geo-irn-gangush-second-rim"},
+        {L"road-east-geo-irn-gangush-second",L"road-east-ir-gangush-northwest"},
+        {L"road-east-geo-irn-gangush-second-rim",L"road-east-geo-irn-gangush-second-west"},
+        {L"road-east-geo-irn-gangush-second-rim",L"road-east-ir-gangush-northwest"},
+        {L"road-east-geo-irn-gangush-second-west",L"road-east-ir-gangush-northwest"},
+        {L"road-east-geo-irn-gangush-third",L"road-east-ir-gangush-southwest"},
+        {L"road-east-geo-irn-gorgan",L"road-east-up-neka"},
+        {L"road-east-geo-irn-neka",L"road-east-up-neka"},
+        {L"road-east-geo-irn-nisa",L"road-east-ir-nisa"},
+        {L"road-east-geo-irn-nisa",L"road-east-up-kashaf"},
+        {L"road-east-geo-irn-northern-media",L"road-east-ir-median-north"},
+        {L"road-east-geo-irn-salt",L"road-east-ir-gachin-qom"},
+        {L"road-east-geo-irn-shahrud",L"road-east-ir-astauene"},
+        {L"road-east-geo-irn-shahrud",L"road-east-ir-hyrkania"},
+        {L"road-east-geo-irn-shahrud",L"road-east-ir-taq-shahrud"},
+        {L"road-east-geo-irn-shahrud",L"road-east-up-neka"},
+        {L"road-east-geo-irn-shahrud",L"road-east-up-sabzevar"},
+        {L"road-east-geo-irs-arzan",L"road-east-gt-arzan"},
+        {L"road-east-geo-irs-arzan",L"road-east-ir-tamukkan-mian"},
+        {L"road-east-geo-irs-arzan",L"road-east-ir-tamukkan-zenian"},
+        {L"road-east-geo-irs-arzan2",L"road-east-gt-arzan"},
+        {L"road-east-geo-irs-arzan2",L"road-east-ir-tamukkan-zenian"},
+        {L"road-east-geo-irs-beyza",L"road-east-gt-beyza"},
+        {L"road-east-geo-irs-beyza",L"road-east-gt-layleh"},
+        {L"road-east-geo-irs-fars-dalaki",L"road-east-ir-fars-dalaki"},
+        {L"road-east-geo-irs-fars-moshir",L"road-east-ir-fars-moshir"},
+        {L"road-east-geo-irs-gabiene",L"road-east-ir-gabiene"},
+        {L"road-east-geo-irs-kabas",L"road-east-ir-kabas"},
+        {L"road-east-geo-irs-kur",L"road-east-ir-kur"},
+        {L"road-east-geo-irs-marvdasht",L"road-east-gt-beyza"},
+        {L"road-east-geo-irs-marvdasht",L"road-east-gt-marvdasht"},
+        {L"road-east-geo-irs-marvdasht",L"road-east-gt-zarqan"},
+        {L"road-east-geo-irs-northern",L"road-east-gt-meyran"},
+        {L"road-east-geo-irs-northern",L"road-east-ir-kur"},
+        {L"road-east-geo-irs-paraetacene",L"road-east-ir-paraetacene"},
+        {L"road-east-geo-irs-verge",L"road-east-ir-delijan"},
+        {L"road-east-geo-irs-verge",L"road-east-ir-gabiene"},
+        {L"road-east-geo-irs-verge",L"road-east-ir-gamarga"},
+        {L"road-east-geo-irs-verge",L"road-east-ir-median-uplands"},
+        {L"road-east-geo-irs-verge",L"road-east-ir-paraetacene"},
+        {L"road-east-geo-mes-afar-east",L"road-east-geo-mes-afar-spring"},
+        {L"road-east-geo-mes-afar-east",L"road-east-mes-afar-abu-marya"},
+        {L"road-east-geo-mes-afar-east",L"road-east-mes-afar-foothills"},
+        {L"road-east-geo-mes-afar-east",L"road-east-mes-gaulat-afar"},
+        {L"road-east-geo-mes-afar-east",L"road-east-mes-sinu-vicat"},
+        {L"road-east-geo-mes-afar-spring",L"road-east-mes-afar-abu-marya"},
+        {L"road-east-geo-mes-afar-spring",L"road-east-mes-afar-foothills"},
+        {L"road-east-geo-mes-afar-spring",L"road-east-mes-gaulat-afar"},
+        {L"road-east-geo-mes-afar-spring",L"road-east-mes-sinu-vicat"},
+        {L"road-east-geo-mes-afar-west",L"road-east-mes-afar-foothills"},
+        {L"road-east-geo-mes-ashur-east",L"road-east-mes-hatra-ashur"},
+        {L"road-east-geo-mes-ashur-west",L"road-east-mes-hatra-ashur"},
+        {L"road-east-geo-mes-ashur-westbank",L"road-east-mes-ashur-tabira"},
+        {L"road-east-geo-mes-ashur-westbank",L"road-east-mes-hatra-ashur-foietta"},
+        {L"road-east-geo-mes-dera",L"road-east-geo-mes-dera-steppe"},
+        {L"road-east-geo-mes-dera",L"road-east-mes-hatra-dera"},
+        {L"road-east-geo-mes-dera-steppe",L"road-east-mes-hatra-dera"},
+        {L"road-east-geo-mes-dera-steppe",L"road-east-mes-hatra-northwest-forks"},
+        {L"road-east-geo-mes-hanu",L"road-east-geo-mes-narinjuk"},
+        {L"road-east-geo-mes-hanu",L"road-east-mes-gaulat-singara"},
+        {L"road-east-geo-mes-hanu",L"road-east-mes-hanu-sinjar"},
+        {L"road-east-geo-mes-hanu",L"road-east-mes-karsi"},
+        {L"road-east-geo-mes-hanu",L"road-east-mes-karsi-gorge"},
+        {L"road-east-geo-mes-hanu",L"road-east-mes-singara"},
+        {L"road-east-geo-mes-kalhu-east",L"road-east-mes-kalhu-gates"},
+        {L"road-east-geo-mes-kalhu-east",L"road-east-mes-kalhu-quwair"},
+        {L"road-east-geo-mes-makhul",L"road-east-mes-hatra-makhul"},
+        {L"road-east-geo-mes-narinjuk",L"road-east-mes-gaulat-singara"},
+        {L"road-east-geo-mes-narinjuk",L"road-east-mes-hanu-sinjar"},
+        {L"road-east-geo-mes-narinjuk",L"road-east-mes-karsi"},
+        {L"road-east-geo-mes-narinjuk",L"road-east-mes-karsi-gorge"},
+        {L"road-east-geo-mes-narinjuk",L"road-east-mes-singara"},
         {L"road-east-gt-arzan",L"road-east-gt-shapur"},
         {L"road-east-gt-arzan",L"road-east-gt-zarqan"},
         {L"road-east-gt-arzan",L"road-east-ir-fars-kavar"},
@@ -3869,6 +4268,42 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-cas-terek",L"Terek gorge"},
         {L"road-east-cas-urmia",L"Tabriz basin"},
         {L"road-east-eg-sikait",L"Nugrus|Sikait"},
+        {L"road-east-geo-irn-fariman",L"Fariman|Herat|Khorasan|Neyshabur|gap|modelled link|terrain model"},
+        {L"road-east-geo-irn-gangush-first",L"Gangush|Gorgan Plain|Hollow ways|gap|modelled link|terrain model"},
+        {L"road-east-geo-irn-gangush-second",L"Gangush|Gorgan Plain|Hollow ways|gap|modelled link|terrain model"},
+        {L"road-east-geo-irn-gangush-second-rim",L"Gangush|Gorgan Plain|Hollow ways|gap|modelled link|terrain model"},
+        {L"road-east-geo-irn-gangush-second-west",L"Gangush|Gorgan Plain|Hollow ways|gap|modelled link|terrain model"},
+        {L"road-east-geo-irn-gangush-third",L"Gangush|Gorgan Plain|Hollow ways|gap|modelled link|terrain model"},
+        {L"road-east-geo-irn-gorgan",L"Gorgan|Hyrcania|Neka|Zadracarta|gap|modelled link|terrain model"},
+        {L"road-east-geo-irn-neka",L"Gorgan|Hyrcania|Neka|Tagae|gap|modelled link|terrain model"},
+        {L"road-east-geo-irn-nisa",L"Astauene|Kopet Dagh|Nisa|Parthaunisa|Quchan|gap|modelled link|terrain model"},
+        {L"road-east-geo-irn-northern-media",L"Ecbatana|Hamadan|Media|Qazvin|Rhagae|gap|modelled link|terrain model"},
+        {L"road-east-geo-irn-salt",L"Dayr-e Gachin|Kaj|Qom|Ray|gap|modelled link|terrain model"},
+        {L"road-east-geo-irn-shahrud",L"Alborz|Astarabad|Gorgan|Hyrcania|Qozloq|Shahrud|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-arzan",L"Arzan|Kazerun|Mian Kotal|Parmenion|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-arzan2",L"Arzan|Parmenion|Shiraz|Tamukkan|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-beyza",L"Ardakan|Beyza|Fahlian|Persian Gates|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-fars-dalaki",L"Borazjan|Bozpar|Dalaki|Tang-e Eram|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-fars-moshir",L"Borazjan|Dalaki|Khesht|Moshir|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-gabiene",L"Faridan|Gabiene|Isfahan|Paraetacene|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-kabas",L"Dehbid|Kabas|Pasargadae|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-kur",L"Kor|Kur|Mamasani|Persepolis|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-marvdasht",L"Kor|Marvdasht|Persepolis|Pulvar|Zarqan|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-northern",L"Ardakan|Komehr|Kor|Meyran|Yasuj|Zard Khun|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-paraetacene",L"Dehbid|Ecbatana|Fars|Paraetacene|gap|modelled link|terrain model"},
+        {L"road-east-geo-irs-verge",L"Gabae|Gabiene|Isfahan|Zayandeh|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-afar-east",L"Ad Pontem|Khirbet Sheikh Ibrahim|Tell Afar|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-afar-spring",L"Ad Pontem|Ober Mella Yasim|Tell Afar|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-afar-west",L"Ober Mella Yasim|Tell Abrat al-Saghira|Tell Afar|Vicat|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-ashur-east",L"Ashur|Assur|Hatra|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-ashur-west",L"Ashur|Assur|Hatra|Sherqat|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-ashur-westbank",L"Ashur|Assur|Hatra|Tabira|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-dera",L"Hatra|Tell Dera|Tell Deradj|Tell Turkmaniah|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-dera-steppe",L"Hatra|Tell Dera|Tell Turkmaniah|Wadi Tharthar|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-hanu",L"Singara|Sinjar|Tell Hanu|Tell al-Hadhail|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-kalhu-east",L"Fort Shalmaneser|Gwer|Kalhu|Nimrud|Quwair|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-makhul",L"Hatra|Mak ul|Makhul|Tell Jedaydah|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-narinjuk",L"Narinjuk|Singara|Sinjar|Tell al-Hadhail|gap|modelled link|terrain model"},
         {L"road-east-gt-marvdasht",L"Persepolis"},
         {L"road-east-ir-abivard",L"Nisa"},
         {L"road-east-ir-ahuan",L"Ahuan|Bessus|Hecatompylos|Qusheh|Semnan|Shahr-i Qumis"},

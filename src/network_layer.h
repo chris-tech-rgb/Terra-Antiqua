@@ -1,7 +1,7 @@
 // Screen-space picks stay outside the ordinary button list. A press on
 // a dense road map still permits a drag, and panel controls take priority.
-static constexpr int ItinerLayer = 31780, HellenicLayer = 31781, EasternLayer = 31782;
-static constexpr unsigned HellenicColour = 0xbfa6ff, EasternColour = 0x73e1cf;
+static constexpr int ItinerLayer = 31780, HellenicLayer = 31781, EasternLayer = 31782, ModelLayer = 31783;
+static constexpr unsigned HellenicColour = 0xbfa6ff, EasternColour = 0x73e1cf, ModelColour = 0x81d0ff;
 int hellenicVisible = 0, easternVisible = 0, alternativeArticle = -1;
 static constexpr int RoadArchive = 1320000, ReferenceGrid = 170, SpeculativeGrid = 171, SingleDate = 172;
 struct RoadEdge {
@@ -43,6 +43,10 @@ static float roadDetail(double metres) {
     return t * t * (3.f - 2.f * t);
 }
 static RoadPen roadPen(int grade, bool undated, bool oneDate, bool main, float detail, bool curated) {
+    // A terrain link has no source date. Short blue dots distinguish it
+    // from both dated dashes and undated reference geometry.
+    if (grade == 3)
+        return {ModelColour, 1.35f + .36f * detail, .93f, .55f, 5.7f + 1.8f * detail, .30f};
     const unsigned ink = grade == 2 ? RoadHypothesis : undated ? RoadUnknown : oneDate ? RoadOpen : RoadDated;
     float width = undated ? .91f + .85f * detail : 1.42f + .64f * detail;
     float opacity = undated ? .39f + .43f * detail : oneDate ? .78f + .15f * detail : .97f;
@@ -211,7 +215,7 @@ void paintRiverContext() {
     }
 }
 vector<CachedRoad> roadBounds;
-vector<unsigned> roadDatedIndices;
+vector<unsigned> roadDatedIndices, roadModelIndices;
 vector<V3> roadOverview;
 void paintReferenceRoads(float detail, const RoadView& view) {
     size_t total = directory.network.size() + directory.hellenicNetwork.size();
@@ -219,6 +223,7 @@ void paintReferenceRoads(float detail, const RoadView& view) {
         roadBounds.clear();
         roadBounds.reserve(total);
         roadDatedIndices.clear();
+        roadModelIndices.clear();
         roadOverview.clear();
         size_t count = 0;
         for (const auto& item : directory.network)
@@ -228,7 +233,9 @@ void paintReferenceRoads(float detail, const RoadView& view) {
         for (const auto& item : *source) {
             const auto& row = item.second;
             unsigned first = unsigned(roadOverview.size());
-            if (!row.undated())
+            if (row.grade == 3)
+                roadModelIndices.push_back(unsigned(roadBounds.size()));
+            else if (!row.undated())
                 roadDatedIndices.push_back(unsigned(roadBounds.size()));
             for (auto index : row.keep[2]) {
                 auto [lon, lat] = row.points[index];
@@ -253,18 +260,24 @@ void paintReferenceRoads(float detail, const RoadView& view) {
                         browse->second.kind.empty() ? pageState.id : -1;
     const bool itinerary = browse != directory.hellenicGroups.end() && browse->second.isItinerary();
     const bool strict = state.material == State::Roads && state.documentedRoadsOnly();
-    for (int pass = 0; pass < 2; ++pass) {
-        if (!pass && !networkReference)
+    // Paint models under the other roads. Their opt-in pass never promotes
+    // undated source traces or scans the whole archive on its own.
+    for (int pass = -1; pass < 2; ++pass) {
+        const bool model = pass < 0;
+        if ((model && (!modelledRoads || strict)) || (!pass && !networkReference))
             continue;
-        const size_t count = pass ? roadDatedIndices.size() : roadBounds.size();
+        const auto& indices = model ? roadModelIndices : roadDatedIndices;
+        const size_t count = pass ? indices.size() : roadBounds.size();
         for (size_t index = 0; index < count; ++index) {
-            const auto& cached = roadBounds[pass ? roadDatedIndices[index] : index];
+            const auto& cached = roadBounds[pass ? indices[index] : index];
+            if ((cached.row->grade == 3) != model) continue;
             const bool hellenic = cached.row->id >= Gazetteer::hellenicBase;
             const bool eastern = cached.row->id >= Gazetteer::easternBase;
-            if (!(eastern ? showEastern : hellenic ? showHellenistic : showItiner)) continue;
-            auto period = roadTime(cached.first, cached.last, state.year, singleDateRoads, networkReference);
+            if (!model && !(eastern ? showEastern : hellenic ? showHellenistic : showItiner)) continue;
+            auto period = model ? RoadTime::Reference :
+                roadTime(cached.first, cached.last, state.year, singleDateRoads, networkReference);
             const bool reference = period == RoadTime::Reference;
-            if (period == RoadTime::Hidden || reference != (pass == 0) || !view.intersects(cached.sphere))
+            if (period == RoadTime::Hidden || reference != (pass <= 0) || !view.intersects(cached.sphere))
                 continue;
             const auto& row = *cached.row;
             const int fid = row.id;
@@ -272,7 +285,7 @@ void paintReferenceRoads(float detail, const RoadView& view) {
                 (!preview && !gfx.visible(row.bounds, 20000)))
                 continue;
             RoadPen pen = roadPen(row.grade, reference, period == RoadTime::Single, row.mainRoad, detail, hellenic);
-            if (section >= 0 && eastern && reference &&
+            if (!model && section >= 0 && eastern && reference &&
                 (section == directory.easternIndex || directory.hellenicGroups.at(row.article).parent == section)) {
                 pen.width += .32f;
                 pen.opacity += .13f;

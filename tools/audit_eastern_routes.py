@@ -88,10 +88,16 @@ def read_routes(source):
         chapters == set(range(1, 20)) and len(set(ids)) == len(ids),
         "Incomplete or repeated sections in Parthian Stations",
     )
+    # A model can cite the text for the flanking roads. It is never itself
+    # a chapter of the itinerary and must not inherit its evidence window.
     check(
-        set(ids) == {k for k, r in rows.items() if "parthian_stations.htm" in r.source},
+        set(ids) == {
+            k for k, r in rows.items()
+            if "parthian_stations.htm" in r.source and r.kind != "Modelled road"
+        },
         "Check the set of studies using the Schoff translation",
     )
+    audit_models(rows, ids)
     print(
         f"Parthian Stations: {len(parts)} studies, {sum(len(rows[k].legs) for k in ids)} lines"
     )
@@ -111,6 +117,38 @@ def read_routes(source):
             f"Check the open crossing at {name}",
         )
     return rows
+
+
+def audit_models(rows, chapters):
+    """Check both ends against the original linework before allowing any new links."""
+    vertices = {}
+    edges = set()
+    models = {}
+    for name, item in rows.items():
+        model = item.kind == "Modelled road"
+        check(model == name.startswith("geo-"), f"Mislabelled model {name}")
+        if model:
+            check(len(item.legs) == 1 and not item.start and not item.stop,
+                  f"A model must be one undated link: {name}")
+            models[name] = item.legs[0]
+            continue
+        for i, leg in enumerate(item.legs):
+            for pt in leg:
+                vertices.setdefault(pt, set()).add((name, i))
+            edges.update(tuple(sorted(pair)) for pair in itertools.pairwise(leg))
+    for name, leg in models.items():
+        ends = [vertices.get(p, set()) for p in (leg[0], leg[-1])]
+        check(any(i != j for i in ends[0] for j in ends[1]), f"Unanchored estimate: {name}")
+        check(len(set(leg)) == len(leg), f"Loop on estimated route: {name}")
+        if "parthian_stations.htm" in rows[name].source:
+            check(any(k in chapters for anchors in ends for k, _ in anchors),
+                  f"Unrelated itinerary reference on {name}")
+        for segment in itertools.pairwise(leg):
+            edge = tuple(sorted(segment))
+            check(edge not in edges, f"Duplicated linework in {name}: {edge}")
+            edges.add(edge)
+    if models:
+        print(f"Independently anchored terrain links: {len(models)}")
 
 
 def shared_vertices(rows):
@@ -146,6 +184,9 @@ def compare_branches(previous, current):
     fresh = graph.keys() - old_graph.keys()
     anchored = sum(any(v in old_graph for v in graph[k]) for k in fresh)
     print(f"New strokes: {len(fresh)}, directly touching an older stroke: {anchored}")
+    if fresh and all(current[key].kind == "Modelled road" for key, _ in fresh):
+        check(all(current[key] == study for key, study in previous.items()),
+              "An estimate changed the source linework, date or reading")
     remaining = sum(not ns for ns in graph.values())
     print(f"Isolated strokes: {len(single)} before, {remaining} now")
     for key, n in sorted(attached):
@@ -155,6 +196,8 @@ def compare_branches(previous, current):
             start, stop = max(a.start, b.start), min(a.stop, b.stop)
             overlap = start <= stop and a.start != 0 and b.start != 0
             dates = f"{start} to {stop}" if overlap else "cross-period only"
+            if b.kind == "Modelled road":
+                dates = "model only"
             print(f"  {key}[{n}] meets {other}[{m}] / {dates}")
 
 

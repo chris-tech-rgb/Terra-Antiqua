@@ -573,16 +573,29 @@ void bookAction(int id) {
         }
         if (directory.hellenicGroups.contains(n)) {
             const auto& study = directory.hellenicGroups.at(n);
-            (study.eastern ? showEastern : showHellenistic) = true;
+            const bool model = study.modelled() || n == directory.modelIndex;
+            if (model) modelledRoads = true;
+            else (study.eastern ? showEastern : showHellenistic) = true;
             if (state.material != State::Roads) roadDisplay = true;
             state.mapValues[State::Roads][0] = 0;
-            if (!study.first || id == BookTravelLater || detail)
-                networkReference = true;
-            else
-                state.changeYear(study.first);
+            if (!model) {
+                if (!study.first || id == BookTravelLater || detail)
+                    networkReference = true;
+                else
+                    state.changeYear(study.first);
+            }
             if (detail && waterInset(directory.all[n].key) >= 0) revealLakeFigure();
-            state.camera = fitJourney(detail ? study.detailBounds : study.bounds,
-                                      study.eastern && !study.kind.empty() ? NearDistance : 22000.);
+            Box frame = detail ? study.detailBounds : study.bounds;
+            if (model && id == BookTravelLater) {
+                // Context is an explicit choice. It never supplies a date to the model.
+                showEastern = networkReference = true;
+                if (study.modelled()) {
+                    const double pad = .45 * max(frame.e - frame.w, frame.n - frame.s);
+                    frame.w -= pad; frame.e += pad;
+                    frame.s -= pad; frame.n += pad;
+                }
+            }
+            state.camera = fitJourney(frame, study.eastern && !study.kind.empty() ? NearDistance : 22000.);
         } else if (directory.roadStudies.contains(n)) {
             showItiner = true;
             const auto& study = directory.roadStudies.at(n);

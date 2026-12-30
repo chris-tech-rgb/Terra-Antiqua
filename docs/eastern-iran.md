@@ -1,6 +1,6 @@
 # Roads across the Iranian plateau and into Bactria
 
-This edition contains 74 groups and 91 separate pieces of road or possible travel corridor. The series connects to neighbouring studies at Behistun and Susa. Turn on cross-period comparisons to see the different bodies of evidence together. Two pieces meeting at a valley or settlement can belong to different centuries.
+The initial selection contained 74 groups and 91 separate pieces of road or possible travel corridor. The series connects to neighbouring studies at Behistun and Susa. Turn on cross-period comparisons to see the different bodies of evidence together. Two pieces meeting at a valley or settlement can belong to different centuries.
 
 ## Reading the reconstruction
 
@@ -133,3 +133,25 @@ Twenty-one short traces in five groups follow [Hopper, fig. 6](https://www.acade
 [Stein, chapter V, pp. 132–135](https://pahar.in/pahar/Books%20and%20Articles/Indian%20Subcontinent/1937%20Archaeological%20Reconnaissances%20in%20North-Western%20India%20and%20South-Eastern%20Iran%20by%20Stein%20s.pdf#page=184) describes a northern journey in 1932, the wells and cultivation, and a southern alternative. Compare [his reading of the ancient account](eastern-highlands.md). The conjecture turns off the older Bampur sketch at 59.798° E, 27.192° N, reaches the Dalgan fan near Galmurti and follows higher ground through the vicinity of Zeh Kalut to a point on the lower Halil sketch at 58.412° E, 27.602° N. Both contacts are interior controls. The tips nearer the salt flat stay separate. The terrain bend at 59.105° E, 27.735° N represents no recorded station.
 
 For the Jaz Murian and Izeh sketches, compare eight-neighbour paths on 15 arc-second ETOPO relief smoothed at 0.7 cell. Penalize travel distance by a factor of one plus 96 times squared slope. Generalize to 0.005° (0.003° on the Shami ascent). Changing 96 to 48 or 192 retains the simplified northern basin sketch. This sensitivity check does not locate the ancient trail. There is no assigned year for the four Izeh and two basin approaches. Neither the wells nor the later mounds establish Alexander's itinerary in 325 BCE.
+
+## Modelled links
+
+The optional layer compares 24 breaks. Twelve in the north account for about 282 km and twelve in the Zagros and Fars for about 384 km of proposed line. These lengths describe the drawings. The evidence still ends at the source controls.
+
+### Northern uplands and Gorgan
+
+Six comparisons cover the divide towards Qazvin, two ridges around the Neka valley, the Alborz near Shahrud, a possible Kopet Dagh passage and the approach to Fariman. The direction of travel recorded in [Parthian Stations](https://www.parthia.com/doc/parthian_stations.htm) cannot date a modelled crossing. The model near Shahrud can shift by over 20 km with a different slope penalty. A seventh line tests dry, firm ground north of Qom. Excluding even infrequent modern inundation (1% instead of 5%) shifts that route east. The condition of the ancient salt ground is unknown.
+
+Five short comparisons around the three Gangush mounds use the relative positions on [Hopper's plan, fig. 6](https://www.academia.edu/figures/6853171/figure-6-earlier-hollow-ways-cut-by-the-gorgan-wall). At the shortest gaps the width of a printed stroke matters. These are hand interpretations outside the enclosures. They imply no gate, moat crossing or secure date. One western hollow way and three traces outside Fort 4 remain isolated even with the models enabled.
+
+### Zagros and Fars
+
+Two lines compare the descent from Faridan and the northern bank at Isfahan. Two more trace alternatives around the Dehbid uplands. Separate highland comparisons cover the upper Kor, Komehr on the Yasuj approach and the way towards Beyza. [Arrian, Anabasis 3.18](https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_177) and the [discussion of Ariobarzanes](https://www.iranicaonline.org/articles/ariobarzanes/) leave the site of the engagement uncertain. No single pass or marching route is selected.
+
+Five further lines compare the approaches at Dalaki and Moshir, the western and eastern sides of the Arzan basin, and a possible stream crossing towards Marvdasht. The [survey in southern Iran](https://www.antiquity.ac.uk/projgall/ghasemi321/) helps locate approaches. An existing bridge does not date an entire proposed road. No crossing was added on the Karun or lower Zayandeh.
+
+### Terrain and water checks
+
+For the nineteen longer tests use [ETOPO 2022](https://doi.org/10.25921/fd45-gt74) at 15 arc seconds with Gaussian smoothing of 0.7 cell. Weight the distance to each of eight neighbouring cells by one plus the squared grade multiplied by 96 in the north or 192 in the south. Generalize to 0.004°, with tolerances of 0.009° on the upper Neka and Shahrud sketches and 0.002° north of Qom. Keep both source controls fixed.
+
+The water screen uses [JRC surface water occurrence, 1984–2021](https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater). The usual exclusion threshold is 5%, relaxed to 8% at Marvdasht, Moshir and eastern Arzan. After generalization, sampling at approximately 10 m intervals reached 10%, 10% and 5% respectively on those lines. Small channels and seasonal water remain possible even when the globe reports no sea or lake collision. Nothing here establishes the position of an ancient ford.

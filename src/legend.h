@@ -356,6 +356,15 @@ void overlayKey(int mode) {
             if (waterOverlap && !showItiner)
                 keyNote(L"@road-hellenistic", tr(L"Faint dots · trace over model water"), mint, 13);
         }
+        if (modelledRoads && directory.modelIndex >= 0 && !(mode == State::Roads && state.documentedRoadsOnly())) {
+            if (mode != State::Roads || printing) {
+                for (int j = 0; j < 7; ++j)
+                    dot(left()+2+7*j,top+11,1.15f,ModelColour);
+                keyText(L"@road-east-models", tr(L"Modelled roads"), left()+56,top,width()-58,22,13,mint,600,false,54);
+                top += 25;
+            }
+            keyNote(L"@road-east-models", tr(L"Blue dots show possible links without dates."), muted,13);
+        }
         if (showEastern && directory.easternIndex >= 0 && !(mode == State::Roads && state.documentedRoadsOnly())) {
             if (mode != State::Roads || printing) {
                 for (int j = 0; j < 3; ++j)
@@ -404,7 +413,7 @@ void overlayKey(int mode) {
                     muted, 13);
         }
         if (!showItiner) {
-            if (!showHellenistic && !showEastern) para(tr(L"All road collections are hidden."), muted, 13);
+            if (!showHellenistic && !showEastern && !modelledRoads) para(tr(L"All road collections are hidden."), muted, 13);
         } else if (directory.roadParts.empty())
             keyNote(L"roads", tr(L"Corridor examples unavailable"), gold, 13);
         else {

@@ -25,6 +25,10 @@ void verifyTransport(fs::path root) {
     test(!showEastern && !showItiner && !showHellenistic, "Migration honours hidden networks");
     legacy("v3 1 0 0 1 0 1 1 1");
     test(showEastern && showItiner && showHellenistic && singleDateRoads && networkReference, "Migrate source layers");
+    legacy("v5 1 0 0 0 0 0 0 0 0 1");
+    test(modelledRoads && !showEastern && !networkReference, "Terrain links independent of the archive");
+    legacy("v4 1 0 0 1 0 0 1 1 1");
+    test(!modelledRoads && showEastern && networkReference, "Existing profiles do not enable estimates");
     readTransport(root / L"no-settings");
     test(!roadDisplay && !networkReference && !seaTravel && !singleDateRoads, "Opt-in default");
     using Time = UI::RoadTime;
@@ -623,7 +627,7 @@ void verifyTransport(fs::path root) {
         }
         test(connected(L"road-east-mes-merkes-temple",L"feature-merkes") &&
              connected(L"road-east-mes-harran",L"feature-osr-carrhae"), "Branch locality links");
-        int sections = 0, groups = 0, legs = 0;
+        int sections = 0, groups = 0, legs = 0, models = 0;
         for (const auto& [article, group] : directory.hellenicGroups) {
             if (!group.eastern) continue;
             networkReference = false;
@@ -670,6 +674,14 @@ void verifyTransport(fs::path root) {
                 shot();
                 click(UI::BookEntry + article,1);
                 test(ui.pageState.id == article, "Source collection is discoverable at the Eastern roads index");
+                continue;
+            }
+            if (article == directory.modelIndex) {
+                test(modelledRoads && !networkReference && state.year == -331 && ui.easternVisible,
+                     "Model index preserves year and reference filter");
+                test(models == group.count && models > 0, "Every model is listed once");
+                shot(L"model-index");
+                ui.action(UI::ModelLayer);
                 continue;
             }
             if (group.kind.empty()) {
@@ -940,7 +952,47 @@ void verifyTransport(fs::path root) {
                     click(UI::BookTravel,1);
                 }
             }
-            if (!group.first) {
+            if (group.modelled()) {
+                auto visible = [&]() {
+                    return any_of(ui.networkPicks.begin(), ui.networkPicks.end(), [&](auto e){return hits.count(e.id);});
+                };
+                ++models;
+                test(!group.first && !group.last && group.count == 1 && !networkReference && modelledRoads &&
+                     connected(key, L"road-east-models"), "Explicit model with independent switch and no year");
+                if (models == 1) shot(L"model-only");
+                click(UI::BookTravelLater,1);
+                test(modelledRoads && networkReference && showEastern && state.year == -331 && visible(),
+                     "Show the approaches without changing the year");
+                shot(key.substr(10));
+                if (key.starts_with(L"road-east-geo-irn-gangush-") || key.starts_with(L"road-east-geo-mes-ashur-")) {
+                    ui.pageState.scroll = max(0.f, ui.branchPlanOffset - 12.f);
+                    shot(key.substr(10) + L"-plan");
+                    ui.pageState.scroll = 0;
+                }
+                networkReference = false;
+                if (models == 1) {
+                    ui.action(UI::EasternLayer);
+                    shot();
+                    test(visible() && !showEastern, "Model independent of eastern references");
+                    ui.action(UI::EasternLayer);
+                    saveTransport();
+                    modelledRoads = false;
+                    readTransport(transportPreference);
+                    test(modelledRoads && !networkReference, "Model switch survives reload");
+                    state.mapValues[State::Roads][0] = 1;
+                    shot();
+                    test(!visible(), "Well located filter excludes estimates");
+                    state.mapValues[State::Roads][0] = 0;
+                    state.changeYear(150);
+                    shot();
+                    test(visible(), "Model remains undated across years");
+                }
+                ui.action(UI::ModelLayer);
+                networkReference = true;
+                shot();
+                test(!visible(), "Cross-period reference cannot resurrect a hidden estimate");
+                networkReference = false;
+            } else if (!group.first) {
                 test(networkReference, "Undated corridor preserves year and enables references");
                 networkReference = false;
                 shot();
@@ -975,7 +1027,7 @@ void verifyTransport(fs::path root) {
                 test(ui.networkPicks.empty() && !ui.easternVisible, "Hidden eastern collection has no hits");
             }
         }
-        test(groups >= 100 && sections >= 4 && legs == directory.hellenicGroups.at(directory.easternIndex).count,
+        test(models > 0 && groups >= 100 && sections >= 4 && legs == directory.hellenicGroups.at(directory.easternIndex).count,
              "Region totals match inventory");
         int shared = 0, same = 0, different = 0, unknown = 0;
         using Dates = Gazetteer::HellenicGroup::Dates;
