@@ -1,7 +1,7 @@
 // Screen-space picks stay outside the ordinary button list. A press on
 // a dense road map still permits a drag, and panel controls take priority.
 static constexpr int ItinerLayer = 31780, HellenicLayer = 31781, EasternLayer = 31782, ModelLayer = 31783;
-static constexpr unsigned HellenicColour = 0xbfa6ff, EasternColour = 0x73e1cf, ModelColour = 0x81d0ff;
+static constexpr unsigned HellenicColour = 0xbfa6ff, EasternColour = 0x73e1cf, ModelColour = 0x81d0ff, SpanColour = 0xff9bc3;
 int hellenicVisible = 0, easternVisible = 0, alternativeArticle = -1;
 static constexpr int RoadArchive = 1320000, ReferenceGrid = 170, SpeculativeGrid = 171, SingleDate = 172;
 struct RoadEdge {
@@ -43,7 +43,7 @@ static float roadDetail(double metres) {
     return t * t * (3.f - 2.f * t);
 }
 static RoadPen roadPen(int grade, bool undated, bool oneDate, bool main, float detail, bool curated) {
-    // A terrain link has no source date. Short blue dots distinguish it
+    // A terrain link has no source date. Short dots distinguish it
     // from both dated dashes and undated reference geometry.
     if (grade == 3)
         return {ModelColour, 1.35f + .36f * detail, .93f, .55f, 5.7f + 1.8f * detail, .30f};
@@ -285,6 +285,11 @@ void paintReferenceRoads(float detail, const RoadView& view) {
                 (!preview && !gfx.visible(row.bounds, 20000)))
                 continue;
             RoadPen pen = roadPen(row.grade, reference, period == RoadTime::Single, row.mainRoad, detail, hellenic);
+            if (model && directory.all[row.article].key.starts_with(L"road-east-geo-span-")) {
+                pen.ink = SpanColour;
+                pen.cycle *= 1.30f;
+                pen.duty = .24f;
+            }
             if (!model && section >= 0 && eastern && reference &&
                 (section == directory.easternIndex || directory.hellenicGroups.at(row.article).parent == section)) {
                 pen.width += .32f;

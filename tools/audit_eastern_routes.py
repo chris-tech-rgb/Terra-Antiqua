@@ -9,7 +9,7 @@ import itertools
 import math
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "eastern_routes.inc"
@@ -185,8 +185,15 @@ def compare_branches(previous, current):
     anchored = sum(any(v in old_graph for v in graph[k]) for k in fresh)
     print(f"New strokes: {len(fresh)}, directly touching an older stroke: {anchored}")
     if fresh and all(current[key].kind == "Modelled road" for key, _ in fresh):
-        check(all(current[key] == study for key, study in previous.items()),
-              "An estimate changed the source linework, date or reading")
+        for key, study in previous.items():
+            if current[key] == study:
+                continue
+            # Preserve the strict comparison except for one documented correction
+            # to Ammianus 23.2.7. No other text or geometry may change.
+            corrected = study.source.replace("on boats and reached", "on a bridge of boats and reached")
+            check(key == "mes-hierapolis" and current[key] == replace(study, source=corrected),
+                  f"An estimate changed the source linework, date or reading of {key}")
+            print(f"{key} wording corrected: pontoon bridge")
     remaining = sum(not ns for ns in graph.values())
     print(f"Isolated strokes: {len(single)} before, {remaining} now")
     for key, n in sorted(attached):
@@ -226,6 +233,101 @@ def inner_gaps(rows):
             if gap > min(kilometres(x, y) for x in (left[0], a) for y in (b, right[-1])):
                 continue
             yield gap, key, i, spans.get(frozenset((a, b)), [])
+
+
+def review_gaps(rows):
+    """Review independent source strokes, including reversed and non-adjacent pairs.
+
+    Report geometric candidates only. Compare all four end combinations even
+    when a stroke has a neighbour at its far end. Do not create edges.
+    """
+    fringe = {"ca-mespila", "ca-kentrites", "ca-marand", "ca-media", "cas-kotur",
+              "cas-pagan", "cas-salmas", "cas-aqchay", "lv-navkur"}
+    sources = {k: r for k, r in rows.items() if k.startswith(("mes-", "ir-")) or k in fringe}
+    spans = {}
+    for k, r in rows.items():
+        for path in r.legs:
+            spans.setdefault(frozenset((path[0], path[-1])), []).append(k)
+
+    def gap(a, b):
+        latitude = math.radians((a[1] + b[1]) / 2)
+        return 111.2 * math.hypot((b[0] - a[0]) * math.cos(latitude), b[1] - a[1])
+
+    def facing(near, tip, target):
+        c = math.cos(math.radians(tip[1]))
+        x, y = c * (tip[0] - near[0]), tip[1] - near[1]
+        u, v = c * (target[0] - tip[0]), target[1] - tip[1]
+        return x * u + y * v >= math.cos(math.pi / 6) * math.hypot(x, y) * math.hypot(u, v)
+
+    legs = [(k, i, path, set(path)) for k, r in sources.items() for i, path in enumerate(r.legs)]
+    counts = Counter()
+    endpoints = {}
+    for (k, i, left, u), (j, n, right, v) in itertools.combinations(legs, 2):
+        same = k == j
+        if same:
+            counts["same study pairs"] += 1
+        if not u.isdisjoint(v):
+            continue
+        km, a, b = min((gap(left[x], right[y]), x, y) for x in (0, -1) for y in (0, -1))
+        aligned = (facing(left[1 if a == 0 else -2], left[a], right[b]) and
+                   facing(right[1 if b == 0 else -2], right[b], left[a]))
+        if not same and not (aligned and 0.5 <= km <= 65):
+            continue
+        category = "successive" if same and n == i + 1 else "other pair" if same else "across studies"
+        pair = frozenset((left[a], right[b]))
+        match = spans.get(pair, [])
+        if same and n == i + 1:
+            endpoints[pair] = bool(match)
+        counts[category] += 1
+        counts[category + " with exact span"] += bool(match)
+        note = ", ".join(match) or "review"
+        print(f"{category} {k}[{i}][{a}] to {j}[{n}][{b}] {km:.2f} km / {note}")
+    print(f"Scope: {len(sources)} original studies, {len(legs)} strokes / {dict(counts)}")
+    print(f"Distinct consecutive pairs: {len(endpoints)}, exactly spanned: {sum(endpoints.values())}")
+
+
+def proper_crossing(a, b, c, d):
+    """Exclude a shared endpoint, which is a legitimate attachment."""
+    def side(p, u, v):
+        return (p[0] - u[0]) * (v[1] - u[1]) - (p[1] - u[1]) * (v[0] - u[0])
+
+    return (side(a, c, d) * side(b, c, d) < 0 and side(c, a, b) * side(d, a, b) < 0)
+
+
+def check_internal_links(rows):
+    """A model must bridge the intended gap, even in studies with alternative branches."""
+    if "geo-mid-mespila" not in rows:
+        return
+    for key, entry in rows.items():
+        if not key.startswith(("geo-mid-", "geo-span-", "geo-irn-gangush-rim")):
+            continue
+        parents = re.findall(r"\[\[road-east-([\w-]+):", entry.source)
+        check(parents and all(k in rows and rows[k].kind != "Modelled road" for k in parents),
+              f"Missing source study for {key}")
+        segments = list(itertools.pairwise(entry.legs[0]))
+        check(not any(proper_crossing(*u, *v) for u, v in itertools.combinations(segments, 2)),
+              f"Self-intersection in {key}")
+        left, right = entry.legs[0][0], entry.legs[0][-1]
+        for parent in parents:
+            for approach in rows[parent].legs:
+                if left in approach or right in approach:
+                    check(not any(proper_crossing(*u, *v) for u in segments
+                                  for v in itertools.pairwise(approach)),
+                          f"Crosses its own approach {parent} before attachment: {key}")
+        if len(parents) == 1:
+            legs = rows[parents[0]].legs
+            check(any(a[-1] == left and b[0] == right for a, b in itertools.pairwise(legs)),
+                  f"Incorrect inner ends for {key}")
+        else:
+            check(any(left in a for a in rows[parents[0]].legs)
+                  and any(right in b for b in rows[parents[-1]].legs), f"Wrong parents for {key}")
+    link = rows["geo-mid-mespila"].legs[0]
+    for k, q in (("ca-mespila", link), ("lv-navkur", link[::-1])):
+        a, b = rows[k].legs
+        check(q[0] == a[-1] and q[-1] == b[0], f"Wrong shared approaches in {k}")
+    for key, r in rows.items():
+        if key.startswith("geo-span-"):
+            check(r.kind == "Modelled road" and not r.start and not r.stop, key)
 
 
 def check_palmyra(rows):
@@ -945,6 +1047,10 @@ def main():
         "--inner-gaps", action="store_true",
         help="List disjoint forward pairs and exact spans, even if both far ends join other roads",
     )
+    p.add_argument(
+        "--review-gaps", action="store_true",
+        help="Check every stroke pair in Mesopotamian and Iranian studies and screen facing neighbours",
+    )
     args = p.parse_args()
     if args.lake_insets:
         INSETS.write_text(
@@ -959,6 +1065,9 @@ def main():
     rows = read_routes(args.source)
     check_branches(rows)
     check_palmyra(rows)
+    check_internal_links(rows)
+    if args.review_gaps:
+        review_gaps(rows)
     if args.inner_gaps:
         for km, key, i, spans in sorted(inner_gaps(rows), reverse=True):
             state = ", ".join(spans) or "no exact span"

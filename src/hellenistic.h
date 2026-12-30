@@ -359,7 +359,7 @@ void loadHellenistic() {
     // A second way into the same regional records. No duplicate geometry or dates.
     if (!models.empty()) {
         easternSection(L"-models", L"Modelled roads",
-            L"These dotted links test possible ways across gaps in Mesopotamia and Iran. Terrain and nearby tracks constrain the sketches. Neither continuous travel nor a date is established.",
+            L"Blue dots suggest possible links across gaps in Mesopotamia and Iran. Pink dots compare approaches across river valleys where the crossing site is uncertain. Terrain and nearby tracks help test each path. All these links are undated.",
             L"Terrain reference · NOAA NCEI, ETOPO 2022", L"https://doi.org/10.25921/fd45-gt74");
         modelIndex = parent;
         auto& index = hellenicGroups.at(parent);

@@ -359,11 +359,12 @@ void overlayKey(int mode) {
         if (modelledRoads && directory.modelIndex >= 0 && !(mode == State::Roads && state.documentedRoadsOnly())) {
             if (mode != State::Roads || printing) {
                 for (int j = 0; j < 7; ++j)
-                    dot(left()+2+7*j,top+11,1.15f,ModelColour);
+                    dot(left()+2+7*j,top+11,1.15f,j < 4 ? ModelColour : SpanColour);
                 keyText(L"@road-east-models", tr(L"Modelled roads"), left()+56,top,width()-58,22,13,mint,600,false,54);
                 top += 25;
             }
-            keyNote(L"@road-east-models", tr(L"Blue dots show possible links without dates."), muted,13);
+            keyNote(L"@road-east-models", tr(L"Blue dots show possible links without dates."), ModelColour,13);
+            keyNote(L"@road-east-models", tr(L"Pink dots compare river approaches. Crossing sites are uncertain."), SpanColour,13);
         }
         if (showEastern && directory.easternIndex >= 0 && !(mode == State::Roads && state.documentedRoadsOnly())) {
             if (mode != State::Roads || printing) {

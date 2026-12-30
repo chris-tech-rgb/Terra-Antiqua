@@ -344,7 +344,7 @@ float mapControls(float x, float y, float w, bool compact) {
                         tr(L"Browse models") + L"  ›", modelledRoads, false);
             caption = tr(modelledRoads && direct ? L"Choose All evidence to see modelled roads."
                          : !showItiner && !showHellenistic && !showEastern && !modelledRoads ? L"All road collections are hidden."
-                         : modelledRoads ? L"Blue dots show possible links without dates."
+                         : modelledRoads ? L"Blue and pink dots show undated models."
                          : waterOverlap       ? L"Faint dots · trace over model water"
                          : networkReference ? L"Pale lines do not establish use in this year."
                                             : L"Time limits do not prove use in a given year.");
@@ -600,7 +600,7 @@ float themeLegend(float x, float y, bool compact) {
             if (modelKey) {
                 const float pos = y + 36 + 24.f * roadRows + 23.f * (hellenicKey + easternKey);
                 for (int k = 0; k < 7; ++k)
-                    dot(x + 17 + k * 7, pos + 11, 1.15f, ModelColour);
+                    dot(x + 17 + k * 7, pos + 11, 1.15f, k < 4 ? ModelColour : SpanColour);
                 keyText(L"@road-east-models", tr(L"Modelled roads"), x + 75, pos, w - 90, 23, 13, white, 400, false, 60);
             }
             if (!showItiner && !hellenicKey && !easternKey && !modelKey)

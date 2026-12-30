@@ -763,7 +763,9 @@ void renderArticle(int row) {
                 articleProse(tr(h.kind) + L"  ·  " + internal(h.sourceItinerary, entryTitle(h.sourceItinerary)) +
                              L"  ·  §" + h.sourceSection, mint, 14, 600);
             }
-            if (model)
+            if (model && e.key.starts_with(L"road-east-geo-span-"))
+                articleParagraph(tr(L"Pink dots compare river approaches. Crossing sites are uncertain."), SpanColour, 13);
+            else if (model)
                 articleParagraph(tr(L"Blue dots show possible links without dates."), ModelColour, 13);
             else if (inText)
                 articleParagraph(tr(L"The dating is approximate. It describes the text, not the years of traffic. Dashed lines are possible approaches."), muted, 13);
