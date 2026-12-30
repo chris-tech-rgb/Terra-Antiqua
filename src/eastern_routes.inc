@@ -770,6 +770,38 @@ group(L"geo-mes-dera-steppe", L"Steppe link northwest of Hatra near Tell Turkman
 addReading(L"road-east-geo-mes-dera-steppe", L"", L"Altaweel and Hauser (2004), Hatra routes, pp. 63–65, fig. 2", L"https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4");
 addReading(L"road-east-geo-mes-dera-steppe", L"", L"Foietta (2020), fig. 6 after Altaweel and Hauser (2004), Hatra hollow ways", L"https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=8");
 addReading(L"road-east-geo-mes-dera-steppe", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+group(L"geo-mes-desert-dura", L"Palmyra towards Dura-Europos across the steppe", 0, 0, L"Modelled road",
+    L"East of Palmyra, about 101 km separate two proposed approaches. The dots follow gentle ground between their inner ends. This line lies north of the alternative in Itiner-e. The presence of Palmyrenes at Dura does not establish a caravan road or its date. Compare [[road-east-mes-desert-dura:The desert approaches to Dura-Europos]].",
+    L"The Oxford Handbook of Palmyra, Palmyra and Dura-Europos: Contact, Impact, and Differences", L"https://academic.oup.com/edited-volume/55821/chapter-abstract/437563207",
+    {
+        {{39.054,34.683}, {39.07667,34.68556}, {39.30111,34.68556}, {39.31667,34.69222}, {39.33889,34.69222}, {39.39,34.70111}, {39.42778,34.70333}, {39.44778,34.71222}, {40.153,34.714}},
+    });
+addReading(L"road-east-geo-mes-desert-dura", L"", L"J. C. Meyer and E. H. Seland, Palmyra and the Trade Route to the Euphrates, ARAM 28, pp. 501–511, figs. 12–13", L"https://www.researchgate.net/publication/329539243_PALMYRA_AND_THE_TRADE_ROUTE_TO_THE_EUPHRATES");
+addReading(L"road-east-geo-mes-desert-dura", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-mes-desert-dura", L"", L"E. H. Seland, Climate and Environment, The Oxford Handbook of Palmyra, pp. 19–20", L"https://api.pageplace.de/preview/DT0400.9780190858124_A48410659/preview-9780190858124_A48410659.pdf#page=39");
+group(L"geo-mes-qaara", L"Towards Hit · northern gap in the terrain model", 0, 0, L"Modelled road",
+    L"About 112 km separate the two ends of the northern sketch. The dotted line tests slope and distance alone. Seasonal channels and long intervals without water could make this way impractical. Compare the [[road-east-geo-mes-qaara-south:southern route by the water sources]]. Compare [[road-east-mes-qaara:The desert track towards Hit]].",
+    L"J. C. Meyer and E. H. Seland, Palmyra and the Trade Route to the Euphrates, ARAM 28, pp. 501–511, figs. 12–13", L"https://www.researchgate.net/publication/329539243_PALMYRA_AND_THE_TRADE_ROUTE_TO_THE_EUPHRATES",
+    {
+        {{40.98,33.813}, {41.03,33.79667}, {41.21667,33.79222}, {41.64556,33.79222}, {41.67667,33.77889}, {41.69222,33.77889}, {41.70111,33.77444}, {41.72556,33.77444}, {41.75,33.76333}, {41.76333,33.76333}, {41.78111,33.75444}, {41.81889,33.75444}, {41.84556,33.74333}, {41.99889,33.74111}, {42.01667,33.73444}, {42.07222,33.73444}, {42.10111,33.72333}, {42.11667,33.72333}, {42.13,33.71667}, {42.184,33.703}},
+    });
+addReading(L"road-east-geo-mes-qaara", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-mes-qaara", L"", L"M. Gawlikowski, Tadmor–Palmyra, pp. 43–45, fig. 20", L"https://fundacja.irsa.com.pl/wp-content/uploads/2021/12/Gawlikowski-Tadmor-Palmyra.pdf#page=44");
+group(L"geo-mes-qaara-south", L"Palmyra towards Hit · southern water sources", 0, 0, L"Modelled road",
+    L"A longer southern passage links the Qa’ara basin to the approaches to Hit. The alignment tests access to water near Mheywer, Amij and Khabbaz. Traces survive on parts of this corridor. The western water point is uncertain and the structures need not be contemporary. Compare the [[road-east-geo-mes-qaara:northern terrain model]]. Compare [[road-east-mes-qaara:The desert track towards Hit]].",
+    L"J. C. Meyer and E. H. Seland, Palmyra and the Trade Route to the Euphrates, ARAM 28, pp. 501–511, figs. 12–13", L"https://www.researchgate.net/publication/329539243_PALMYRA_AND_THE_TRADE_ROUTE_TO_THE_EUPHRATES",
+    {
+        {{38.612,34.39}, {39.33263,34.02527}, {39.35444,34.00778}, {39.77861,33.79512}, {39.79222,33.79222}, {39.96333,33.71444}, {39.98778,33.71444}, {40.01667,33.70111}, {40.04111,33.69444}, {40.09889,33.69444}, {40.10778,33.69}, {40.13444,33.69}, {40.17444,33.67}, {40.19667,33.67}, {40.36311,33.58916}, {40.70778,33.58778}, {40.77667,33.58111}, {40.79,33.57444}, {40.84778,33.57444}, {40.85667,33.57}, {40.95444,33.56778}, {40.96333,33.56333}, {40.98333,33.56111}, {41.00111,33.55444}, {41.03,33.55222}, {41.03889,33.54778}, {41.07222,33.54778}, {41.08111,33.54333}, {41.09441,33.54355}, {41.12556,33.54333}, {41.20556,33.50556}, {41.23222,33.49889}, {41.25,33.49889}, {41.27222,33.48778}, {41.44333,33.48778}, {41.47222,33.48111}, {41.50333,33.48111}, {41.51667,33.47444}, {41.59667,33.47222}, {41.65667,33.44333}, {41.69,33.43667}, {41.71016,33.43679}, {41.77222,33.43889}, {41.78111,33.44333}, {41.81,33.44556}, {41.85667,33.44556}, {41.88333,33.45444}, {41.92333,33.45889}, {41.95,33.47}, {41.98778,33.47444}, {42.01444,33.48778}, {42.02778,33.48778}, {42.05667,33.50111}, {42.07444,33.50111}, {42.11444,33.51889}, {42.19,33.54333}, {42.24288,33.54593}, {42.28333,33.55667}, {42.29889,33.55667}, {42.32111,33.56778}, {42.54111,33.57}, {42.58111,33.58778}, {42.59889,33.58778}, {42.61849,33.59297}, {42.63444,33.59222}, {42.66111,33.60556}, {42.69444,33.60778}, {42.75444,33.63222}, {42.80333,33.63444}, {42.825,33.643}},
+    });
+addReading(L"road-east-geo-mes-qaara-south", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-mes-qaara-south", L"", L"M. Gawlikowski, Tadmor–Palmyra, pp. 43–45, fig. 20", L"https://fundacja.irsa.com.pl/wp-content/uploads/2021/12/Gawlikowski-Tadmor-Palmyra.pdf#page=44");
+group(L"geo-mes-apamea", L"Uplands on the approach to Palmyra from Apamea", 0, 0, L"Modelled road",
+    L"Northwest of Palmyra, a high divide interrupts the approach from Apamea. The line tests gentler slopes between the ends of the sketch. Giving more weight to steep ground shifts the path. The markers do not identify a particular pass or date. Compare [[road-east-mes-apamea:Apamea towards Palmyra]].",
+    L"E. H. Seland, Climate and Environment, The Oxford Handbook of Palmyra, pp. 19–20", L"https://api.pageplace.de/preview/DT0400.9780190858124_A48410659/preview-9780190858124_A48410659.pdf#page=39",
+    {
+        {{37.661,34.968}, {37.67889,34.96111}, {37.70111,34.96111}, {37.71,34.96556}, {37.74778,34.96556}, {37.78556,34.94111}, {37.83889,34.91444}, {37.84556,34.90778}, {37.91444,34.87}, {38.07444,34.79222}, {38.137,34.782}},
+    });
+addReading(L"road-east-geo-mes-apamea", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
 }();
 
 [&]() {
@@ -3719,6 +3751,8 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-geo-mes-afar-spring",L"road-east-mes-gaulat-afar"},
         {L"road-east-geo-mes-afar-spring",L"road-east-mes-sinu-vicat"},
         {L"road-east-geo-mes-afar-west",L"road-east-mes-afar-foothills"},
+        {L"road-east-geo-mes-apamea",L"road-east-mes-apamea"},
+        {L"road-east-geo-mes-apamea",L"road-east-mes-seriane"},
         {L"road-east-geo-mes-ashur-east",L"road-east-mes-hatra-ashur"},
         {L"road-east-geo-mes-ashur-west",L"road-east-mes-hatra-ashur"},
         {L"road-east-geo-mes-ashur-westbank",L"road-east-mes-ashur-tabira"},
@@ -3727,6 +3761,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-geo-mes-dera",L"road-east-mes-hatra-dera"},
         {L"road-east-geo-mes-dera-steppe",L"road-east-mes-hatra-dera"},
         {L"road-east-geo-mes-dera-steppe",L"road-east-mes-hatra-northwest-forks"},
+        {L"road-east-geo-mes-desert-dura",L"road-east-mes-desert-dura"},
         {L"road-east-geo-mes-hanu",L"road-east-geo-mes-narinjuk"},
         {L"road-east-geo-mes-hanu",L"road-east-mes-gaulat-singara"},
         {L"road-east-geo-mes-hanu",L"road-east-mes-hanu-sinjar"},
@@ -3741,6 +3776,10 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-geo-mes-narinjuk",L"road-east-mes-karsi"},
         {L"road-east-geo-mes-narinjuk",L"road-east-mes-karsi-gorge"},
         {L"road-east-geo-mes-narinjuk",L"road-east-mes-singara"},
+        {L"road-east-geo-mes-qaara",L"road-east-mes-qaara"},
+        {L"road-east-geo-mes-qaara-south",L"road-east-mes-hit"},
+        {L"road-east-geo-mes-qaara-south",L"road-east-mes-narmalcha"},
+        {L"road-east-geo-mes-qaara-south",L"road-east-mes-qaara"},
         {L"road-east-gt-arzan",L"road-east-gt-shapur"},
         {L"road-east-gt-arzan",L"road-east-gt-zarqan"},
         {L"road-east-gt-arzan",L"road-east-ir-fars-kavar"},
@@ -4295,15 +4334,19 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-geo-mes-afar-east",L"Ad Pontem|Khirbet Sheikh Ibrahim|Tell Afar|gap|modelled link|terrain model"},
         {L"road-east-geo-mes-afar-spring",L"Ad Pontem|Ober Mella Yasim|Tell Afar|gap|modelled link|terrain model"},
         {L"road-east-geo-mes-afar-west",L"Ober Mella Yasim|Tell Abrat al-Saghira|Tell Afar|Vicat|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-apamea",L"Apamea|Orontes|Palmyra|gap|modelled link|terrain model"},
         {L"road-east-geo-mes-ashur-east",L"Ashur|Assur|Hatra|gap|modelled link|terrain model"},
         {L"road-east-geo-mes-ashur-west",L"Ashur|Assur|Hatra|Sherqat|gap|modelled link|terrain model"},
         {L"road-east-geo-mes-ashur-westbank",L"Ashur|Assur|Hatra|Tabira|gap|modelled link|terrain model"},
         {L"road-east-geo-mes-dera",L"Hatra|Tell Dera|Tell Deradj|Tell Turkmaniah|gap|modelled link|terrain model"},
         {L"road-east-geo-mes-dera-steppe",L"Hatra|Tell Dera|Tell Turkmaniah|Wadi Tharthar|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-desert-dura",L"Dura|Dura-Europos|Palmyra|Syrian steppe|gap|modelled link|terrain model"},
         {L"road-east-geo-mes-hanu",L"Singara|Sinjar|Tell Hanu|Tell al-Hadhail|gap|modelled link|terrain model"},
         {L"road-east-geo-mes-kalhu-east",L"Fort Shalmaneser|Gwer|Kalhu|Nimrud|Quwair|gap|modelled link|terrain model"},
         {L"road-east-geo-mes-makhul",L"Hatra|Mak ul|Makhul|Tell Jedaydah|gap|modelled link|terrain model"},
         {L"road-east-geo-mes-narinjuk",L"Narinjuk|Singara|Sinjar|Tell al-Hadhail|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-qaara",L"Hauran|Hit|Palmyra|Qaara|gap|modelled link|terrain model"},
+        {L"road-east-geo-mes-qaara-south",L"Amij|Hit|Khabbaz|Kubaisah|Mheywer|Oumm as-Selabih|Palmyra|Qaara|Swab|gap|modelled link|terrain model"},
         {L"road-east-gt-marvdasht",L"Persepolis"},
         {L"road-east-ir-abivard",L"Nisa"},
         {L"road-east-ir-ahuan",L"Ahuan|Bessus|Hecatompylos|Qusheh|Semnan|Shahr-i Qumis"},

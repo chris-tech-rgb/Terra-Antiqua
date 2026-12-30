@@ -201,6 +201,52 @@ def compare_branches(previous, current):
             print(f"  {key}[{n}] meets {other}[{m}] / {dates}")
 
 
+def inner_gaps(rows):
+    """Screen consecutive strokes independently of connections at their far ends.
+
+    These pairs are for inspection only. A river, a fork or two incompatible
+    alternatives can look like an omitted link. Never generate a line here.
+    """
+    spans = {}
+    for key, study in rows.items():
+        for leg in study.legs:
+            spans.setdefault(frozenset((leg[0], leg[-1])), []).append(key)
+
+    def kilometres(a, b):
+        dx = math.remainder(a[0] - b[0], 360) * math.cos(math.radians((a[1] + b[1]) / 2))
+        return 111.2 * math.hypot(dx, a[1] - b[1])
+
+    for key, study in rows.items():
+        for i, (left, right) in enumerate(itertools.pairwise(study.legs)):
+            if not set(left).isdisjoint(right):
+                continue
+            a, b = left[-1], right[0]
+            gap = kilometres(a, b)
+            # Only screen forward pairs whose inner ends are nearest.
+            if gap > min(kilometres(x, y) for x in (left[0], a) for y in (b, right[-1])):
+                continue
+            yield gap, key, i, spans.get(frozenset((a, b)), [])
+
+
+def check_palmyra(rows):
+    # Neither half of the two desert roads is isolated. The southern
+    # alternative meets the approaches but cannot stand in for the gap.
+    links = {"mes-desert-dura", "mes-qaara", "mes-apamea"}
+    south = "geo-mes-qaara-south"
+    if not any("geo-" + k in rows for k in links) and south not in rows:
+        return  # Earlier archives did not model these gaps.
+    exact = {(k, n): names for _, k, n, names in inner_gaps(rows)}
+    for key in links:
+        name = "geo-" + key
+        check(name in exact.get((key, 0), []), f"Unspanned inner ends at {key}")
+    check(south in rows, "Missing southern water comparison")
+    west, east = rows["mes-qaara"].legs
+    path = rows[south].legs[0]
+    check(path[0] in west[:-1] and path[-1] in east[1:] and
+          min(y for _, y in path) < min(y for _, y in rows["geo-mes-qaara"].legs[0]),
+          "Keep the southern route distinct from the direct terrain test")
+
+
 def check_branches(rows):
     """Distinguish street junctions, rival gates and unresolved river crossings."""
     if "mes-babylon-crossing" not in rows:
@@ -895,6 +941,10 @@ def main():
         type=Path,
         help="Check the approaches to Melitene against road-network.tsv",
     )
+    p.add_argument(
+        "--inner-gaps", action="store_true",
+        help="List disjoint forward pairs and exact spans, even if both far ends join other roads",
+    )
     args = p.parse_args()
     if args.lake_insets:
         INSETS.write_text(
@@ -908,6 +958,11 @@ def main():
         print(f"{len(CROPS)} modern insets verified")
     rows = read_routes(args.source)
     check_branches(rows)
+    check_palmyra(rows)
+    if args.inner_gaps:
+        for km, key, i, spans in sorted(inner_gaps(rows), reverse=True):
+            state = ", ".join(spans) or "no exact span"
+            print(f"Inner pair {key}[{i}:{i + 1}] {km:.1f} km / {state}")
     contacts = contact_totals(rows)
     print(contacts)
     if args.compare_source:

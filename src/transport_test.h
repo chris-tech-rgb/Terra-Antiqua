@@ -105,6 +105,53 @@ void verifyTransport(fs::path root) {
         test(!roadDisplay && !seaTravel && !networkReference && ui.visibleRoads.empty() && !ui.shownCalls,
              "Independent of names");
         ui.action(UI::NamesNone);
+        // Outer junctions can hide missing middle spans from the isolated-stroke count.
+        // Reproduce the Palmyra view on the natural map with the reference roads enabled.
+        {
+            const auto pose = state.camera;
+            const bool march = state.march, hypotheses = networkHypotheses;
+            const bool source = showEastern, showModels = modelledRoads;
+            roadDisplay = networkReference = networkHypotheses = showEastern = true;
+            state.changeYear(-300);
+            state.march = false;
+            state.camera = {40.461, 34.116, 490000., 0, 0};
+            auto groupBy = [&](const Str& name) -> const auto& {
+                return directory.hellenicGroups.at(directory.find(L"road-east-" + name));
+            };
+            for (const Str& name : vector<Str>{L"mes-desert-dura", L"mes-qaara", L"mes-apamea"}) {
+                const auto& approach = groupBy(name);
+                const auto& link = groupBy(L"geo-" + name);
+                const auto& path = directory.hellenicNetwork.at(link.firstId).points;
+                test(link.modelled() && !link.first && !link.last && approach.count == 2 &&
+                     directory.hellenicNetwork.at(approach.firstId).points.back() == path.front() &&
+                     directory.hellenicNetwork.at(approach.firstId + 1).points.front() == path.back(),
+                     "Palmyra model meets both inner ends of the source study");
+            }
+            for (bool enabled : {false, true}) {
+                modelledRoads = enabled;
+                shot();
+                shot(enabled ? L"palmyra-models" : L"palmyra-reference");
+                auto visible = [&](int id) {
+                    return any_of(ui.networkPicks.begin(), ui.networkPicks.end(),
+                                  [id](const auto& edge) { return edge.id == id; });
+                };
+                for (const Str& name : vector<Str>{L"mes-desert-dura", L"mes-qaara"}) {
+                    int first = groupBy(name).firstId;
+                    test(state.year == -300 && visible(first) && visible(first + 1) &&
+                         visible(groupBy(L"geo-" + name).firstId) == enabled,
+                         "Palmyra inner link follows its switch with both approaches in view");
+                }
+                test(visible(groupBy(L"geo-mes-qaara-south").firstId) == enabled,
+                     "Southern water comparison remains separate");
+            }
+            state.camera = pose;
+            state.march = march;
+            state.changeYear(-100);
+            modelledRoads = showModels;
+            showEastern = source;
+            networkHypotheses = hypotheses;
+            roadDisplay = networkReference = false;
+        }
         ui.open(UI::Names);
         shot();
         click(UI::OverlayTab);

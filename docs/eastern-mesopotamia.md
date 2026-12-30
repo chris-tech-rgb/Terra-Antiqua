@@ -109,9 +109,31 @@ The [station identifications](https://www.bisi.ac.uk/wp-content/uploads/northern
 
 ## Modelled links
 
-The optional blue dots test twelve breaks over about 54 km in total. The two breaks east of Hatra provide a useful example. [Altaweel and Hauser, pp. 63–65 and fig. 2](https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4) and [Foietta, fig. 6](https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=8) constrain the directions of the visible traces. The dotted links test the intervening ground. They leave the alternative on the northern side independent. The Tabira approach ends on the west bank of the Tigris.
+The first twelve optional links test breaks over about 54 km in total. The two breaks east of Hatra provide a useful example. [Altaweel and Hauser, pp. 63–65 and fig. 2](https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4) and [Foietta, fig. 6](https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=8) constrain the directions of the visible traces. The dotted links test the intervening ground. They leave the alternative on the northern side independent. The Tabira approach ends on the west bank of the Tigris.
 
 * Compare two more gaps towards Tell Dera and Tell Turkmaniah and one towards Tell Jedaydah below Jebel Makhul.
 * Around Tell Afar three links compare the western hollows, the approach to the springs and the eastern foothills. See [Foietta, fig. 17](https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=17). Two approaches to Singara start on the sides facing Tell Hanu and Narinjuk. East of Kalhu a sixth line follows a terrace. No crossing of the Greater Zab was added.
 
 The test used modern [Skadi heights](https://registry.opendata.aws/terrain-tiles/) at one arc second on tiles N35E042–043 and N36E041–043. Smooth each axis with weights 1:2:1 divided by four. Allow eight neighbouring cells, weighting each step by horizontal distance multiplied by (1 + 96s²), where s is rise over horizontal run. Simplify to 0.0008° and restore the two original end coordinates. At weights of 48 and 192 ten simplified comparisons held their course. The higher penalty displaced the western Hatra gap by roughly 270 m and the Dera track by about 610 m. Those differences illustrate sensitivity to a modelling choice. A path to a field can leave a [hollow way](https://jasonur.scholars.harvard.edu/pages/hollow-ways-1) too. Relief alone cannot establish a date, destination or through traffic.
+
+## The Palmyra gaps
+
+Start at 34.116° N, 40.461° E in 300 BCE on the natural map. Show Eastern roads and cross-period reference, then toggle Modelled roads. The date reproduces a map view. All four dotted studies below have no date. The two lines on either side of each gap are themselves proposed approaches.
+
+| Study | Inner controls (longitude, latitude) | Distance between ends | Model length |
+| --- | --- | ---: | ---: |
+| Dura-Europos | (39.054, 34.683) to (40.153, 34.714) | 100.5 km | 101 km |
+| Hit, northern test | (40.980, 33.813) to (42.184, 33.703) | 112 km | 114 km |
+| Apamea uplands, northwest of the view | (37.661, 34.968) to (38.137, 34.782) | 48 km | 50 km |
+
+### Dura-Europos and Apamea
+
+The northern line tests the space between two existing ends. A separate Itiner-e hypothesis passes farther south. The [discussion of contact between the two communities](https://academic.oup.com/edited-volume/55821/chapter-abstract/437563207) questions Dura's role in long-distance trade. Neither the local population nor the geometry dates the crossing. On the western approach, the territorial markers discussed by [Seland, pp. 19–20](https://api.pageplace.de/preview/DT0400.9780190858124_A48410659/preview-9780190858124_A48410659.pdf#page=39) do not locate a mountain pass.
+
+### Hit and the water sources
+
+The short northern test minimizes travel effort between the inner tips of the existing sketch. It ignores drinking water, seasonal channels and the nature of the ground. [Meyer and Seland, pp. 501–511, figs. 12–13](https://www.researchgate.net/publication/329539243_PALMYRA_AND_THE_TRADE_ROUTE_TO_THE_EUPHRATES) explain why water and drainage favour a more southerly passage. The fourth study follows this argument independently. It leaves the western approach at (38.612, 34.390), passes the tentative Oumm as-Selabih location, Qasr as-Swab, Qa’ara, Mheywer, Amij, Khabbaz and Kubaisah and reaches Hit. The comparative line covers about 424 km between these wider controls. Comparing its length directly with the 114 km gap would be misleading. Some local tracks were reported, but the structures have different possible dates and the whole path has not been traced. [Gawlikowski, pp. 43–45](https://fundacja.irsa.com.pl/wp-content/uploads/2021/12/Gawlikowski-Tadmor-Palmyra.pdf#page=44) discusses the alternative towards Wadi Hawran.
+
+### How the dotted lines were calculated
+
+Average modern [Skadi terrain](https://registry.opendata.aws/terrain-tiles/) in eight-by-eight blocks of one arc second and smooth with a Gaussian of 0.8 output cell. Search between fixed controls using the sixteen directions with primitive offsets of up to two cells per axis. Each step costs its horizontal distance multiplied by (1 + 96 × grade²), with grade computed between step ends. Restore the original endpoints and generalize at 0.0022° with longitude scaled by 0.83. The two eastern inner gaps change little when the slope penalty is halved or doubled. The Apamea sketch changes from about 49 to 51 km. Test the water-source alternative separately at weight 96 in eight stages. Its intermediate points are geographic constraints, not dated stops. No model inherits the dates of the source studies.
