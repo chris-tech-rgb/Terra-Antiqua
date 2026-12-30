@@ -1,6 +1,6 @@
 # Land corridors of Syria, Mesopotamia and the western Zagros
 
-The first selection spans the Assyrian heartland, the Syrian interior, the Euphrates and Tigris basins, the approaches to Susa and the ascent towards Behistun. It includes 51 study groups in 89 independently drawn strokes. A repeated stretch belongs to more than one journey or documentary context. The groups cannot be added together as distinct roads or summed to yield total road mileage.
+The first selection spans the Assyrian heartland, the Syrian interior, the Euphrates and Tigris basins, the approaches to Susa and the ascent towards Behistun. It includes 64 study groups in 106 independently drawn strokes. A repeated stretch belongs to more than one journey or documentary context. The groups cannot be added together as distinct roads or summed to yield total road mileage.
 
 ## Evidence windows
 
@@ -35,6 +35,20 @@ The [satellite study by Altaweel and Hauser](https://discovery.ucl.ac.uk/id/epri
 ### Babylon
 
 The bridge, adjoining street and the Processional Way follow [Pedersén, fig. 5.2](https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=205) and the [street descriptions](https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=206). Positions were generalized using the published 200 m grid. The crossing belongs to a former channel. The river trace in the global layer can differ from the surveyed ancient bank. [Missing pavement](https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=211) south of the palace is an observation gap. [Descriptions of fields](https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=49) facing Kish and Borsippa cannot locate an uninterrupted road from the city gates.
+
+The Lībil-ḫegalla crossing south of the palace is a separate question from the Euphrates bridge. [Nebuchadnezzar II's text](https://oracc.museum.upenn.edu/ribo/babylon7/Q005597) records the work. The loss of about 150 m of roadway includes the crossing. That gap cannot be used as the length of the bridge. Select **604 BCE** to compare the two observed approaches with the dashed reconstruction. The date window follows the reign.
+
+In [Merkes, fig. 6.9](https://www.zaphon.de/WebRoot/Store28/Shops/83179382/MediaGallery/Pedersen-Babylon-Zaphon-2021-100dpi.pdf#page=246), the 50 m grid resolves the street south of the temple and its intersection with Ostweg. The short traces stop where walls no longer constrain them. Compare the inset with the independently conjectured extension east towards the Marduk Gate. The inset shows north and a local scale because street junctions can be smaller than the globe's picking radius.
+
+### Alternative gates and missing landings
+
+The [east wall of Nineveh](https://www.academia.edu/120644965/2016_The_Gates_of_Nineveh) admits two possible locations for the Halahhi Gate in Reade's reading. Use one option at a time when comparing the Tell Billa approach with the route to Dur-Sharrukin. The [Nergal Gate axis](https://www.sidestone.com/openaccess/9789088904967.pdf#page=187) provides a separate case of a paved street. Surface material beyond the gate remains uncertain.
+
+Compare the [eastern approach from Kalhu](https://www.bisi.ac.uk/wp-content/uploads/publications/nimrud_oates.pdf#page=38) via Quwair with the [Balawat alignment](https://resources.metmuseum.org/resources/metpublications/pdf/Essays_on_Near_Eastern_Art_and_Archaeology_in_Honor_of_Charles_Kyrle_Wilkinson.pdf#page=42) towards Kilizu. At Kalhu the extension starts at the last mapped point of the southeastern trace. This keeps the original trace selectable. The graph retains two unbridged pairs of strokes. Neither the modern river guide nor the orientation of the enclosures gives a reliable pair of ancient landings. These approaches and the hypotheses south of Arbela require cross-period reference. The letter mentioning Ḫiptūnu supplies a sequence with two unresolved intermediate stations.
+
+### The Harran plain
+
+[Egeria 18–19](https://sophiascriptura.com/fathers/egeria-itinerarium/10-1/) and [20.1–2](https://sophiascriptura.com/fathers/egeria-itinerarium/20-1/) link the northern approach via Batnae and Edessa with Carrhae on the southern corridor. The intermediate alignment is a terrain estimate between two anchors using modern ETOPO relief. The dates 381–384 CE cover a proposed chronology for the pilgrimage. [Julian in 363](https://beta.perseus.tufts.edu/urn%3Acts%3AlatinLit%3Astoa0023.stoa001.perseus-eng2%3A23.3/) turned towards Callinicum from Carrhae. His itinerary cannot establish use of the whole eastern branch or a particular ferry by Egeria.
 
 ### Reuse and scope
 

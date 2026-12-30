@@ -330,6 +330,77 @@ void lakeFigure(int index, bool showSketch) {
     }
 }
 
+// Small remnants get lost at globe scale. Use the route vertices themselves
+// for a north-up comparison. Never draw between separately authored strokes.
+void branchPlan(const Str& key) {
+    static constexpr const wchar_t* babylon[] = {
+        L"road-east-mes-babylon-bridge", L"road-east-mes-babylon-procession",
+        L"road-east-mes-babylon-crossing", L"road-east-mes-babylon-east",
+        L"road-east-mes-merkes-temple", L"road-east-mes-merkes-east"};
+    static constexpr const wchar_t* gorgan[] = {
+        L"road-east-ir-gorgan-axis", L"road-east-ir-gorgan-hollows"};
+    const bool fort = key.starts_with(L"road-east-ir-gorgan-");
+    if (!fort && !key.starts_with(L"road-east-mes-babylon-") && !key.starts_with(L"road-east-mes-merkes-"))
+        return;
+    const auto* ids = fort ? gorgan : babylon;
+    const int count = int(fort ? size(gorgan) : size(babylon));
+    if (find(ids,ids+count,key)==ids+count) return;
+    articleParagraph(tr(fort ? L"Fort 4 · undated traces" : L"Babylon · street plan"), mint, 13, 600);
+    const float x = bookX()+20, y = articleTop, w = panelW-40;
+    const float height = min(211.f, w*.71f);
+    articleTop += height+6;
+    if (!inspectParagraph && y < clipBottom && y+height > clipTop) {
+        const double sx = 111320. * cos((fort ? 37.456 : 32.54)*Rad);
+        double x0=1e9, x1=-1e9, y0=1e9, y1=-1e9;
+        auto visit = [&](auto fn) {
+            for (int i=0;i<count;++i) {
+                const int id = directory.find(ids[i]);
+                if (id < 0) continue;
+                const auto& group = directory.hellenicGroups.at(id);
+                for (int j=0;j<group.count;++j)
+                    fn(id==pageState.id, group.kind==L"Reconstructed corridor",
+                       directory.hellenicNetwork.at(group.firstId+j).points);
+            }
+        };
+        visit([&](bool,bool,const auto& path) {
+            for (const auto& [a,b]:path) {
+                x0=min(x0,a); x1=max(x1,a); y0=min(y0,b); y1=max(y1,b);
+            }
+        });
+        const double px=min((w-38.)/max(1.,(x1-x0)*sx),(height-39.)/max(1.,(y1-y0)*110900.));
+        box(x,y,w,height,8,0x091722,1);
+        for (bool top : {false,true}) visit([&](bool active,bool inferred,const auto& path) {
+            if (active!=top) return;
+            float u=0,v=0;
+            bool first=true;
+            for (const auto& [a,b]:path) {
+                float r=x+w*.5f+float((a-(x0+x1)*.5)*sx*px);
+                float s=y+(height-19)*.5f-float((b-(y0+y1)*.5)*110900.*px);
+                if (!first) {
+                    float len=hypotf(r-u,s-v);
+                    const int n=inferred ? max(2,int(round(len/6))) : 1;
+                    for (int k=0;k<n;++k) {
+                        const float lo=float(k)/n, hi=(k+1==n ? 1.f : (k+.61f)/n);
+                        line(lerp(u,r,lo),lerp(v,s,lo),lerp(u,r,hi),lerp(v,s,hi),
+                             active ? gold : 0x80bcbf,active ? 2.8f : 1.65f);
+                    }
+                }
+                u=r; v=s; first=false;
+            }
+        });
+        const int metres = fort ? 200 : 250;
+        const float left=x+12, right=left+float(metres*px), bottom=y+height-12;
+        line(left,bottom,right,bottom,white,1.3f);
+        for (float q : {left,right}) line(q,bottom,q,bottom-5,white,1.3f);
+        text(to_wstring(metres)+L" m",right+6,bottom-11,54,18,11,white);
+        text(L"N",x+w-25,y+14,20,18,11,white,600,true);
+        line(x+w-15,y+6,x+w-15,y+17,white,1.3f);
+        for (float t : {-4.f,4.f}) line(x+w-15,y+6,x+w-15+t,y+11,white,1.3f);
+    }
+    articleParagraph(tr(fort ? L"Gold marks this entry. No track aligns with a gate." :
+                              L"Gold marks this entry. Dashes indicate proposed links."), muted,12);
+}
+
 // North-up detail uses the same block rings as the globe. Local equirectangular
 // metres on WGS84 at the site latitude, shown only over this small excavation.
 void planDetail(float x, float y, float w) {
@@ -528,7 +599,8 @@ void renderArticle(int row) {
             else if (h.alternatives.empty())
                 articleParagraph(tr(L"Mapped segments") + L" · " + to_wstring(h.count), muted, 13);
             else
-                articleParagraph(e.key == L"road-east-ir-kur" || e.key == L"road-east-ca-upper-tigris" ? tr(L"Two approaches · limits of the evidence") :
+                articleParagraph(e.key == L"road-east-mes-nineveh-halahhi" ? tr(L"Two proposed gate locations") :
+                                 e.key == L"road-east-ir-kur" || e.key == L"road-east-ca-upper-tigris" ? tr(L"Two approaches · limits of the evidence") :
                                  tr(L"One journey · alternative routes") + L" · " + to_wstring(h.alternatives.size()), gold, 13, 600);
             if (articleTop + 34 > clipTop && articleTop < clipBottom) {
                 float width = panelW - 40, half = (width - 6) * .5f;
@@ -569,6 +641,7 @@ void renderArticle(int row) {
                            tr(L"Show full route at current year"), false, 13, 600);
                 articleTop += 37;
             }
+            if (h.eastern) branchPlan(e.key);
             if (!h.comparisonNote.empty()) articleParagraph(tr(h.comparisonNote), muted, 13);
             const bool inText = h.isItinerary() || h.sourceItinerary >= 0;
             auto passage = [&](int id) {

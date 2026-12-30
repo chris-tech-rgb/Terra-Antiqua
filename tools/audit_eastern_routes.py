@@ -113,6 +113,90 @@ def read_routes(source):
     return rows
 
 
+def shared_vertices(rows):
+    """Find neighbours of individual strokes, including different legs of one study."""
+    at = {}
+    neighbours = {}
+    for key, study in rows.items():
+        for n, leg in enumerate(study.legs):
+            item = key, n
+            neighbours[item] = set()
+            for lon, lat in set(leg):
+                others = at.setdefault((round(lon, 5), round(lat, 5)), set())
+                for other in others - {item}:
+                    neighbours[item].add(other)
+                    neighbours[other].add(item)
+                others.add(item)
+    return neighbours
+
+
+def compare_branches(previous, current):
+    """Count newly attached old lines without assigning a date to unrecorded links."""
+    for key, study in previous.items():
+        check(key in current, f"Removed {key}")
+        replacement = current[key]
+        check(len(study.legs) == len(replacement.legs), f"Re-segmented {key}")
+        for old, new in zip(study.legs, replacement.legs):
+            # An inserted junction may split an interval between existing controls.
+            points = iter(new)
+            check(all(p in points for p in old), f"Changed earlier alignment of {key}")
+    old_graph, graph = shared_vertices(previous), shared_vertices(current)
+    single = {k for k, ns in old_graph.items() if not ns}
+    attached = {k for k in single if graph[k]}
+    fresh = graph.keys() - old_graph.keys()
+    anchored = sum(any(v in old_graph for v in graph[k]) for k in fresh)
+    print(f"New strokes: {len(fresh)}, directly touching an older stroke: {anchored}")
+    remaining = sum(not ns for ns in graph.values())
+    print(f"Isolated strokes: {len(single)} before, {remaining} now")
+    for key, n in sorted(attached):
+        a = current[key]
+        for other, m in sorted(graph[key, n]):
+            b = current[other]
+            start, stop = max(a.start, b.start), min(a.stop, b.stop)
+            overlap = start <= stop and a.start != 0 and b.start != 0
+            dates = f"{start} to {stop}" if overlap else "cross-period only"
+            print(f"  {key}[{n}] meets {other}[{m}] / {dates}")
+
+
+def check_branches(rows):
+    """Distinguish street junctions, rival gates and unresolved river crossings."""
+    if "mes-babylon-crossing" not in rows:
+        return  # Allows earlier releases to be audited independently.
+    south, north = rows["mes-babylon-procession"].legs
+    (bridge,) = rows["mes-babylon-crossing"].legs
+    check(
+        bridge[0] == south[-1] and bridge[-1] == north[0]
+        and rows["mes-babylon-crossing"].kind == "Reconstructed corridor",
+        "The lost section must stay a separate reconstruction",
+    )
+    gate_a, gate_b = rows["mes-nineveh-halahhi"].legs
+    check(gate_a[0] != gate_b[0] and gate_a[-1] == gate_b[-1], "Gate alternatives")
+    for key in (
+        "mes-kalhu-quwair",
+        "mes-balawat-kilizu",
+        "ir-tamukkan-dalaki",
+        "ir-sarakhs",
+    ):
+        approach, departure = rows[key].legs
+        check(approach[-1] != departure[0], f"Unproven crossing at {key}")
+    trace = rows["mes-kalhu-gates"].legs[2]
+    extension = rows["mes-kalhu-quwair"].legs[0]
+    check(
+        trace[-1] == extension[0] and set(trace) & set(extension) == {trace[-1]},
+        "Keep the Kalhu approach selectable. Extend from the last old point.",
+    )
+    graph = shared_vertices(rows)
+    for a, b in (
+        ("mes-babylon-procession", "mes-merkes-temple"),
+        ("mes-merkes-temple", "mes-merkes-east"),
+        ("mes-harran", "mes-edessa"),
+        ("mes-harran", "mes-singara"),
+        ("ir-fars-kavar", "ir-fars-zanjiran"),
+        ("ir-neka-sari", "ir-shamshir"),
+    ):
+        check(any(k == b for k, _ in graph[a, 0]), f"Missing junction: {a} / {b}")
+
+
 def surface_log(routes, path):
     """Read one complete --verify-transport pass, without conflating eras."""
     checked = {}
@@ -673,6 +757,10 @@ def water_checks(routes, atlas, occurrence, worldcover):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--source", type=Path, default=SOURCE)
+    p.add_argument(
+        "--compare-source", type=Path,
+        help="Earlier eastern_routes.inc with the same stroke order and control points",
+    )
     p.add_argument("--terrain", type=Path, help="ETOPO 2022 N45E045 15s surface tile")
     p.add_argument(
         "--water",
@@ -721,6 +809,9 @@ def main():
         )
         print(f"{len(CROPS)} modern insets verified")
     rows = read_routes(args.source)
+    check_branches(rows)
+    if args.compare_source:
+        compare_branches(read_routes(args.compare_source), rows)
     if args.archive:
         road_archive(rows, args.archive)
     water = args.check_insets or args.lake_insets

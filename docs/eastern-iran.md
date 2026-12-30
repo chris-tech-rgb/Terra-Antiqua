@@ -1,6 +1,6 @@
 # Roads across the Iranian plateau and into Bactria
 
-This edition contains 57 groups and 72 separate pieces of road or possible travel corridor. The series connects to neighbouring studies at Behistun and Susa. Turn on cross-period comparisons to see the different bodies of evidence together. Two pieces meeting at a valley or settlement can belong to different centuries.
+This edition contains 74 groups and 91 separate pieces of road or possible travel corridor. The series connects to neighbouring studies at Behistun and Susa. Turn on cross-period comparisons to see the different bodies of evidence together. Two pieces meeting at a valley or settlement can belong to different centuries.
 
 ## Reading the reconstruction
 
@@ -57,6 +57,18 @@ Four grid controls on the [Fort 4 plan](https://www.pure.ed.ac.uk/ws/files/11872
 The [account of the march into Gabiene](https://www.iranicaonline.org/articles/isfahan-iv-pre-islamic-period/) supports movement towards winter quarters in 317 BCE. [Faridan](https://www.iranicaonline.org/articles/faridan/) provides one possible geographical reading of the highlands. The map stops short of identifying the exact quarters or a specific valley crossing.
 
 The additional sketches use the studies above, modern name checks from [GeoNames](https://www.geonames.org/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and place checks from [Pleiades](https://pleiades.stoa.org/) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). They are editorial generalizations appropriate to a regional atlas. See the individual records for source maps and geographic references.
+
+### Fars and the coastal ascent
+
+The [Tamukkan discussion](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/IndOc-Gulf/Bushehr-Potts2022.pdf#page=2) compares a possible starting area on the Borazjan plain and later descriptions of the ascent towards Kazerun. [Ration records](https://research.vu.nl/ws/portalfiles/portal/2523527/Henkelman.Gabae-Taoce.pdf#page=10) support travel in 501–499 BCE. NN 1177 names a group of 29 Egyptians. The parallels via Dalaki, Mian Kotal and Khaneh Zenyan rely on later observations and modern relief. There is a break at the river. A shared point with another study in the Arjan basin allows a cross-period comparison.
+
+The new upland branches follow the Nurabad plain and the proposed shortcut via Khani Yek. Compare the [northern entrance of Gur](https://archaeopresspublishing.com/ojs/index.php/EXNOVO/article/view/382) with the repaired crossing at Kavar. An inscription or bridge can date a local work. Neither dates every stage between settlements. The same restriction applies to the proposed approach from Susa to the bridges farther north. In central Iran the [later bridge attribution](https://www.iranicaonline.org/articles/isfahan-x5-bridges/) cannot locate the 317 BCE crossing into Gabiene.
+
+### Approaches to the Alborz
+
+In **330 BCE** compare the [Firuzkuh mileage](https://researchers-admin.westernsydney.edu.au/ws/portalfiles/portal/94906355/uws_71622.pdf#page=294) with the [southern route and Ahuan](https://doi.org/10.2307/1781813). The main road, an unlocated shortcut and a detachment towards Tapuria have distinct evidence. [Bivar's reconstruction](https://www.iranicaonline.org/articles/gorgan-v/) and [the alternative via Sari](https://amsdottorato.unibo.it/id/eprint/10744/1/Tesi%20Lorenzo%20Paoletti%20Resistance%20and%20opposition%20to%20the%20Macedonian%20kingship%20in%20the%20ancient%20Iranian%20world.pdf#page=47) attach to the upper Neka corridor but differ over the location of Zadracarta. Switch to **209 BCE** for the Tagae episode. Reuse of an anchor near Chahardeh does not establish an identical pass.
+
+East of the Mashhad basin, the Kashaf valley can be compared with the proposed caravan route to Sarakhs and Merv. [The regional sequence in Ptolemy](https://www.edition-topoi.org/download_pdf/bsa_051_00.pdf#page=184) leaves the actual fork and the Tejen crossing uncertain. The caravan is an undated reference. Regional relief is from [NOAA ETOPO 2022](https://doi.org/10.25921/fd45-gt74). A low-cost passage through modern relief describes one possible alignment and cannot establish use, a building date or the existence of an engineered surface.
 
 ## Reading a single document across regions
 

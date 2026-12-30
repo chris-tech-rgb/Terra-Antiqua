@@ -189,6 +189,7 @@ void loadRiverGuides() {
     connect(resources[0].article,zapatas);
     connect(find(L"road-east-mes-larissa"),zapatas);
     for (auto [key,mask] : {pair{L"mes-arbela-plain",1u}, {L"mes-royal-zab",1u}, {L"mes-larissa",1u},
+                            {L"mes-kalhu-quwair",1u}, {L"mes-balawat-kilizu",1u},
                             {L"mes-royal-arbela",3u}, {L"mes-arbela-babylon",2u}}) {
         const int article = find(L"road-east-" + Str(key));
         ensure(article >= 0, "Missing route for a river comparison");

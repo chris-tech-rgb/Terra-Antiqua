@@ -609,6 +609,20 @@ void verifyTransport(fs::path root) {
                     shot(to);
             }
         }
+        for (const auto& [a,b] : vector<pair<Str,Str>>{
+            {L"mes-babylon-crossing",L"mes-babylon-procession"},
+            {L"mes-merkes-east",L"mes-merkes-temple"},
+            {L"mes-edessa",L"mes-harran"},{L"mes-harran",L"mes-singara"},
+            {L"mes-kalhu-quwair",L"mes-kalhu-gates"},
+            {L"mes-nineveh-halahhi",L"mes-nineveh-billa"},
+            {L"ir-fars-kavar",L"ir-fars-zanjiran"},
+            {L"ir-tamukkan-mian",L"gt-arzan"},
+            {L"ir-neka-sari",L"up-neka"},
+            {L"ir-shamshir",L"ir-tagae"}}) {
+            test(connected(L"road-east-"+a,L"road-east-"+b),"Regional branch back-links");
+        }
+        test(connected(L"road-east-mes-merkes-temple",L"feature-merkes") &&
+             connected(L"road-east-mes-harran",L"feature-osr-carrhae"), "Branch locality links");
         int sections = 0, groups = 0, legs = 0;
         for (const auto& [article, group] : directory.hellenicGroups) {
             if (!group.eastern) continue;
@@ -724,6 +738,23 @@ void verifyTransport(fs::path root) {
             if (key == L"road-east-mes-ashur-isdere") shot(L"ashur");
             if (key == L"road-east-mes-babylon-procession") shot(L"babylon-way");
             if (key == L"road-east-mes-babylon-bridge") shot(L"babylon-bridge");
+            if (key == L"road-east-mes-kalhu-quwair" || key == L"road-east-mes-balawat-kilizu") {
+                test(ui.shownRiverContext==1u && group.count==2,"Zab crossing remains open");
+            }
+            if (key == L"road-east-mes-babylon-crossing") {
+                const auto& way=directory.hellenicGroups.at(directory.find(L"road-east-mes-babylon-procession"));
+                const auto& gap=directory.hellenicNetwork.at(group.firstId).points;
+                test(way.count==2 && group.count==1 && group.kind==L"Reconstructed corridor" &&
+                     directory.hellenicNetwork.at(way.firstId).points.back()==gap.front() &&
+                     directory.hellenicNetwork.at(way.firstId+1).points.front()==gap.back(),
+                     "Bridge hypothesis fits both ends of the lost surface");
+            }
+            for (const wchar_t* tail : {L"mes-babylon-crossing",L"mes-babylon-east",L"mes-merkes-temple",L"mes-merkes-east",
+                    L"mes-nineveh-tarbisu",L"mes-kalhu-quwair",L"mes-balawat-kilizu",L"mes-arbela-trpa",L"mes-harran",
+                    L"ir-susa-zal",L"ir-fars-zanjiran",L"ir-tamukkan-mian",L"ir-tamukkan-zenian",L"ir-shamshir",
+                    L"ir-tagae",L"ir-sarakhs",L"ir-firuzkuh",L"ir-neka-sari",L"ir-kashaf-east"}) {
+                if (key == Str(L"road-east-")+tail) shot(tail);
+            }
             if (key == L"road-east-mes-huwaish") shot(L"huwaish");
             if (key == L"road-east-ir-rumeshkan") shot(L"zaqeh");
             if (key == L"road-east-ir-fars-mashhad") shot(L"fars");
@@ -759,7 +790,7 @@ void verifyTransport(fs::path root) {
             }
             log << "Reachable " << article << " " << accessible.size() << "/" << hits.size() << endl;
             ui.move(0,0);
-            test(!accessible.empty(), "At least one point on the framed route selects this article");
+            test(accessible == hits, "Every framed leg can select its own article");
             if (!group.detailLabel.empty()) {
                 const double whole = state.camera.dist;
                 const int selectedYear = group.last < 500 ? (group.last == -1 ? 1 : group.last + 1) : -331;
