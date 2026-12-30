@@ -30,6 +30,14 @@ The [Tell Huwaish gate plan](https://www.vorderas-archaeologie.uni-muenchen.de/p
 
 ### Hatra, the steppe and the southern Sinjar approaches
 
+Compare the map in [Foietta, fig. 4](https://www.openstarts.units.it/server/api/core/bitstreams/7b798b3d-a181-48a9-80d2-aef1d4a2ae0d/content#page=9) with the Altaweel and Hauser interpretation. Foietta [revisited tracks on CORONA imagery](https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=5). The traced bends were estimated against the graticule using Hatra as a check. Their uncertainty can exceed a kilometre. All three new entries remain undated.
+
+* Northwest of Hatra, the fork and a southwestern approach enclose a triangle. The northern tip is still about 11 km short of the detached trace towards Tell Dera.
+* Near 43° E the later reading is about 3 km north of the earlier middle section. A comparison panel shows both alignments and leaves the original gaps intact. The readings may describe the same route.
+* A branch leaves the later reading at about 43.026° E, 35.539° N. Its northwestern arm stops short of [Tell Saadya al Gharbi](https://pleiades.stoa.org/places/894151). The [inscription discussed on p. 308](https://www.openstarts.units.it/server/api/core/bitstreams/7b798b3d-a181-48a9-80d2-aef1d4a2ae0d/content#page=10) helps explain a stopping place. It cannot fix the missing approach.
+
+The alignments near Tell Jedaydah and Tell Turkmaniah still have breaks. Further east, the arrows on [Scardozzi's Kalhu plan, figs. 8–9 and §3.2](https://pdfs.semanticscholar.org/7bbd/6be43fdd850fc504182982b6a1b6988ebff4.pdf#page=11) include canals. The isolated eastern road trace has no demonstrated connection to those channels.
+
 The [satellite study by Altaweel and Hauser](https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=4) distinguishes the southeastern route towards Ashur, southern routes and the fan of paths towards the Sinjar foothills. The editor used the published maps and local landmarks to sketch separate stretches, including stretches either side of a gap. The [proposed period of traffic](https://discovery.ucl.ac.uk/id/eprint/1329447/1/Altaweel_Hauser%202004%20Trade%20routes%20to%20Hatra.pdf#page=8) of approximately 50 to 240 CE is a regional estimate for seven studies. The Karsi approach from Nisibis has a [distinct milestone record](https://www.thiasos.eu/wp-content/uploads/2020/04/07-2020-Foietta.pdf#page=6). A milestone dates a local intervention. It does not identify the pass across the ridge. No track is projected all the way to Nineveh or Tikrit solely on the basis of a bearing.
 
 ### Babylon

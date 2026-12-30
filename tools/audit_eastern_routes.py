@@ -197,6 +197,41 @@ def check_branches(rows):
         check(any(k == b for k, _ in graph[a, 0]), f"Missing junction: {a} / {b}")
 
 
+def contact_totals(routes):
+    """Count study pairs once, even at multiple controls or on parallel readings."""
+    graph = shared_vertices(routes)
+    pairs = {(a, b) for (a, _), others in graph.items() for b, _ in others if a < b}
+    incomplete = separate = overlap = 0
+    for a, b in pairs:
+        u, v = routes[a], routes[b]
+        if not (u.start and v.start):
+            incomplete += 1
+        elif max(u.start, v.start) <= min(u.stop, v.stop):
+            overlap += 1
+        else:
+            separate += 1
+    if "ir-karun-uplands" in routes:
+        main = routes["ir-gorgan-axis"].legs[0]
+        lane = routes["ir-gorgan-lane"].legs[0]
+        check(set(main) & set(lane) == {main[2]} and lane[2] == main[2],
+              "The transverse lane must cross the street at the surveyed hollow")
+        check(not any(k == "ir-gorgan-hollows" for k, _ in graph["ir-gorgan-lane", 0]),
+              "No gate to the outer tracks has been established")
+        for a, b in (
+            ("ir-ardal-farsan", "ir-borujen"),
+            ("ir-izadkhast", "ir-kabas"),
+            ("ir-ray-gachin", "ir-gachin-qom"),
+            ("mes-hatra-saadya", "mes-hatra-ashur-foietta"),
+        ):
+            check(tuple(sorted((a, b))) in pairs, f"Lost shared control at {a} / {b}")
+        for key in ("ir-karun-uplands", "ir-kabas", "ir-ardal-farsan", "ir-gachin-qom"):
+            left, right = routes[key].legs
+            check(not set(left).intersection(right), f"Check unresolved crossing at {key}")
+        check(not routes["ir-ray-gachin"].start and not routes["ir-gachin-qom"].start,
+              "A disputed age of the inn cannot date the road")
+    return f"Contacts {len(pairs)} overlap {overlap} different {separate} incomplete {incomplete}"
+
+
 def surface_log(routes, path):
     """Read one complete --verify-transport pass, without conflating eras."""
     checked = {}
@@ -810,6 +845,8 @@ def main():
         print(f"{len(CROPS)} modern insets verified")
     rows = read_routes(args.source)
     check_branches(rows)
+    contacts = contact_totals(rows)
+    print(contacts)
     if args.compare_source:
         compare_branches(read_routes(args.compare_source), rows)
     if args.archive:
@@ -829,6 +866,9 @@ def main():
     elif args.southern_tile:
         p.error("--southern-tile requires --terrain")
     if args.surface_log:
+        counts = [s for s in args.surface_log.read_text(encoding="utf-8-sig").splitlines()
+                  if s.startswith("Contacts ")]
+        check(counts == [contacts, contacts], "Check both languages against the route archive")
         surface_log(rows, args.surface_log)
     if args.water:
         water_checks(rows, *args.water)

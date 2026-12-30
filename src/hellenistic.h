@@ -226,6 +226,9 @@ void loadHellenistic() {
         b.w = min(b.w, x); b.e = max(b.e, x);
         b.n = max(b.n, y); b.s = min(b.s, y);
     };
+    // Match only authored controls, at the precision of the route inventory.
+    // Interpolated drawing vertices and nearby endpoints cannot create links.
+    map<pair<int,int>,set<pair<int,int>>> anchorOwners;
     auto group = [&](const Str& key, const Str& title, int a, int b, const Str& kind,
                      const Str& prose, const Str& citation, const Str& url,
                      const vector<vector<NetworkRow::XY>>& legs,
@@ -266,6 +269,8 @@ void loadHellenistic() {
                     for (int k = 1; k < pieces; ++k)
                         r.points.emplace_back(lerp(u,x,double(k)/pieces),lerp(v,y,double(k)/pieces));
                 }
+                if (eastern)
+                    anchorOwners[{int(nearbyint(x*1e5)),int(nearbyint(y*1e5))}].emplace(index,study.choiceFor(r.id));
                 r.points.emplace_back(x,y);
                 grow(r.bounds,x,y); grow(study.bounds,x,y); grow(hellenicGroups.at(section).bounds,x,y);
                 if (eastern) grow(hellenicGroups.at(easternIndex).bounds,x,y);
@@ -345,6 +350,10 @@ void loadHellenistic() {
         item.comparisonNote = note;
     };
     #include "eastern_routes.inc"
+    for (const auto& [point, owners] : anchorOwners)
+        for (const auto& [a, local] : owners)
+            for (const auto& [b, remote] : owners)
+                if (a != b) hellenicGroups.at(a).sharedAnchors[b].emplace(local,remote);
     // Some notes are defined after the road whose paragraph references them.
     for (const auto& [index, group] : hellenicGroups)
         if (group.eastern && readings.contains(index)) connectReading(index, readings.at(index).prose);

@@ -215,6 +215,38 @@ void nameReferences(const Gazetteer::Entry& e) {
 // A separate, modern, north-up comparison. Do not paint a managed lake into
 // the ancient surface, or silently change the globe's water/road hit masks.
 float lakeOffset = 0, lakeHeight = 0;
+float routeLinkOffset = 0;
+void sharedRoutePoints(const Gazetteer::HellenicGroup& h, int choice) {
+    using Dates = Gazetteer::HellenicGroup::Dates;
+    routeLinkOffset = articleTop + pageState.scroll - clipTop;
+    bookTag(tr(L"Routes sharing a mapped point"));
+    articleParagraph(tr(L"A shared point alone does not establish an ancient junction or simultaneous use."), muted, 13);
+    for (Dates window : {Dates::Overlap, Dates::Separate, Dates::Incomplete}) {
+        bool heading = false;
+        for (const auto& [id, contacts] : h.sharedAnchors) {
+            const auto& other = directory.hellenicGroups.at(id);
+            if (h.compareDates(other) != window || !h.sharesWith(id,choice)) continue;
+            if (!heading) {
+                bookTag(tr(window == Dates::Overlap ? L"Shared evidence period" :
+                           window == Dates::Separate ? L"Different evidence periods" : L"Dating incomplete"));
+                heading = true;
+            }
+            Str via;
+            for (int i = 1; i <= int(other.alternatives.size()); ++i)
+                if (any_of(contacts.begin(), contacts.end(), [&](auto pair) {
+                        return (!choice || pair.first == choice) && pair.second == i;
+                    })) via += L" · " + tr(other.alternatives[i-1].via);
+            const bool overlap = window == Dates::Overlap;
+            int a = overlap ? max(h.first,other.first) : other.first;
+            int b = overlap ? min(h.last,other.last) : other.last;
+            Str dates = a ? labelYear(a) : tr(L"No secure date");
+            if (a != b) dates += L" – " + labelYear(b);
+            const bool current = overlap && a <= state.year && state.year <= b;
+            articleProse(internal(id,entryTitle(id)) + via + L"  ·  " + dates,
+                         current ? mint : muted, 13, current ? 600 : 400);
+        }
+    }
+}
 void revealLakeFigure() {
     if (lakeOffset < pageState.scroll || lakeOffset + lakeHeight > pageState.scroll + bookView)
         pageState.scroll = clamp(lakeOffset - 6.f, 0.f, bookMax);
@@ -338,19 +370,27 @@ void branchPlan(const Str& key) {
         L"road-east-mes-babylon-crossing", L"road-east-mes-babylon-east",
         L"road-east-mes-merkes-temple", L"road-east-mes-merkes-east"};
     static constexpr const wchar_t* gorgan[] = {
-        L"road-east-ir-gorgan-axis", L"road-east-ir-gorgan-hollows"};
+        L"road-east-ir-gorgan-axis", L"road-east-ir-gorgan-hollows", L"road-east-ir-gorgan-lane"};
+    static constexpr const wchar_t* dasht[] = {L"road-east-ir-dasht-avenues"};
+    static constexpr const wchar_t* camp[] = {L"road-east-ir-kharabeh-causeways"};
+    static constexpr const wchar_t* hatra[] = {
+        L"road-east-mes-hatra-ashur", L"road-east-mes-hatra-ashur-foietta", L"road-east-mes-hatra-saadya"};
     const bool fort = key.starts_with(L"road-east-ir-gorgan-");
-    if (!fort && !key.starts_with(L"road-east-mes-babylon-") && !key.starts_with(L"road-east-mes-merkes-"))
+    const bool columns = key == dasht[0], ash = key.starts_with(L"road-east-mes-hatra-");
+    const bool banks = key == camp[0];
+    if (!fort && !columns && !ash && !banks && !key.starts_with(L"road-east-mes-babylon-") && !key.starts_with(L"road-east-mes-merkes-"))
         return;
-    const auto* ids = fort ? gorgan : babylon;
-    const int count = int(fort ? size(gorgan) : size(babylon));
+    const auto* ids = banks ? camp : columns ? dasht : ash ? hatra : fort ? gorgan : babylon;
+    const int count = int(banks ? size(camp) : columns ? size(dasht) : ash ? size(hatra) : fort ? size(gorgan) : size(babylon));
     if (find(ids,ids+count,key)==ids+count) return;
-    articleParagraph(tr(fort ? L"Fort 4 · undated traces" : L"Babylon · street plan"), mint, 13, 600);
+    articleParagraph(tr(banks ? L"Qal‘eh Kharabeh · bank axes" :
+                        columns ? L"Dasht Qal‘eh · possible street axes" : ash ? L"East of Hatra · two readings" :
+                        fort ? L"Fort 4 · undated traces" : L"Babylon · street plan"), mint, 13, 600);
     const float x = bookX()+20, y = articleTop, w = panelW-40;
     const float height = min(211.f, w*.71f);
     articleTop += height+6;
     if (!inspectParagraph && y < clipBottom && y+height > clipTop) {
-        const double sx = 111320. * cos((fort ? 37.456 : 32.54)*Rad);
+        const double sx = 111320. * cos((banks ? 37.103 : columns ? 37.177 : ash ? 35.59 : fort ? 37.456 : 32.54)*Rad);
         double x0=1e9, x1=-1e9, y0=1e9, y1=-1e9;
         auto visit = [&](auto fn) {
             for (int i=0;i<count;++i) {
@@ -388,16 +428,19 @@ void branchPlan(const Str& key) {
                 u=r; v=s; first=false;
             }
         });
-        const int metres = fort ? 200 : 250;
+        const int metres = banks ? 100 : columns ? 25 : ash ? 10000 : fort ? 200 : 250;
         const float left=x+12, right=left+float(metres*px), bottom=y+height-12;
         line(left,bottom,right,bottom,white,1.3f);
         for (float q : {left,right}) line(q,bottom,q,bottom-5,white,1.3f);
-        text(to_wstring(metres)+L" m",right+6,bottom-11,54,18,11,white);
+        text(ash ? L"10 km" : to_wstring(metres)+L" m",right+6,bottom-11,54,18,11,white);
         text(L"N",x+w-25,y+14,20,18,11,white,600,true);
         line(x+w-15,y+6,x+w-15,y+17,white,1.3f);
         for (float t : {-4.f,4.f}) line(x+w-15,y+6,x+w-15+t,y+11,white,1.3f);
     }
-    articleParagraph(tr(fort ? L"Gold marks this entry. No track aligns with a gate." :
+    articleParagraph(tr(banks ? L"Paths may have run alongside the canal." :
+                        columns ? L"Dashed axes follow the pillar rows. The street widths are unknown." :
+                        ash ? L"Gold marks this entry. The two surveys may trace the same road." :
+                        fort ? L"Gold marks this entry. No track aligns with a gate." :
                               L"Gold marks this entry. Dashes indicate proposed links."), muted,12);
 }
 
@@ -631,6 +674,19 @@ void renderArticle(int row) {
                 }
                 articleTop += 3;
             }
+            const int choice = h.choiceFor(pageState.roadId);
+            int neighbours = 0;
+            if (h.eastern && !overview && !h.isItinerary()) {
+                for (const auto& contact : h.sharedAnchors)
+                    if (h.sharesWith(contact.first,choice)) ++neighbours;
+                if (neighbours) {
+                    if (articleTop + 30 > clipTop && articleTop < clipBottom)
+                        button(BookRouteLinks, bookX() + 20, articleTop, panelW - 40, 30,
+                               tr(L"Routes sharing a mapped point") + L" · " + to_wstring(neighbours), false, 13, 600);
+                    articleTop += 37;
+                } else
+                    articleParagraph(tr(L"No shared point with another mapped Eastern route."), muted, 13);
+            }
             if (directory.riverContext.contains(row))
                 articleParagraph(tr(gfx.drainageVisible() ? L"Modern channel · 1984–2021" :
                                     L"River lines are hidden"), contextBlue, 13, 600);
@@ -685,6 +741,7 @@ void renderArticle(int row) {
             } else if (overview) bookTag(tr(L"Hellenistic routes"));
             else if (h.eastern && h.parent >= 0)
                 articleProse(internal(h.parent, entryTitle(h.parent)), mint, 13);
+            if (neighbours) sharedRoutePoints(h, choice);
         } else if (directory.seaRecords.contains(row))
             seaArticle(row);
         else if (directory.roadStudies.contains(row))
@@ -727,6 +784,7 @@ void renderArticle(int row) {
         indexBlock(e);
         for (int n : e.related) {
             if (auto r = directory.hellenicGroups.find(row); r != directory.hellenicGroups.end() && r->second.eastern) {
+                if (r->second.sharedAnchors.contains(n)) continue;
                 auto other = directory.hellenicGroups.find(n);
                 if (other != directory.hellenicGroups.end() &&
                     (other->second.parent == row || (!r->second.kind.empty() && r->second.parent == n) ||

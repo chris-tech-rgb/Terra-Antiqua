@@ -33,6 +33,7 @@ enum {
     BookWaterwork = 50300,
     BookRouteChoice = 50350,
     BookRouteDetail = 50380,
+    BookRouteLinks,
     BookExternal = 51000,
     BookEntry = 100000
 };
@@ -510,6 +511,10 @@ void bookAction(int id) {
             if (a[15] == L"nile" || a[15] == L"canopic")
                 state.material = 2;
         }
+        return;
+    }
+    if (id == BookRouteLinks) {
+        pageState.scroll = clamp(routeLinkOffset - 4.f, 0.f, bookMax);
         return;
     }
     if (id >= BookRouteChoice && id < BookRouteChoice + 25) {

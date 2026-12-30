@@ -752,7 +752,11 @@ void verifyTransport(fs::path root) {
             for (const wchar_t* tail : {L"mes-babylon-crossing",L"mes-babylon-east",L"mes-merkes-temple",L"mes-merkes-east",
                     L"mes-nineveh-tarbisu",L"mes-kalhu-quwair",L"mes-balawat-kilizu",L"mes-arbela-trpa",L"mes-harran",
                     L"ir-susa-zal",L"ir-fars-zanjiran",L"ir-tamukkan-mian",L"ir-tamukkan-zenian",L"ir-shamshir",
-                    L"ir-tagae",L"ir-sarakhs",L"ir-firuzkuh",L"ir-neka-sari",L"ir-kashaf-east"}) {
+                    L"ir-tagae",L"ir-sarakhs",L"ir-firuzkuh",L"ir-neka-sari",L"ir-kashaf-east",
+                    L"mes-hatra-northwest-forks",L"mes-hatra-ashur-foietta",L"mes-hatra-saadya",L"ir-malamir",
+                    L"ir-karun-uplands",L"ir-ardal-farsan",L"ir-chaharmahal",L"ir-borujen",L"ir-izadkhast",
+                    L"ir-kabas",L"ir-ray-gachin",L"ir-gachin-qom",L"ir-dasht-avenues",L"ir-gorgan-lane",
+                    L"ir-kharabeh-causeways"}) {
                 if (key == Str(L"road-east-")+tail) shot(tail);
             }
             if (key == L"road-east-mes-huwaish") shot(L"huwaish");
@@ -953,6 +957,56 @@ void verifyTransport(fs::path root) {
         }
         test(groups >= 100 && sections >= 4 && legs == directory.hellenicGroups.at(directory.easternIndex).count,
              "Region totals match inventory");
+        int shared = 0, same = 0, different = 0, unknown = 0;
+        using Dates = Gazetteer::HellenicGroup::Dates;
+        for (const auto& [id, study] : directory.hellenicGroups) {
+            for (const auto& [other, contacts] : study.sharedAnchors) {
+                if (id >= other) continue;
+                const auto& neighbour = directory.hellenicGroups.at(other);
+                const auto& reverse = neighbour.sharedAnchors.at(id);
+                test(!contacts.empty() && contacts.size() == reverse.size() &&
+                     all_of(contacts.begin(), contacts.end(), [&](auto p) {
+                         return reverse.contains({p.second,p.first}); }) &&
+                     connected(directory.all[id].key,directory.all[other].key), "Mutual control-point links");
+                ++shared;
+                switch (study.compareDates(neighbour)) {
+                    case Dates::Overlap: ++same; break;
+                    case Dates::Separate: ++different; break;
+                    case Dates::Incomplete: ++unknown; break;
+                }
+            }
+        }
+        log << "Contacts " << shared << " overlap " << same << " different " << different << " incomplete " << unknown << endl;
+        test(shared >= 571 && same && different && unknown, "Spatial contacts by source period");
+        const int gate = directory.find(L"road-east-mes-nineveh-halahhi");
+        const int billa = directory.find(L"road-east-mes-nineveh-billa");
+        const auto& approach = directory.hellenicGroups.at(gate);
+        test(approach.sharesWith(billa,0) && !approach.sharesWith(billa,1) &&
+             approach.sharesWith(billa,2), "Billa link belongs only to the southern gate placement");
+        for (const auto& [from, to, dates] : vector<tuple<Str,Str,Dates>>{
+                {L"mes-nineveh-halahhi",L"mes-nineveh-billa",Dates::Overlap},
+                {L"mes-kalhu-gates",L"mes-kalhu-quwair",Dates::Incomplete},
+                {L"ir-gorgan-axis",L"ir-gorgan-lane",Dates::Incomplete},
+                {L"ir-malamir",L"ir-karun-uplands",Dates::Overlap},
+                {L"ir-kabas",L"ir-izadkhast",Dates::Separate},
+                {L"mes-hatra-saadya",L"mes-hatra-ashur-foietta",Dates::Incomplete},
+                {L"ir-shamshir",L"ir-tagae",Dates::Separate},
+                {L"mes-merkes-east",L"mes-merkes-temple",Dates::Overlap}}) {
+            const int a = directory.find(L"road-east-"+from), b = directory.find(L"road-east-"+to);
+            const auto& route = directory.hellenicGroups.at(a);
+            test(route.sharesWith(b,0) && route.compareDates(directory.hellenicGroups.at(b)) == dates,
+                 "Check contact dates");
+            state.changeYear(-600);
+            ui.bookArticle(a);
+            shot();
+            if (a == gate) click(UI::BookRouteChoice+2,1);
+            const auto camera = state.camera;
+            click(UI::BookRouteLinks,1);
+            shot(L"contacts-"+from);
+            click(UI::BookEntry+b,1);
+            test(ui.pageState.id == b && state.year == -600 && state.camera.x == camera.x &&
+                 state.camera.y == camera.y && state.camera.dist == camera.dist, "Read adjoining study in place");
+        }
         ui.bookArticle(directory.easternIndex);
         shot();
         click(UI::BookTravel, 1);

@@ -71,6 +71,19 @@ struct HellenicGroup {
     // Each may span several strokes with deliberate gaps at unknown crossings.
     int firstId = -1;
     vector<RouteAlternative> alternatives;
+    // Neighbouring study -> (local alternative, remote alternative). Choice 0
+    // is an unbranched route, or all alternatives when browsing a study.
+    map<int, set<pair<int,int>>> sharedAnchors;
+    bool sharesWith(int neighbour, int choice) const {
+        auto p = sharedAnchors.find(neighbour);
+        return p != sharedAnchors.end() && (!choice ||
+            any_of(p->second.begin(), p->second.end(), [choice](auto v) { return v.first == choice; }));
+    }
+    enum class Dates { Overlap, Separate, Incomplete };
+    Dates compareDates(const HellenicGroup& other) const {
+        if (!first || !other.first) return Dates::Incomplete;
+        return max(first,other.first) <= min(last,other.last) ? Dates::Overlap : Dates::Separate;
+    }
     Str comparisonNote;
     // A reading may explain a particular gap or coast within the full itinerary.
     // Its review extent carries no assertion about an ancient site.
