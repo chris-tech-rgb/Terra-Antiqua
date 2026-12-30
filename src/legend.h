@@ -364,7 +364,7 @@ void overlayKey(int mode) {
                 top += 25;
             }
             keyNote(L"@road-east-models", tr(L"Blue dots show possible links without dates."), ModelColour,13);
-            keyNote(L"@road-east-models", tr(L"Pink dots compare river approaches. Crossing sites are uncertain."), SpanColour,13);
+            keyNote(L"@road-east-models", tr(L"Pink dots show possible approaches near uncertain crossings or shores."), SpanColour,13);
         }
         if (showEastern && directory.easternIndex >= 0 && !(mode == State::Roads && state.documentedRoadsOnly())) {
             if (mode != State::Roads || printing) {

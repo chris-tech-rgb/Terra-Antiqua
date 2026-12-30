@@ -13,6 +13,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parents[1] / "src" / "eastern_routes.inc"
+HELLENISTIC = SOURCE.with_name("hellenistic_routes.inc")
+FOUR_MODELS = ("geo-four-", "geo-span-four-")
 HEADER = re.compile(
     r'^group\(L"([^"]+)", L"(?:\\.|[^"\\])*", (-?\d+), (-?\d+), L"([^"]+)",'
 )
@@ -33,8 +35,8 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def read_routes(source):
-    text = source.read_text(encoding="utf-8-sig")
+def parse_studies(text):
+    """Read the shared group format without mixing the two catalogues."""
     rows = {}
     for item in re.split(r"(?=^group\()", text, flags=re.MULTILINE)[1:]:
         head = HEADER.match(item)
@@ -61,8 +63,22 @@ def read_routes(source):
             legs.append(points)
         check(legs and 'L"http' in body, f"Missing line or source in {key}")
         rows[key] = Study(a, b, kind, legs, body)
+    count = sum(len(r.legs) for r in rows.values())
+    check(rows and count == text.count("\n        {{"), "Unparsed geometry")
+    return rows
+
+
+def hellenistic_approaches():
+    """Extra anchors for the four-region audit, never part of Eastern totals."""
+    names = ("sipylus", "tabai", "kibyra", "didyma", "pelusium")
+    rows = parse_studies(HELLENISTIC.read_text(encoding="utf-8-sig"))
+    return {"he-" + k: rows[k] for k in names}
+
+
+def read_routes(source):
+    text = source.read_text(encoding="utf-8-sig")
+    rows = parse_studies(text)
     segments = [leg for r in rows.values() for leg in r.legs]
-    check(rows and len(segments) == text.count("\n        {{"), "Unparsed geometry")
     distinct = {min(leg, leg[::-1]) for leg in segments}
     print(
         f"{len(rows)} studies, {len(segments)} lines, {len(distinct)} distinct complete lines"
@@ -124,7 +140,10 @@ def audit_models(rows, chapters):
     vertices = {}
     edges = set()
     models = {}
-    for name, item in rows.items():
+    sources = rows
+    if any(key.startswith(FOUR_MODELS) for key in rows):
+        sources = rows | hellenistic_approaches()
+    for name, item in sources.items():
         model = item.kind == "Modelled road"
         check(model == name.startswith("geo-"), f"Mislabelled model {name}")
         if model:
@@ -140,6 +159,8 @@ def audit_models(rows, chapters):
         ends = [vertices.get(p, set()) for p in (leg[0], leg[-1])]
         check(any(i != j for i in ends[0] for j in ends[1]), f"Unanchored estimate: {name}")
         check(len(set(leg)) == len(leg), f"Loop on estimated route: {name}")
+        if name.startswith(FOUR_MODELS):
+            check_four_link(name, leg, ends, sources)
         if "parthian_stations.htm" in rows[name].source:
             check(any(k in chapters for anchors in ends for k, _ in anchors),
                   f"Unrelated itinerary reference on {name}")
@@ -235,7 +256,7 @@ def inner_gaps(rows):
             yield gap, key, i, spans.get(frozenset((a, b)), [])
 
 
-def review_gaps(rows):
+def review_gaps(rows, four_regions=False):
     """Review independent source strokes, including reversed and non-adjacent pairs.
 
     Report geometric candidates only. Compare all four end combinations even
@@ -243,9 +264,20 @@ def review_gaps(rows):
     """
     fringe = {"ca-mespila", "ca-kentrites", "ca-marand", "ca-media", "cas-kotur",
               "cas-pagan", "cas-salmas", "cas-aqchay", "lv-navkur"}
-    sources = {k: r for k, r in rows.items() if k.startswith(("mes-", "ir-")) or k in fringe}
+    if four_regions:
+        # Keep the Anatolian and Sinai approaches from the Levant studies.
+        # Other Levantine entries stop in Syria, Mesopotamia or on the coast.
+        prefixes = ("arabia-", "wd-", "eg-", "sinai-", "ca-", "cas-", "lv-")
+        exclude = {"lv-navkur", "lv-thapsacus", "lv-nisibis", "lv-marathus",
+                   "lv-sidon", "lv-gaza", "lv-return"}
+        sources = {k: r for k, r in rows.items() if k.startswith(prefixes) and k not in exclude}
+        sources.update(hellenistic_approaches())
+        print("Four regions: pairs for review may include forks or alternative readings.")
+    else:
+        sources = {k: r for k, r in rows.items() if k.startswith(("mes-", "ir-")) or k in fringe}
     spans = {}
-    for k, r in rows.items():
+    models = [(name, row.legs[0]) for name, row in rows.items() if row.kind == "Modelled road"]
+    for k, r in (rows | sources).items():
         for path in r.legs:
             spans.setdefault(frozenset((path[0], path[-1])), []).append(k)
 
@@ -281,6 +313,17 @@ def review_gaps(rows):
         counts[category] += 1
         counts[category + " with exact span"] += bool(match)
         note = ", ".join(match) or "review"
+        if four_regions and not match:
+            # Where a hairpin or branch turns back, the closest tips can be
+            # the wrong ones. Report other attachments separately, never as
+            # an exact span of the screened tips.
+            other = [
+                name for name, path in models
+                if (path[0] in u and path[-1] in v) or (path[-1] in u and path[0] in v)
+            ]
+            if other:
+                counts[category + " joined elsewhere"] += 1
+                note = "other attachment: " + ", ".join(other)
         print(f"{category} {k}[{i}][{a}] to {j}[{n}][{b}] {km:.2f} km / {note}")
     print(f"Scope: {len(sources)} original studies, {len(legs)} strokes / {dict(counts)}")
     print(f"Distinct consecutive pairs: {len(endpoints)}, exactly spanned: {sum(endpoints.values())}")
@@ -294,11 +337,39 @@ def proper_crossing(a, b, c, d):
     return (side(a, c, d) * side(b, c, d) < 0 and side(c, a, b) * side(d, a, b) < 0)
 
 
+def check_four_link(key, leg, ends, sources):
+    """Match both tips to distinct cited strokes, in either drawing direction."""
+    refs = re.findall(r"\[\[road-(east|hellenistic)-([\w-]+):", sources[key].source)
+    catalogue = "hellenistic" if key.startswith(("geo-four-he-", "geo-span-four-he-")) else "east"
+    check(1 <= len(refs) <= 2 and len(refs) == len(set(refs))
+          and all(book == catalogue for book, _ in refs),
+          f"Check the source catalogue for {key}")
+    parents = {("he-" if book == "hellenistic" else "") + name for book, name in refs}
+    segments = list(itertools.pairwise(leg))
+    check(not any(proper_crossing(*u, *v) for u, v in itertools.combinations(segments, 2)),
+          f"Self-intersection in {key}")
+
+    # A junction may touch several branches. Require a valid pairing, rather
+    # than treating every nearby branch as the intended approach.
+    def clear(stroke):
+        name, i = stroke
+        return not any(proper_crossing(*u, *v) for u in segments
+                       for v in itertools.pairwise(sources[name].legs[i]))
+
+    candidates = [(a, b) for a in ends[0] for b in ends[1]
+                  if a != b and {a[0], b[0]} == parents]
+    check(candidates, f"Check the two cited approaches for {key}")
+    check(any(clear(a) and clear(b) for a, b in candidates),
+          f"Crosses an approach before attachment: {key}")
+
+
 def check_internal_links(rows):
     """A model must bridge the intended gap, even in studies with alternative branches."""
     if "geo-mid-mespila" not in rows:
         return
     for key, entry in rows.items():
+        if key.startswith(FOUR_MODELS):
+            continue  # Checked separately, including reversed and non-adjacent strokes.
         if not key.startswith(("geo-mid-", "geo-span-", "geo-irn-gangush-rim")):
             continue
         parents = re.findall(r"\[\[road-east-([\w-]+):", entry.source)
@@ -816,6 +887,95 @@ def anatolian_checks(routes, relief_corridor, heights, occurrence):
     )
 
 
+def regional_archive(path):
+    """Screen the wider archive without joining near misses or moving source coordinates."""
+    import csv
+    from collections import defaultdict
+
+    boxes = [(26, 36, 40, 42), (40, 38, 50, 45), (24, 22, 35, 32), (35, 12, 60, 32)]
+
+    def inside(p):
+        x, y = p
+        return any(w <= x < e and s <= y < n for w, s, e, n in boxes)
+
+    def vector(a, b):
+        scale = math.cos(math.radians((a[1] + b[1]) / 2))
+        return (b[0] - a[0]) * scale, b[1] - a[1]
+
+    def distance(a, b):
+        return 111.32 * math.hypot(*vector(a, b))
+
+    def facing(prev, end, target):
+        u, v = vector(prev, end), vector(end, target)
+        return sum(a * b for a, b in zip(u, v)) >= math.cos(math.radians(35)) * math.hypot(*u) * math.hypot(*v)
+
+    # For connectivity use ends only. For dangling ends reject contacts
+    # even at an interior vertex, including contacts outside the boxes.
+    nodes = defaultdict(set)
+    occurrences = Counter()
+    names, ends, tips = {}, {}, []
+    old_limit = csv.field_size_limit(64 * 1024**2)
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f, delimiter="\t"):
+                fid = int(row["fid"])
+                if fid in (14768, 14769):
+                    continue  # Temporary ferries
+                line = [tuple(map(float, p.split(","))) for p in row["points"].split()]
+                a, b = ends[fid] = line[0], line[-1]
+                nodes[a].add(fid)
+                nodes[b].add(fid)
+                occurrences.update(set(line))
+                if not any(map(inside, line)):
+                    continue
+                names[fid] = " ".join(row["name"].casefold().split())
+                if a != b:
+                    for end, sequence in [(a, line), (b, reversed(line))]:
+                        if inside(end):
+                            prev = next((p for p in sequence if distance(p, end) > 3), b if a == end else a)
+                            tips.append((fid, end, prev))
+    finally:
+        csv.field_size_limit(old_limit)
+
+    def components(ids):
+        left = set(ids)
+        while left:
+            part = {left.pop()}
+            todo = list(part)
+            while todo:
+                for point in ends[todo.pop()]:
+                    found = nodes[point] & left
+                    todo.extend(found)
+                    part.update(found)
+                    left.difference_update(found)
+            yield part
+
+    groups = defaultdict(list)
+    for fid, name in names.items():
+        if name:
+            groups[name].append(fid)
+    network = {i: n for n, part in enumerate(components(ends)) for i in part}
+    split = compared = linked = 0
+    for ids in groups.values():
+        parts = list(components(ids))
+        split += len(parts) > 1
+        for u, v in itertools.combinations(parts, 2):
+            compared += 1
+            linked += network[min(u)] == network[min(v)]
+    print(f"Itiner-e sample: {len(names)} strokes, {len(groups)} names, {split} split, "
+          f"{linked}/{compared} component pairs connected in the whole archive")
+    tips = [t for t in tips if occurrences[t[1]] == 1]
+    count = same = 0
+    for (i, a, prev), (j, b, last) in itertools.combinations(tips, 2):
+        if i == j or distance(a, b) > 120:
+            continue
+        count += 1
+        same += bool(names[i]) and names[i] == names[j]
+        if facing(prev, a, b) and facing(last, b, a):
+            print(f"Facing ends {i} {j}, {distance(a, b):.2f} km, {a} to {b}")
+    print(f"Archive: {len(tips)} open ends, {count} pairs within 120 km, {same} with the same name")
+
+
 def road_archive(routes, path):
     """Reconstruct three study lines from their original vertices, leaving uncertain dates open."""
     import csv
@@ -1051,6 +1211,10 @@ def main():
         "--review-gaps", action="store_true",
         help="Check every stroke pair in Mesopotamian and Iranian studies and screen facing neighbours",
     )
+    p.add_argument(
+        "--four-regions", action="store_true",
+        help="Screen Asia Minor, the Caucasus, Egypt and Arabia, including Hellenistic approaches",
+    )
     args = p.parse_args()
     if args.lake_insets:
         INSETS.write_text(
@@ -1068,6 +1232,8 @@ def main():
     check_internal_links(rows)
     if args.review_gaps:
         review_gaps(rows)
+    if args.four_regions:
+        review_gaps(rows, four_regions=True)
     if args.inner_gaps:
         for km, key, i, spans in sorted(inner_gaps(rows), reverse=True):
             state = ", ".join(spans) or "no exact span"
@@ -1078,6 +1244,8 @@ def main():
         compare_branches(read_routes(args.compare_source), rows)
     if args.archive:
         road_archive(rows, args.archive)
+        if args.four_regions:
+            regional_archive(args.archive)
     water = args.check_insets or args.lake_insets
     if args.anatolia and not (args.terrain and water):
         p.error("--anatolia requires --terrain and --check-insets or --lake-insets")

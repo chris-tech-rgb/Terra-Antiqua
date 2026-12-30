@@ -1,8 +1,8 @@
-"""Recompute the 37 relief tests of the second gap review from local rasters.
+"""Recompute 99 undated road models from local rasters.
 
 Use Python 3.10+, numpy, scipy and rasterio. See docs/eastern-roads.md for
 filenames, the choice of gradients and the independent survey comparison.
-The solver reads only the two endpoints of each model and the Moshir control.
+The solver reads only the two endpoints of each model and the independent controls below.
 """
 
 import argparse
@@ -224,11 +224,31 @@ WEIGHTS = {
     "geo-span-iri-karun-uplands": 384,
     "geo-mid-karsi": 384,
     "geo-mid-kotur-east": 384,
+    "geo-four-cayster": 96,
+    "geo-four-milyas": 96,
+    "geo-four-phaselis": 96,
+    "geo-four-sagalassus": 96,
+    "geo-four-gates": 96,
+}
+
+
+# Some trials compare a particular side of a basin, pass or lagoon.
+# A bend is a search constraint, not an observation of the route.
+CONTROLS = {
+    "geo-span-iri-tamukkan-dalaki": [[51.3391, 29.471]],
+    "geo-span-four-eg-lagoon": [[32.425, 30.891]],
+    "geo-span-four-eg-ghaba": [[32.41667, 30.96667]],
+    "geo-four-eg-kharga-teir": [[30.55817, 25.51822]],
+    "geo-four-bayir-maan": [[36.18, 30.32]],
+    "geo-four-zekari": [[42.8618381, 41.8276309]],
+    "geo-span-four-latmian": [[27.685, 37.593], [27.58, 37.442]],
+    "geo-four-milyas": [[29.91, 36.71]],
+    "geo-four-phaselis": [[30.376, 36.738], [30.518, 36.892]],
 }
 
 
 def compare(key, path):
-    via = [[51.3391, 29.471]] if key == "geo-span-iri-tamukkan-dalaki" else []
+    via = CONTROLS.get(key, [])
     routes = [[path[0]] for _ in range(3)]
     for a, b in zip([path[0]] + via, via + [path[-1]]):
         try:
@@ -257,10 +277,14 @@ if __name__ == "__main__":
     args = parser.parse_args()
     skadi, occurrence = args.skadi, args.water
     studies = read_routes(SOURCE)
-    count = 0
+    interior = regional = 0
     for key, study in studies.items():
-        if key.startswith(("geo-mid-", "geo-span-")):
+        if key.startswith(("geo-mid-", "geo-span-", "geo-four-")):
             compare(key, [list(p) for p in study.legs[0]])
-            count += 1
-    check(count == 37, "Missing interior links")
+            if key.startswith(("geo-four-", "geo-span-four-")):
+                regional += 1
+            else:
+                interior += 1
+    check(interior == 37 and regional == 62, "Missing terrain links")
+    count = interior + regional
     print(f"Reproduced {count} undated models")

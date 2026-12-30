@@ -588,7 +588,18 @@ void bookAction(int id) {
             Box frame = detail ? study.detailBounds : study.bounds;
             if (model && id == BookTravelLater) {
                 // Context is an explicit choice. It never supplies a date to the model.
-                showEastern = networkReference = true;
+                // Enable the catalogue that actually holds the approaches.
+                bool eastern = n == directory.modelIndex, hellenic = eastern;
+                for (int linked : directory.all[n].related) {
+                    const auto it = directory.hellenicGroups.find(linked);
+                    if (it == directory.hellenicGroups.end()) continue;
+                    const auto& source = it->second;
+                    if (source.kind.empty() || source.modelled()) continue;
+                    (source.eastern ? eastern : hellenic) = true;
+                }
+                if (hellenic) showHellenistic = true;
+                if (eastern || !hellenic) showEastern = true;
+                networkReference = true;
                 if (study.modelled()) {
                     const double pad = .45 * max(frame.e - frame.w, frame.n - frame.s);
                     frame.w -= pad; frame.e += pad;

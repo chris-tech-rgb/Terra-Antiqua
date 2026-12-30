@@ -2565,6 +2565,119 @@ group(L"arabia-shisr", L"Shisr and the Dhofar hinterland", -200, -101, L"Reconst
         {{53.65,18.253}, {53.694,18.173}, {53.752,18.11}, {53.817,18.009}, {53.863,17.906}, {53.912,17.789}, {53.955,17.686}, {54.007,17.592}, {54.04,17.473}, {54.104,17.389}},
         {{54.3,17.192}, {54.355,17.14}, {54.386,17.102}, {54.418,17.083}, {54.425,17.06}, {54.43415,17.03892}},
     });
+group(L"geo-four-hegra-tabuk", L"Across the northern Hijaz towards Tabuk", 0, 0, L"Modelled road",
+    L"One reconstruction takes caravans north from the oasis of Hegra towards Tabuk. The dots test a passage between the two approaches. The later railway and pilgrimage route cannot establish where ancient travellers crossed the uplands. Compare [[road-east-arabia-hijaz:Hegra towards Tabuk]].",
+    L"Abudanah, Settlement Patterns and Military Organisation, pp. 128–133", L"https://theses.ncl.ac.uk/jspui/bitstream/10443/232/1/abudanh06v1.pdf#page=145",
+    {
+        {{37.482,27.369}, {37.45667,27.38556}, {37.42556,27.42333}, {37.41667,27.44556}, {37.37444,27.48333}, {37.36556,27.49889}, {37.24778,27.62111}, {37.23889,27.62556}, {37.23222,27.63444}, {37.20778,27.65667}, {37.15667,27.68333}, {37.12333,27.71222}, {37.08333,27.73889}, {37.07444,27.75667}, {37.06333,27.76778}, {37.05,27.79444}, {37.01444,27.83667}, {37.00778,27.85}, {37.00111,27.85667}, {36.99667,27.86778}, {36.99222,27.87}, {36.98778,27.87889}, {36.97889,27.88333}, {36.97667,27.88111}, {36.97444,27.88556}, {36.97,27.88778}, {36.97,27.893}},
+    });
+addReading(L"road-east-geo-four-hegra-tabuk", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-hegra-tabuk", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-sirhan", L"Along the Wadi Sirhan depression", 0, 0, L"Modelled road",
+    L"The broad depression of Wadi Sirhan leads southeast from the Azraq region towards Dumata. This comparison follows one possible line within the low ground. The choice of wells and the season could have changed the route. Compare [[road-east-arabia-dumat:Bostra and the Wadi Sirhan corridor]].",
+    L"Dolinka, Aila (2003), fig. 45 after Young, and Abudanah, pp. 133–134", L"https://theses.ncl.ac.uk/jspui/bitstream/10443/232/1/abudanh06v1.pdf#page=145",
+    {
+        {{37.88,31.119}, {37.91667,31.10556}, {37.94778,31.09}, {37.97,31.08778}, {38.01,31.06778}, {38.02556,31.06556}, {38.09222,31.03222}, {38.09667,31.03222}, {38.14111,31.01}, {38.17,30.99889}, {38.19889,30.99889}, {38.23222,30.99222}, {38.285,30.991}},
+    });
+addReading(L"road-east-geo-four-sirhan", L"", L"Dolinka, Aila, p. 92, fig. 45 after Young", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=2");
+addReading(L"road-east-geo-four-sirhan", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-sirhan", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-dumata-tayma", L"Desert approaches between Dumata and Tayma", 0, 0, L"Modelled road",
+    L"A reconstruction of caravan traffic places Tayma on a route towards the Jawf oases. The line tests the roughly 92 km gap between the two approaches. Neither the dune crossings nor the watering places are securely located. Compare [[road-east-arabia-tayma-north:Dumata to Tayma]].",
+    L"P. Alpass, The Religious Life of Nabataea (2013), ch. 3, pp. 111–112", L"https://books.google.com/books?id=gLUEOJ-LGc0C&pg=PA111",
+    {
+        {{39.318,29.097}, {39.29556,29.04667}, {39.29556,29.03778}, {39.29111,29.02889}, {39.29111,29.01111}, {39.26444,28.95778}, {39.26444,28.94444}, {39.26,28.93111}, {39.19778,28.80222}, {39.19778,28.79333}, {39.16667,28.73111}, {39.16667,28.71778}, {39.14889,28.68222}, {39.14889,28.67333}, {39.14,28.65556}, {39.14,28.64222}, {39.11333,28.58}, {39.11333,28.57111}, {38.99333,28.33111}, {38.987,28.324}},
+    });
+addReading(L"road-east-geo-four-dumata-tayma", L"", L"Dolinka, Aila, p. 92, fig. 45 after Young", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=2");
+addReading(L"road-east-geo-four-dumata-tayma", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-dumata-tayma", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-yathrib-dedan", L"Oasis approaches northwest of Yathrib", 0, 0, L"Modelled road",
+    L"From Yathrib the northward caravan sequence includes Dedan and Hegra. The line compares a passage through the intervening uplands towards Dedan. It leaves the much longer and less certain connection south to Najran open. Compare [[road-east-arabia-yathrib:Yathrib towards Dedan]].",
+    L"Livius, Incense Route, From Shabwa to Gaza", L"https://www.livius.org/articles/place/incense-route/",
+    {
+        {{38.593,25.279}, {38.56667,25.30889}, {38.56222,25.31778}, {38.53111,25.34889}, {38.51778,25.37111}, {38.49556,25.39333}, {38.48222,25.42}, {38.47333,25.42889}, {38.42,25.53111}, {38.41111,25.54}, {38.32667,25.70889}, {38.31778,25.72222}, {38.29556,25.74444}, {38.28667,25.76222}, {38.23778,25.81111}, {38.23333,25.82}, {38.20667,25.84667}, {38.18889,25.87333}, {38.164,25.899}},
+    });
+addReading(L"road-east-geo-four-yathrib-dedan", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-yathrib-dedan", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-hajar-shabwa", L"From Wadi Hajar towards the Shabwa uplands", 0, 0, L"Modelled road",
+    L"Wadi Hajar offered fresh water to caravans travelling inland from Qana. Beyond the valley, about 120 km separate the two mapped approaches towards Shabwa. The dots test one way through the high ground. Intermediate water supplies and stopping places are unknown. Compare [[road-east-arabia-qana:Qana and the Hajar valley]].",
+    L"Reddy, Arabia and the Indian Ocean, discussion of Qana", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/IndOc-Gulf/IndianOcean-Reddy2013a.pdf#page=168",
+    {
+        {{48.571,14.581}, {48.56222,14.58444}, {48.54,14.58444}, {48.51333,14.59778}, {48.46889,14.59778}, {48.42,14.62444}, {48.41111,14.62444}, {48.40222,14.62889}, {48.38889,14.62889}, {48.38,14.63333}, {48.37111,14.62889}, {48.33111,14.62889}, {48.31778,14.63333}, {48.30444,14.64222}, {48.22444,14.68222}, {48.21556,14.67778}, {48.16667,14.70444}, {48.15333,14.70444}, {48.13111,14.71778}, {48.12222,14.71333}, {48.01111,14.76667}, {48.00222,14.77556}, {47.97111,14.79333}, {47.94889,14.81556}, {47.90889,14.83333}, {47.89556,14.84222}, {47.88222,14.85556}, {47.84667,14.87333}, {47.83778,14.88222}, {47.81556,14.89556}, {47.64667,14.98}, {47.64222,14.98889}, {47.62444,14.99778}, {47.59333,15.02444}, {47.56667,15.03778}, {47.563,15.043}},
+    });
+addReading(L"road-east-geo-four-hajar-shabwa", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-hajar-shabwa", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-jawf-najran", L"From the Jawf lowlands towards Najran", 0, 0, L"Modelled road",
+    L"On the incense route north of Marib, Najran offered water at the edge of the highlands. The model tests one way out of the Jawf lowlands towards that oasis. The surviving itinerary does not establish individual passes or daily stages. Compare [[road-east-arabia-najran:Marib to the oasis of Najran]].",
+    L"Livius, Incense Route, From Shabwa to Gaza", L"https://www.livius.org/articles/place/incense-route/",
+    {
+        {{44.762,16.192}, {44.75889,16.29}, {44.75444,16.30111}, {44.74778,16.30556}, {44.73667,16.32778}, {44.73889,16.34111}, {44.74333,16.35}, {44.74111,16.35444}, {44.71667,16.36778}, {44.70111,16.36778}, {44.69667,16.37}, {44.69,16.38556}, {44.69222,16.39}, {44.69,16.39667}, {44.68111,16.41}, {44.66556,16.41889}, {44.65889,16.41667}, {44.64778,16.42333}, {44.65222,16.43222}, {44.65,16.43444}, {44.64333,16.43667}, {44.63667,16.44556}, {44.61,16.45889}, {44.60111,16.47889}, {44.59444,16.48111}, {44.57889,16.51222}, {44.57222,16.51889}, {44.55889,16.54111}, {44.52778,16.60333}, {44.52778,16.61444}, {44.52111,16.63222}, {44.52333,16.64111}, {44.51,16.67444}, {44.51,16.71667}, {44.51222,16.72111}, {44.50556,16.73667}, {44.51,16.74556}, {44.51222,16.78556}, {44.519,16.803}},
+    });
+addReading(L"road-east-geo-four-jawf-najran", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-jawf-najran", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-kharj-hofuf", L"Across the sands west of Hofuf", 0, 0, L"Modelled road",
+    L"One interpretation of Pliny places Hofuf between al-Kharj and Thaj on an inland trade route. The dotted line tests the sandy stretch between the two approaches. Moving dunes and water availability limit what modern relief can tell us. Compare [[road-east-arabia-hofuf:Al-Kharj and the Hofuf oasis]].",
+    L"Laursen and al-Otaibi §3 on Potts 1988 and Pliny 6.157–159", L"https://doi.org/10.1111/aae.12221",
+    {
+        {{48.271,24.53}, {48.31444,24.55444}, {48.32111,24.56111}, {48.33889,24.57}, {48.34333,24.57444}, {48.38111,24.59444}, {48.59889,24.70333}, {48.63667,24.72556}, {48.64333,24.73222}, {48.66111,24.74333}, {48.936,24.88}},
+    });
+addReading(L"road-east-geo-four-kharj-hofuf", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-kharj-hofuf", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-dhofar-ridge", L"Across the Dhofar uplands towards Sumhuram", 0, 0, L"Modelled road",
+    L"Caravans could obtain water at Shisr before crossing the uplands towards the coast. The dots compare a possible descent towards Sumhuram. The fort at the oasis helps date activity there but leaves the pass and its period of use unresolved. Compare [[road-east-arabia-shisr:Shisr and the Dhofar hinterland]].",
+    L"ICOMOS, The Land of Frankincense, Shisr and Sumhuram", L"https://whc.unesco.org/archive/advisory_body_evaluation/1010.pdf#page=2",
+    {
+        {{54.104,17.389}, {54.11222,17.38556}, {54.15667,17.34111}, {54.16556,17.33667}, {54.18111,17.32333}, {54.24111,17.29222}, {54.25,17.27444}, {54.25889,17.27}, {54.27444,17.25444}, {54.28556,17.23222}, {54.29444,17.22333}, {54.30333,17.21889}, {54.30778,17.20778}, {54.3,17.192}},
+    });
+addReading(L"road-east-geo-four-dhofar-ridge", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-dhofar-ridge", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-bayir-sirhan", L"From the Bayir wells to Wadi Sirhan", 0, 0, L"Modelled road",
+    L"Pottery at Bayir and a proposed caravan branch towards Wadi Sirhan suggest comparing the northeastward approach from the wells. The point where it meets the valley route is an estimate. The temporary camps farther east may relate to a different journey. Compare [[road-east-arabia-bayir:The three camps east of Bayir]] and [[road-east-arabia-dumat:Bostra and the Wadi Sirhan corridor]].",
+    L"S. L. Rolston, Wadi Bayir survey, ADAJ 26 (1982), pp. 213–214, discussion of the Bayir Wells pottery", L"https://publication.doa.gov.jo/uploads/publications/126/ADAJ_1982_26-211-219.pdf#page=3",
+    {
+        {{36.68016,30.76196}, {36.71778,30.78}, {36.75778,30.81111}, {36.78,30.82444}, {36.93111,30.9}, {36.94,30.90889}, {37.02889,30.95333}, {37.07778,31.00222}, {37.12222,31.02889}, {37.17556,31.05556}, {37.18889,31.06889}, {37.19778,31.07333}, {37.22,31.09556}, {37.24667,31.10889}, {37.31778,31.18}, {37.34444,31.19333}, {37.37111,31.22}, {37.38889,31.22889}, {37.39778,31.23778}, {37.47778,31.27778}, {37.489,31.288}},
+    });
+addReading(L"road-east-geo-four-bayir-sirhan", L"", L"Fradley et al., Antiquity 97 (2023), fig. 1", L"https://www.cambridge.org/core/journals/antiquity/article/lost-campaign-new-evidence-of-roman-temporary-camps-in-northern-arabia/538421A1D1F89C6EA23F1B757D08CB91");
+addReading(L"road-east-geo-four-bayir-sirhan", L"", L"Dolinka, Aila, p. 92, fig. 45 after Young", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=2");
+addReading(L"road-east-geo-four-bayir-sirhan", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-bayir-sirhan", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-bayir-dumata", L"Beyond the eastern camp towards Dumata", 0, 0, L"Modelled road",
+    L"The line of camps east of Bayir points towards the Jawf region. A proposed minor caravan route also leads towards Dumata. No further camps were identified in the published survey. These dots explore roughly 200 km of desert, with no secure water stops, destination for the troops or campaign date. Compare [[road-east-arabia-bayir:The three camps east of Bayir]] and [[road-east-arabia-dumat:Bostra and the Wadi Sirhan corridor]].",
+    L"M. Fradley et al., A lost campaign? Antiquity 97 (2023), fig. 1 and Discussion", L"https://www.cambridge.org/core/journals/antiquity/article/lost-campaign-new-evidence-of-roman-temporary-camps-in-northern-arabia/538421A1D1F89C6EA23F1B757D08CB91",
+    {
+        {{37.891,30.33}, {37.91333,30.32222}, {37.94444,30.32222}, {37.95333,30.31778}, {37.97111,30.31778}, {37.99778,30.30444}, {38.06,30.30444}, {38.07778,30.29556}, {38.14444,30.29556}, {38.17111,30.28667}, {38.21111,30.28667}, {38.22,30.28222}, {38.28667,30.28222}, {38.29556,30.27778}, {38.44667,30.27778}, {38.46889,30.26889}, {38.49111,30.26889}, {38.5,30.26444}, {38.58889,30.26444}, {38.63333,30.24222}, {38.63778,30.24222}, {38.65556,30.23333}, {38.66889,30.23333}, {38.70444,30.21556}, {38.70889,30.21556}, {39.48667,29.82889}, {39.51778,29.82889}, {39.53556,29.82}, {39.54444,29.82}, {39.55333,29.81556}, {39.61556,29.81556}, {39.63333,29.80667}, {39.84667,29.80667}, {39.85556,29.80222}, {39.88222,29.80321}},
+    });
+addReading(L"road-east-geo-four-bayir-dumata", L"", L"Dolinka, Aila, p. 92, fig. 45 after Young", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=2");
+addReading(L"road-east-geo-four-bayir-dumata", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-bayir-dumata", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-bayir-maan", L"From Bayir via al-Jafr towards Maan", 0, 0, L"Modelled road",
+    L"One proposed caravan branch leaves Wadi Sirhan for the wells at Bayir, then runs southwest through al-Jafr towards Maan. The sketch uses the al-Jafr area as a guide. Neither the wells used on this journey nor the exact junction with the Hijaz route are secure. Compare [[road-east-arabia-bayir:The three camps east of Bayir]] and [[road-east-arabia-mudawwara:Tabuk through Mudawwara to Udruh]].",
+    L"F. Abudanah, Settlement Patterns and Military Organisation, pp. 133–134, routes to Petra from the desert", L"https://theses.ncl.ac.uk/jspui/bitstream/10443/232/1/abudanh06v1.pdf#page=145",
+    {
+        {{36.68016,30.76196}, {36.67222,30.75667}, {36.65667,30.75222}, {36.63889,30.73444}, {36.63,30.73}, {36.62111,30.72111}, {36.60111,30.71}, {36.57889,30.69}, {36.55667,30.67667}, {36.47222,30.59222}, {36.45889,30.58556}, {36.38778,30.51444}, {36.38333,30.51222}, {36.23222,30.36111}, {36.20556,30.34556}, {36.18,30.32}, {36.04111,30.25222}, {35.99889,30.23889}, {35.96111,30.22111}, {35.92111,30.22111}, {35.91222,30.21667}, {35.89,30.21667}, {35.88111,30.21222}, {35.87222,30.21222}, {35.86778,30.21}, {35.76111,30.20778}, {35.734,30.197}},
+    });
+addReading(L"road-east-geo-four-bayir-maan", L"", L"Fradley et al., Antiquity 97 (2023), fig. 1", L"https://www.cambridge.org/core/journals/antiquity/article/lost-campaign-new-evidence-of-roman-temporary-camps-in-northern-arabia/538421A1D1F89C6EA23F1B757D08CB91");
+addReading(L"road-east-geo-four-bayir-maan", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-bayir-maan", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-hegra-tayma", L"The northeast branch from Hegra towards Tayma", 0, 0, L"Modelled road",
+    L"Travellers from Hegra could continue north towards Petra or turn northeast towards Tayma. The short link tests access to the Tayma corridor outside the oasis. Its junction is approximate. Neither the route nor the day of departure can be assigned to Nabonidus. Compare [[road-east-arabia-dedan:Dedan and Hegra]] and [[road-east-arabia-tayma-dedan:Tayma and Dedan in the Harran stele]].",
+    L"P. Alpass, The Religious Life of Nabataea (2013), ch. 3, pp. 111–112", L"https://books.google.com/books?id=gLUEOJ-LGc0C&pg=PA111",
+    {
+        {{37.9523,26.7982}, {37.97306,26.84028}, {37.97306,26.84194}, {37.97972,26.85472}, {37.98028,26.85806}, {37.98139,26.85861}, {37.98361,26.85861}, {37.98472,26.86028}, {37.98806,26.86139}, {37.98917,26.86306}, {37.9875,26.86528}, {37.9875,26.8675}, {37.98861,26.86972}, {37.988,26.871}},
+    });
+addReading(L"road-east-geo-four-hegra-tayma", L"", L"Livius, Incense Route, From Shabwa to Gaza", L"https://www.livius.org/articles/place/incense-route/");
+addReading(L"road-east-geo-four-hegra-tayma", L"", L"Personal Names in Cuneiform Texts from Babylonia, Harran stele no. 47", L"https://www.cambridge.org/core/books/personal-names-in-cuneiform-texts-from-babylonia-c-750100-bce/nonbabylonian-names/D3B399720C410687B376CCC62DC683B0");
+addReading(L"road-east-geo-four-hegra-tayma", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-hegra-tayma", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-maan-ayl", L"From Maan towards Ayl and the road to Petra", 0, 0, L"Modelled road",
+    L"About two kilometres of paving have been reported east of Ayl. One reconstruction takes travellers west from Maan to Ayl, then north via Basta towards Petra. The line tests the westward approach from Maan. The survey cannot date the entire link or locate its exact junction. Compare [[road-east-arabia-mudawwara:Tabuk through Mudawwara to Udruh]] and [[road-east-arabia-auara:Petra to the wells at Auara]].",
+    L"F. Abudanah, Settlement Patterns and Military Organisation, pp. 133–134, Ayl and the roads from Maan", L"https://theses.ncl.ac.uk/jspui/bitstream/10443/232/1/abudanh06v1.pdf#page=145",
+    {
+        {{35.734,30.197}, {35.65722,30.19722}, {35.655,30.19833}, {35.63611,30.19833}, {35.63389,30.19944}, {35.60833,30.19944}, {35.60611,30.20056}, {35.595,30.20056}, {35.58389,30.20278}, {35.56167,30.20389}, {35.55722,30.20611}, {35.53722,30.205}, {35.53283,30.20617}},
+    });
+addReading(L"road-east-geo-four-maan-ayl", L"", L"Dolinka, Aila, pp. 94–95 and fig. 47", L"https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/RedSea/Aila-Dolinka2003.pdf#page=4");
+addReading(L"road-east-geo-four-maan-ayl", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-maan-ayl", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
 }();
 
 [&]() {
@@ -2893,6 +3006,171 @@ group(L"eg-sile", L"Serapium to Pelusium by Sile", 200, 300, L"Recorded journey"
         {{32.32124,30.47146}, {32.35107,30.52095}, {32.35314,30.56465}, {32.35903,30.61823}, {32.37047,30.69579}, {32.36182,30.71392}, {32.34843,30.75577}, {32.35094,30.79789}, {32.36266,30.83081}, {32.36848,30.8526}, {32.37131,30.86317}, {32.38526,30.89302}, {32.41232,30.9159}, {32.44245,30.92399}, {32.49406,30.93375}, {32.51833,30.96305}, {32.53172,30.99931}, {32.53925,31.01187}, {32.5457,31.04277}},
     });
 addReading(L"road-east-eg-sile", L"", L"Generalized alignment after Itiner-e · CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+group(L"geo-span-four-eg-lagoon", L"South of the former lagoon near Hebua", 0, 0, L"Modelled road",
+    L"When the eastern lagoon opened to the sea, the road from Hebua had to skirt it. This southern detour tests a larger water extent. Its bend is schematic. The earlier shoreline cannot establish the course of the later Saite road to Tell Qedua. Compare [[road-east-sinai-horus:Ways of Horus, the Saite approach to Tell Qedua]].",
+    L"J. K. Hoffmeier, Moving Military Sites, JSSEA 45, pp. 99–100, figs. 12–13", L"https://ssea2020.thessea.org/images/SSEA_assets/journals/JSSEA_45.pdf#page=108",
+    {
+        {{32.392,30.909}, {32.39264,30.90875}, {32.39292,30.90819}, {32.39403,30.90792}, {32.39625,30.90653}, {32.39986,30.90486}, {32.40236,30.90319}, {32.40347,30.90208}, {32.40458,30.90153}, {32.40569,30.90153}, {32.40625,30.90125}, {32.40792,30.89986}, {32.40986,30.89875}, {32.41347,30.89736}, {32.41847,30.89486}, {32.42181,30.89264}, {32.425,30.891}, {32.42583,30.89139}, {32.42806,30.89583}, {32.43417,30.90194}, {32.43639,30.90583}, {32.43861,30.90806}, {32.45472,30.93972}, {32.45972,30.94861}, {32.462,30.951}},
+    });
+addReading(L"road-east-geo-span-four-eg-lagoon", L"", L"Oxford, Saite military sites, ch. 5, Tell Qedwa, pp. 122–125", L"https://ora.ox.ac.uk/objects/uuid%3A32da5f27-00f7-4cb7-a853-f783f8cec075/files/m149d958f8c26a300bbf4c43e81e5b99f#page=135");
+addReading(L"road-east-geo-span-four-eg-lagoon", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-eg-lagoon", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-eg-ghaba", L"From the Hebua area by Tell el-Ghaba", 0, 0, L"Modelled road",
+    L"As the lagoon shrank, a line of sites linked Hebua, Tell el-Ghaba and Tell Qedua. This northern alternative uses an approximate position for the middle site. Neither a causeway nor a specific crossing is established. Compare [[road-east-sinai-horus:Ways of Horus, the Saite approach to Tell Qedua]].",
+    L"J. K. Hoffmeier, Moving Military Sites, JSSEA 45, pp. 99–100, figs. 12–13", L"https://ssea2020.thessea.org/images/SSEA_assets/journals/JSSEA_45.pdf#page=108",
+    {
+        {{32.3669,30.9352}, {32.37194,30.93806}, {32.37972,30.94583}, {32.39639,30.95472}, {32.40806,30.96139}, {32.41139,30.96417}, {32.41667,30.96667}, {32.42694,30.97139}, {32.42861,30.97139}, {32.43194,30.9725}, {32.43639,30.9725}, {32.43861,30.97361}, {32.43972,30.97361}, {32.45361,30.97972}, {32.46028,30.97972}, {32.46417,30.98083}, {32.46917,30.98083}, {32.4755,30.9833}},
+    });
+addReading(L"road-east-geo-span-four-eg-ghaba", L"", L"Oxford, Saite military sites, ch. 5, Tell Qedwa, pp. 122–125", L"https://ora.ox.ac.uk/objects/uuid%3A32da5f27-00f7-4cb7-a853-f783f8cec075/files/m149d958f8c26a300bbf4c43e81e5b99f#page=135");
+addReading(L"road-east-geo-span-four-eg-ghaba", L"", L"Herbich, Tell el-Ghaba · site location", L"https://pcma.uw.edu.pl/wp-content/uploads/pam/PAM_2010_XXII/PAM_22_Tell_el_Ghaba_Herbich.pdf#page=2");
+addReading(L"road-east-geo-span-four-eg-ghaba", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-eg-ghaba", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-bardawil", L"Inland of the Bardawil lagoon", 0, 0, L"Modelled road",
+    L"Between Gaza and Pelusium the lagoon confines overland movement towards the desert margin. This test meets the two ends of the march sketch. The separate coastal road gives a later comparison. Arrian records the elapsed days but leaves the daily camps unknown. Compare [[road-east-lv-pelusium:Gaza and the approaches to Pelusium]].",
+    L"Arrian, Anabasis of Alexander 3.1, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_140",
+    {
+        {{33.503,31.05}, {33.45667,31.05}, {33.45222,31.04778}, {33.43667,31.04778}, {33.43222,31.04556}, {33.38333,31.04556}, {33.35889,31.03889}, {33.35222,31.03889}, {33.33889,31.03222}, {33.33,31.03222}, {33.32556,31.03}, {33.29,31.03}, {33.28556,31.02778}, {33.12778,31.02778}, {33.11667,31.02333}, {33.09,31.02111}, {33.08556,31.01889}, {33.05222,31.01889}, {33.04778,31.01667}, {33.01,31.01444}, {33.00556,31.01222}, {32.94333,31.01222}, {32.93,31.00556}, {32.92111,31.00556}, {32.91667,31.00333}, {32.90333,31.00333}, {32.88111,30.99889}, {32.854,30.999}},
+    });
+addReading(L"road-east-geo-four-eg-bardawil", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-bardawil", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-eg-memphis-bank", L"Across the Nile towards Memphis", 0, 0, L"Modelled road",
+    L"Arrian describes a crossing on the way from Heliopolis to Memphis. The end of the eastern approach and the western road at Memphis constrain the comparison. The river could have followed a different course. Itiner-e also gives a conjectural approach across the river. The landing and means of crossing remain unknown. Compare [[road-east-eg-memphis:Heliopolis and the Memphis crossing]] and [[road-east-eg-letopolis:From the western Delta to Memphis]].",
+    L"Arrian, Anabasis 3.1, after Heliopolis, tr. Chinnock", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_141",
+    {
+        {{31.3001,29.84515}, {31.29583,29.85083}, {31.29361,29.8525}, {31.29139,29.8525}, {31.29028,29.85194}, {31.27583,29.85194}, {31.27472,29.85139}, {31.25398,29.85139}},
+    });
+addReading(L"road-east-geo-span-four-eg-memphis-bank", L"", L"Antonine Itinerary §§155 · ToposText", L"https://topostext.org/work/687");
+addReading(L"road-east-geo-span-four-eg-memphis-bank", L"", L"Itiner-e, Memphis–Babylon, conjectured, CC BY 4.0", L"https://doi.org/10.5281/zenodo.17122148");
+addReading(L"road-east-geo-span-four-eg-memphis-bank", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-eg-memphis-bank", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-eg-thebes-banks", L"Between the two banks at Thebes", 0, 0, L"Modelled road",
+    L"At Thebes, processions crossed the Nile towards the mortuary temples. Here the western road into the hills is compared with a separate eastern approach. Their dates differ. The alignment cannot identify a procession route or locate a ferry. Compare [[road-east-eg-farshut:The plateau shortcut west of Thebes]] and [[road-east-eg-thebes:Syene to Thebes on the eastern side]].",
+    L"Steven Snape, The Complete Cities of Ancient Egypt, Gods of the Nome, Thebes and the Valley Festival", L"https://erenow.org/ancient/the-complete-cities-of-ancient-egypt/10.php",
+    {
+        {{32.60876,25.70918}, {32.6275,25.69972}, {32.63417,25.69472}, {32.63528,25.69528}, {32.63917,25.69528}, {32.64028,25.69472}, {32.64728,25.69478}},
+    });
+addReading(L"road-east-geo-span-four-eg-thebes-banks", L"", L"Yale Egyptology, Theban Desert Road Survey · Farshut Road", L"https://egyptology.yale.edu/expeditions/past-and-joint-projects/theban-desert-road-survey-yale-toshka-desert-survey/alamat-tal");
+addReading(L"road-east-geo-span-four-eg-thebes-banks", L"", L"Antonine Itinerary §§164 · ToposText", L"https://topostext.org/work/687");
+addReading(L"road-east-geo-span-four-eg-thebes-banks", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-eg-thebes-banks", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-eg-syene-banks", L"Opposite Syene at the first cataract", 0, 0, L"Modelled road",
+    L"One proposal places Contra Syene near Qubbet el-Hawa on the western bank. This test compares the two bank itineraries near the first cataract. The identification is disputed. Neither a ferry landing nor a road over the intervening islands can be located. Compare [[road-east-eg-syene:Esna to the western bank opposite Syene]] and [[road-east-eg-thebes:Syene to Thebes on the eastern side]].",
+    L"Nicolini, Patterns of long-term settlement (2023), discussion of Contra Syene", L"https://amsdottorato.unibo.it/id/eprint/10913/1/Nicolini_2023_Patterns%20of%20long-term%20settlement.pdf#page=164",
+    {
+        {{32.89243,24.10645}, {32.89125,24.10403}, {32.89153,24.10208}, {32.89125,24.10153}, {32.88875,24.10014}, {32.88764,24.09875}, {32.88625,24.09764}, {32.88375,24.09458}, {32.88292,24.09208}, {32.88458,24.09125}, {32.88569,24.09181}, {32.88625,24.09181}, {32.88736,24.09042}, {32.88542,24.08875}, {32.88431,24.08625}, {32.88486,24.08347}, {32.88431,24.08264}, {32.88486,24.08097}, {32.88903,24.08097}, {32.89014,24.08153}, {32.89069,24.08153}, {32.89236,24.08097}, {32.89292,24.08125}, {32.89319,24.08181}, {32.89375,24.08208}, {32.89406,24.0818}},
+    });
+addReading(L"road-east-geo-span-four-eg-syene-banks", L"", L"Antonine Itinerary §§160 · ToposText", L"https://topostext.org/work/687");
+addReading(L"road-east-geo-span-four-eg-syene-banks", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-eg-syene-banks", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-kharga-scarp", L"Approach to the northern Kharga escarpment", 0, 0, L"Modelled road",
+    L"Tracks from the Asyut plateau diverged above several descents into northern Kharga. This line tests one approach to the head of the surveyed corridor. Windblown sand and repeated use limit what the visible tracks can tell us about the position and date of the fork. Compare [[road-east-eg-lycopolis:The Asyut approach to Hibis]] and [[road-east-wd-corridor:The northern descent into Kharga]].",
+    L"Rossi & Ikram, Desert routes across northern Kharga, §4.1, figs. 5–6, 9", L"https://www.qattara.it/files/foto/download/it/654_Rossi_Ikram_Desert_Roads.pdf#page=18",
+    {
+        {{30.70932,26.10286}, {30.70278,26.09056}, {30.69833,26.08611}, {30.685,26.06389}, {30.67944,26.05722}, {30.665,26.02833}, {30.66278,26.02833}, {30.665,26.02722}, {30.66722,26.02278}, {30.675,26.015}},
+    });
+addReading(L"road-east-geo-four-eg-kharga-scarp", L"", L"Barrington Atlas, map 77 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL077_.pdf");
+addReading(L"road-east-geo-four-eg-kharga-scarp", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-kharga-scarp", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-kharga-teir", L"From the plain south of Sumayra towards Gebel el-Teir", 0, 0, L"Modelled road",
+    L"South of a westward bend, the survey found a break of nearly thirteen kilometres before recording a cairn near Gebel el-Teir. The model uses the hill area as a guide towards the route to Hibis. The exact cairn and the ancient edge of cultivation remain uncertain. Compare [[road-east-wd-sumayra:Gib and Sumayra to the plain]] and [[road-east-eg-lycopolis:The Asyut approach to Hibis]].",
+    L"Rossi & Ikram, Desert routes across northern Kharga, §4.1, 5.2, fig. 9", L"https://www.qattara.it/files/foto/download/it/654_Rossi_Ikram_Desert_Roads.pdf#page=19",
+    {
+        {{30.558,25.629}, {30.55833,25.62278}, {30.54611,25.59611}, {30.54611,25.58278}, {30.54833,25.57833}, {30.54722,25.57389}, {30.54722,25.54389}, {30.55056,25.53389}, {30.55056,25.53056}, {30.55611,25.51944}, {30.55803,25.5183}, {30.55792,25.51819}, {30.55764,25.51736}, {30.55736,25.51792}, {30.55708,25.51736}, {30.55597,25.51653}, {30.55431,25.51847}, {30.55375,25.51819}, {30.55347,25.51764}, {30.54792,25.51514}, {30.54792,25.51403}, {30.54443,25.51265}},
+    });
+addReading(L"road-east-geo-four-eg-kharga-teir", L"", L"Barrington Atlas, map 77 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL077_.pdf");
+addReading(L"road-east-geo-four-eg-kharga-teir", L"", L"4CARE · Gebel el-Teir", L"https://4care-skos.mf.no/places/74/");
+addReading(L"road-east-geo-four-eg-kharga-teir", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-kharga-teir", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-kharga-labakha", L"Western approach to Ayn al-Labakha", 0, 0, L"Modelled road",
+    L"At the eastern end of the plateau track from Dakhla, the settlement belt lies close to the transverse track from Ayn al-Labakha. A short western approach could connect the two. The role of the rock shelter and the precise point of convergence are uncertain. Compare [[road-east-eg-amur:The high route between Dakhla and Kharga]] and [[road-east-wd-labakha:Ayn al-Labakha and the plain junction]].",
+    L"Rossi & Ikram, Desert routes across northern Kharga, §4.2, 5.2, fig. 9", L"https://www.qattara.it/files/foto/download/it/654_Rossi_Ikram_Desert_Roads.pdf#page=20",
+    {
+        {{30.5358,25.69707}, {30.53708,25.69764}, {30.54292,25.69764}, {30.54431,25.69708}, {30.54597,25.69764}, {30.54708,25.69708}, {30.55014,25.69708}, {30.55153,25.69792}, {30.553,25.698}},
+    });
+addReading(L"road-east-geo-four-eg-kharga-labakha", L"", L"C. Rossi and S. Ikram, North Kharga Oasis Survey · desert roads", L"https://www.qattara.it/files/foto/download/it/654_Rossi_Ikram_Desert_Roads.pdf");
+addReading(L"road-east-geo-four-eg-kharga-labakha", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-kharga-labakha", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-nasb", L"From the Pharan road into the mining valleys", 0, 0, L"Modelled road",
+    L"Traffic between Pharan and the copper mines passed through Wadi Mukattab. This line tests an inland turn from the coastal itinerary towards the valley approach to Bir Nasb. The junction and the locations of individual workings remain uncertain. Compare [[road-east-eg-clysma:Feiran to Clysma by the Gulf of Suez]] and [[road-east-sinai-nasb:The Wadi Nasb copper approach]].",
+    L"W. D. Ward, Mirage of the Saracen, ch. 3, pp. 64–65, Pharan and Wadi Mukattab", L"https://almuslih.org/wp-content/uploads/2024/12/Ward-W-%E2%80%93-Mirage-of-the-Saracen.pdf#page=94",
+    {
+        {{33.28305,28.95951}, {33.28361,28.96083}, {33.2825,28.96306}, {33.2825,28.96528}, {33.28306,28.96639}, {33.28528,28.9675}, {33.28694,28.96694}, {33.28806,28.9675}, {33.28917,28.96694}, {33.29194,28.96861}, {33.2925,28.97028}, {33.29194,28.97139}, {33.29639,28.97639}, {33.29528,28.97972}, {33.29639,28.98139}, {33.2975,28.98194}, {33.30083,28.98194}, {33.30194,28.98139}, {33.30306,28.98194}, {33.30361,28.98083}, {33.30528,28.98028}, {33.30917,28.9825}, {33.30972,28.98361}, {33.31361,28.98583}, {33.31694,28.98861}, {33.3175,28.98806}, {33.31694,28.98917}, {33.3175,28.98917}, {33.31806,28.99028}, {33.32028,28.98861}, {33.32083,28.98917}, {33.32139,28.98861}, {33.32306,28.99028}, {33.3225,28.99306}, {33.32417,28.99694}, {33.32917,29.00028}, {33.33139,29.00417}, {33.33194,29.0075}, {33.33639,29.01028}, {33.338,29.012}},
+    });
+addReading(L"road-east-geo-four-eg-nasb", L"", L"Barrington Atlas, map 76 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL076_.pdf");
+addReading(L"road-east-geo-four-eg-nasb", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-nasb", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-horeb", L"Valley approach below Horeb", 0, 0, L"Modelled road",
+    L"Egeria describes descending towards Horeb and the valley below. Using the traditional identification of the mountain, this short link tests access to the pass route towards Pharan. The precise footpath and its junction are unknown. Compare [[road-east-sinai-horeb:A late antique descent from Jebel Musa]] and [[road-east-eg-aila:Aila to the Feiran oasis]].",
+    L"Egeria, Pilgrimage 4, descent from the summit and Horeb", L"https://katholikon.org/egeria/pilgrimage-of-etheria/4",
+    {
+        {{33.9752,28.5481}, {33.97542,28.54819}, {33.97625,28.54708}, {33.97625,28.54764}, {33.97653,28.54653}, {33.97764,28.54458}, {33.97819,28.54431}, {33.98014,28.54153}, {33.98125,28.54097}, {33.98097,28.54208}, {33.98181,28.54097}, {33.98181,28.54208}, {33.98125,28.54319}, {33.98236,28.54236}, {33.98236,28.54264}, {33.98264,28.54236}, {33.98292,28.54292}, {33.98181,28.54347}, {33.98097,28.54431}, {33.98208,28.54403}, {33.98153,28.54431}, {33.98069,28.54569}, {33.98125,28.54542}, {33.98097,28.54597}, {33.98208,28.54514}, {33.98181,28.54569}, {33.98236,28.54542}, {33.98403,28.54542}, {33.98431,28.54597}, {33.98431,28.54625}, {33.98347,28.54597}, {33.98375,28.54625}, {33.98264,28.54653}, {33.98236,28.54708}, {33.98292,28.54681}, {33.98236,28.54792}, {33.98292,28.54764}, {33.98347,28.54792}, {33.98292,28.54819}, {33.98403,28.54903}, {33.98347,28.54903}, {33.98375,28.54958}, {33.98208,28.55042}, {33.98264,28.55069}, {33.98292,28.55125}, {33.98264,28.55181}, {33.98125,28.55264}, {33.98069,28.55236}, {33.98042,28.55292}, {33.97986,28.55264}, {33.97764,28.55403}, {33.97625,28.55653}, {33.97458,28.55736}, {33.97431,28.55792}, {33.97347,28.55847}, {33.97319,28.55903}, {33.97181,28.55986}, {33.96931,28.56264}, {33.96736,28.56375}, {33.96569,28.56625}, {33.96449,28.56685}},
+    });
+addReading(L"road-east-geo-four-eg-horeb", L"", L"Barrington Atlas, map 76 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL076_.pdf");
+addReading(L"road-east-geo-four-eg-horeb", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-horeb", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-uvda", L"From Uvda towards the Gaza road", 0, 0, L"Modelled road",
+    L"Trails northwest of the Uvda valley connect with the Gaza road. This test brings one branch to the area proposed for Gypsaria. Both the junction and the location of that station remain uncertain. Compare [[road-east-sinai-uvda:The Uvda trails towards the Gaza road]] and [[road-east-eg-gypsaria:Northwest from Aila towards Gypsaria]].",
+    L"U. Avner, Nabataeans in the Eilat Region, the Hinterland of Aila, figs. 1, 40–41", L"https://www.researchgate.net/publication/334720751_NABATAEANS_IN_THE_EILAT_REGION_THE_HINTERLAND_OF_AILA",
+    {
+        {{34.748,30.041}, {34.7475,30.04028}, {34.74306,30.03806}, {34.74083,30.03583}, {34.72972,30.03028}, {34.72583,30.02639}, {34.71861,30.02194}, {34.71139,30.01528}, {34.70917,30.01417}, {34.70028,30.00528}, {34.69583,30.00306}, {34.68972,29.99694}, {34.68307,29.99243}},
+    });
+addReading(L"road-east-geo-four-eg-uvda", L"", L"Barrington Atlas, map 76 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL076_.pdf");
+addReading(L"road-east-geo-four-eg-uvda", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-uvda", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-ajrud", L"From the heights west of Aila towards the Kuntillet ʿAjrud branch", 0, 0, L"Modelled road",
+    L"An inland caravan route linked the Gulf of Aqaba with Gaza. Here it follows a possible line from the proposed area of Gypsaria to the head of the branch serving Kuntillet ʿAjrud. The two approaches come from different periods. The station and fork remain uncertain. Compare [[road-east-eg-gypsaria:Northwest from Aila towards Gypsaria]] and [[road-east-sinai-ajrud:A side track to Kuntillet ʿAjrud]].",
+    L"Religion at Kuntillet ʿAjrud, Religions 10 (2019), 211, on the Darb el-Ghazza", L"https://www.mdpi.com/2077-1444/10/3/211",
+    {
+        {{34.68307,29.99243}, {34.67889,30.00111}, {34.66111,30.01889}, {34.65222,30.03667}, {34.55667,30.13222}, {34.55222,30.14111}, {34.52778,30.16778}, {34.51889,30.18556}, {34.46333,30.25}, {34.44333,30.28111}, {34.423,30.301}},
+    });
+addReading(L"road-east-geo-four-eg-ajrud", L"", L"Barrington Atlas, map 76 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL076_.pdf");
+addReading(L"road-east-geo-four-eg-ajrud", L"", L"U. Avner, The Desert’s Role in the Formation of Early Israel and the Origin of Yhwh, fig. 9", L"https://vilnay.kinneret.ac.il/wp-content/uploads/2023/03/Avner-Desert-Israel-21-1.pdf#page=24");
+addReading(L"road-east-geo-four-eg-ajrud", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-ajrud", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-qudeirat", L"From the Kuntillet ʿAjrud branch to the oasis approach near Quseima", 0, 0, L"Modelled road",
+    L"The Gaza road ran north through a region of scattered water sources. This reconstruction joins two possible turnoffs on the inland route. Neither the exact line nor visits to both water points can be inferred for an individual caravan. Compare [[road-east-sinai-ajrud:A side track to Kuntillet ʿAjrud]] and [[road-east-sinai-qudeirat:The Kadesh Barnea oasis and the Gaza road]].",
+    L"Religion at Kuntillet ʿAjrud, Religions 10 (2019), 211, on the Darb el-Ghazza", L"https://www.mdpi.com/2077-1444/10/3/211",
+    {
+        {{34.423,30.301}, {34.40111,30.34333}, {34.39889,30.35444}, {34.39889,30.38556}, {34.39222,30.39889}, {34.39667,30.41}, {34.39444,30.46556}, {34.38556,30.48333}, {34.38333,30.49444}, {34.38333,30.52333}, {34.37889,30.54333}, {34.37889,30.63889}, {34.37667,30.65222}, {34.369,30.665}},
+    });
+addReading(L"road-east-geo-four-eg-qudeirat", L"", L"U. Avner, The Desert’s Role in the Formation of Early Israel and the Origin of Yhwh, fig. 9", L"https://vilnay.kinneret.ac.il/wp-content/uploads/2023/03/Avner-Desert-Israel-21-1.pdf#page=24");
+addReading(L"road-east-geo-four-eg-qudeirat", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-qudeirat", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-quseima-gaza", L"From the Quseima area towards Gaza", 0, 0, L"Modelled road",
+    L"One reconstruction brings the Darb el-Ghazza past the oasis near Tell el-Qudeirat towards Gaza. Here the model continues from the proposed turnoff to the Mediterranean coast. The exact course across the northern desert and the staging places are unknown. Compare [[road-east-sinai-qudeirat:The Kadesh Barnea oasis and the Gaza road]] and [[road-east-eg-gaza:Gaza to Pelusium across northern Sinai]].",
+    L"Religion at Kuntillet ʿAjrud, Religions 10 (2019), 211, on the Darb el-Ghazza", L"https://www.mdpi.com/2077-1444/10/3/211",
+    {
+        {{34.369,30.665}, {34.37556,30.68667}, {34.37556,30.75778}, {34.38444,30.77556}, {34.38444,30.78444}, {34.39778,30.81111}, {34.39778,30.83333}, {34.40222,30.84222}, {34.40222,30.86889}, {34.40667,30.87778}, {34.40667,31.04667}, {34.41556,31.06444}, {34.41556,31.07778}, {34.42,31.08667}, {34.42,31.34}, {34.42889,31.35778}, {34.42889,31.44667}, {34.45556,31.5}, {34.458,31.511}},
+    });
+addReading(L"road-east-geo-four-eg-quseima-gaza", L"", L"Arrian, Anabasis 3.1–5, tr. Chinnock", L"https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_140");
+addReading(L"road-east-geo-four-eg-quseima-gaza", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-quseima-gaza", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-yotvata", L"From Aila to the oasis at Yotvata", 0, 0, L"Modelled road",
+    L"From the head of the Gulf of Aqaba, caravans could follow the Arabah north to Yotvata. The line tests the approach to the oasis where a path climbs west towards Uvda. Individual tracks along the valley margin cannot be traced continuously. Compare [[road-east-eg-aila:Aila to the Feiran oasis]] and [[road-east-sinai-shaharut:From Yotvata up the Shaharut ascent]].",
+    L"U. Avner, Nabataeans in the Eilat Region, the Hinterland of Aila, figs. 1, 40–41", L"https://www.researchgate.net/publication/334720751_NABATAEANS_IN_THE_EILAT_REGION_THE_HINTERLAND_OF_AILA",
+    {
+        {{35.003,29.529}, {35.00333,29.60556}, {35.01,29.62111}, {35.01,29.69444}, {35.01889,29.71222}, {35.02111,29.73889}, {35.02556,29.74778}, {35.02556,29.76333}, {35.03667,29.78556}, {35.03667,29.80556}, {35.04333,29.81889}, {35.04333,29.83444}, {35.05444,29.85889}, {35.05889,29.87222}, {35.05889,29.88333}, {35.064,29.892}},
+    });
+addReading(L"road-east-geo-four-eg-yotvata", L"", L"Barrington Atlas, map 76 directory · roads", L"https://assets.press.princeton.edu/B_ATLAS/BATL076_.pdf");
+addReading(L"road-east-geo-four-eg-yotvata", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-yotvata", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-eg-moa", L"North along the Arabah towards Moa", 0, 0, L"Modelled road",
+    L"From Yotvata one option was to continue north along the valley to the incense route. Moa provides a reference for its northern junction with the route from Petra. The model cannot establish the exact junction or where a caravan stopped. Compare [[road-east-sinai-shaharut:From Yotvata up the Shaharut ascent]] and [[road-east-arabia-araba:Petra to Moa across the Arabah]].",
+    L"U. Avner, Nabataeans in the Eilat Region, the Hinterland of Aila, figs. 1, 40–41", L"https://www.researchgate.net/publication/334720751_NABATAEANS_IN_THE_EILAT_REGION_THE_HINTERLAND_OF_AILA",
+    {
+        {{35.064,29.892}, {35.06556,29.91222}, {35.07444,29.93}, {35.07667,29.94111}, {35.14111,30.07444}, {35.14111,30.08111}, {35.16111,30.12333}, {35.16111,30.33444}, {35.17,30.35444}, {35.16556,30.36333}, {35.16556,30.38111}, {35.15889,30.41667}, {35.15889,30.47222}, {35.15444,30.48111}, {35.15667,30.49667}, {35.14233,30.51019}},
+    });
+addReading(L"road-east-geo-four-eg-moa", L"", L"Ben David, Proceedings of the Seminar for Arabian Studies 42 (2012), pp. 17–27", L"https://www.archaeopresspublishing.com/ojs/index.php/PSAS/article/view/1747");
+addReading(L"road-east-geo-four-eg-moa", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-eg-moa", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-he-pelusium", L"Marsh margin on the way to Raphia", 0, 0, L"Modelled road",
+    L"Polybius describes the detour round Mount Casius and the marshes. The model stays inland of the modern lagoon. It cannot reconstruct the ancient shoreline or the location of a camp. Compare [[road-hellenistic-pelusium:Pelusium towards Raphia]].",
+    L"Polybius, Histories 5.80", L"https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/5%2A.html#80",
+    {
+        {{32.863,30.995}, {32.86889,30.99333}, {33.05111,30.99333}, {33.06,30.99778}, {33.10444,30.99778}, {33.11333,31.00222}, {33.13111,31.00222}, {33.14,31.00667}, {33.16667,31.00667}, {33.18444,31.01556}, {33.33111,31.01556}, {33.34889,31.02444}, {33.69556,31.02444}, {33.70444,31.02889}, {33.73,31.03}},
+    });
+addReading(L"road-east-geo-span-four-he-pelusium", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-he-pelusium", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
 group(L"eg-sikait", L"Mining paths from Sikait towards Nugrus", 0, 0, L"Road evidence",
     L"Two paths crossed the hills west of the mining settlement at Sikait. The longer northern trail approached Nugrus past small camps. A southern path reached hill workings on foot. The sketch shows how the paths meet. Occupation dates at the mines cannot date each trail.",
     L"Oller et al. · Wadi Sikait, 2022 survey, plate X", L"https://www.academia.edu/figures/5754361/figure-17-trails-connecting-wadi-sikait-with-zone-and-wadi",
@@ -3259,6 +3537,96 @@ addReading(L"road-east-ca-tomisa", L"", L"Barrington Atlas · Map 64, Eski Malat
 addReading(L"road-east-ca-tomisa", L"", L"Pleiades · Habıbuşağı, site inundated by a modern reservoir (CC BY 3.0)", L"https://pleiades.stoa.org/places/887556001");
 addReading(L"road-east-ca-tomisa", L"", L"GeoNames · Küllük (CC BY 4.0)", L"https://www.geonames.org/7470151/");
 addReading(L"road-east-ca-tomisa", L"", L"EC JRC/Google · Global Surface Water 1.4, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-bagauna", L"From the upper Araxes into the Bagauna uplands", 0, 0, L"Modelled road",
+    L"The Satala to Artaxata itinerary passes through Bagauna. East of the confluence, a turn into the hills could link the valley road with the upland approach. The distances between stations allow other readings of this ascent. The crossing point is unknown. Compare [[road-east-ca-bagauna:From the Araxes confluence towards Bagauna]].",
+    L"Barrington Atlas, map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{42.135,40.041}, {42.14167,40.03722}, {42.18389,40.03722}, {42.18833,40.03833}, {42.19056,40.03722}, {42.20167,40.025}, {42.21167,40.00611}, {42.22278,39.995}, {42.22833,39.985}, {42.25278,39.97167}, {42.26056,39.97056}, {42.26833,39.96722}, {42.26944,39.96389}, {42.27389,39.96611}, {42.27722,39.965}, {42.27944,39.95944}, {42.28167,39.95833}, {42.28389,39.955}, {42.29722,39.94722}, {42.30167,39.945}, {42.30833,39.945}, {42.31278,39.94278}, {42.31833,39.93833}, {42.32056,39.93389}, {42.32833,39.92944}, {42.33278,39.92944}, {42.33833,39.92722}, {42.34167,39.925}, {42.34056,39.92389}, {42.34167,39.92278}, {42.34389,39.92389}, {42.345,39.92389}, {42.34389,39.92278}, {42.34611,39.92278}, {42.35056,39.92389}, {42.35278,39.91944}, {42.357,39.919}},
+    });
+addReading(L"road-east-geo-span-four-bagauna", L"", L"Roads of Armenia, Artaxata–Satala, pp. 67–84, route alternatives in the Peutinger Table", L"https://zoraweb.com/files/zw/content/Roads_of_Armenia.pdf#page=67");
+addReading(L"road-east-geo-span-four-bagauna", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-bagauna", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-van-south", L"Inland detour along southern Lake Van", 0, 0, L"Modelled road",
+    L"Between Dauduana and Artemita, spurs projecting into Lake Van interrupt the southern shore. The model compares a way through the hills behind the headlands. The order of the stations cannot establish which ridges travellers crossed. Compare [[road-east-ca-van-south:Southern shore of Lake Van towards Artemita]].",
+    L"Barrington Atlas, map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{42.604,38.322}, {42.61167,38.31722}, {42.61056,38.31833}, {42.61278,38.31722}, {42.61167,38.31833}, {42.62056,38.315}, {42.62278,38.31944}, {42.615,38.32611}, {42.61056,38.33278}, {42.61389,38.33833}, {42.61944,38.34278}, {42.62167,38.34611}, {42.62611,38.34722}, {42.63389,38.35833}, {42.63833,38.35611}, {42.64389,38.35611}, {42.64833,38.35833}, {42.65278,38.35833}, {42.65722,38.36056}, {42.66278,38.36167}, {42.665,38.36056}, {42.66944,38.36056}, {42.67944,38.355}, {42.68722,38.35278}, {42.69167,38.35389}, {42.70944,38.35389}, {42.71278,38.35611}, {42.72056,38.36722}, {42.72833,38.37167}, {42.74278,38.37167}, {42.75944,38.36389}, {42.765,38.36389}, {42.76722,38.36278}, {42.77167,38.365}, {42.77611,38.36833}, {42.77611,38.36944}, {42.77722,38.36722}, {42.77944,38.37167}, {42.78278,38.37167}, {42.78833,38.37611}, {42.78944,38.375}, {42.79167,38.38056}, {42.79278,38.37944}, {42.79167,38.37722}, {42.795,38.37944}, {42.79389,38.37611}, {42.795,38.375}, {42.79611,38.37722}, {42.79944,38.37278}, {42.80611,38.36944}, {42.80833,38.36833}, {42.81389,38.36833}, {42.81833,38.36611}, {42.82167,38.36278}, {42.82389,38.35833}, {42.82833,38.355}, {42.84389,38.34833}, {42.84944,38.34278}, {42.86056,38.33722}, {42.87278,38.33389}, {42.89722,38.33389}, {42.90389,38.33056}, {42.90833,38.32389}, {42.90944,38.31722}, {42.91944,38.31056}, {42.92167,38.30389}, {42.91944,38.30056}, {42.92056,38.29833}, {42.925,38.29611}, {42.92833,38.28722}, {42.92611,38.28389}, {42.92167,38.28278}, {42.915,38.279}},
+    });
+addReading(L"road-east-geo-four-van-south", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-van-south", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-van-east", L"Over the divide north of Lake Van", 0, 0, L"Modelled road",
+    L"North of Lake Van the route towards Bagauna crosses high ground between two basins. The sketch depends on one proposed location of Isumbo. A different identification could shift both the climb and the descent. Compare [[road-east-ca-van-east:From Artemita past Isumbo towards Bagauna]].",
+    L"Barrington Atlas, map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15",
+    {
+        {{43.086,39.438}, {43.08944,39.43611}, {43.09278,39.43167}, {43.10167,39.42944}, {43.10167,39.43056}, {43.10278,39.42833}, {43.11389,39.42167}, {43.115,39.42389}, {43.11722,39.425}, {43.12722,39.42056}, {43.13056,39.41722}, {43.13722,39.42278}, {43.14167,39.42167}, {43.14389,39.42278}, {43.145,39.42611}, {43.15278,39.43167}, {43.16167,39.44944}, {43.16722,39.44833}, {43.16944,39.445}, {43.17833,39.44056}, {43.18056,39.43722}, {43.185,39.43833}, {43.18722,39.43722}, {43.18944,39.43833}, {43.18833,39.44167}, {43.18944,39.44389}, {43.18944,39.44278}, {43.19056,39.445}, {43.19278,39.44611}, {43.19722,39.44278}, {43.19944,39.44389}, {43.20278,39.44278}, {43.20167,39.445}, {43.20611,39.44722}, {43.205,39.45167}, {43.20722,39.45278}, {43.21278,39.44833}, {43.21389,39.44611}, {43.21722,39.44944}, {43.225,39.43944}, {43.22833,39.43944}, {43.235,39.44278}, {43.23944,39.455}, {43.23278,39.46278}, {43.24278,39.47833}, {43.245,39.485}, {43.24278,39.48944}, {43.24389,39.49167}, {43.24833,39.49389}, {43.25056,39.49722}, {43.25944,39.50167}, {43.26611,39.51056}, {43.26833,39.51167}, {43.27,39.51}},
+    });
+addReading(L"road-east-geo-four-van-east", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-van-east", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-dvin", L"High ground on the way to the Debed valley", 0, 0, L"Modelled road",
+    L"On the northern approach from the Araxes plain the sketch tests a passage towards the Debed drainage. Snow could close passes between Armenia and Iberia in winter. The ancient itinerary cannot be assigned to this particular saddle. Compare [[road-east-ca-dvin:Artaxata and Dvin towards Mtskheta]].",
+    L"D. Braund, Barrington Atlas, map 88 Caucasia, passes and limits of the evidence, p. 1257", L"https://assets.press.princeton.edu/B_ATLAS/BATL088_.pdf#page=3",
+    {
+        {{44.362,40.513}, {44.35889,40.51889}, {44.36778,40.53667}, {44.36556,40.54778}, {44.35889,40.55667}, {44.34778,40.58111}, {44.34111,40.58778}, {44.33889,40.59667}, {44.31,40.65222}, {44.28111,40.69667}, {44.28111,40.70556}, {44.28556,40.71444}, {44.28111,40.72556}, {44.28333,40.73444}, {44.27889,40.73667}, {44.27667,40.74333}, {44.27,40.74778}, {44.27222,40.75222}, {44.28556,40.76111}, {44.29444,40.76333}, {44.29667,40.75889}, {44.30111,40.75667}, {44.29889,40.75889}, {44.30778,40.76333}, {44.30556,40.76778}, {44.31,40.76556}, {44.31444,40.77667}, {44.32333,40.78333}, {44.33444,40.78556}, {44.34111,40.79}, {44.34556,40.78778}, {44.36333,40.79667}, {44.36778,40.80111}, {44.37444,40.79667}, {44.37889,40.79889}, {44.38111,40.80333}, {44.39444,40.80778}, {44.40111,40.81667}, {44.41,40.81667}, {44.41889,40.82111}, {44.42556,40.81889}, {44.43222,40.82111}, {44.44111,40.81667}, {44.443,40.811}},
+    });
+addReading(L"road-east-geo-four-dvin", L"", L"Iberia and Rome, Kartli in Hellenistic and Roman Times, pp. 24–25", L"https://iverieli.nplg.gov.ge/bitstream/1234/31283/1/Iberia_And_Rome.pdf#page=35");
+addReading(L"road-east-geo-four-dvin", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-dvin", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-phasis", L"Wetlands on the lower Phasis", 0, 0, L"Modelled road",
+    L"Plutarch places the meeting of Pompey and the fleet on the Phasis. The model tests access across the lowlands between two approaches. Shifting channels and marshes obscure the ancient route and the place of the meeting. Compare [[road-east-ca-phasis:Colchian approaches to the Phasis]].",
+    L"Plutarch, Pompey 34.5, meeting at the Phasis", L"https://scriptura.si/works/plutarch-pompey/3/",
+    {
+        {{42.095,42.177}, {42.09722,42.17389}, {42.08722,42.16833}, {42.06944,42.16833}, {42.05944,42.17278}, {41.875,42.17167}, {41.87278,42.17056}, {41.856,42.17}},
+    });
+addReading(L"road-east-geo-span-four-phasis", L"", L"Plutarch, Life of Pompey 34, expedition to the Phasis", L"https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Lives/Pompey%2A.html#34");
+addReading(L"road-east-geo-span-four-phasis", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-phasis", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-alazani", L"The marsh passage towards Chabala", 0, 0, L"Modelled road",
+    L"Strabo describes a rocky passage and a marsh formed by the Alazani between Caucasian Albania and Iberia. One possible approach towards Chabala crosses this low ground. The extent of the marsh and the place of any crossing remain uncertain. Compare [[road-east-ca-chabala:Mtskheta towards Chabala]].",
+    L"Strabo, Geography 11.3.5, trans. H. L. Jones", L"https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0099.tlg001.perseus-eng3/section%3A11.3.5/",
+    {
+        {{46.027,41.57}, {46.06167,41.56944}, {46.06389,41.56833}, {46.07278,41.56833}, {46.08389,41.56389}, {46.08833,41.56389}, {46.09056,41.56278}, {46.13056,41.56278}, {46.13278,41.56167}, {46.145,41.56056}, {46.15167,41.55722}, {46.275,41.55611}, {46.27944,41.55389}, {46.28722,41.55389}, {46.295,41.55167}, {46.29944,41.55167}, {46.305,41.54944}, {46.306,41.552}},
+    });
+addReading(L"road-east-geo-span-four-alazani", L"", L"Iberia and Rome, Kartli in Hellenistic and Roman Times, pp. 24–25", L"https://iverieli.nplg.gov.ge/bitstream/1234/31283/1/Iberia_And_Rome.pdf#page=35");
+addReading(L"road-east-geo-span-four-alazani", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-alazani", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-artaz", L"From the Araxes towards the plain of Artaz", 0, 0, L"Modelled road",
+    L"The plain of Avarayr lies southeast of Maku. The sketch tests a way from the Araxes lowlands to the valley leading into the plain. The account of the assembly leaves the river crossing and the location of the battle unresolved. Compare [[road-east-cas-artaz:From Artaxata towards the plain of Artaz]].",
+    L"Encyclopaedia Iranica, Avarayr, the plain southeast of Maku", L"https://www.iranicaonline.org/articles/avarayr-a-village-in-armenia-in-the-principality-of-artaz-southeast-of-the-iranian-town-of-maku/",
+    {
+        {{44.861,39.681}, {44.87222,39.65444}, {44.87444,39.64111}, {44.87444,39.63444}, {44.85889,39.60333}, {44.86111,39.59667}, {44.86111,39.49889}, {44.86333,39.49444}, {44.86111,39.49}, {44.83889,39.48111}, {44.82333,39.47222}, {44.81667,39.45}, {44.80333,39.44333}, {44.79889,39.42778}, {44.79,39.41667}, {44.77222,39.39667}, {44.75222,39.38556}, {44.74556,39.37222}, {44.73667,39.36778}, {44.73,39.36778}, {44.70778,39.35444}, {44.70333,39.35444}, {44.66778,39.33667}, {44.65,39.31889}, {44.63,39.30556}, {44.626,39.299}},
+    });
+addReading(L"road-east-geo-span-four-artaz", L"", L"Ełišē, History of Vardan and the Armenian War, trans. R. W. Thomson, pp. 150–152", L"https://www.cristoraul.org/BYZANTIUM/History-of-Vardan-and-the-Armenian-War.pdf#page=157");
+addReading(L"road-east-geo-span-four-artaz", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-artaz", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-korzut", L"From Körzüt towards the Erciş plain", 0, 0, L"Modelled road",
+    L"The northern route reached Körzüt and continued west towards the Erciş plain. The sketch compares a turn near the head of the bay with the later route through the eastern Lake Van basin. The two itineraries may have used different tracks. Compare [[road-east-cas-korzut:From Tushpa through Kalecik to Körzüt]] and [[road-east-ca-van-east:From Artemita past Isumbo towards Bagauna]].",
+    L"Gökce, Kuvanç and Genç, Lake Van Basin Urartian Period Road Routes Survey, pp. 141–147", L"https://dergipark.org.tr/en/download/article-file/1892450#page=5",
+    {
+        {{43.745,38.913}, {43.74583,38.91306}, {43.74528,38.91417}, {43.74417,38.91361}, {43.74472,38.91528}, {43.7425,38.91972}, {43.71972,38.9425}, {43.71083,38.95028}, {43.703,38.959}},
+    });
+addReading(L"road-east-geo-four-korzut", L"", L"B. Gökce, R. Kuvanç and B. Genç, Tuşpa road survey, northern routes and conclusions, pp. 142–147", L"https://dergipark.org.tr/en/download/article-file/1892450");
+addReading(L"road-east-geo-four-korzut", L"", L"Barrington Atlas, Map 89 Armenia, road directory, p. 1282", L"https://assets.press.princeton.edu/B_ATLAS/BATL089_.pdf#page=15");
+addReading(L"road-east-geo-four-korzut", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-korzut", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-iori", L"From the Iori approach towards the Kura", 0, 0, L"Modelled road",
+    L"The dry country of Cambysene lay along a route between Iberia and Caucasian Albania. The Iori flows towards the Kura. The line tests a short approach to the river plain, without identifying a ford at Khalkhal or joining the two historical accounts into a single journey. Compare [[road-east-cas-cambysene:The dry approach through Cambysene]] and [[road-east-cas-kura:The Kura approach opposite Khalkhal]].",
+    L"M. L. Chaumont, Encyclopaedia Iranica, Cambysene, on Strabo 11.3.5 and 11.4.5", L"https://www.iranicaonline.org/articles/cambysene/",
+    {
+        {{46.54,41.137}, {46.53694,41.13639}, {46.53139,41.13361}, {46.52917,41.13306}, {46.52806,41.12694}, {46.52583,41.12583}, {46.52417,41.1225}, {46.52472,41.12139}, {46.52306,41.11917}, {46.52139,41.11528}, {46.51694,41.11417}, {46.5175,41.11306}, {46.51583,41.10917}, {46.51639,41.10806}, {46.51861,41.10639}, {46.52194,41.10083}, {46.5225,41.10083}, {46.52139,41.10028}, {46.52306,41.10028}, {46.52139,41.09917}, {46.52139,41.09861}, {46.52417,41.09639}, {46.52694,41.09139}, {46.52861,41.08694}, {46.52861,41.08361}, {46.534,41.072}},
+    });
+addReading(L"road-east-geo-span-four-iori", L"", L"Ełišē, History of Vardan and the Armenian War, trans. R. W. Thomson, pp. 127–131", L"https://www.cristoraul.org/BYZANTIUM/History-of-Vardan-and-the-Armenian-War.pdf#page=133");
+addReading(L"road-east-geo-span-four-iori", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-iori", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-zekari", L"Between Goderdzi and the Colchian interior via Zekari", 0, 0, L"Modelled road",
+    L"Goderdzi offered access to southwestern Iberia from the Black Sea. Farther east, Zekari led towards the interior of Colchis. The sketch tests a link between these approaches using the mapped pass. The ancient descriptions give no continuous road or itinerary between them. Compare [[road-east-ca-goderdzi:From Apsaros towards the Goderdzi Pass]] and [[road-east-ca-phasis:Colchian approaches to the Phasis]].",
+    L"David Braund, Zekari, Pleiades 864480 (CC BY 3.0)", L"https://pleiades.stoa.org/places/864480",
+    {
+        {{42.519,41.647}, {42.51667,41.65222}, {42.50778,41.65889}, {42.50333,41.66778}, {42.50333,41.67222}, {42.51,41.68333}, {42.50778,41.69889}, {42.51222,41.70111}, {42.51667,41.71222}, {42.53444,41.71667}, {42.53222,41.72333}, {42.53444,41.72556}, {42.54556,41.72778}, {42.55,41.73}, {42.55,41.73222}, {42.55444,41.73222}, {42.55444,41.73444}, {42.56556,41.73889}, {42.56333,41.74333}, {42.56778,41.74111}, {42.56556,41.74333}, {42.57222,41.74556}, {42.57667,41.74333}, {42.60778,41.75889}, {42.61889,41.76778}, {42.64556,41.77889}, {42.66111,41.79}, {42.66556,41.79667}, {42.66556,41.79444}, {42.67444,41.79889}, {42.67667,41.80333}, {42.68111,41.80111}, {42.69,41.80111}, {42.69,41.80333}, {42.69222,41.80333}, {42.69889,41.79889}, {42.71667,41.80556}, {42.71889,41.81}, {42.72778,41.81667}, {42.74778,41.80556}, {42.75222,41.80778}, {42.75889,41.81667}, {42.76333,41.81889}, {42.76556,41.81667}, {42.78333,41.82556}, {42.80111,41.83889}, {42.81444,41.83667}, {42.81889,41.83889}, {42.81889,41.84111}, {42.85,41.82556}, {42.8618381,41.8276309}, {42.86333,41.83}, {42.85889,41.83444}, {42.85,41.83667}, {42.84778,41.84111}, {42.85,41.83889}, {42.86778,41.84778}, {42.86111,41.85667}, {42.86556,41.86333}, {42.87,41.85667}, {42.87222,41.85667}, {42.87,41.85889}, {42.87889,41.85444}, {42.87444,41.86111}, {42.87889,41.85889}, {42.87667,41.86333}, {42.88556,41.86778}, {42.88556,41.87}, {42.88111,41.86778}, {42.87889,41.87222}, {42.88556,41.88778}, {42.88556,41.89}, {42.88333,41.88778}, {42.88111,41.90778}, {42.88556,41.91667}, {42.89889,41.92778}, {42.90556,41.93889}, {42.91,41.94111}, {42.91667,41.95444}, {42.91667,41.96333}, {42.92111,41.97444}, {42.91667,41.98111}, {42.90778,41.98556}, {42.87889,41.99222}, {42.83667,42.01444}, {42.82778,42.03}, {42.82556,42.05444}, {42.83667,42.07444}, {42.83889,42.09444}, {42.84778,42.10778}, {42.88333,42.13444}, {42.897,42.148}},
+    });
+addReading(L"road-east-geo-four-zekari", L"", L"Barrington Atlas, Map 88 Caucasia, discussion of passes, p. 1257", L"https://assets.press.princeton.edu/B_ATLAS/BATL088_.pdf#page=3");
+addReading(L"road-east-geo-four-zekari", L"", L"Plutarch, Life of Pompey 34, expedition to the Phasis", L"https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Lives/Pompey%2A.html#34");
+addReading(L"road-east-geo-four-zekari", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-zekari", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
 }();
 
 [&]() {
@@ -3478,6 +3846,177 @@ group(L"lv-navkur", L"Gaugamela, the northern plain hypothesis", -331, -331, L"R
         {{42.313,37.227}, {42.384,37.175}, {42.462,37.141}, {42.532,37.106}},
         {{42.864,36.891}, {42.943,36.838}, {43.021,36.794}, {43.102,36.746}, {43.178,36.693}, {43.251,36.659}, {43.353,36.627}, {43.437,36.599}, {43.494,36.573}},
     });
+group(L"geo-four-hermus", L"Through the hills towards the Hermus", 0, 0, L"Modelled road",
+    L"After the Granicus, Alexander reached a camp by the Hermus on his way to Sardis. The upland route between the two river plains is inferred. The account names no intervening pass. Compare [[road-east-lv-hermus:From the Granicus sector towards Sardis]].",
+    L"Arrian, Anabasis of Alexander 1.17, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_50",
+    {
+        {{27.856,39.654}, {27.86556,39.65444}, {27.87444,39.65}, {27.91444,39.57667}, {27.92111,39.57}, {27.92556,39.56111}, {27.93,39.55889}, {27.93667,39.54556}, {27.94111,39.54333}, {27.95,39.51889}, {27.96556,39.49}, {27.96556,39.48333}, {27.98111,39.45222}, {27.99667,39.42778}, {27.99222,39.41889}, {27.99222,39.40778}, {27.97222,39.37}, {27.96333,39.35889}, {27.92556,39.33444}, {27.89444,39.27889}, {27.89444,39.26778}, {27.88111,39.24111}, {27.87,39.22556}, {27.86111,39.20111}, {27.86111,39.19}, {27.84333,39.15889}, {27.85,39.14556}, {27.85,39.12778}, {27.847,39.122}},
+    });
+addReading(L"road-east-geo-four-hermus", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-hermus", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-cayster", L"Into the Cayster drainage", 0, 0, L"Modelled road",
+    L"The fourth day gives a time for reaching Ephesus from Sardis. It cannot locate the divide crossing. This trial follows a short ascent and descent above the valley. Compare [[road-east-lv-ephesus:From Sardis across the valleys to Ephesus]].",
+    L"Arrian, Anabasis of Alexander 1.17, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_50",
+    {
+        {{27.549,38.411}, {27.54639,38.40917}, {27.53306,38.4025}, {27.52972,38.3975}, {27.52861,38.39694}, {27.52639,38.39306}, {27.52361,38.39139}, {27.52139,38.3875}, {27.5225,38.38694}, {27.52083,38.38583}, {27.52361,38.38361}, {27.52139,38.38306}, {27.5225,38.3825}, {27.52083,38.3825}, {27.52306,38.38139}, {27.52472,38.38194}, {27.52417,38.38083}, {27.52528,38.38139}, {27.52472,38.38028}, {27.52639,38.37972}, {27.52583,38.37972}, {27.52639,38.37861}, {27.52583,38.37917}, {27.52583,38.37806}, {27.52472,38.37861}, {27.52528,38.3775}, {27.52417,38.37806}, {27.52472,38.37694}, {27.52361,38.3775}, {27.52417,38.37639}, {27.5225,38.37694}, {27.52306,38.37639}, {27.52139,38.37639}, {27.51917,38.37528}, {27.52139,38.37417}, {27.52028,38.37417}, {27.52139,38.37361}, {27.52083,38.37361}, {27.52139,38.3725}, {27.52028,38.37306}, {27.52083,38.37194}, {27.51972,38.3725}, {27.51694,38.37083}, {27.51528,38.37083}, {27.51361,38.36972}, {27.51472,38.37028}, {27.51361,38.36917}, {27.51528,38.36972}, {27.51694,38.36861}, {27.51583,38.36861}, {27.51694,38.36806}, {27.51583,38.36806}, {27.51694,38.3675}, {27.51583,38.3675}, {27.51694,38.36694}, {27.51583,38.36694}, {27.51694,38.36639}, {27.51583,38.36639}, {27.51694,38.36583}, {27.5175,38.36472}, {27.51639,38.36528}, {27.51361,38.36306}, {27.51306,38.36139}, {27.514,38.361}},
+    });
+addReading(L"road-east-geo-four-cayster", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-cayster", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-latmian", L"An inland detour to Miletus", 0, 0, L"Modelled road",
+    L"The lower Maeander plain extends across a former gulf. This longer trial passes east and south of Lake Bafa to avoid assuming that the plain was dry. The river crossing and the ancient coast are uncertain. Compare [[road-east-lv-miletus:Ephesus towards the old Gulf of Miletus]].",
+    L"Arrian, Anabasis of Alexander 1.17–18, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_50",
+    {
+        {{27.625,37.843}, {27.62556,37.83444}, {27.61222,37.80778}, {27.61,37.79667}, {27.61444,37.77}, {27.61222,37.76778}, {27.62111,37.74778}, {27.61667,37.73667}, {27.61889,37.72778}, {27.61667,37.72333}, {27.62333,37.71222}, {27.62778,37.69667}, {27.63222,37.69444}, {27.63444,37.69}, {27.63222,37.68333}, {27.63444,37.67889}, {27.64333,37.67444}, {27.64556,37.67}, {27.64111,37.66778}, {27.63889,37.66333}, {27.64111,37.65222}, {27.63667,37.64111}, {27.64556,37.62333}, {27.65889,37.61444}, {27.66111,37.61}, {27.67222,37.60556}, {27.68111,37.59889}, {27.685,37.593}, {27.68167,37.58722}, {27.67278,37.57722}, {27.665,37.56167}, {27.665,37.55833}, {27.65833,37.54389}, {27.64944,37.53167}, {27.645,37.52278}, {27.64722,37.51611}, {27.64611,37.51389}, {27.64833,37.51056}, {27.64722,37.50722}, {27.645,37.50611}, {27.64389,37.50278}, {27.63833,37.49833}, {27.62722,37.49611}, {27.62389,37.49389}, {27.62056,37.495}, {27.61611,37.49278}, {27.61389,37.48833}, {27.61722,37.48611}, {27.61833,37.48278}, {27.62056,37.48167}, {27.62167,37.47944}, {27.62056,37.47722}, {27.625,37.47167}, {27.61944,37.46278}, {27.62167,37.45833}, {27.62056,37.45611}, {27.61833,37.455}, {27.61611,37.45167}, {27.615,37.45278}, {27.61167,37.44611}, {27.61056,37.44722}, {27.61167,37.44944}, {27.60833,37.44722}, {27.60722,37.445}, {27.60056,37.44278}, {27.595,37.44278}, {27.59278,37.44167}, {27.59056,37.44278}, {27.58,37.442}, {27.58056,37.44278}, {27.57944,37.44278}, {27.57833,37.445}, {27.57611,37.44389}, {27.57611,37.44278}, {27.57167,37.445}, {27.56389,37.44278}, {27.55944,37.44278}, {27.55722,37.44389}, {27.555,37.44833}, {27.55056,37.44944}, {27.52944,37.46056}, {27.52278,37.46056}, {27.51944,37.46167}, {27.51722,37.46056}, {27.51167,37.46056}, {27.505,37.46389}, {27.50167,37.46167}, {27.48389,37.47056}, {27.48278,37.475}, {27.48056,37.47611}, {27.47167,37.47611}, {27.46944,37.47722}, {27.46278,37.47389}, {27.45722,37.47389}, {27.45056,37.47056}, {27.44722,37.47056}, {27.44167,37.475}, {27.43278,37.475}, {27.42611,37.47167}, {27.42167,37.47167}, {27.39833,37.48389}, {27.37944,37.48389}, {27.373,37.481}},
+    });
+addReading(L"road-east-geo-span-four-latmian", L"", L"University of Hamburg · Miletus and its landscape", L"https://www.miletgrabung.uni-hamburg.de/en/milet/milet-landschaft.html");
+addReading(L"road-east-geo-span-four-latmian", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-latmian", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-carian-foot", L"South of the Latmian Gulf", 0, 0, L"Modelled road",
+    L"Between Miletus and Halicarnassus the account leaves the sequence of towns incomplete. This short stretch skirts the hills south of the former gulf. Its position is especially sensitive to the shoreline. Compare [[road-east-lv-carian:Miletus towards Halicarnassus]].",
+    L"Arrian, Anabasis of Alexander 1.20, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_58",
+    {
+        {{27.493,37.437}, {27.49361,37.43694}, {27.4925,37.4375}, {27.49361,37.4375}, {27.49972,37.43417}, {27.49972,37.43472}, {27.50417,37.43194}, {27.50583,37.4325}, {27.50694,37.43194}, {27.5075,37.43306}, {27.50583,37.43639}, {27.50639,37.43861}, {27.51194,37.44139}, {27.51194,37.44194}, {27.51306,37.4425}, {27.51417,37.44194}, {27.51639,37.44306}, {27.51917,37.44139}, {27.52028,37.44194}, {27.52306,37.44139}, {27.52528,37.44028}, {27.5275,37.44083}, {27.52806,37.43972}, {27.53306,37.4375}, {27.53528,37.43361}, {27.54028,37.43139}, {27.5425,37.42972}, {27.54472,37.42917}, {27.5475,37.4275}, {27.54972,37.4275}, {27.55083,37.42806}, {27.55306,37.4275}, {27.55361,37.42639}, {27.55472,37.42583}, {27.5575,37.42583}, {27.55861,37.42528}, {27.55972,37.42306}, {27.563,37.422}},
+    });
+addReading(L"road-east-geo-four-carian-foot", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-carian-foot", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-carian-ridge", L"Hills above Halicarnassus", 0, 0, L"Modelled road",
+    L"The western descent towards the peninsula is one possible way through broken hills. No camp in the account fixes which ridge was crossed. Compare [[road-east-lv-carian:Miletus towards Halicarnassus]].",
+    L"Arrian, Anabasis of Alexander 1.20, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_58",
+    {
+        {{27.761,37.286}, {27.76167,37.27944}, {27.76056,37.27389}, {27.75833,37.26944}, {27.75056,37.26611}, {27.74833,37.26056}, {27.68611,37.22944}, {27.68278,37.22944}, {27.67833,37.22722}, {27.67389,37.22833}, {27.67167,37.22722}, {27.66944,37.22389}, {27.66278,37.22056}, {27.65278,37.21056}, {27.63278,37.19944}, {27.62167,37.195}, {27.61833,37.18944}, {27.59722,37.16722}, {27.59167,37.16389}, {27.585,37.15056}, {27.58611,37.14833}, {27.585,37.14389}, {27.58611,37.14167}, {27.585,37.13944}, {27.58722,37.135}, {27.58167,37.13167}, {27.57944,37.12722}, {27.575,37.125}, {27.56167,37.12389}, {27.55611,37.12056}, {27.55278,37.12167}, {27.55,37.121}},
+    });
+addReading(L"road-east-geo-four-carian-ridge", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-carian-ridge", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-xanthus", L"Xanthus plain towards Patara", 0, 0, L"Modelled road",
+    L"Xanthus and Patara are named among the towns that submitted. The line follows their valley approaches. It places neither an ancient ford nor Alexander in each town. The Pinara branch stays separate. Compare [[road-east-lv-lycia:Telmessus and the Xanthus valley]].",
+    L"Arrian, Anabasis of Alexander 1.24, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_66",
+    {
+        {{29.32,36.357}, {29.32069,36.35625}, {29.32069,36.35514}, {29.32319,36.35375}, {29.32292,36.35347}, {29.32319,36.35292}, {29.32319,36.34792}, {29.32347,36.34736}, {29.32347,36.33653}, {29.32375,36.33597}, {29.32375,36.33264}, {29.32514,36.32931}, {29.325,36.329}},
+    });
+addReading(L"road-east-geo-span-four-xanthus", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-xanthus", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-milyas", L"Lycian valley to Phaselis via the uplands", 0, 0, L"Modelled road",
+    L"Arrian reports a winter advance into Milyas and a subsequent move to Phaselis. The inland bend tests the relief of a broad upland alternative. No intermediate camp, precise line of march or winter passability can be inferred from it. Compare [[road-east-lv-lycia:Telmessus and the Xanthus valley]] and [[road-east-lv-phaselis:The shore north of Phaselis towards Perge]].",
+    L"Arrian, Anabasis of Alexander 1.24, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_66",
+    {
+        {{29.335,36.49}, {29.35222,36.49}, {29.36556,36.48333}, {29.39444,36.48333}, {29.40556,36.47889}, {29.40778,36.48111}, {29.41,36.47222}, {29.41889,36.47222}, {29.43222,36.48111}, {29.45,36.48111}, {29.46778,36.47}, {29.46556,36.46556}, {29.46778,36.46111}, {29.47667,36.45889}, {29.48333,36.45222}, {29.49444,36.44778}, {29.49889,36.44778}, {29.50778,36.45222}, {29.51222,36.45}, {29.51444,36.43889}, {29.51889,36.43667}, {29.53222,36.44556}, {29.54111,36.44111}, {29.55667,36.45}, {29.56778,36.44111}, {29.58111,36.43444}, {29.58556,36.43444}, {29.59444,36.43889}, {29.60333,36.45222}, {29.61667,36.46111}, {29.63222,36.48778}, {29.64111,36.49667}, {29.65222,36.51444}, {29.66111,36.52111}, {29.66556,36.53}, {29.67444,36.53444}, {29.70111,36.55889}, {29.73222,36.57444}, {29.76778,36.60778}, {29.85222,36.65222}, {29.91,36.71}, {29.92111,36.71444}, {29.93222,36.71222}, {29.94333,36.71444}, {29.95222,36.71889}, {29.96333,36.71889}, {29.96778,36.71667}, {30.05222,36.71667}, {30.05667,36.71889}, {30.06556,36.71667}, {30.07444,36.72111}, {30.07889,36.72778}, {30.08778,36.73222}, {30.10333,36.73444}, {30.11667,36.72778}, {30.13889,36.72778}, {30.15222,36.73444}, {30.15667,36.73222}, {30.16111,36.73667}, {30.16333,36.73444}, {30.16778,36.74111}, {30.17222,36.74333}, {30.19222,36.73889}, {30.19667,36.73667}, {30.20111,36.73}, {30.22111,36.72111}, {30.23667,36.72111}, {30.24556,36.71667}, {30.25889,36.72333}, {30.26333,36.72333}, {30.26333,36.72556}, {30.27667,36.71444}, {30.28333,36.71889}, {30.28333,36.71667}, {30.28778,36.72556}, {30.29667,36.73444}, {30.31444,36.74556}, {30.32111,36.74778}, {30.32111,36.74556}, {30.32778,36.76333}, {30.33,36.76111}, {30.33444,36.76333}, {30.34111,36.75444}, {30.34556,36.75222}, {30.35,36.74111}, {30.35,36.73222}, {30.35667,36.71889}, {30.36333,36.71222}, {30.37222,36.70778}, {30.38111,36.71222}, {30.38556,36.71}, {30.40111,36.68333}, {30.41667,36.67889}, {30.44111,36.66333}, {30.44778,36.66333}, {30.45,36.65889}, {30.44556,36.65}, {30.45889,36.64111}, {30.46333,36.63}, {30.47,36.62333}, {30.48333,36.61667}, {30.48778,36.60333}, {30.50333,36.59444}, {30.51222,36.58556}, {30.52333,36.56333}, {30.53,36.55889}, {30.53444,36.55222}, {30.54333,36.54778}, {30.553,36.53}},
+    });
+addReading(L"road-east-geo-four-milyas", L"", L"Arrian, Anabasis of Alexander 1.26, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_70");
+addReading(L"road-east-geo-four-milyas", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-milyas", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-phaselis", L"Above the narrows at Phaselis", 0, 0, L"Modelled road",
+    L"Arrian separates the party sent through the mountains from Alexander on the beach. Two inland bends keep this trial on the mountain side. Neither bend represents a recorded stop. The beach passage is left open. Compare [[road-east-lv-phaselis:The shore north of Phaselis towards Perge]].",
+    L"Arrian, Anabasis of Alexander 1.26, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_70",
+    {
+        {{30.554,36.586}, {30.54611,36.58389}, {30.54056,36.58833}, {30.525,36.58833}, {30.52278,36.58944}, {30.51611,36.58944}, {30.495,36.59944}, {30.49056,36.60278}, {30.48722,36.60278}, {30.48611,36.60944}, {30.485,36.61278}, {30.48389,36.61167}, {30.48278,36.61722}, {30.46611,36.62722}, {30.46056,36.63389}, {30.46167,36.63833}, {30.45944,36.63944}, {30.45611,36.64389}, {30.44722,36.64944}, {30.45167,36.65833}, {30.44944,36.66278}, {30.44722,36.66389}, {30.44167,36.66389}, {30.43722,36.66611}, {30.435,36.66944}, {30.43056,36.67167}, {30.425,36.67278}, {30.42278,36.67722}, {30.41611,36.68056}, {30.40722,36.68056}, {30.39944,36.68389}, {30.39611,36.69056}, {30.39278,36.69278}, {30.39167,36.69944}, {30.38278,36.71278}, {30.37278,36.70722}, {30.37056,36.70833}, {30.36833,36.71611}, {30.37167,36.72611}, {30.37167,36.73278}, {30.37389,36.73722}, {30.376,36.738}, {30.37833,36.74056}, {30.37722,36.74278}, {30.38056,36.74056}, {30.38167,36.74389}, {30.38056,36.745}, {30.38167,36.745}, {30.38056,36.74611}, {30.38167,36.74611}, {30.38167,36.74722}, {30.38389,36.74611}, {30.385,36.74833}, {30.385,36.74722}, {30.38833,36.74833}, {30.39167,36.74722}, {30.395,36.74944}, {30.39611,36.75167}, {30.40056,36.74944}, {30.405,36.74944}, {30.40722,36.75056}, {30.40611,36.75389}, {30.40944,36.76056}, {30.41611,36.76278}, {30.41944,36.76722}, {30.42278,36.76944}, {30.42722,36.77833}, {30.42722,36.78611}, {30.42944,36.78722}, {30.43056,36.78944}, {30.435,36.79056}, {30.445,36.79611}, {30.44611,36.79833}, {30.45278,36.80056}, {30.44944,36.80722}, {30.45833,36.81167}, {30.46389,36.81611}, {30.47056,36.82611}, {30.49278,36.83722}, {30.49833,36.83722}, {30.50389,36.83944}, {30.515,36.85833}, {30.51611,36.86833}, {30.52278,36.88167}, {30.52167,36.88722}, {30.518,36.892}, {30.53056,36.89833}, {30.53389,36.89833}, {30.53833,36.90056}, {30.687,36.901}},
+    });
+addReading(L"road-east-geo-four-phaselis", L"", L"Strabo, Geography 14.3.9 · coastal narrows", L"https://beta.perseus.tufts.edu/urn%3Acts%3AgreekLit%3Atlg0099.tlg001.perseus-eng4/section%3A14.3.9/");
+addReading(L"road-east-geo-four-phaselis", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-phaselis", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-side", L"Plain before Side", 0, 0, L"Modelled road",
+    L"The approach from Perge crosses the river plain west of Side. The trial compares two stretches on either side of the drainage. Changes in the channel prevent a secure crossing location. Compare [[road-east-lv-side:Perge to the coast at Side]].",
+    L"Arrian, Anabasis of Alexander 1.26, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_70",
+    {
+        {{31.119,36.891}, {31.1225,36.8925}, {31.12361,36.89194}, {31.12639,36.89194}, {31.13083,36.88806}, {31.1325,36.88806}, {31.15194,36.87917}, {31.15583,36.87861}, {31.1625,36.87528}, {31.17028,36.87306}, {31.17639,36.87028}, {31.191,36.87}},
+    });
+addReading(L"road-east-geo-span-four-side", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-side", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-aspendus", L"Turning back towards Aspendus", 0, 0, L"Modelled road",
+    L"The movement from Side towards Sillyon was followed by a turn towards Aspendus. This short connection compares the approaches in reverse order along one arm. It cannot place the attack or the turn itself. Compare [[road-east-lv-aspendus:Sillyon, Aspendus and the return to Perge]].",
+    L"Arrian, Anabasis of Alexander 1.26–27, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_70",
+    {
+        {{31.207,36.918}, {31.20639,36.9175}, {31.20528,36.91806}, {31.2025,36.92306}, {31.19972,36.92417}, {31.1975,36.92806}, {31.19528,36.92917}, {31.19306,36.92917}, {31.19028,36.93028}, {31.17972,36.93639}, {31.17861,36.93639}, {31.17306,36.93917}, {31.1725,36.93861}, {31.17194,36.93972}, {31.17083,36.94028}, {31.17,36.94}},
+    });
+addReading(L"road-east-geo-four-aspendus", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-aspendus", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-sagalassus", L"High ground south of Sagalassus", 0, 0, L"Modelled road",
+    L"The way north from Termessus led into steep country. This trial follows the relief towards Sagalassus. It leaves the contested height in the narrative unidentified. Compare [[road-east-lv-sagalassus:Into Pisidia towards Sagalassus]].",
+    L"Arrian, Anabasis of Alexander 1.27–28, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_72",
+    {
+        {{30.332,37.469}, {30.33944,37.47389}, {30.33833,37.47722}, {30.33944,37.47833}, {30.33722,37.47722}, {30.33833,37.47944}, {30.33944,37.47944}, {30.33722,37.48056}, {30.33833,37.48278}, {30.33722,37.48278}, {30.33944,37.48389}, {30.34056,37.48278}, {30.33944,37.485}, {30.34389,37.48278}, {30.34611,37.485}, {30.335,37.49056}, {30.33056,37.49944}, {30.33167,37.505}, {30.32833,37.51278}, {30.33389,37.51944}, {30.34389,37.54278}, {30.355,37.54944}, {30.35944,37.55722}, {30.36278,37.56056}, {30.36722,37.57167}, {30.37167,37.57722}, {30.37944,37.58167}, {30.38167,37.58278}, {30.38611,37.58056}, {30.39722,37.58056}, {30.39944,37.57944}, {30.40167,37.575}, {30.405,37.574}},
+    });
+addReading(L"road-east-geo-four-sagalassus", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-sagalassus", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-gordion", L"Plateau approach to Gordium", 0, 0, L"Modelled road",
+    L"The route from Celaenae to Gordium crosses the Anatolian plateau. The long middle stretch follows gentle slopes where possible. Neither the halts nor a particular ancient track can be located from the text. Compare [[road-east-lv-gordion:Celaenae and the approach to Gordion]].",
+    L"Arrian, Anabasis of Alexander 1.29, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_76",
+    {
+        {{30.636,38.8}, {30.64667,38.80667}, {30.66444,38.80667}, {30.67333,38.81111}, {30.69111,38.81111}, {30.76222,38.84667}, {30.77111,38.84667}, {30.82889,38.87778}, {30.85111,38.9}, {30.87778,38.91333}, {30.88222,38.91778}, {30.88667,38.92667}, {30.88222,38.93556}, {30.89111,38.94889}, {30.91333,38.96667}, {30.94889,38.98444}, {30.95778,38.99333}, {30.99333,39.01556}, {31.07333,39.05556}, {31.08667,39.06889}, {31.16222,39.10889}, {31.17111,39.11778}, {31.18,39.13556}, {31.22889,39.18889}, {31.23778,39.20667}, {31.316,39.292}},
+    });
+addReading(L"road-east-geo-four-gordion", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-gordion", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-halys", L"Approaches across the Halys valley", 0, 0, L"Modelled road",
+    L"The march after Ancyra reached the country beyond the Halys. These slopes allow a comparison between the two approaches. The text gives no precise crossing place. Compare [[road-east-lv-halys:Ancyra and the Halys approaches]].",
+    L"Arrian, Anabasis of Alexander 2.4, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_84",
+    {
+        {{33.407,39.539}, {33.42333,39.53}, {33.45,39.52778}, {33.48333,39.51444}, {33.50556,39.51444}, {33.51444,39.51222}, {33.55,39.49444}, {33.55889,39.48333}, {33.57667,39.44778}, {33.58778,39.43222}, {33.59444,39.41889}, {33.59667,39.40111}, {33.63,39.33889}, {33.63889,39.33667}, {33.64778,39.31889}, {33.65667,39.29}, {33.664,39.29}},
+    });
+addReading(L"road-east-geo-span-four-halys", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-halys", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-salt-basin", L"East of the salt basin", 0, 0, L"Modelled road",
+    L"On the journey towards Cilicia a gap lies east of the salt basin. Small changes to the choice of slope can shift this approach between neighbouring valleys. No stopping place fixes it. Compare [[road-east-lv-halys:Ancyra and the Halys approaches]].",
+    L"Arrian, Anabasis of Alexander 2.4, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_84",
+    {
+        {{34.44,38.178}, {34.44611,38.17611}, {34.48833,38.155}, {34.49278,38.15389}, {34.50611,38.14722}, {34.50944,38.14722}, {34.515,38.14389}, {34.51722,38.14389}, {34.52944,38.13722}, {34.53278,38.13944}, {34.54056,38.13278}, {34.545,38.13167}, {34.54722,38.13278}, {34.55278,38.13056}, {34.55722,38.12722}, {34.56389,38.125}, {34.565,38.12278}, {34.575,38.11833}, {34.57722,38.11389}, {34.57944,38.11278}, {34.585,38.11278}, {34.58833,38.11389}, {34.59056,38.105}, {34.58944,38.10278}, {34.58722,38.10167}, {34.58833,38.09944}, {34.58722,38.09833}, {34.58833,38.09833}, {34.59278,38.09056}, {34.58944,38.08389}, {34.59278,38.08167}, {34.585,38.07167}, {34.58722,38.06722}, {34.58611,38.065}, {34.58056,38.06167}, {34.583,38.059}},
+    });
+addReading(L"road-east-geo-four-salt-basin", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-salt-basin", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-gates", L"Ascent to the Cilician Gates", 0, 0, L"Modelled road",
+    L"Arrian describes a night advance towards the pass. The short trial climbs steep ground between the two approaches. It cannot specify the trail taken in darkness or its suitability for wheeled traffic. Compare [[road-east-lv-gates:Cappadocia to Tarsus through the Cilician Gates]].",
+    L"Arrian, Anabasis of Alexander 2.4, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_84",
+    {
+        {{34.804,37.468}, {34.80472,37.46917}, {34.80528,37.46806}, {34.80694,37.46917}, {34.80583,37.4675}, {34.80694,37.46806}, {34.80843,37.46954}, {34.80861,37.46917}, {34.80972,37.46972}, {34.80861,37.46861}, {34.81028,37.46917}, {34.80917,37.4675}, {34.81083,37.46861}, {34.80972,37.46694}, {34.81528,37.46972}, {34.81361,37.4675}, {34.81639,37.46861}, {34.81528,37.46694}, {34.81694,37.4675}, {34.8175,37.46639}, {34.81806,37.46639}, {34.81861,37.4675}, {34.81917,37.46639}, {34.82306,37.46361}, {34.85028,37.46361}, {34.85361,37.46194}, {34.85417,37.46028}, {34.85306,37.45806}, {34.85417,37.45917}, {34.85361,37.45806}, {34.85472,37.45917}, {34.85417,37.45806}, {34.85472,37.45861}, {34.85028,37.44972}, {34.85083,37.45028}, {34.85028,37.44917}, {34.85083,37.44972}, {34.84972,37.44806}, {34.85083,37.44861}, {34.84861,37.44472}, {34.85139,37.44139}, {34.85194,37.44139}, {34.85139,37.44028}, {34.8525,37.43806}, {34.8625,37.43306}, {34.86528,37.43083}, {34.86583,37.42972}, {34.86694,37.42972}, {34.8675,37.43083}, {34.86861,37.43028}, {34.8675,37.4325}, {34.86972,37.43139}, {34.87028,37.43306}, {34.872,37.433}},
+    });
+addReading(L"road-east-geo-four-gates", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-gates", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-mallus", L"Across the delta towards Mallus", 0, 0, L"Modelled road",
+    L"The account distinguishes the cavalry mission from Alexander’s approach after Magarsus. The river and the shore moved across this low plain. The line does not locate a crossing or a cavalry track. Compare [[road-east-lv-mallus:Tarsus via Magarsus to Mallus]].",
+    L"Arrian, Anabasis of Alexander 2.5, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_87",
+    {
+        {{35.415,36.622}, {35.43306,36.65639}, {35.43472,36.6625}, {35.439,36.672}},
+    });
+addReading(L"road-east-geo-span-four-mallus", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-mallus", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-issus", L"Coastal approach near Issus", 0, 0, L"Modelled road",
+    L"The march towards Myriandrus and the return towards Issus both used the narrow coastal corridor. A single trial represents the passage in either direction. It cannot locate the battlefield river. Compare [[road-east-lv-issus:The gulf road from Mallus to Myriandrus]].",
+    L"Arrian, Anabasis of Alexander 2.5–7, trans. E. J. Chinnock", L"https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_87",
+    {
+        {{36.229,36.658}, {36.22694,36.6575}, {36.22639,36.65417}, {36.22694,36.65306}, {36.22583,36.65083}, {36.22917,36.64083}, {36.22861,36.63917}, {36.2225,36.63528}, {36.22139,36.63306}, {36.21417,36.62972}, {36.21028,36.62639}, {36.20639,36.62028}, {36.20583,36.61639}, {36.205,36.615}},
+    });
+addReading(L"road-east-geo-four-issus", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-issus", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-span-four-he-sipylus", L"Plain below Sipylus", 0, 0, L"Modelled road",
+    L"Livy records a crossing on the withdrawal towards Magnesia. This line compares the approaches on the plain. The position of the ancient channel and the crossing remain uncertain. Compare [[road-hellenistic-sipylus:Thyateira to Magnesia by Sipylus]].",
+    L"Livy, History of Rome 37.37–38", L"https://www.gutenberg.org/cache/epub/44318/pg44318-images.html#a37",
+    {
+        {{27.586,38.673}, {27.57528,38.66806}, {27.57361,38.66806}, {27.5675,38.66528}, {27.56361,38.66528}, {27.5525,38.65972}, {27.54972,38.65972}, {27.53917,38.65472}, {27.53417,38.65306}, {27.51861,38.64528}, {27.5175,38.64528}, {27.51417,38.64361}, {27.51139,38.64306}, {27.50361,38.63972}, {27.5025,38.63972}, {27.494,38.636}},
+    });
+addReading(L"road-east-geo-span-four-he-sipylus", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-span-four-he-sipylus", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-he-tabai", L"Climb towards Tabai", 0, 0, L"Modelled road",
+    L"Between the Maeander valley and Tabai, Livy names Gordiutichos. The ascent tests one way across the hills without assigning the intermediate settlement a position. Compare [[road-hellenistic-tabai:Antioch to Tabai]].",
+    L"Livy, History of Rome 38.13", L"https://www.gutenberg.org/cache/epub/44318/pg44318-images.html#b13",
+    {
+        {{28.65,37.675}, {28.65611,37.66722}, {28.66278,37.66389}, {28.66611,37.65944}, {28.67389,37.655}, {28.67611,37.65056}, {28.675,37.64833}, {28.67722,37.64167}, {28.67944,37.64056}, {28.67833,37.63722}, {28.67944,37.635}, {28.68278,37.63389}, {28.685,37.63167}, {28.69056,37.62278}, {28.69167,37.61611}, {28.69833,37.605}, {28.70833,37.59944}, {28.71056,37.59611}, {28.71833,37.59278}, {28.72056,37.58944}, {28.71944,37.58722}, {28.72056,37.585}, {28.72389,37.58278}, {28.73056,37.57944}, {28.73611,37.57944}, {28.759,37.568}},
+    });
+addReading(L"road-east-geo-four-he-tabai", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-he-tabai", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-he-kibyra", L"Uplands towards Kibyra", 0, 0, L"Modelled road",
+    L"Livy distinguishes a detachment sent ahead from the main body. The link tests the main approach through the highlands. It leaves the fort and the detachment’s path unlocated. Compare [[road-hellenistic-kibyra:Tabai towards Kibyra]].",
+    L"Livy, History of Rome 38.13–14", L"https://www.gutenberg.org/cache/epub/44318/pg44318-images.html#b13",
+    {
+        {{29.092,37.368}, {29.10278,37.36389}, {29.13833,37.36389}, {29.15278,37.36944}, {29.155,37.37389}, {29.175,37.38389}, {29.17944,37.38167}, {29.18278,37.38167}, {29.185,37.38278}, {29.18389,37.38722}, {29.185,37.385}, {29.18611,37.38722}, {29.18611,37.385}, {29.18722,37.38611}, {29.18722,37.385}, {29.18944,37.38944}, {29.18944,37.38833}, {29.19389,37.39056}, {29.19611,37.38944}, {29.19722,37.38722}, {29.20167,37.38833}, {29.20833,37.385}, {29.21167,37.385}, {29.21611,37.38278}, {29.22056,37.38389}, {29.22056,37.38278}, {29.22389,37.38056}, {29.22944,37.37833}, {29.23167,37.37944}, {29.24056,37.37389}, {29.24278,37.37056}, {29.25167,37.36722}, {29.255,37.36278}, {29.25944,37.36056}, {29.26611,37.35056}, {29.27056,37.34833}, {29.27167,37.34389}, {29.28056,37.33722}, {29.28722,37.335}, {29.295,37.32833}, {29.29611,37.32611}, {29.29389,37.31833}, {29.29722,37.30833}, {29.31056,37.28278}, {29.30944,37.28056}, {29.311,37.277}},
+    });
+addReading(L"road-east-geo-four-he-kibyra", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-he-kibyra", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
+group(L"geo-four-he-didyma", L"Hills on the way to Didyma", 0, 0, L"Modelled road",
+    L"The processional way from Miletos changed over time. This hill crossing is a terrain comparison. It cannot identify a paved section or assign the walk to a particular festival. Compare [[road-hellenistic-didyma:Processional approaches to Didyma]].",
+    L"A. Slawisch and T. C. Wilkinson, AJA 122.1 (2018), 101 ff.", L"https://doi.org/10.3764/aja.122.1.0101",
+    {
+        {{27.284,37.477}, {27.28306,37.47528}, {27.2825,37.47139}, {27.28028,37.46694}, {27.27528,37.46194}, {27.27361,37.4575}, {27.27194,37.45528}, {27.26972,37.45361}, {27.26861,37.45139}, {27.26639,37.45028}, {27.26361,37.44639}, {27.25528,37.43861}, {27.25472,37.4375}, {27.25472,37.43306}, {27.2525,37.42861}, {27.25306,37.4275}, {27.25028,37.42361}, {27.2475,37.42194}, {27.247,37.419}},
+    });
+addReading(L"road-east-geo-four-he-didyma", L"", L"Mapzen Terrain Tiles · Skadi, 1 arc second, modern relief comparison", L"https://registry.opendata.aws/terrain-tiles/");
+addReading(L"road-east-geo-four-he-didyma", L"", L"EC JRC Global Surface Water 1.4 · modern water occurrence, 1984–2021", L"https://developers.google.com/earth-engine/datasets/catalog/JRC_GSW1_4_GlobalSurfaceWater");
 }();
 
 [&]() {
@@ -3801,23 +4340,34 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-arabia-adraha",L"road-east-arabia-thantia"},
         {L"road-east-arabia-aila",L"road-east-arabia-auara"},
         {L"road-east-arabia-aila",L"road-east-eg-aila"},
+        {L"road-east-arabia-aila",L"road-east-geo-four-eg-yotvata"},
         {L"road-east-arabia-araba",L"road-east-arabia-auara"},
         {L"road-east-arabia-araba",L"road-east-arabia-hasa"},
         {L"road-east-arabia-araba",L"road-east-arabia-ramon"},
+        {L"road-east-arabia-araba",L"road-east-geo-four-eg-moa"},
         {L"road-east-arabia-auara",L"road-east-arabia-hasa"},
         {L"road-east-arabia-auara",L"road-east-arabia-udruh"},
+        {L"road-east-arabia-auara",L"road-east-geo-four-maan-ayl"},
+        {L"road-east-arabia-bayir",L"road-east-geo-four-bayir-dumata"},
+        {L"road-east-arabia-bayir",L"road-east-geo-four-bayir-maan"},
+        {L"road-east-arabia-bayir",L"road-east-geo-four-bayir-sirhan"},
         {L"road-east-arabia-bostra-gerasa",L"road-east-arabia-gerasa"},
         {L"road-east-arabia-bostra-gerasa",L"road-east-arabia-thantia"},
         {L"road-east-arabia-dedan",L"road-east-arabia-hijaz"},
         {L"road-east-arabia-dedan",L"road-east-arabia-tayma-dedan"},
         {L"road-east-arabia-dedan",L"road-east-arabia-yathrib"},
+        {L"road-east-arabia-dedan",L"road-east-geo-four-hegra-tayma"},
         {L"road-east-arabia-dumat",L"road-east-arabia-hauran-east"},
         {L"road-east-arabia-dumat",L"road-east-arabia-tayma-north"},
         {L"road-east-arabia-dumat",L"road-east-arabia-thantia"},
+        {L"road-east-arabia-dumat",L"road-east-geo-four-bayir-dumata"},
+        {L"road-east-arabia-dumat",L"road-east-geo-four-bayir-sirhan"},
+        {L"road-east-arabia-dumat",L"road-east-geo-four-sirhan"},
         {L"road-east-arabia-faw",L"road-east-arabia-hima"},
         {L"road-east-arabia-faw",L"road-east-arabia-layla"},
         {L"road-east-arabia-gaza",L"road-east-arabia-ramon"},
         {L"road-east-arabia-gaza",L"road-east-eg-gaza"},
+        {L"road-east-arabia-gaza",L"road-east-geo-four-eg-quseima-gaza"},
         {L"road-east-arabia-gaza",L"road-east-lv-gaza"},
         {L"road-east-arabia-gaza",L"road-east-lv-pelusium"},
         {L"road-east-arabia-gaza",L"road-east-lv-return"},
@@ -3834,17 +4384,29 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-arabia-hauran-west",L"road-east-lv-thapsacus"},
         {L"road-east-arabia-hauran-west",L"road-east-mes-dumeir"},
         {L"road-east-arabia-hijaz",L"road-east-arabia-mudawwara"},
+        {L"road-east-arabia-hijaz",L"road-east-geo-four-hegra-tabuk"},
+        {L"road-east-arabia-hijaz",L"road-east-geo-four-hegra-tayma"},
         {L"road-east-arabia-hima",L"road-east-arabia-najran"},
         {L"road-east-arabia-hofuf",L"road-east-arabia-layla"},
         {L"road-east-arabia-hofuf",L"road-east-arabia-thaj"},
+        {L"road-east-arabia-hofuf",L"road-east-geo-four-kharj-hofuf"},
         {L"road-east-arabia-madaba",L"road-east-arabia-mujib"},
         {L"road-east-arabia-madaba",L"road-east-arabia-thantia"},
         {L"road-east-arabia-marib",L"road-east-arabia-najran"},
         {L"road-east-arabia-marib",L"road-east-arabia-timna"},
         {L"road-east-arabia-mudawwara",L"road-east-arabia-udruh"},
+        {L"road-east-arabia-mudawwara",L"road-east-geo-four-bayir-maan"},
+        {L"road-east-arabia-mudawwara",L"road-east-geo-four-maan-ayl"},
+        {L"road-east-arabia-najran",L"road-east-geo-four-jawf-najran"},
         {L"road-east-arabia-qana",L"road-east-arabia-timna"},
+        {L"road-east-arabia-qana",L"road-east-geo-four-hajar-shabwa"},
+        {L"road-east-arabia-shisr",L"road-east-geo-four-dhofar-ridge"},
         {L"road-east-arabia-tayma-dedan",L"road-east-arabia-tayma-north"},
         {L"road-east-arabia-tayma-dedan",L"road-east-arabia-yathrib"},
+        {L"road-east-arabia-tayma-dedan",L"road-east-geo-four-hegra-tayma"},
+        {L"road-east-arabia-tayma-north",L"road-east-geo-four-bayir-dumata"},
+        {L"road-east-arabia-tayma-north",L"road-east-geo-four-dumata-tayma"},
+        {L"road-east-arabia-yathrib",L"road-east-geo-four-yathrib-dedan"},
         {L"road-east-ca-ad-tigrim",L"road-east-ca-kentrites"},
         {L"road-east-ca-ad-tigrim",L"road-east-ca-mespila"},
         {L"road-east-ca-ad-tigrim",L"road-east-ca-sardebar"},
@@ -3861,6 +4423,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ca-arat",L"road-east-cas-artaz"},
         {L"road-east-ca-bagauna",L"road-east-ca-karin"},
         {L"road-east-ca-bagauna",L"road-east-ca-van-east"},
+        {L"road-east-ca-bagauna",L"road-east-geo-span-four-bagauna"},
         {L"road-east-ca-basaro",L"road-east-ca-eriza"},
         {L"road-east-ca-basaro",L"road-east-ca-karin"},
         {L"road-east-ca-basaro",L"road-east-ca-zigana"},
@@ -3870,6 +4433,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ca-chabala",L"road-east-ca-dvin"},
         {L"road-east-ca-chabala",L"road-east-ca-sarapana"},
         {L"road-east-ca-chabala",L"road-east-cas-cambysene"},
+        {L"road-east-ca-chabala",L"road-east-geo-span-four-alazani"},
         {L"road-east-ca-charcha",L"road-east-ca-sardebar"},
         {L"road-east-ca-charcha",L"road-east-ca-upper-tigris"},
         {L"road-east-ca-darial",L"road-east-ca-dvin"},
@@ -3881,11 +4445,13 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ca-dvin",L"road-east-ca-naxouana"},
         {L"road-east-ca-dvin",L"road-east-ca-sarapana"},
         {L"road-east-ca-dvin",L"road-east-cas-artaz"},
+        {L"road-east-ca-dvin",L"road-east-geo-four-dvin"},
         {L"road-east-ca-edessa",L"road-east-ca-zeugma"},
         {L"road-east-ca-edessa",L"road-east-mes-edessa"},
         {L"road-east-ca-edessa",L"road-east-mes-harran"},
         {L"road-east-ca-eriza",L"road-east-ca-zigana"},
         {L"road-east-ca-euphrates-bank",L"road-east-ca-melitene"},
+        {L"road-east-ca-goderdzi",L"road-east-geo-four-zekari"},
         {L"road-east-ca-kentrites",L"road-east-ca-mespila"},
         {L"road-east-ca-kentrites",L"road-east-geo-mid-kentrites"},
         {L"road-east-ca-marand",L"road-east-ca-naxouana"},
@@ -3908,6 +4474,8 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ca-mespila",L"road-east-mes-larissa"},
         {L"road-east-ca-naxouana",L"road-east-cas-artaz"},
         {L"road-east-ca-phasis",L"road-east-ca-sarapana"},
+        {L"road-east-ca-phasis",L"road-east-geo-four-zekari"},
+        {L"road-east-ca-phasis",L"road-east-geo-span-four-phasis"},
         {L"road-east-ca-sardebar",L"road-east-ca-upper-tigris"},
         {L"road-east-ca-sardebar",L"road-east-lv-nisibis"},
         {L"road-east-ca-sardebar",L"road-east-mes-edessa"},
@@ -3916,20 +4484,27 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-ca-tomisa",L"road-east-ca-upper-tigris"},
         {L"road-east-ca-trapezus",L"road-east-ca-zigana"},
         {L"road-east-ca-van-east",L"road-east-ca-van-south"},
+        {L"road-east-ca-van-east",L"road-east-geo-four-korzut"},
+        {L"road-east-ca-van-east",L"road-east-geo-four-van-east"},
+        {L"road-east-ca-van-south",L"road-east-geo-four-van-south"},
         {L"road-east-ca-zeugma",L"road-east-mes-ant-zeugma"},
         {L"road-east-ca-zeugma",L"road-east-mes-balikh"},
         {L"road-east-cas-anzaf",L"road-east-cas-korzut"},
         {L"road-east-cas-anzaf",L"road-east-cas-kotur"},
         {L"road-east-cas-anzaf",L"road-east-cas-pagan"},
         {L"road-east-cas-aqchay",L"road-east-cas-bastam"},
+        {L"road-east-cas-artaz",L"road-east-geo-span-four-artaz"},
         {L"road-east-cas-ayanis",L"road-east-cas-korzut"},
         {L"road-east-cas-bastam",L"road-east-cas-kotur"},
+        {L"road-east-cas-cambysene",L"road-east-geo-span-four-iori"},
         {L"road-east-cas-korzut",L"road-east-cas-pagan"},
+        {L"road-east-cas-korzut",L"road-east-geo-four-korzut"},
         {L"road-east-cas-kotur",L"road-east-cas-pagan"},
         {L"road-east-cas-kotur",L"road-east-cas-salmas"},
         {L"road-east-cas-kotur",L"road-east-geo-mid-kotur"},
         {L"road-east-cas-kotur",L"road-east-geo-mid-kotur-east"},
         {L"road-east-cas-kotur",L"road-east-geo-mid-pagan"},
+        {L"road-east-cas-kura",L"road-east-geo-span-four-iori"},
         {L"road-east-cas-pagan",L"road-east-geo-mid-kotur"},
         {L"road-east-cas-pagan",L"road-east-geo-mid-pagan"},
         {L"road-east-cas-salmas",L"road-east-geo-mid-salmas"},
@@ -3941,6 +4516,8 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-eg-abydos",L"road-east-wd-panopolis"},
         {L"road-east-eg-aila",L"road-east-eg-clysma"},
         {L"road-east-eg-aila",L"road-east-eg-gypsaria"},
+        {L"road-east-eg-aila",L"road-east-geo-four-eg-horeb"},
+        {L"road-east-eg-aila",L"road-east-geo-four-eg-yotvata"},
         {L"road-east-eg-ammon",L"road-east-eg-jaghbub"},
         {L"road-east-eg-ammon",L"road-east-eg-paraetonium"},
         {L"road-east-eg-ammon",L"road-east-eg-qara"},
@@ -3949,6 +4526,7 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-eg-amur",L"road-east-eg-ghubari"},
         {L"road-east-eg-amur",L"road-east-eg-kellis"},
         {L"road-east-eg-amur",L"road-east-eg-lycopolis"},
+        {L"road-east-eg-amur",L"road-east-geo-four-eg-kharga-labakha"},
         {L"road-east-eg-amur",L"road-east-wd-amur"},
         {L"road-east-eg-antinoopolis",L"road-east-eg-coptos"},
         {L"road-east-eg-antinoopolis",L"road-east-eg-hadriana"},
@@ -3958,7 +4536,9 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-eg-bahariya",L"road-east-eg-qara"},
         {L"road-east-eg-bahariya",L"road-east-wd-oxy"},
         {L"road-east-eg-clysma",L"road-east-eg-hero"},
+        {L"road-east-eg-clysma",L"road-east-geo-four-eg-nasb"},
         {L"road-east-eg-coptos",L"road-east-eg-thebes"},
+        {L"road-east-eg-coptos",L"road-east-geo-span-four-eg-thebes-banks"},
         {L"road-east-eg-delta",L"road-east-eg-gaza"},
         {L"road-east-eg-delta",L"road-east-eg-letopolis"},
         {L"road-east-eg-delta",L"road-east-eg-on"},
@@ -3973,12 +4553,14 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-eg-farafra",L"road-east-wd-oxy"},
         {L"road-east-eg-farshut",L"road-east-eg-hermonthis"},
         {L"road-east-eg-farshut",L"road-east-eg-tentira"},
+        {L"road-east-eg-farshut",L"road-east-geo-span-four-eg-thebes-banks"},
         {L"road-east-eg-fayum",L"road-east-wd-oxy"},
         {L"road-east-eg-gallaba",L"road-east-eg-kurkur"},
         {L"road-east-eg-gallaba",L"road-east-eg-syene"},
         {L"road-east-eg-gallaba",L"road-east-wd-edfu"},
         {L"road-east-eg-gaza",L"road-east-eg-on"},
         {L"road-east-eg-gaza",L"road-east-eg-sile"},
+        {L"road-east-eg-gaza",L"road-east-geo-four-eg-quseima-gaza"},
         {L"road-east-eg-gaza",L"road-east-lv-gaza"},
         {L"road-east-eg-gaza",L"road-east-lv-pelusium"},
         {L"road-east-eg-gaza",L"road-east-lv-return"},
@@ -3986,9 +4568,12 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-eg-ghubari",L"road-east-eg-kharga"},
         {L"road-east-eg-ghubari",L"road-east-eg-lycopolis"},
         {L"road-east-eg-ghubari",L"road-east-wd-amur"},
+        {L"road-east-eg-gypsaria",L"road-east-geo-four-eg-ajrud"},
+        {L"road-east-eg-gypsaria",L"road-east-geo-four-eg-uvda"},
         {L"road-east-eg-hadriana",L"road-east-eg-nilebank"},
         {L"road-east-eg-hermonthis",L"road-east-eg-syene"},
         {L"road-east-eg-hermonthis",L"road-east-eg-tentira"},
+        {L"road-east-eg-hermonthis",L"road-east-geo-span-four-eg-thebes-banks"},
         {L"road-east-eg-hermonthis",L"road-east-wd-esna"},
         {L"road-east-eg-hero",L"road-east-eg-memphis"},
         {L"road-east-eg-hero",L"road-east-eg-on"},
@@ -4000,9 +4585,14 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-eg-kharga",L"road-east-wd-kysis"},
         {L"road-east-eg-kurkur",L"road-east-eg-nubia"},
         {L"road-east-eg-kurkur",L"road-east-eg-syene"},
+        {L"road-east-eg-kurkur",L"road-east-geo-span-four-eg-syene-banks"},
         {L"road-east-eg-letopolis",L"road-east-eg-oxy"},
         {L"road-east-eg-letopolis",L"road-east-eg-return"},
+        {L"road-east-eg-letopolis",L"road-east-geo-span-four-eg-memphis-bank"},
         {L"road-east-eg-lycopolis",L"road-east-eg-lycus"},
+        {L"road-east-eg-lycopolis",L"road-east-geo-four-eg-kharga-labakha"},
+        {L"road-east-eg-lycopolis",L"road-east-geo-four-eg-kharga-scarp"},
+        {L"road-east-eg-lycopolis",L"road-east-geo-four-eg-kharga-teir"},
         {L"road-east-eg-lycopolis",L"road-east-wd-amur"},
         {L"road-east-eg-lycus",L"road-east-eg-oxy"},
         {L"road-east-eg-lycus",L"road-east-eg-tawil"},
@@ -4010,18 +4600,61 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-eg-lycus",L"road-east-wd-oxy"},
         {L"road-east-eg-memphis",L"road-east-eg-nilebank"},
         {L"road-east-eg-memphis",L"road-east-eg-on"},
+        {L"road-east-eg-memphis",L"road-east-geo-span-four-eg-memphis-bank"},
+        {L"road-east-eg-nilebank",L"road-east-geo-span-four-eg-memphis-bank"},
         {L"road-east-eg-nubia",L"road-east-eg-pselchis"},
         {L"road-east-eg-nubia",L"road-east-eg-syene"},
+        {L"road-east-eg-nubia",L"road-east-geo-span-four-eg-syene-banks"},
         {L"road-east-eg-on",L"road-east-eg-sile"},
         {L"road-east-eg-oxy",L"road-east-eg-return"},
+        {L"road-east-eg-oxy",L"road-east-geo-span-four-eg-memphis-bank"},
         {L"road-east-eg-oxy",L"road-east-wd-oxy"},
         {L"road-east-eg-paraetonium",L"road-east-eg-qara"},
         {L"road-east-eg-paraetonium",L"road-east-eg-sollum"},
         {L"road-east-eg-qara",L"road-east-eg-return"},
         {L"road-east-eg-qasr",L"road-east-eg-tawil"},
+        {L"road-east-eg-return",L"road-east-geo-span-four-eg-memphis-bank"},
+        {L"road-east-eg-syene",L"road-east-geo-span-four-eg-syene-banks"},
         {L"road-east-eg-syene",L"road-east-wd-edfu"},
         {L"road-east-eg-syene",L"road-east-wd-esna"},
         {L"road-east-eg-tentira",L"road-east-wd-panopolis"},
+        {L"road-east-eg-thebes",L"road-east-geo-span-four-eg-syene-banks"},
+        {L"road-east-eg-thebes",L"road-east-geo-span-four-eg-thebes-banks"},
+        {L"road-east-geo-four-aspendus",L"road-east-lv-aspendus"},
+        {L"road-east-geo-four-bayir-maan",L"road-east-geo-four-bayir-sirhan"},
+        {L"road-east-geo-four-bayir-maan",L"road-east-geo-four-maan-ayl"},
+        {L"road-east-geo-four-carian-foot",L"road-east-lv-carian"},
+        {L"road-east-geo-four-carian-ridge",L"road-east-lv-carian"},
+        {L"road-east-geo-four-cayster",L"road-east-lv-ephesus"},
+        {L"road-east-geo-four-eg-ajrud",L"road-east-geo-four-eg-qudeirat"},
+        {L"road-east-geo-four-eg-ajrud",L"road-east-geo-four-eg-uvda"},
+        {L"road-east-geo-four-eg-ajrud",L"road-east-sinai-ajrud"},
+        {L"road-east-geo-four-eg-bardawil",L"road-east-lv-pelusium"},
+        {L"road-east-geo-four-eg-horeb",L"road-east-sinai-horeb"},
+        {L"road-east-geo-four-eg-kharga-labakha",L"road-east-wd-labakha"},
+        {L"road-east-geo-four-eg-kharga-scarp",L"road-east-wd-corridor"},
+        {L"road-east-geo-four-eg-kharga-teir",L"road-east-wd-sumayra"},
+        {L"road-east-geo-four-eg-moa",L"road-east-geo-four-eg-yotvata"},
+        {L"road-east-geo-four-eg-moa",L"road-east-sinai-shaharut"},
+        {L"road-east-geo-four-eg-nasb",L"road-east-sinai-nasb"},
+        {L"road-east-geo-four-eg-qudeirat",L"road-east-geo-four-eg-quseima-gaza"},
+        {L"road-east-geo-four-eg-qudeirat",L"road-east-sinai-ajrud"},
+        {L"road-east-geo-four-eg-qudeirat",L"road-east-sinai-qudeirat"},
+        {L"road-east-geo-four-eg-quseima-gaza",L"road-east-lv-gaza"},
+        {L"road-east-geo-four-eg-quseima-gaza",L"road-east-lv-pelusium"},
+        {L"road-east-geo-four-eg-quseima-gaza",L"road-east-lv-return"},
+        {L"road-east-geo-four-eg-quseima-gaza",L"road-east-sinai-qudeirat"},
+        {L"road-east-geo-four-eg-uvda",L"road-east-sinai-uvda"},
+        {L"road-east-geo-four-eg-yotvata",L"road-east-sinai-shaharut"},
+        {L"road-east-geo-four-gates",L"road-east-lv-gates"},
+        {L"road-east-geo-four-gordion",L"road-east-lv-gordion"},
+        {L"road-east-geo-four-hermus",L"road-east-lv-hermus"},
+        {L"road-east-geo-four-issus",L"road-east-lv-issus"},
+        {L"road-east-geo-four-milyas",L"road-east-lv-lycia"},
+        {L"road-east-geo-four-milyas",L"road-east-lv-phaselis"},
+        {L"road-east-geo-four-phaselis",L"road-east-lv-phaselis"},
+        {L"road-east-geo-four-sagalassus",L"road-east-lv-sagalassus"},
+        {L"road-east-geo-four-salt-basin",L"road-east-lv-halys"},
         {L"road-east-geo-irn-fariman",L"road-east-up-neyshabur"},
         {L"road-east-geo-irn-gangush-first",L"road-east-ir-gangush-east"},
         {L"road-east-geo-irn-gangush-rim",L"road-east-ir-gangush-west"},
@@ -4136,6 +4769,14 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-geo-span-balawat-kilizu",L"road-east-mes-balawat-kilizu"},
         {L"road-east-geo-span-diyala",L"road-east-mes-diyala"},
         {L"road-east-geo-span-dura",L"road-east-mes-dura"},
+        {L"road-east-geo-span-four-eg-ghaba",L"road-east-sinai-horus"},
+        {L"road-east-geo-span-four-eg-lagoon",L"road-east-sinai-horus"},
+        {L"road-east-geo-span-four-halys",L"road-east-lv-halys"},
+        {L"road-east-geo-span-four-latmian",L"road-east-lv-carian"},
+        {L"road-east-geo-span-four-latmian",L"road-east-lv-miletus"},
+        {L"road-east-geo-span-four-mallus",L"road-east-lv-mallus"},
+        {L"road-east-geo-span-four-side",L"road-east-lv-side"},
+        {L"road-east-geo-span-four-xanthus",L"road-east-lv-lycia"},
         {L"road-east-geo-span-hierapolis",L"road-east-lv-nisibis"},
         {L"road-east-geo-span-hierapolis",L"road-east-mes-hierapolis"},
         {L"road-east-geo-span-iri-ardal-farsan",L"road-east-ir-ardal-farsan"},
@@ -4599,6 +5240,11 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-wd-esna",L"road-east-wd-kysis"},
         {L"road-east-wd-gib",L"road-east-wd-sumayra"},
         {L"road-east-wd-labakha",L"road-east-wd-sumayra"},
+        {L"road-east-geo-span-four-he-pelusium",L"road-hellenistic-pelusium"},
+        {L"road-east-geo-span-four-he-sipylus",L"road-hellenistic-sipylus"},
+        {L"road-east-geo-four-he-tabai",L"road-hellenistic-tabai"},
+        {L"road-east-geo-four-he-kibyra",L"road-hellenistic-kibyra"},
+        {L"road-east-geo-four-he-didyma",L"road-hellenistic-didyma"},
     };
     for (auto [a,b] : junctions) connect(find(a),find(b));
 }();
@@ -4681,6 +5327,51 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-cas-terek",L"Terek gorge"},
         {L"road-east-cas-urmia",L"Tabriz basin"},
         {L"road-east-eg-sikait",L"Nugrus|Sikait"},
+        {L"road-east-geo-four-aspendus",L"Sillyon, Aspendus and the return to Perge|gap|modelled link"},
+        {L"road-east-geo-four-bayir-dumata",L"Bostra and the Wadi Sirhan corridor|The three camps east of Bayir|gap|modelled link"},
+        {L"road-east-geo-four-bayir-maan",L"Tabuk through Mudawwara to Udruh|The three camps east of Bayir|gap|modelled link"},
+        {L"road-east-geo-four-bayir-sirhan",L"Bostra and the Wadi Sirhan corridor|The three camps east of Bayir|gap|modelled link"},
+        {L"road-east-geo-four-carian-foot",L"Miletus towards Halicarnassus|gap|modelled link"},
+        {L"road-east-geo-four-carian-ridge",L"Miletus towards Halicarnassus|gap|modelled link"},
+        {L"road-east-geo-four-cayster",L"From Sardis across the valleys to Ephesus|gap|modelled link"},
+        {L"road-east-geo-four-dhofar-ridge",L"Shisr and the Dhofar hinterland|gap|modelled link"},
+        {L"road-east-geo-four-dumata-tayma",L"Dumata to Tayma|gap|modelled link"},
+        {L"road-east-geo-four-dvin",L"Artaxata and Dvin towards Mtskheta|gap|modelled link"},
+        {L"road-east-geo-four-eg-ajrud",L"Northwest from Aila towards Gypsaria|gap|modelled link"},
+        {L"road-east-geo-four-eg-bardawil",L"Gaza and the approaches to Pelusium|gap|modelled link"},
+        {L"road-east-geo-four-eg-horeb",L"A late antique descent from Jebel Musa|Aila to the Feiran oasis|gap|modelled link"},
+        {L"road-east-geo-four-eg-kharga-labakha",L"Ayn al-Labakha and the plain junction|The high route between Dakhla and Kharga|gap|modelled link"},
+        {L"road-east-geo-four-eg-kharga-scarp",L"The Asyut approach to Hibis|The northern descent into Kharga|gap|modelled link"},
+        {L"road-east-geo-four-eg-kharga-teir",L"Gib and Sumayra to the plain|The Asyut approach to Hibis|gap|modelled link"},
+        {L"road-east-geo-four-eg-moa",L"From Yotvata up the Shaharut ascent|Petra to Moa across the Arabah|gap|modelled link"},
+        {L"road-east-geo-four-eg-nasb",L"Feiran to Clysma by the Gulf of Suez|The Wadi Nasb copper approach|gap|modelled link"},
+        {L"road-east-geo-four-eg-qudeirat",L"The Kadesh Barnea oasis and the Gaza road|gap|modelled link"},
+        {L"road-east-geo-four-eg-quseima-gaza",L"Gaza to Pelusium across northern Sinai|The Kadesh Barnea oasis and the Gaza road|gap|modelled link"},
+        {L"road-east-geo-four-eg-uvda",L"Northwest from Aila towards Gypsaria|The Uvda trails towards the Gaza road|gap|modelled link"},
+        {L"road-east-geo-four-eg-yotvata",L"Aila to the Feiran oasis|From Yotvata up the Shaharut ascent|gap|modelled link"},
+        {L"road-east-geo-four-gates",L"Cappadocia to Tarsus through the Cilician Gates|gap|modelled link"},
+        {L"road-east-geo-four-gordion",L"Celaenae and the approach to Gordion|gap|modelled link"},
+        {L"road-east-geo-four-hajar-shabwa",L"Qana and the Hajar valley|gap|modelled link"},
+        {L"road-east-geo-four-he-didyma",L"Processional approaches to Didyma|gap|modelled link"},
+        {L"road-east-geo-four-he-kibyra",L"Tabai towards Kibyra|gap|modelled link"},
+        {L"road-east-geo-four-he-tabai",L"Antioch to Tabai|gap|modelled link"},
+        {L"road-east-geo-four-hegra-tabuk",L"Hegra towards Tabuk|gap|modelled link"},
+        {L"road-east-geo-four-hegra-tayma",L"Dedan and Hegra|Tayma and Dedan in the Harran stele|gap|modelled link"},
+        {L"road-east-geo-four-hermus",L"From the Granicus sector towards Sardis|gap|modelled link"},
+        {L"road-east-geo-four-issus",L"The gulf road from Mallus to Myriandrus|gap|modelled link"},
+        {L"road-east-geo-four-jawf-najran",L"Marib to the oasis of Najran|gap|modelled link"},
+        {L"road-east-geo-four-kharj-hofuf",L"Al-Kharj and the Hofuf oasis|gap|modelled link"},
+        {L"road-east-geo-four-korzut",L"From Artemita past Isumbo towards Bagauna|gap|modelled link"},
+        {L"road-east-geo-four-maan-ayl",L"Petra to the wells at Auara|Tabuk through Mudawwara to Udruh|gap|modelled link"},
+        {L"road-east-geo-four-milyas",L"Telmessus and the Xanthus valley|The shore north of Phaselis towards Perge|gap|modelled link"},
+        {L"road-east-geo-four-phaselis",L"The shore north of Phaselis towards Perge|gap|modelled link"},
+        {L"road-east-geo-four-sagalassus",L"Into Pisidia towards Sagalassus|gap|modelled link"},
+        {L"road-east-geo-four-salt-basin",L"Ancyra and the Halys approaches|gap|modelled link"},
+        {L"road-east-geo-four-sirhan",L"Bostra and the Wadi Sirhan corridor|gap|modelled link"},
+        {L"road-east-geo-four-van-east",L"From Artemita past Isumbo towards Bagauna|gap|modelled link"},
+        {L"road-east-geo-four-van-south",L"Southern shore of Lake Van towards Artemita|gap|modelled link"},
+        {L"road-east-geo-four-yathrib-dedan",L"Yathrib towards Dedan|gap|modelled link"},
+        {L"road-east-geo-four-zekari",L"Colchian approaches to the Phasis|From Apsaros towards the Goderdzi Pass|gap|modelled link"},
         {L"road-east-geo-irn-fariman",L"Fariman|Herat|Khorasan|Neyshabur|gap|modelled link|terrain model"},
         {L"road-east-geo-irn-gangush-first",L"Gangush|Gorgan Plain|Hollow ways|gap|modelled link|terrain model"},
         {L"road-east-geo-irn-gangush-rim",L"gap|modelled link"},
@@ -4747,6 +5438,23 @@ group(L"gt-marvdasht", L"The plain approach to Persepolis", -330, -330, L"Record
         {L"road-east-geo-span-balawat-kilizu",L"Balawat and Kilizu on opposite sides of the Greater Zab|gap|modelled link|possible river crossing|river approaches"},
         {L"road-east-geo-span-diyala",L"The Tigris cities to the Diyala valley|gap|modelled link|possible river crossing|river approaches"},
         {L"road-east-geo-span-dura",L"Khabur junction to Dura-Europos|gap|modelled link|possible river crossing|river approaches"},
+        {L"road-east-geo-span-four-alazani",L"Mtskheta towards Chabala|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-artaz",L"From Artaxata towards the plain of Artaz|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-bagauna",L"From the Araxes confluence towards Bagauna|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-eg-ghaba",L"Ways of Horus, the Saite approach to Tell Qedua|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-eg-lagoon",L"Ways of Horus, the Saite approach to Tell Qedua|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-eg-memphis-bank",L"From the western Delta to Memphis|Heliopolis and the Memphis crossing|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-eg-syene-banks",L"Esna to the western bank opposite Syene|Syene to Thebes on the eastern side|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-eg-thebes-banks",L"Syene to Thebes on the eastern side|The plateau shortcut west of Thebes|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-halys",L"Ancyra and the Halys approaches|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-he-pelusium",L"Pelusium towards Raphia|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-he-sipylus",L"Thyateira to Magnesia by Sipylus|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-iori",L"The Kura approach opposite Khalkhal|The dry approach through Cambysene|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-latmian",L"Ephesus towards the old Gulf of Miletus|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-mallus",L"Tarsus via Magarsus to Mallus|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-phasis",L"Colchian approaches to the Phasis|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-side",L"Perge to the coast at Side|gap|modelled link|water margin"},
+        {L"road-east-geo-span-four-xanthus",L"Telmessus and the Xanthus valley|gap|modelled link|water margin"},
         {L"road-east-geo-span-hierapolis",L"From Beroia to the Euphrates crossing|gap|modelled link|possible river crossing|river approaches"},
         {L"road-east-geo-span-iri-ardal-farsan",L"The northern route by Ardal to the Farsan plain|gap|modelled link|possible river crossing|river approaches"},
         {L"road-east-geo-span-iri-gabiene-desert",L"The winter march towards Gabiene across the salt plain|gap|modelled link|possible river crossing|river approaches"},

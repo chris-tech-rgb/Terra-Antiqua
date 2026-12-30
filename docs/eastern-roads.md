@@ -1,6 +1,6 @@
 # Eastern roads and the chronology of hydraulic works
 
-The eastern collection adds 470 comparative studies with 638 individually drawn lines. **33** concern road evidence, **67** are organized around a recorded journey, **292** reconstruct possible corridors and **78** test gaps and alternatives as a separate opt-in model. Even where a road survives, these sketches generalize the terrain between local anchors. Counts include competing reconstructions, episodes on shared paths and adapted archive sections. The categories describe what underpins a study. They cannot be converted into confidence scores or a total length of newly discovered roads.
+The eastern collection adds 532 comparative studies with 700 individually drawn lines. **33** concern road evidence, **67** are organized around a recorded journey, **292** reconstruct possible corridors and **140** test gaps and alternatives as a separate opt-in model. Even where a road survives, these sketches generalize the terrain between local anchors. Counts include competing reconstructions, episodes on shared paths and adapted archive sections. The categories describe what underpins a study. They cannot be converted into confidence scores or a total length of newly discovered roads.
 
 ## Browse and compare
 
@@ -12,30 +12,30 @@ The independent source switches are Itiner-e, Hellenistic routes and Eastern roa
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | [Mesopotamia and the Zagros](eastern-mesopotamia.md) | 113 | 168 | 14 | 13 | 51 | 35 |
 | [Iranian plateau and the eastern valleys](eastern-iran.md) | 150 | 191 | 11 | 8 | 88 | 43 |
-| [Arabian caravan routes and the Hauran](eastern-arabia.md) | 34 | 43 | 5 | 0 | 29 | 0 |
-| [Egypt, Sinai and the oases](eastern-egypt.md) | 63 | 72 | 2 | 17 | 44 | 0 |
-| [Caucasus and Armenian highlands](eastern-caucasus.md) | 34 | 47 | 1 | 7 | 26 | 0 |
-| [Anatolia to Egypt and Mesopotamia](eastern-levant.md) | 30 | 54 | 0 | 16 | 14 | 0 |
+| [Arabian caravan routes and the Hauran](eastern-arabia.md) | 47 | 56 | 5 | 0 | 29 | 13 |
+| [Egypt, Sinai and the oases](eastern-egypt.md) | 81 | 90 | 2 | 17 | 44 | 18 |
+| [Caucasus and Armenian highlands](eastern-caucasus.md) | 44 | 57 | 1 | 7 | 26 | 10 |
+| [Anatolia to Egypt and Mesopotamia](eastern-levant.md) | 51 | 75 | 0 | 16 | 14 | 21 |
 | [From Media to the Indus](eastern-highlands.md) | 24 | 33 | 0 | 4 | 20 | 0 |
 | [Caspian coast and highland approaches](eastern-caspian.md) | 14 | 20 | 0 | 1 | 13 | 0 |
 | [Approaches to the Persian Gates](eastern-gates.md) | 8 | 10 | 0 | 1 | 7 | 0 |
 
 ## Modelled roads
 
-On **Roads → All evidence**, switch **Modelled roads** on to see blue dots for land comparisons and more widely spaced pink dots for valley approaches where an ancient crossing site is unknown. Both are undated. This setting is initially off, including on upgrades. It is independent of **Cross-period roads**, **Eastern roads** and the source hypotheses from Itiner-e. On another base map first enable roads in Human geography. **Well located only** suppresses the dots and their hit targets. Reset restores the default. The legend opens the model index.
+On **Roads → All evidence**, switch **Modelled roads** on to see blue dots for land comparisons and more widely spaced pink dots for approaches near uncertain crossings or ancient shores. Both are undated. This setting is initially off, including on upgrades. It is independent of **Cross-period roads**, **Eastern roads** and the source hypotheses from Itiner-e. On another base map first enable roads in Human geography. **Well located only** suppresses the dots and their hit targets. Reset restores the default. The legend opens the model index.
 
-**Browse models** opens a list without moving the map. From a model article choose **View model** to frame the link with the current source settings or **With approaches** to turn on Eastern roads and cross-period reference and widen the frame. Both keep the year. The ordinary source articles remain linked. The model contributes no date, itinerary stage, crossing site or excavated road. In the small plans gold denotes the selection.
+**Browse models** opens a list without moving the map. From a model article choose **View model** to frame the link with the current source settings or **With approaches** to enable the appropriate source layer (Eastern roads or Hellenistic routes) and cross-period reference and widen the frame. Both keep the year. The ordinary source articles remain linked. The model contributes no date, itinerary stage, crossing site or excavated road. In the small plans gold denotes the selection.
 
 | Comparison across periods | Original controls only | Also including the models |
 | --- | ---: | ---: |
-| Strokes | 560 | 638 |
-| Components | 122 | 80 |
-| Largest component | 128 | 433 |
-| Isolated strokes | 52 | 35 |
+| Strokes | 560 | 700 |
+| Components | 122 | 45 |
+| Largest component | 128 | 563 |
+| Isolated strokes | 52 | 20 |
 | Isolates in the two catalogues Mesopotamia and Iranian plateau | 17 | 3 |
 | Strokes with a source window in 331 BCE | 38 | 38 |
 
-The 78 undated comparisons have two independent controls on source strokes. The first 40 included the [Palmyra alternatives](eastern-mesopotamia.md#the-palmyra-gaps). The next 38 add 32 distinct inner spans and six links between separate studies. The three approaches outside Fort 4 remain isolated in the two regional catalogues. Neighbours can represent different centuries, alternative routes or separate armies.
+The 140 undated comparisons have two independent controls on source strokes. The first 40 included the [Palmyra alternatives](eastern-mesopotamia.md#the-palmyra-gaps). The next 38 added 32 distinct inner spans and six links between separate studies. The [four-region review](#four-region-review) adds another 62. The three approaches outside Fort 4 remain isolated in the two regional catalogues. Neighbours can represent different centuries, alternative routes or separate armies.
 
 Use `--compare-source` with the original controls in `9b7c7fe` or the 40-model version in `0de137b`. The audit checks earlier alignments, dates and readings. The one wording correction records Julian's bridge of boats in Ammianus 23.2.7. It also rejects repeated edges, inherited dates and floating ends.
 
@@ -62,6 +62,41 @@ The 38 additions comprise 21 blue and 17 pink links. [Mesopotamia](eastern-mesop
 
 Aggregate one-arcsecond relief in blocks of 1, 2, 4, 8 or 16 cells as endpoint distance exceeds 4, 9, 28 or 80 km. Smooth at 0.8 cells. For each of sixteen directions multiply horizontal length by `1 + w × grade² + 18 × wetness`. Wetness uses the maximum modern occurrence in a cell, scaled from 4–100% into 0–1, with half the weight on mid-step samples. A missing observation cannot establish dry land. The model favours short paths and gentler grades, and penalizes long stretches on water while allowing crossings. Try weights 96, 192 and 384. Use 192 except for the shorter Yaneh Sar and Khorheh variants (96) and the gentler Sinjar, upper Karun and eastern Qotur alternatives (384). Simplify the grid path, clip small loops and remove a control that crosses back over the road at Tell Abrat. These choices test modern terrain sensitivity. They cannot recover ancient travel times, seasonal water supplies, gates or passable slopes.
 
+### Four-region review
+
+The comparison against `c94652c` covers 168 original studies in the eastern series and five split approaches in the Hellenistic series. All 638 earlier eastern strokes keep their coordinates and dates. The 62 new comparisons include 45 blue and 17 pink lines. They are optional and undated. A comparison can join two arms of one study or test the space between two studies. Two alternative paths around a lagoon are two models of one gap.
+
+| Area of the approaches | Within a study | Between studies | Total |
+| --- | ---: | ---: | ---: |
+| Asia Minor | 20 | 1 | 21 |
+| Caucasus and adjacent highlands | 7 | 3 | 10 |
+| Egypt, Sinai and approaches to the Arabah | 4 | 14 | 18 |
+| Arabian routes | 8 | 5 | 13 |
+
+**Where the source matters.** [Arrian 1.24–26](https://www.gutenberg.org/cache/epub/46976/pg46976-images.html#Page_70) distinguishes the mountain party near Phaselis from travel on the beach. Only the inland alternative is tested. The Pinara branch stays separate from the Xanthus valley connection. The long curve through Milyas tests terrain and does not locate winter camps. The [alluvial history of Miletus](https://www.miletgrabung.uni-hamburg.de/en/milet/milet-landschaft.html) motivates a detour around the eastern and southern sides of modern Lake Bafa. The shorter crossing of the hills to [Didyma](https://doi.org/10.3764/aja.122.1.0101) has its own source and chronology.
+
+**Crossings and shores.** The Nile trials compare the banks near Memphis, Thebes and Syene. [Arrian 3.1](https://www.gutenberg.org/files/46976/46976-h/46976-h.htm#Page_141) describes crossing the river. Neither that passage nor Itiner-e's conjectured Memphis–Babylon segment fixes a landing. Near Hebua compare a southern detour and an alternative near [Tell el-Ghaba](https://pcma.uw.edu.pl/wp-content/uploads/pam/PAM_2010_XXII/PAM_22_Tell_el_Ghaba_Herbich.pdf#page=2). Farther east [Polybius 5.80](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/5%2A.html#80) reports a march past the marshes. Its western approach differs from the comparison for Alexander's march in the opposite direction.
+
+**Passes and caravan tracks.** The mapped [Zekari pass](https://pleiades.stoa.org/places/864480) (David Braund, Pleiades 864480, CC BY 3.0) is an intermediate control. [Lake Van routes](https://dergipark.org.tr/en/download/article-file/1892450#page=5) give a check on the Körzüt approach. Near the other end of the study area, the arms towards Tayma and Dedan compare [oasis itineraries](eastern-arabia.md) from different periods. No water supply, season of travel or caravan station follows from a terrain optimum.
+
+**Searching for breaks.** Inspect all 66 pairs of strokes within the same study among 234 source strokes. Of 49 consecutive pairs with no shared vertex, eight had an exact span between the closest ends before the change and 44 now have one. The Miletus trial uses the other two ends to respect the direction of the approaches. Four pairs remain open under this test. Pinara is a branch, the Aq Chay strokes face different valleys, and modern impoundment complicates the ancient Euphrates crossings at Dascusa and Tomisa. The audit also reports non-consecutive pairs and the nearest ends of different studies at 0.5–65 km facing within 30° at both ends. The latter is a screen for inspection. It does not establish that two lines should meet.
+
+The eastern catalogue alone has 20 isolated strokes. Five of them attach to arms in the separate Hellenistic series (Sipylus, Tabai, Kibyra, Didyma, Pelusium). Counting the ten strokes of those five studies in both graphs gives 43 isolated strokes before and 15 after, 89 components before and 44 after. All 62 additions meet both cited controls. No connection is inferred merely from an intersection on screen.
+
+**Independent archive check.** Use the 14,767 land records of [Itiner-e](road-network-source.md). Include a stroke with any vertex in a window (west, south, east, north), using half-open intervals. The windows are (26,36,40,42), (40,38,50,45), (24,22,35,32) and (35,12,60,32). These samples include fringes of adjacent regions. Among 2,771 strokes there are 1,035 names after case and whitespace normalization. Grouping by name and exact shared endpoints splits 25 names. All 39 pairs of pieces are already linked in the full endpoint graph, potentially via other names or lengthy detours. This check says nothing about simultaneous use.
+
+Of 91 free ends (excluding loops and all contacts with another line's vertices), 377 pairs lie within 120 km on distinct strokes. None have a matching nonempty name. Using the first vertex over 3 km inwards, or the opposite tip of a shorter stroke, four pairs face each other within 35° at both ends. Straight spans between archive records 3212/5424, 5213/5241 and 6762/6767 would cross sea. The remaining pair 6696/6725 lies 18 km apart in the Messogis uplands. A direct crossing is unverified. No extra archive edge was drawn.
+
+**Reproduce the review.** Run the following from the repository root. The archive option uses Shapely. For the terrain rerun, use the same rasters as for the interior review. The 62 new trials use weight 192 except for the shorter alternatives near the Cayster, Milyas, Phaselis, Sagalassus and the Cilician Gates (96). The explicit controls in `CONTROLS` select particular sides of basins, pass approaches and two lagoon alternatives. A bend used to constrain the calculation carries no claim of a stop. The test checks every stored vertex against the resulting path.
+
+```sh
+previous=$(mktemp)
+git show c94652c:src/eastern_routes.inc > "$previous"
+python tools/audit_eastern_routes.py --four-regions --source "$previous"
+python tools/audit_eastern_routes.py --four-regions --compare-source "$previous" --archive road-network.tsv
+python tools/check_eastern_models.py --skadi HGT_DIR --water JRC_DIR
+```
+
 ## Reading the route evidence
 
 Open **Eastern roads** in the directory. Select **Parthian Stations** to examine a [single text from west to east](eastern-iran.md#reading-a-single-document-across-regions). Its 23 sections reuse the same 29 strokes indexed by region. The common period of 1–14 CE is a proposed date of composition. The earlier estimate is explained on the source page.
@@ -76,7 +111,7 @@ On an Eastern route page, **Routes sharing a mapped point** jumps to the nearby 
 * **Different evidence periods** shows the other study's dates. The approach from Pasargadae and the later reconstruction towards Izadkhast use the same modern reference near Abadeh, centuries apart.
 * **Dating incomplete** gives the other study's dates when known. Both the transverse lane and main street in Fort 4 lack independent dates.
 
-Of 805 pairs, 343 have overlapping windows, 229 have separate windows and 233 have incomplete dating. A link can describe competing interpretations of one corridor. The graph includes neither points added for smooth rendering nor guesses based on endpoint distance.
+Of 907 pairs, 343 have overlapping windows, 229 have separate windows and 335 have incomplete dating. A link can describe competing interpretations of one corridor. The graph includes neither points added for smooth rendering nor guesses based on endpoint distance.
 
 ### Branch routes and street plans
 
@@ -105,9 +140,9 @@ The earlier branch survey from `21e49aa` to `71f1792` added 30 studies and 36 st
 To reproduce the earlier comparison at `71f1792`, save the preceding version of `src/eastern_routes.inc` from commit `21e49aa` and pass its path to `python tools/audit_eastern_routes.py --compare-source earlier.inc`. This compares the stored vertices on each stroke. It also checks that earlier controls remain in sequence. Sharing a vertex or even a date window cannot establish an ancient intersection.
 
 * At **331 BCE**, compare the approach to Arbela, the march to Babylon and the route to Susa. At **330 BCE**, compare the approaches to the Persian Gates and the alternatives towards Khorasan. At **326 BCE**, examine the Indus approaches. Crossing gaps are intentional where the text gives no certain line. At **450 CE**, compare the western Caspian lowland and Kura approaches.
-* Two coastal strokes recur in reverse between the 332 BCE southward journey towards Gaza and the 331 BCE return towards Tyre. There are 638 stroke records and 636 distinct whole shapes if direction is ignored. Partial overlaps elsewhere also remain possible.
-* A separate inventory of coordinate matches at five decimal places gives 805 unordered pairs of related route pages. A shared vertex can be a reused point within a corridor. It does not certify a junction or contemporary use. For an independent geometric check, treat each uninterrupted stroke as a node and join nodes that share a stored vertex rounded to five decimal places. Never join separate strokes just because they belong to the same article. A visual crossing or near miss without a shared control is excluded. The optional river models join only at stored coordinates.
-* Pooling all periods, this rule gives 80 components among 638 strokes including models. The largest contains 433 strokes and 35 stand alone. The counts are conditional on this matching rule. Isolated strokes flag possible gaps for further investigation. In particular, gaps near the Oxus, the Indus, Gedrosia, the western Arabian interior and the Caspian uplands should remain open pending independent evidence.
+* Two coastal strokes recur in reverse between the 332 BCE southward journey towards Gaza and the 331 BCE return towards Tyre. There are 700 stroke records and 698 distinct whole shapes if direction is ignored. Partial overlaps elsewhere also remain possible.
+* A separate inventory of coordinate matches at five decimal places gives 907 unordered pairs of related route pages. A shared vertex can be a reused point within a corridor. It does not certify a junction or contemporary use. For an independent geometric check, treat each uninterrupted stroke as a node and join nodes that share a stored vertex rounded to five decimal places. Never join separate strokes just because they belong to the same article. A visual crossing or near miss without a shared control is excluded. The optional river models join only at stored coordinates.
+* Pooling all periods, this rule gives 45 components among 700 strokes including models. The largest contains 563 strokes and 20 stand alone in this catalogue. The counts are conditional on this matching rule. Isolated strokes flag possible gaps for further investigation. In particular, gaps near the Oxus, the Indus, Gedrosia, the western Arabian interior and the Caspian uplands should remain open pending independent evidence.
 * The Egyptian archive reductions and the first 16 Arabian studies adapt [Itiner-e, de Soto et al.](https://doi.org/10.5281/zenodo.17122148) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See the regional notes for section order and modifications. Source geometries and derived sketches can coincide. Use the independent source switches to compare them. The other notes attribute texts, archaeological sites, place records and the editorial placement of controls.
 
 | Year | Studies in window | Strokes in window |
@@ -138,7 +173,7 @@ The Eastern columns include the optional models. With them disabled, Upper Mesop
 
 | Sample | Centre (E, N) | Itiner-e | Of these, undated | Eastern strokes | Articles | Strokes, 331 BCE | Articles, 331 BCE |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Central Anatolia | 33°, 39° | 418 | 415 | 8 | 4 | 0 | 0 |
+| Central Anatolia | 33°, 39° | 418 | 415 | 12 | 8 | 0 | 0 |
 | Upper Mesopotamia | 41.5°, 36° | 8 | 8 | 133 | 89 | 14 | 4 |
 | Middle Mesopotamia | 44.5°, 33° | 0 | 0 | 47 | 35 | 4 | 2 |
 | Western Iran | 48.5°, 34° | 0 | 0 | 49 | 45 | 8 | 7 |
@@ -150,8 +185,8 @@ A large number of short archive sections can make the Anatolian background look 
 
 Two checks use different water definitions. Their counts include repeated points at adjoining sections.
 
-* The unfiltered 14,400 by 7,200 atlas mask has 275,339 sample positions. The marine class covers 314 positions and inland water 887. These represent 16 studies.
-* In the desktop replay each straight interval is sampled at a spacing of at most about 200 m. The camera and year are those of the article's first evidence year or 331 BCE for undated studies. Out of 286,317 positions there are 156 marine and 60 lake hits in 9 studies. A reservoir removed by the globe filter may appear on a satellite comparison. Local shore corrections can add overlaps the base mask missed.
+* The unfiltered 14,400 by 7,200 atlas mask has 290,836 sample positions. The marine class covers 314 positions and inland water 887. These represent 16 studies.
+* In the desktop replay each straight interval is sampled at a spacing of at most about 200 m. The camera and year are those of the article's first evidence year or 331 BCE for undated studies. Out of 302,456 positions there are 156 marine and 60 lake hits in 9 studies. A reservoir removed by the globe filter may appear on a satellite comparison. Local shore corrections can add overlaps the base mask missed.
 
 | Test | Studies | Where to look |
 | --- | ---: | --- |
@@ -177,11 +212,11 @@ For an order-of-magnitude comparison, sample each segment at no more than 1/64 o
 
 | Test area | Longitude E | Latitude N | Previous squares | Newly reached | Combined |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Mesopotamia | 39–48 | 30–37 | 26 | 226 | 252 |
+| Mesopotamia | 39–48 | 30–37 | 26 | 227 | 253 |
 | Iranian plateau | 48–61 | 27–37 | 29 | 299 | 328 |
-| Caucasus and adjacent highlands | 39–50 | 37–44 | 29 | 211 | 240 |
-| Arabian interior and coasts | 39–56 | 13–30 | 0 | 137 | 137 |
-| Egypt and Sinai | 25–35 | 22–32 | 545 | 2 | 547 |
+| Caucasus and adjacent highlands | 39–50 | 37–44 | 29 | 215 | 244 |
+| Arabian interior and coasts | 39–56 | 13–30 | 0 | 154 | 154 |
+| Egypt and Sinai | 25–35 | 22–32 | 545 | 3 | 548 |
 | Afghanistan to Indus | 61–74 | 28–38 | 51 | 132 | 183 |
 | Central Italy comparison | 11–14 | 41–44 | 97 | 0 | 97 |
 
@@ -191,7 +226,7 @@ Egypt already has extensive reference coverage in Itiner-e. Editorial additions 
 
 Run `python tools/audit_eastern_routes.py` with Python 3.10 or later. This reads the same data as the desktop executable. It checks dates, coordinates, references to the chapters of *Parthian Stations* and the separation of the two approaches at each proposed crossing of the Greater Zab. A date pair of zeroes means that the line has no secure date.
 
-To check the new branches, save the data from `31b380f` outside the working tree and run the comparison from the repository root.
+To check the new branches, save the data from `9b7c7fe` outside the working tree and run the comparison from the repository root.
 
 ```sh
 previous=$(mktemp)

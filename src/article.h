@@ -764,7 +764,7 @@ void renderArticle(int row) {
                              L"  ·  §" + h.sourceSection, mint, 14, 600);
             }
             if (model && e.key.starts_with(L"road-east-geo-span-"))
-                articleParagraph(tr(L"Pink dots compare river approaches. Crossing sites are uncertain."), SpanColour, 13);
+                articleParagraph(tr(L"Pink dots show possible approaches near uncertain crossings or shores."), SpanColour, 13);
             else if (model)
                 articleParagraph(tr(L"Blue dots show possible links without dates."), ModelColour, 13);
             else if (inText)

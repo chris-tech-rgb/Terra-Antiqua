@@ -1006,9 +1006,16 @@ void verifyTransport(fs::path root) {
                 ++models;
                 test(!group.first && !group.last && group.count == 1 && !networkReference && modelledRoads &&
                      connected(key, L"road-east-models"), "Explicit model with independent switch and no year");
+                const auto pos = key.find(L"-four-he-");
+                const bool hellenic = pos != Str::npos;
+                if (hellenic) {
+                    showHellenistic = false;
+                    test(connected(key, L"road-hellenistic-" + key.substr(pos + 9)),
+                         "Hellenistic model links to the original approaches");
+                }
                 if (models == 1) shot(L"model-only");
                 click(UI::BookTravelLater,1);
-                test(modelledRoads && networkReference && showEastern && state.year == -331 && visible(),
+                test(modelledRoads && networkReference && (hellenic ? showHellenistic : showEastern) && state.year == -331 && visible(),
                      "Show the approaches without changing the year");
                 shot(key.substr(10));
                 if (key.starts_with(L"road-east-geo-irn-gangush-") || key.starts_with(L"road-east-geo-mes-ashur-")) {
